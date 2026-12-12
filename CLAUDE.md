@@ -17,5 +17,5 @@ Yeni dosyaları bu klasörlere koy. `Library/`, `Temp/`, `Logs/` Unity'nin üret
 
 ## Çalışma kuralları
 - **Testi ben yaparım.** Kodu yazdıktan sonra Unity'de kendim deneyip sonucu söyleyeceğim. Çalıştığını varsayma.
-- Git'i öğreniyorum: git komutlarını ben yazarım. Her komutu ne işe yaradığıyla birlikte tek tek söyle, kendin çalıştırma.
+- Git: "commit at" veya "pushla" dediğimde git komutlarını sen çalıştır ve ne yaptığını kısaca söyle. Ben istemeden commit atma, push yapma.
 - Kısa ve adım adım ilerle, her adımdan sonra beni bekle.
