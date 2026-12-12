@@ -2,6 +2,11 @@
 
 İlk küçük solo 2D Unity oyunu. Oyun fikri henüz belli değil.
 
+## Plan ve GDD
+- `docs/PLAN.md`: aşama aşama ilerleme planı. Oturum başında hangi aşamada olduğumuza bak, sırayla ilerle, aşama atlama.
+- `docs/GDD.md`: oyun tasarım belgesi. Oyunla ilgili kararlar buraya yazılır; GDD'de olmayan özelliği önermeden ekleme.
+- Bir aşama bitince PLAN.md'deki durumu güncelle.
+
 ## Proje
 - Unity sürümü: **6000.6.6f1** (Unity 6), şablon: Universal 2D (URP)
 - Versiyon kontrolü: Git + GitHub. Unity Version Control kullanılmıyor.
