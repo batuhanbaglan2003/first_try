@@ -1,0 +1,33 @@
+# Metin dosyalarında satır sonlarını git yönetsin (Windows/Mac farkı sorun çıkarmasın)
+* text=auto
+
+# Kod
+*.cs     text diff=csharp
+*.shader text
+*.json   text
+*.md     text
+
+# Unity'nin YAML dosyaları: metin olarak sakla, birleştirmede tek parça say
+*.unity      text merge=unityyamlmerge eol=lf
+*.prefab     text merge=unityyamlmerge eol=lf
+*.asset      text merge=unityyamlmerge eol=lf
+*.mat        text merge=unityyamlmerge eol=lf
+*.anim       text merge=unityyamlmerge eol=lf
+*.controller text merge=unityyamlmerge eol=lf
+*.meta       text merge=unityyamlmerge eol=lf
+*.physicsMaterial2D text merge=unityyamlmerge eol=lf
+
+# İkili (binary) dosyalar: git bunları metin sanıp bozmasın
+*.png      binary
+*.jpg      binary
+*.jpeg     binary
+*.gif      binary
+*.psd      binary
+*.aseprite binary
+*.ase      binary
+*.wav      binary
+*.mp3      binary
+*.ogg      binary
+*.ttf      binary
+*.otf      binary
+*.fbx      binary

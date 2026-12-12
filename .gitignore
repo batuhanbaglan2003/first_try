@@ -1,0 +1,63 @@
+# Unity'nin kendi ürettiği klasörler (her açılışta yeniden oluşur)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Asset Store araçları
+/[Aa]ssets/AssetStoreTools*
+
+# Visual Studio / Rider / VS Code dosyaları
+.vs/
+.vscode/
+.idea/
+.gradle/
+ExportedObj/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Çökme raporları
+sysinfo.txt
+crashlytics-build.properties
+
+# Build çıktıları
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# Addressables / Burst geçici dosyaları
+/[Aa]ssets/[Ss]treamingAssets/aa.meta
+/[Aa]ssets/[Ss]treamingAssets/aa/*
+/[Aa]ssets/StreamingAssets/aa/*
+
+# Aseprite yedek dosyaları
+*.ase~
+*.aseprite~
+
+# İşletim sistemi çöpleri
+.DS_Store
+Thumbs.db
+Desktop.ini
