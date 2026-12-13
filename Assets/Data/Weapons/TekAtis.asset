@@ -16,3 +16,15 @@ MonoBehaviour:
   damage: 10
   fireInterval: 0.35
   bulletSpeed: 14
+  projectiles: 1
+  spreadAngle: 0
+  randomSpread: 0
+  maxHits: 1
+  bulletSize: {x: 6, y: 3}
+  colored: 0
+  color: 0
+  shotsPerOrb: 1
+  explosionRadius: 0
+  fuseTime: 0.8
+  icon: {fileID: 0}
+  fireSound: {fileID: 0}

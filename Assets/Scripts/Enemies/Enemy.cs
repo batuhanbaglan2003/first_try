@@ -19,8 +19,11 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     // Bir düşman öldüğünde haber verir (orb düşürme için kullanılacak).
     public static event Action<Enemy> Died;
 
-    // Düşman vurulunca: konum ve hasar (hasar sayıları için, GDD 13.1).
-    public static event Action<Vector2, float> Damaged;
+    // Renkli silah kendi rengindeki düşmana bu kadar fazla vurur (GDD 6.1).
+    public const float ColorBonus = 1.5f;
+
+    // Düşman vurulunca: konum, hasar ve renk bonusu alıp almadığı (hasar sayıları için, GDD 13.1).
+    public static event Action<Enemy, float, bool> Damaged;
 
     // Sahnedeki etkin düşmanlar (ekran kenarı okları için)
     public static readonly List<Enemy> Active = new List<Enemy>();
@@ -70,8 +73,13 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         return tangent;
     }
 
+    // Raundlarla güçlenme (GDD 9.2): hareket ve atılma hızı bununla çarpılır.
+    protected float SpeedMultiplier { get; private set; } = 1f;
+
     // emerge: yarıktan çıkıyorsa önce kısa sürede belirir (ekranda doğduğunda)
-    public void Spawn(Vector2 position, EnemyColor color, Transform chaseTarget, Action<Enemy> releaseToPool, bool emerge = false)
+    // healthMultiplier / speedMultiplier: raundun güçlenmesi
+    public void Spawn(Vector2 position, EnemyColor color, Transform chaseTarget, Action<Enemy> releaseToPool, bool emerge = false,
+        float healthMultiplier = 1f, float speedMultiplier = 1f)
     {
         transform.position = position;
         body.position = position;
@@ -81,7 +89,8 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         sprite.color = color.ToColor();
         target = chaseTarget;
         release = releaseToPool;
-        health = data.maxHealth;
+        health = data.maxHealth * healthMultiplier;
+        SpeedMultiplier = speedMultiplier;
         flashTimer = 0f;
         knockbackTimer = 0f;
         alive = true;
@@ -96,12 +105,15 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     // Tipe özel başlangıç ayarları (örn. Nişancının atış sayacı).
     protected virtual void OnSpawn() { }
 
-    public void TakeDamage(float amount, Vector2 hitDirection)
+    public void TakeDamage(float amount, Vector2 hitDirection) => TakeDamage(amount, hitDirection, false);
+
+    // colorBonus: hasar renk bonusuyla artırılmış mı (hasar sayısı düşmanın renginde yazar)
+    public void TakeDamage(float amount, Vector2 hitDirection, bool colorBonus)
     {
         if (!alive) return;
 
         health -= amount;
-        Damaged?.Invoke(transform.position, amount);
+        Damaged?.Invoke(this, amount, colorBonus);
         flashTimer = FlashTime;
         sprite.color = Color.white;
         knockbackVelocity = hitDirection.normalized * KnockbackSpeed;

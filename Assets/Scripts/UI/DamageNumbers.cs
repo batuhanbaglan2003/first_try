@@ -15,6 +15,7 @@ public class DamageNumbers : MonoBehaviour
         public Vector2 world;
         public float age;
         public bool alive;
+        public Color color;
     }
 
     private RectTransform root;
@@ -40,15 +41,19 @@ public class DamageNumbers : MonoBehaviour
 
     private void OnDestroy() => Enemy.Damaged -= OnDamaged;
 
-    private void OnDamaged(Vector2 position, float amount)
+    private void OnDamaged(Enemy enemy, float amount, bool colorBonus)
     {
         if (root == null) return;
+        Vector2 position = enemy.transform.position;
         ref Entry e = ref entries[next];
         next = (next + 1) % Max;
         e.world = position + new Vector2(Random.Range(-0.3f, 0.3f), 0.5f);
         e.age = 0f;
         e.alive = true;
         e.text.text = Mathf.Max(1, Mathf.RoundToInt(amount)).ToString();
+        // Renk bonusuyla vurulan düşmanın sayısı onun renginde ve kalın yazar
+        e.color = colorBonus ? enemy.ColorType.ToColor() : Ui.White;
+        e.text.fontStyle = colorBonus ? FontStyles.Bold : FontStyles.Normal;
         e.text.enabled = true;
     }
 
@@ -77,7 +82,7 @@ public class DamageNumbers : MonoBehaviour
             Vector2 world = e.world + Vector2.up * Rise * (1f - (1f - k) * (1f - k));
             Vector2 d = world - center;
             e.text.rectTransform.anchoredPosition = new Vector2(d.x / viewHalf.x * half.x, d.y / viewHalf.y * half.y);
-            Color c = Ui.White;
+            Color c = e.color;
             c.a = k < 0.5f ? 1f : 1f - (k - 0.5f) * 2f;
             e.text.color = c;
         }

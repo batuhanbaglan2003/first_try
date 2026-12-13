@@ -13,6 +13,7 @@ public class AudioManager : MonoBehaviour
     public SoundLibrary Library => library;
 
     private AudioSource sfx;
+    private AudioSource lowSfx; // aynı sesin kalın hâli (örn. büyük orb toplama)
     private AudioSource music;
 
     private void Awake()
@@ -26,6 +27,8 @@ public class AudioManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
 
         sfx = gameObject.AddComponent<AudioSource>();
+        lowSfx = gameObject.AddComponent<AudioSource>();
+        lowSfx.pitch = 0.7f;
         music = gameObject.AddComponent<AudioSource>();
         music.loop = true;
         AudioListener.volume = PlayerPrefs.GetFloat(VolumeKey, 0.8f);
@@ -46,6 +49,11 @@ public class AudioManager : MonoBehaviour
     public void PlaySfx(AudioClip clip, float volume = 1f)
     {
         if (clip != null) sfx.PlayOneShot(clip, volume);
+    }
+
+    public void PlaySfxLow(AudioClip clip, float volume = 1f)
+    {
+        if (clip != null) lowSfx.PlayOneShot(clip, volume);
     }
 
     private void PlayMusicFor(string sceneName)
@@ -73,5 +81,11 @@ public static class Sfx
     public static void Play(AudioClip clip, float volume = 1f)
     {
         if (AudioManager.Instance != null) AudioManager.Instance.PlaySfx(clip, volume);
+    }
+
+    // Daha kalın (düşük perdeli) çalar: aynı ses dosyasından tok bir ses
+    public static void PlayLow(AudioClip clip, float volume = 1f)
+    {
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySfxLow(clip, volume);
     }
 }

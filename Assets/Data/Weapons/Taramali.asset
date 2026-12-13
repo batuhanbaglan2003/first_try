@@ -21,3 +21,10 @@ MonoBehaviour:
   randomSpread: 5
   maxHits: 1
   bulletSize: {x: 6, y: 3}
+  colored: 1
+  color: 2
+  shotsPerOrb: 10
+  explosionRadius: 0
+  fuseTime: 0.8
+  icon: {fileID: 0}
+  fireSound: {fileID: 0}

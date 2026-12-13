@@ -3,8 +3,9 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Arena HUD'u (GDD 13): sol üstte kalp barı ve atılma çubuğu, sağ üstte bu turun orb'ları,
-// üst ortada çıkış kapısı yazısı ve kombo, altta geçen süre, sağ altta silah kartları,
+// Arena HUD'u (GDD 13): sol üstte kalp barı ve atılma çubuğu, sağ üstte eldeki orb'lar (harcanınca parlar),
+// üst ortada dalga ve raund sayacı, kalan düşman, çıkış kapısı yazısı ve kombo,
+// ortada dalga başı ve sonu büyük yazıları, altta geçen süre, sağ altta silah kartları,
 // ekran kenarında ekran dışındaki düşmanların ve kapının okları, düşmanların üstünde hasar sayıları.
 // Parçalar açılışta koddan kurulur.
 public class ArenaHud : MonoBehaviour
@@ -12,6 +13,8 @@ public class ArenaHud : MonoBehaviour
     [SerializeField] private PlayerHealth player;
     [SerializeField] private RunTracker tracker;
     [SerializeField] private WeaponController weapons;
+    [SerializeField] private RoundManager rounds;
+    [SerializeField] private WaveSpawner spawner;
     [SerializeField] private Sprite heartSprite;
     [SerializeField] private Sprite orbSprite;
     [SerializeField] private Sprite cardSprite;
@@ -26,6 +29,8 @@ public class ArenaHud : MonoBehaviour
     private readonly List<Image> segments = new List<Image>();
     private readonly TextMeshProUGUI[] orbTexts = new TextMeshProUGUI[4];
     private readonly int[] shownOrbs = { -1, -1, -1, -1 };
+    private readonly float[] orbFlash = new float[4]; // orb harcanınca sayı kısa bir an beyaz parlar
+    const float OrbFlashTime = 0.1f;
     private TextMeshProUGUI timerText;
     private int shownSeconds = -1;
     private WeaponCards cards;
@@ -35,7 +40,19 @@ public class ArenaHud : MonoBehaviour
     private TextMeshProUGUI exitText;
     private int shownExitSeconds = -1;
 
+    private TextMeshProUGUI roundText;
+    private TextMeshProUGUI remainingText;
+    private float roundFlash;
+    private string shownRound = "";
+    private int shownRemaining = -1;
+    private CanvasGroup announceGroup;
+    private TextMeshProUGUI announceTitle;
+    private TextMeshProUGUI announceSub;
+    private float announceTimer;
+    const float AnnounceTime = 2f;
+
     const float DashBarW = 30f, DashBarH = 3f;
+    static readonly Color SoftText = new Color(0.72f, 0.74f, 0.82f);
     static readonly Color ExitColor = new Color32(0xB5, 0x8C, 0xFF, 0xFF);
 
     private void Start()
@@ -48,7 +65,8 @@ public class ArenaHud : MonoBehaviour
         BuildDashBar(root);
         BuildOrbCounters(root);
 
-        exitText = Ui.Text(Ui.Rect(root, "Exit", new Vector2(0.5f, 1f), new Vector2(0, -8), new Vector2(200, 16)),
+        BuildRoundCounter(root);
+        exitText = Ui.Text(Ui.Rect(root, "Exit", new Vector2(0.5f, 1f), new Vector2(0, -30), new Vector2(200, 16)),
             "", 12, TextAlignmentOptions.Center, ExitColor);
         exitText.fontStyle = FontStyles.Bold;
         exitText.enabled = false;
@@ -64,6 +82,20 @@ public class ArenaHud : MonoBehaviour
         RefreshHearts();
     }
 
+    private void OnEnable()
+    {
+        if (rounds == null) return;
+        rounds.Announced += Announce;
+        rounds.RoundStarted += OnRoundStarted;
+    }
+
+    private void OnDisable()
+    {
+        if (rounds == null) return;
+        rounds.Announced -= Announce;
+        rounds.RoundStarted -= OnRoundStarted;
+    }
+
     private void OnDestroy()
     {
         if (player != null) player.HealthChanged -= RefreshHearts;
@@ -76,13 +108,21 @@ public class ArenaHud : MonoBehaviour
             int n = tracker.Get((EnemyColor)i);
             if (n != shownOrbs[i])
             {
+                if (n < shownOrbs[i]) orbFlash[i] = OrbFlashTime;
                 shownOrbs[i] = n;
                 orbTexts[i].text = n.ToString();
+            }
+            if (orbFlash[i] > 0f)
+            {
+                orbFlash[i] -= Time.deltaTime;
+                orbTexts[i].color = orbFlash[i] > 0f ? Ui.White : ((EnemyColor)i).ToColor();
             }
         }
 
         RefreshDash();
         RefreshExit();
+        RefreshRound();
+        RefreshAnnounce();
 
         int seconds = Mathf.FloorToInt(tracker.Elapsed);
         if (seconds != shownSeconds)
@@ -164,6 +204,67 @@ public class ArenaHud : MonoBehaviour
             exitText.text = "ÇIKIŞ AÇIK  " + s;
         }
         exitText.enabled = true;
+    }
+
+    // ---------- Dalga ve raund ----------
+
+    // Üst ortada küçük "DALGA 2 · RAUND 3/5", altında kalan düşman. Ortada büyük duyuru yazısı (GDD 13).
+    private void BuildRoundCounter(RectTransform root)
+    {
+        roundText = Ui.Text(Ui.Rect(root, "Round", new Vector2(0.5f, 1f), new Vector2(0, -6), new Vector2(220, 14)),
+            "", 12, TextAlignmentOptions.Center);
+        roundText.fontStyle = FontStyles.Bold;
+        remainingText = Ui.Text(Ui.Rect(root, "Remaining", new Vector2(0.5f, 1f), new Vector2(0, -18), new Vector2(220, 12)),
+            "", 9, TextAlignmentOptions.Center, SoftText);
+
+        var group = Ui.Rect(root, "Announce", new Vector2(0.5f, 0.5f), new Vector2(0, 50), new Vector2(500, 60));
+        announceGroup = group.gameObject.AddComponent<CanvasGroup>();
+        announceGroup.alpha = 0f;
+        announceTitle = Ui.Text(Ui.Rect(group, "Title", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(500, 36)),
+            "", 32, TextAlignmentOptions.Center);
+        announceTitle.fontStyle = FontStyles.Bold;
+        announceTitle.textWrappingMode = TextWrappingModes.NoWrap;
+        announceSub = Ui.Text(Ui.Rect(group, "Sub", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(500, 18)),
+            "", 12, TextAlignmentOptions.Center, SoftText);
+    }
+
+    private void OnRoundStarted() => roundFlash = 0.3f;
+
+    private void Announce(string title, string subtitle)
+    {
+        announceTitle.text = title;
+        announceSub.text = subtitle;
+        announceTimer = AnnounceTime;
+    }
+
+    private void RefreshRound()
+    {
+        if (rounds == null || rounds.Round <= 0) return;
+        string r = $"DALGA {rounds.Wave} · RAUND {rounds.RoundInWave}/{RoundManager.RoundsPerWave}";
+        if (r != shownRound) { shownRound = r; roundText.text = r; }
+
+        if (roundFlash > 0f) roundFlash -= Time.deltaTime;
+        roundText.color = roundFlash > 0f ? ExitColor : Ui.White;
+
+        int left = rounds.InBreak || spawner == null ? -2 : spawner.Remaining;
+        if (left != shownRemaining)
+        {
+            shownRemaining = left;
+            remainingText.text = left < 0 ? "" : $"{left} düşman";
+        }
+    }
+
+    // Belirir, 2 sn durur, son yarım saniyede söner. Hafifçe büyüyerek gelir.
+    private void RefreshAnnounce()
+    {
+        if (announceTimer <= 0f) { announceGroup.alpha = 0f; return; }
+        announceTimer -= Time.deltaTime;
+        float age = AnnounceTime - announceTimer;
+        float fadeIn = Mathf.Clamp01(age / 0.15f);
+        float fadeOut = Mathf.Clamp01(announceTimer / 0.5f);
+        announceGroup.alpha = Mathf.Min(fadeIn, fadeOut);
+        float scale = Mathf.Lerp(1.3f, 1f, Mathf.Clamp01(age / 0.2f));
+        announceGroup.transform.localScale = new Vector3(scale, scale, 1f);
     }
 
     // ---------- Orb sayaçları ----------

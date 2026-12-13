@@ -5,7 +5,10 @@ using UnityEngine;
 // kaydı yükler ve sahne değişince yok olmaz. Odaya dönüşte ve her satın almada kaydeder (GDD 16).
 public class GameState : MonoBehaviour
 {
-    public const int TubeTarget = 150; // GDD 10
+    public const int TubeTarget = 4000; // GDD 10
+
+    // Ölünce eldeki orb'ların ne kadarı eve gider (GDD 4).
+    public const float DeathKeepRatio = 0.3f;
 
     private static GameState instance;
 
@@ -27,58 +30,92 @@ public class GameState : MonoBehaviour
     // Oyun kapanırken yeni bir GameState yaratmadan var mı diye bakmak için.
     public static bool HasInstance => instance != null;
 
-    // XP, seviye ya da seçili silah değişince haber verir (oyuncu yeniden ayarlanır).
+    // Cüzdan, seviye ya da silah seçimi değişince haber verir (oyuncu yeniden ayarlanır).
     public event Action Changed;
 
     private SaveData data;
-    private readonly int[] lastRunOrbs = new int[4];
-    private readonly int[] lastRunAdded = new int[4]; // tüpe gerçekten eklenen (dolu tüpe giden sayılmaz)
+    private readonly int[] lastRunKept = new int[4];  // eve giden orb (cüzdana eklenen)
 
     public SaveData Data => data; // okumak için. Değiştirmek için aşağıdaki metotlar.
 
-    public int Xp => data.xp;
-    public int LastRunXp { get; private set; }
     public bool HasRunResult { get; private set; }
     public bool LastRunEscaped { get; private set; }
+    public int LastRunWavesCleared { get; private set; }
 
     public int GetTube(EnemyColor color) => data.tubes[(int)color];
+    public int GetWallet(EnemyColor color) => data.wallet[(int)color];
     public bool IsTubeFull(EnemyColor color) => data.tubes[(int)color] >= TubeTarget;
-    public int GetLastRunOrbs(EnemyColor color) => lastRunOrbs[(int)color];
-    public int GetLastRunAdded(EnemyColor color) => lastRunAdded[(int)color];
+    public int GetLastRunKept(EnemyColor color) => lastRunKept[(int)color];
 
     // Tur özeti bir kez gösterildikten sonra çağrılır.
     public void ConsumeRunResult() => HasRunResult = false;
 
-    // Tur bitince çağrılır (GDD 4, 10): kaçınca bütün orb'lar, ölünce her renkte yarısı (yukarı yuvarlanır) korunur.
-    // Korunan her orb kendi tüpüne ve 1 XP olarak hesaba eklenir. Dolu tüpe giden fazla orb sadece XP sayılır.
-    public void AddRunResult(RunTracker run, bool escaped)
+    // Tur bitince çağrılır (GDD 4, 10): kaçınca eldeki bütün orb'lar, ölünce %30'u (yukarı yuvarlanır) cüzdana gider.
+    // Tüplere bir şey akmaz: oyuncu odada elle yükler.
+    // round: turun ulaştığı raund, wavesCleared: tamamlanan dalga (tur özeti ve en iyi rekor için)
+    public void AddRunResult(RunTracker run, bool escaped, int round = 0, int wavesCleared = 0)
     {
-        LastRunXp = 0;
         LastRunEscaped = escaped;
+        LastRunWavesCleared = wavesCleared;
         for (int i = 0; i < 4; i++)
         {
-            int collected = run.Get((EnemyColor)i);
-            int orbs = escaped ? collected : (collected + 1) / 2;
-            lastRunOrbs[i] = orbs;
-            int before = data.tubes[i];
-            data.tubes[i] = Mathf.Min(TubeTarget, before + orbs);
-            lastRunAdded[i] = data.tubes[i] - before;
-            LastRunXp += orbs;
+            int inHand = run.Get((EnemyColor)i);
+            int kept = escaped ? inHand : Mathf.CeilToInt(inHand * DeathKeepRatio);
+            lastRunKept[i] = kept;
+            data.wallet[i] += kept;
         }
-        data.xp += LastRunXp;
+        data.bestRound = Mathf.Max(data.bestRound, round);
         HasRunResult = true;
         Commit();
     }
 
-    // XP yetiyorsa harcar, değişikliği uygular ve kaydeder.
-    public bool TryPurchase(int cost, Action<SaveData> apply)
+    // Tüpün önünde E basılı tutulunca (GDD 10): cüzdandan o tüpe en fazla amount orb aktarır.
+    // Tüpe giren orb geri çıkmaz. Kaydetmez: yükleme bitince SaveLoad çağrılır.
+    public int LoadTube(EnemyColor color, int amount)
     {
-        if (cost < 0 || data.xp < cost) return false;
-        data.xp -= cost;
+        int i = (int)color;
+        int moved = Mathf.Min(amount, data.wallet[i], TubeTarget - data.tubes[i]);
+        if (moved <= 0) return 0;
+        data.wallet[i] -= moved;
+        data.tubes[i] += moved;
+        return moved;
+    }
+
+    public void SaveLoad() => Commit();
+
+    public bool CanAfford(Price price)
+    {
+        if (!price.Valid) return false;
+        for (int i = 0; i < 4; i++)
+            if (data.wallet[i] < price[i]) return false;
+        return true;
+    }
+
+    // Cüzdan yetiyorsa öder, değişikliği uygular ve kaydeder. Tüpler azalmaz.
+    public bool TryPurchase(Price price, Action<SaveData> apply)
+    {
+        if (!CanAfford(price)) return false;
+        for (int i = 0; i < 4; i++) data.wallet[i] -= price[i];
         apply(data);
         Commit();
         return true;
     }
+
+    // Masada bir renkli silahı tura ekler ya da çıkarır (GDD 7.4).
+    // İki yer doluysa en eski seçim çıkar, yenisi eklenir.
+    public void ToggleLoadout(int weaponIndex)
+    {
+        if (weaponIndex <= 0 || weaponIndex >= data.unlockedWeapons.Length || !data.unlockedWeapons[weaponIndex]) return;
+        int[] l = data.loadout;
+        if (l[0] == weaponIndex) { l[0] = l[1]; l[1] = -1; }
+        else if (l[1] == weaponIndex) l[1] = -1;
+        else if (l[0] < 0) l[0] = weaponIndex;
+        else if (l[1] < 0) l[1] = weaponIndex;
+        else { l[0] = l[1]; l[1] = weaponIndex; }
+        Commit();
+    }
+
+    public bool InLoadout(int weaponIndex) => data.loadout[0] == weaponIndex || data.loadout[1] == weaponIndex;
 
     // Arenada silah değişince son kullanılanı hatırlar. Tur sonunda kayda yazılır.
     // Changed çağrılmaz: oyuncunun silahları yeniden kurulmasın.
@@ -88,13 +125,12 @@ public class GameState : MonoBehaviour
         data.selectedWeapon = index;
     }
 
-    // Kaydı siler ve sıfırdan başlar (duraklatma menüsü gelene kadar Editor menüsünden).
+    // Kaydı siler ve sıfırdan başlar (duraklatma menüsünden).
     public void ResetProgress()
     {
         SaveSystem.Delete();
         data = SaveSystem.Load();
         HasRunResult = false;
-        LastRunXp = 0;
         Changed?.Invoke();
     }
 
@@ -102,5 +138,44 @@ public class GameState : MonoBehaviour
     {
         SaveSystem.Save(data);
         Changed?.Invoke();
+    }
+}
+
+// Renk renk fiyat (GDD 7). Tek renkli ya da her renkten eşit olabilir.
+public readonly struct Price
+{
+    private readonly int[] amounts;
+
+    private Price(int[] a) => amounts = a;
+
+    public static Price Of(EnemyColor color, int amount)
+    {
+        var a = new int[4];
+        a[(int)color] = amount;
+        return new Price(a);
+    }
+
+    public static Price EachColor(int amount) => new Price(new[] { amount, amount, amount, amount });
+
+    // Son seviyede fiyat yoktur.
+    public static readonly Price None = new Price(null);
+
+    public bool Valid => amounts != null;
+    public int this[int i] => amounts == null ? 0 : amounts[i];
+
+    // Masa ekranı için renkli yazı: "60" kırmızı ya da her renkten eşitse "10×4"
+    public string ToRichText()
+    {
+        if (amounts == null) return "";
+        if (amounts[0] > 0 && amounts[0] == amounts[1] && amounts[1] == amounts[2] && amounts[2] == amounts[3])
+            return amounts[0] + "×4";
+        string s = "";
+        for (int i = 0; i < 4; i++)
+        {
+            if (amounts[i] <= 0) continue;
+            if (s.Length > 0) s += "·";
+            s += $"<color=#{ColorUtility.ToHtmlStringRGB(((EnemyColor)i).ToColor())}>{amounts[i]}</color>";
+        }
+        return s;
     }
 }

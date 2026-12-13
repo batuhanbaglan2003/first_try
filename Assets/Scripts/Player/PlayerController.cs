@@ -18,10 +18,14 @@ public class PlayerController : MonoBehaviour
     // Hız yükseltmesi (GDD 7.3). PlayerLoadout ayarlar.
     public float SpeedMultiplier { get; set; } = 1f;
 
+    // Atılma yükseltmesi (GDD 7.3): bekleme süresinden düşülen saniye. PlayerLoadout ayarlar.
+    public float DashCooldownReduction { get; set; }
+    private float DashCooldown => Mathf.Max(0.2f, dashCooldown - DashCooldownReduction);
+
     // Atılırken hasar alınmaz (PlayerHealth bakar).
     public bool IsDashing => dashTimer > 0f;
     // 0: yeni atıldı, 1: tekrar atılabilir (HUD çubuğu için)
-    public float DashReady => 1f - Mathf.Clamp01(cooldownTimer / dashCooldown);
+    public float DashReady => 1f - Mathf.Clamp01(cooldownTimer / DashCooldown);
 
     private Rigidbody2D body;
     private Collider2D hitbox;
@@ -105,7 +109,7 @@ public class PlayerController : MonoBehaviour
         dashDir.Normalize();
 
         dashTimer = dashTime;
-        cooldownTimer = dashCooldown;
+        cooldownTimer = DashCooldown;
         ghostTimer = 0f;
         hitbox.excludeLayers = passThroughMask; // düşmanların ve mermilerin içinden geçer
         Sfx.Play(Sfx.Lib?.dash, 0.6f);

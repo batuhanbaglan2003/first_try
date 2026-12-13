@@ -3,8 +3,9 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Silah ağacı ekranı (GDD 7, 13): silah açma, silah geliştirmeleri, can ve hız.
-// Düğümler kilitli (gri), açılabilir (beyaz çerçeve), açık (dolu). Üzerine gelince alt satırda etki ve maliyet yazar.
+// Silah masası ekranı (GDD 7, 13): silah açma, silah geliştirmeleri, tura götürülecek 2 renkli silahın seçimi
+// ve ek yükseltmeler. Bütün fiyatlar renkli orb'la, cüzdandan ödenir.
+// Öğeler kilitli (gri), alınabilir (beyaz çerçeve), alındı (dolu). Üzerine gelince alt satırda etki yazar.
 // Esc ile kapatma PauseMenu'de (Esc'nin tek sahibi orası).
 public class WeaponTreeUI : MonoBehaviour
 {
@@ -14,13 +15,15 @@ public class WeaponTreeUI : MonoBehaviour
     public static bool IsOpen { get; private set; }
 
     static readonly Color LockedFill = new Color32(0x10, 0x11, 0x18, 0xFF);
-    static readonly Color AvailableFill = new Color32(0x1C, 0x20, 0x33, 0xFF);
-    static readonly Color OwnedFill = new Color32(0x34, 0x3A, 0x58, 0xFF);
+    static readonly Color OwnedFill = new Color32(0x1C, 0x20, 0x33, 0xFF);
+    static readonly Color LoadoutFill = new Color32(0x34, 0x3A, 0x58, 0xFF);
     static readonly Color LockedText = new Color(0.45f, 0.45f, 0.5f);
+
+    const float CardW = 108f, CardH = 200f, CardGap = 6f;
 
     private RectTransform root;
     private RectTransform content;
-    private TextMeshProUGUI xpText;
+    private TextMeshProUGUI walletText;
     private TextMeshProUGUI tooltip;
 
     private void Start()
@@ -28,19 +31,20 @@ public class WeaponTreeUI : MonoBehaviour
         root = Ui.Stretch(transform, "WeaponTree");
         Ui.Image(root, null, Ui.Dim, raycast: true);
 
-        var panel = Ui.Rect(root, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(560, 320));
+        var panel = Ui.Rect(root, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(600, 330));
         Ui.Image(panel, null, Ui.Panel);
         Ui.Border(panel.GetComponent<Image>(), Ui.Mid);
 
-        Ui.Text(Ui.Rect(panel, "Title", new Vector2(0, 1), new Vector2(14, -10), new Vector2(250, 24)),
-            "Silah Ağacı", 17, TextAlignmentOptions.Left).fontStyle = FontStyles.Bold;
-        xpText = Ui.Text(Ui.Rect(panel, "Xp", new Vector2(1, 1), new Vector2(-14, -10), new Vector2(200, 24)),
+        Ui.Text(Ui.Rect(panel, "Title", new Vector2(0, 1), new Vector2(12, -8), new Vector2(250, 24)),
+            "Silah Masası", 17, TextAlignmentOptions.Left).fontStyle = FontStyles.Bold;
+        walletText = Ui.Text(Ui.Rect(panel, "Wallet", new Vector2(1, 1), new Vector2(-12, -8), new Vector2(300, 24)),
             "", 17, TextAlignmentOptions.Right);
-        xpText.fontStyle = FontStyles.Bold;
+        walletText.fontStyle = FontStyles.Bold;
+        walletText.textWrappingMode = TextWrappingModes.NoWrap;
 
-        tooltip = Ui.Text(Ui.Rect(panel, "Tooltip", new Vector2(0, 0), new Vector2(14, 10), new Vector2(420, 16)),
+        tooltip = Ui.Text(Ui.Rect(panel, "Tooltip", new Vector2(0, 0), new Vector2(12, 10), new Vector2(460, 16)),
             "", 10, TextAlignmentOptions.Left, new Color(0.8f, 0.82f, 0.9f));
-        Ui.Button(panel, "Close", new Vector2(1, 0), new Vector2(-14, 8), new Vector2(90, 20), "Kapat (Esc)", 10, Close);
+        Ui.Button(panel, "Close", new Vector2(1, 0), new Vector2(-12, 8), new Vector2(90, 20), "Kapat (Esc)", 10, Close);
 
         content = Ui.Stretch(panel, "Content");
         root.gameObject.SetActive(false);
@@ -68,7 +72,7 @@ public class WeaponTreeUI : MonoBehaviour
         root.gameObject.SetActive(false);
     }
 
-    // İçerik her değişiklikte baştan kurulur: az sayıda düğüm var, basit kalsın.
+    // İçerik her değişiklikte baştan kurulur: az sayıda öğe var, basit kalsın.
     private void Refresh()
     {
         if (!IsOpen) return;
@@ -76,68 +80,87 @@ public class WeaponTreeUI : MonoBehaviour
         SetTooltip("");
 
         SaveData s = GameState.Instance.Data;
-        xpText.text = "XP: " + s.xp;
+        walletText.text = "Cüzdan  " + WalletText(s);
 
         for (int i = 0; i < upgrades.weapons.Length; i++)
-        {
-            float x = 14 + i * 136;
-            BuildNode(s, i, Ui.Rect(content, "Node" + i, new Vector2(0, 1), new Vector2(x, -42), new Vector2(122, 180)));
-            if (i > 0)
-                Ui.Text(Ui.Rect(content, "Arrow" + i, new Vector2(0, 1), new Vector2(x - 14, -120), new Vector2(14, 20)),
-                    "→", 14, TextAlignmentOptions.Center);
-        }
+            BuildCard(s, i, Ui.Rect(content, "Weapon" + i, new Vector2(0, 1),
+                new Vector2(12 + i * (CardW + CardGap), -36), new Vector2(CardW, CardH)));
 
-        BuildLevelRow(content, -236, $"Can: {upgrades.baseHearts + s.heartLevel} kalp", "Can", "Seviye başına +1 kalp",
-            s.heartLevel, upgrades.heartCosts, d => d.heartLevel++);
-        BuildLevelRow(content, -262, $"Hız: +%{Mathf.RoundToInt(upgrades.speedPerLevel * s.speedLevel * 100)}", "Hız",
-            "Seviye başına +%10 hareket hızı", s.speedLevel, upgrades.speedCosts, d => d.speedLevel++);
+        // Ek yükseltmeler (GDD 7.3)
+        float y = -246, w = 141;
+        LevelButton(new Vector2(12, y), w, "Can", $"Seviye başına +1 kalp (şu an {upgrades.baseHearts + s.heartLevel})",
+            s.heartLevel, upgrades.heartCosts, UpgradeData.HeartColor, d => d.heartLevel++);
+        LevelButton(new Vector2(12 + (w + 6), y), w, "Hız", "Seviye başına +%10 hareket hızı",
+            s.speedLevel, upgrades.speedCosts, UpgradeData.SpeedColor, d => d.speedLevel++);
+        LevelButton(new Vector2(12 + 2 * (w + 6), y), w, "Çekim", "Seviye başına orb çekim yarıçapı +0,5 birim",
+            s.magnetLevel, upgrades.magnetCosts, UpgradeData.MagnetColor, d => d.magnetLevel++);
+        LevelButton(new Vector2(12 + 3 * (w + 6), y), w, "Atılma", "Seviye başına atılma beklemesi -0,15 sn",
+            s.dashLevel, upgrades.dashCosts, UpgradeData.DashColor, d => d.dashLevel++);
     }
 
-    private void BuildNode(SaveData s, int i, RectTransform node)
+    private static string WalletText(SaveData s)
     {
-        var data = upgrades.weapons[i];
-        WeaponData w = data.weapon;
+        string t = "";
+        for (int i = 0; i < 4; i++)
+            t += $"<color=#{ColorUtility.ToHtmlStringRGB(((EnemyColor)i).ToColor())}>{s.wallet[i]}</color>  ";
+        return t.TrimEnd();
+    }
+
+    private void BuildCard(SaveData s, int i, RectTransform card)
+    {
+        var node = upgrades.weapons[i];
+        WeaponData w = node.weapon;
         bool owned = s.unlockedWeapons[i];
-        bool canUnlock = !owned && (i == 0 || s.unlockedWeapons[i - 1]);
-        Color text = owned || canUnlock ? Ui.White : LockedText;
+        bool inLoadout = GameState.Instance.InLoadout(i);
+        Color text = owned ? Ui.White : LockedText;
 
-        var bg = Ui.Image(node, null, owned ? OwnedFill : canUnlock ? AvailableFill : LockedFill);
-        if (canUnlock) Ui.Border(bg, Ui.White);
+        var bg = Ui.Image(card, null, !owned ? LockedFill : inLoadout ? LoadoutFill : OwnedFill);
+        Ui.Border(bg, owned ? w.DisplayColor : Ui.Mid);
 
-        Ui.Text(Ui.Rect(node, "Name", new Vector2(0, 1), new Vector2(8, -6), new Vector2(110, 18)),
-            w.displayName, 12, TextAlignmentOptions.Left, text).fontStyle = FontStyles.Bold;
-        Ui.Text(Ui.Rect(node, "Stats", new Vector2(0, 1), new Vector2(8, -26), new Vector2(110, 40)),
+        Ui.Text(Ui.Rect(card, "Name", new Vector2(0, 1), new Vector2(7, -5), new Vector2(98, 18)),
+            w.displayName, 12, TextAlignmentOptions.Left, owned ? w.DisplayColor : LockedText).fontStyle = FontStyles.Bold;
+        Ui.Text(Ui.Rect(card, "Stats", new Vector2(0, 1), new Vector2(7, -24), new Vector2(98, 62)),
             WeaponStats(w, s, i), 9, TextAlignmentOptions.TopLeft, text);
 
-        if (!owned)
+        var middle = new Vector2(0, -92);
+        if (!w.colored)
         {
-            if (canUnlock)
-            {
-                var b = Ui.Button(node, "Unlock", new Vector2(0.5f, 1), new Vector2(0, -74), new Vector2(106, 22),
-                    $"Aç ({data.unlockCost} XP)", 10, () =>
+            Ui.Text(Ui.Rect(card, "Always", new Vector2(0.5f, 1), middle, new Vector2(98, 22)),
+                "Hep elde · tuş 1", 10, TextAlignmentOptions.Center, new Color32(0x9F, 0xE8, 0xAE, 0xFF));
+        }
+        else if (!owned)
+        {
+            var price = Price.Of(w.color, node.unlockCost);
+            var b = Ui.Button(card, "Unlock", new Vector2(0.5f, 1), middle, new Vector2(98, 22),
+                "Aç · " + price.ToRichText(), 10, () =>
+                {
+                    if (GameState.Instance.TryPurchase(price, d => d.unlockedWeapons[i] = true))
                     {
-                        if (GameState.Instance.TryPurchase(data.unlockCost, d => d.unlockedWeapons[i] = true))
-                            Sfx.Play(Sfx.Lib?.weaponUnlock);
-                    },
-                    $"{w.displayName} silahını açar: {data.unlockCost} XP", SetTooltip);
-                b.interactable = s.xp >= data.unlockCost;
-            }
-            else
-            {
-                Ui.Text(Ui.Rect(node, "Locked", new Vector2(0, 1), new Vector2(8, -74), new Vector2(110, 30)),
-                    $"Kilitli\nÖnce {upgrades.weapons[i - 1].weapon.displayName} ({data.unlockCost} XP)", 9,
-                    TextAlignmentOptions.TopLeft, LockedText);
-            }
-            return;
+                        Sfx.Play(Sfx.Lib?.weaponUnlock);
+                        // Boş yer varsa yeni silah hemen tura eklenir
+                        var l = GameState.Instance.Data.loadout;
+                        if (l[0] < 0 || l[1] < 0) GameState.Instance.ToggleLoadout(i);
+                    }
+                },
+                $"{w.displayName} silahını açar", SetTooltip);
+            b.interactable = GameState.Instance.CanAfford(price);
+            return; // kilitli silahın geliştirmesi görünmez
+        }
+        else
+        {
+            Ui.Button(card, "Loadout", new Vector2(0.5f, 1), middle, new Vector2(98, 22),
+                inLoadout ? "TURADA" : "Tura götür", 10, () => GameState.Instance.ToggleLoadout(i),
+                inLoadout ? "Tıkla: turdan çıkar" : "Tura en fazla 2 renkli silah götürülür. İkisi doluysa ilk seçilen çıkar.",
+                SetTooltip);
         }
 
-        Ui.Text(Ui.Rect(node, "Owned", new Vector2(0.5f, 1), new Vector2(0, -74), new Vector2(106, 22)),
-            $"Açık  ·  tuş {i + 1}", 10, TextAlignmentOptions.Center, new Color32(0x9F, 0xE8, 0xAE, 0xFF));
-
-        UpgradeButton(node, new Vector2(0, -104), "Hasar", "Seviye başına +%25 hasar",
-            s.damageLevels[i], upgrades.damageCosts, d => d.damageLevels[i]++);
-        UpgradeButton(node, new Vector2(0, -132), "Atış hızı", "Seviye başına atış aralığı -%15",
-            s.rateLevels[i], upgrades.rateCosts, d => d.rateLevels[i]++);
+        UpgradeButton(card, new Vector2(0, -120), "Hasar", "Seviye başına +%25 hasar",
+            s.damageLevels[i], upgrades.damageCosts, i, d => d.damageLevels[i]++);
+        UpgradeButton(card, new Vector2(0, -146), "Hız", "Seviye başına atış aralığı -%12",
+            s.rateLevels[i], upgrades.rateCosts, i, d => d.rateLevels[i]++);
+        if (w.colored)
+            UpgradeButton(card, new Vector2(0, -172), "Verim", "Seviye başına 1 orb'dan %50 daha fazla atış",
+                s.efficiencyLevels[i], upgrades.efficiencyCosts, i, d => d.efficiencyLevels[i]++);
     }
 
     private string WeaponStats(WeaponData w, SaveData s, int i)
@@ -145,30 +168,34 @@ public class WeaponTreeUI : MonoBehaviour
         float dmg = w.damage * upgrades.DamageMultiplier(s.damageLevels[i]);
         float interval = w.fireInterval * upgrades.IntervalMultiplier(s.rateLevels[i]);
         string shots = w.projectiles > 1 ? $"{w.projectiles} x " : "";
-        string pierce = w.maxHits > 1 ? $"\n{w.maxHits} düşmanı deler" : "";
-        return $"Hasar {shots}{dmg:0.#}\nAralık {interval:0.##} sn{pierce}";
+        string extra = w.maxHits > 1 ? $"\n{w.maxHits} düşmanı deler"
+                     : w.explosionRadius > 0f ? $"\n{w.explosionRadius:0.#} birim patlama" : "";
+        string ammo = w.colored
+            ? $"\n1 orb = {Mathf.Max(1, Mathf.RoundToInt(w.shotsPerOrb * upgrades.EfficiencyMultiplier(s.efficiencyLevels[i])))} atış"
+            : "\nMermi sınırsız";
+        return $"Hasar {shots}{dmg:0.#}\nAralık {interval:0.##} sn{extra}{ammo}";
     }
 
-    private void UpgradeButton(RectTransform parent, Vector2 pos, string name, string effect, int level, int[] costs, Action<SaveData> apply)
+    private void UpgradeButton(RectTransform parent, Vector2 pos, string name, string effect, int level, int[] costs, int weaponIndex, Action<SaveData> apply)
     {
-        int cost = UpgradeData.NextCost(costs, level);
-        string label = cost < 0 ? $"{name} {level}/{costs.Length} (tam)" : $"{name} {level}/{costs.Length} · {cost} XP";
-        string tip = cost < 0 ? $"{effect}. Son seviyede." : $"{effect}. Sonraki seviye: {cost} XP";
-        var b = Ui.Button(parent, name, new Vector2(0.5f, 1), pos, new Vector2(106, 22), label, 9,
-            () => GameState.Instance.TryPurchase(cost, apply), tip, SetTooltip);
-        b.interactable = cost >= 0 && GameState.Instance.Xp >= cost;
+        int max = upgrades.weapons[weaponIndex].weapon.colored ? costs.Length : Mathf.Min(costs.Length, upgrades.baseWeaponCosts.Length);
+        Price price = level >= max ? Price.None : upgrades.WeaponUpgradePrice(weaponIndex, costs, level);
+        string label = price.Valid ? $"{name} {level}/{max} · {price.ToRichText()}" : $"{name} {level}/{max} (tam)";
+        string tip = !price.Valid ? $"{effect}. Son seviyede."
+                   : upgrades.weapons[weaponIndex].weapon.colored ? effect : $"{effect}. Her renkten {price[0]} orb.";
+        var b = Ui.Button(parent, name, new Vector2(0.5f, 1), pos, new Vector2(98, 22), label, 9,
+            () => GameState.Instance.TryPurchase(price, apply), tip, SetTooltip);
+        b.interactable = price.Valid && GameState.Instance.CanAfford(price);
     }
 
-    private void BuildLevelRow(RectTransform parent, float y, string current, string name, string effect, int level, int[] costs, Action<SaveData> apply)
+    private void LevelButton(Vector2 pos, float width, string name, string effect, int level, int[] costs, EnemyColor color, Action<SaveData> apply)
     {
-        Ui.Text(Ui.Rect(parent, name + "Label", new Vector2(0, 1), new Vector2(14, y), new Vector2(110, 22)),
-            current, 12, TextAlignmentOptions.Left).fontStyle = FontStyles.Bold;
-        int cost = UpgradeData.NextCost(costs, level);
-        string label = cost < 0 ? $"{name} {level}/{costs.Length} (tam)" : $"{name} {level}/{costs.Length} · {cost} XP";
-        string tip = cost < 0 ? $"{effect}. Son seviyede." : $"{effect}. Sonraki seviye: {cost} XP";
-        var b = Ui.Button(parent, name + "Buy", new Vector2(0, 1), new Vector2(128, y), new Vector2(160, 22), label, 10,
-            () => GameState.Instance.TryPurchase(cost, apply), tip, SetTooltip);
-        b.interactable = cost >= 0 && GameState.Instance.Xp >= cost;
+        Price price = UpgradeData.LevelPrice(costs, level, color);
+        string label = price.Valid ? $"{name} {level}/{costs.Length} · {price.ToRichText()}" : $"{name} {level}/{costs.Length} (tam)";
+        string tip = price.Valid ? effect : $"{effect}. Son seviyede.";
+        var b = Ui.Button(content, name + "Buy", new Vector2(0, 1), pos, new Vector2(width, 22), label, 10,
+            () => GameState.Instance.TryPurchase(price, apply), tip, SetTooltip);
+        b.interactable = price.Valid && GameState.Instance.CanAfford(price);
     }
 
     private void SetTooltip(string text)

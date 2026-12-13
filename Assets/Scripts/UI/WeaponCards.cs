@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 // Sağ alttaki silah kartları (GDD 13): yelpaze şeklinde, seçili silah önde ve büyük,
 // diğerleri yanlarda yarı saydam. Üstlerinde tuş numarası. Seçim değişince kayarak yer değiştirir.
+// Renkli kartın kenarı silahın renginde, altında o rengin eldeki orb sayısı yazar. Orb'u biten kart grileşir.
 public class WeaponCards : MonoBehaviour
 {
     const float CardW = 26f, CardH = 34f;
@@ -18,7 +19,13 @@ public class WeaponCards : MonoBehaviour
         public RectTransform rt;
         public CanvasGroup group;
         public int slotIndex;
+        public Image bg;
+        public TextMeshProUGUI ammo; // renkli silahta eldeki orb sayısı
+        public int shownAmmo = -1;
+        public bool shownEmpty;
     }
+
+    static readonly Color EmptyTint = new Color(0.45f, 0.45f, 0.5f);
 
     private WeaponController weapons;
     private Sprite cardSprite;
@@ -44,7 +51,7 @@ public class WeaponCards : MonoBehaviour
     private void Rebuild()
     {
         // Silah listesi değişmediyse kartlar yerinde kalır, sadece hedef konumlar değişir.
-        if (cards.Count == weapons.Slots.Count) return;
+        if (cards.Count == weapons.Slots.Count && SameWeapons()) return;
 
         foreach (var c in cards) Destroy(c.rt.gameObject);
         cards.Clear();
@@ -52,11 +59,18 @@ public class WeaponCards : MonoBehaviour
         Place(instant: true);
     }
 
+    private bool SameWeapons()
+    {
+        for (int i = 0; i < cards.Count; i++)
+            if (cards[i].rt.name != "Card_" + weapons.Slots[cards[i].slotIndex].weaponIndex) return false;
+        return true;
+    }
+
     private Card CreateCard(WeaponController.Slot slot, int index)
     {
-        var rt = Ui.Rect(root, "Card" + (slot.treeIndex + 1), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(CardW, CardH));
+        var rt = Ui.Rect(root, "Card_" + slot.weaponIndex, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(CardW, CardH));
         rt.pivot = new Vector2(0.5f, 0f);
-        var bg = Ui.Image(rt, cardSprite, Color.white);
+        var bg = Ui.Image(rt, cardSprite, slot.weapon.DisplayColor);
         bg.type = Image.Type.Sliced;
         bg.pixelsPerUnitMultiplier = 100f / 16f; // sprite pikseli = arayüz pikseli (Canvas 100 birim/piksel, sprite 16 PPU)
 
@@ -66,19 +80,28 @@ public class WeaponCards : MonoBehaviour
         else DrawPlaceholderIcon(iconArea, slot.weapon);
 
         var number = Ui.Text(Ui.Rect(rt, "Key", new Vector2(0.5f, 1f), new Vector2(0, 11), new Vector2(20, 10)),
-            (slot.treeIndex + 1).ToString(), 9, TextAlignmentOptions.Center);
+            (index + 1).ToString(), 9, TextAlignmentOptions.Center);
         number.fontStyle = FontStyles.Bold;
 
-        return new Card { rt = rt, group = rt.gameObject.AddComponent<CanvasGroup>(), slotIndex = index };
+        TextMeshProUGUI ammo = null;
+        if (slot.weapon.colored)
+        {
+            ammo = Ui.Text(Ui.Rect(rt, "Ammo", new Vector2(0.5f, 0f), new Vector2(0, -11), new Vector2(30, 10)),
+                "", 9, TextAlignmentOptions.Center, slot.weapon.DisplayColor);
+            ammo.textWrappingMode = TextWrappingModes.NoWrap;
+        }
+
+        return new Card { rt = rt, group = rt.gameObject.AddComponent<CanvasGroup>(), slotIndex = index, bg = bg, ammo = ammo };
     }
 
-    // Yer tutucu ikon: Tek Atış 1 nokta, Üçlü 3 nokta yelpaze, Taramalı nokta dizisi, Sniper uzun çizgi
+    // Yer tutucu ikon: Tek Atış 1 nokta, Üçlü 3 nokta yelpaze, Taramalı nokta dizisi, Sniper uzun çizgi, Bomba Atar büyük kare
     private static void DrawPlaceholderIcon(RectTransform area, WeaponData w)
     {
         void Dot(Vector2 pos, Vector2 size) =>
             Ui.Image(Ui.Rect(area, "Dot", new Vector2(0.5f, 0.5f), pos, size), null, Ui.White);
 
-        if (w.maxHits > 1) Dot(Vector2.zero, new Vector2(3, 18));
+        if (w.explosionRadius > 0f) Dot(Vector2.zero, new Vector2(9, 9));
+        else if (w.maxHits > 1) Dot(Vector2.zero, new Vector2(3, 18));
         else if (w.projectiles > 1)
             for (int i = 0; i < w.projectiles; i++) Dot(new Vector2((i - (w.projectiles - 1) / 2f) * 5f, Mathf.Abs(i - 1) * -3f + 3f), new Vector2(3, 3));
         else if (w.randomSpread > 0f)
@@ -86,7 +109,30 @@ public class WeaponCards : MonoBehaviour
         else Dot(Vector2.zero, new Vector2(4, 4));
     }
 
-    private void Update() => Place(instant: false);
+    private void Update()
+    {
+        Place(instant: false);
+        RefreshAmmo();
+    }
+
+    // Renkli kartın altındaki orb sayısı, orb'u bitince kart gri
+    private void RefreshAmmo()
+    {
+        var run = RunTracker.Current;
+        foreach (var c in cards)
+        {
+            if (c.ammo == null || c.slotIndex >= weapons.Slots.Count) continue;
+            var slot = weapons.Slots[c.slotIndex];
+            int n = run != null ? run.Get(slot.weapon.color) : 0;
+            bool empty = !weapons.HasAmmo(slot);
+            if (n == c.shownAmmo && empty == c.shownEmpty) continue;
+            c.shownAmmo = n;
+            c.shownEmpty = empty;
+            c.ammo.text = run != null ? n.ToString() : "";
+            c.bg.color = empty ? EmptyTint : slot.weapon.DisplayColor;
+            c.ammo.color = empty ? EmptyTint : slot.weapon.DisplayColor;
+        }
+    }
 
     private void Place(bool instant)
     {

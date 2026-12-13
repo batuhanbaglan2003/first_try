@@ -1,67 +1,93 @@
 using System.Collections;
 using UnityEngine;
 
-// Tur özeti (GDD 10): odaya dönünce bu turun orb'ları portaldan tüplere akar,
-// tüp sayıları geldikçe artar ve ortada "+X XP" yazar.
+// Tur özeti (GDD 10): odaya dönünce bu turun orb'ları portaldan sol üstteki cüzdana uçar,
+// cüzdan sayıları geldikçe artar ve ortada her renk için "+X" ile tur notu yazar.
+// Tüplere bir şey akmaz: oyuncu tüplere elle yükler (TubeLoader).
 public class RunSummary : MonoBehaviour
 {
-    [SerializeField] private Tube[] tubes;
+    [SerializeField] private Tube[] tubes; // kullanılmıyor, sahne referansı korunur
     [SerializeField] private Transform source;      // orb'ların çıktığı yer (portal)
     [SerializeField] private SpriteRenderer orbPrefab;
     [SerializeField] private HubHud hud;
     [SerializeField] private int maxVisualOrbs = 30; // renk başına en fazla bu kadar orb uçar
-    [SerializeField] private float flightTime = 0.7f;
-    [SerializeField] private float stagger = 0.05f;
+    [SerializeField] private float flightTime = 0.8f;
+    [SerializeField] private float stagger = 0.04f;
 
     private IEnumerator Start()
     {
         var state = GameState.Instance;
         if (!state.HasRunResult) yield break;
 
-        hud.ShowGain(state.LastRunXp, 3.5f, state.LastRunEscaped ? "Kaçtın: bütün orb'lar senin" : "Öldün: orb'ların yarısı kaldı");
+        int[] kept = new int[4];
+        for (int i = 0; i < 4; i++) kept[i] = state.GetLastRunKept((EnemyColor)i);
+        hud.SetPending(kept);
+
+        string result = state.LastRunEscaped ? "Kaçtın: bütün orb'lar senin"
+            : $"Öldün: orb'ların {PercentText(GameState.DeathKeepRatio)} kaldı";
+        int waves = state.LastRunWavesCleared;
+        string progress = waves > 0 ? $"\n{waves} dalga tamamladın" : "\nİlk dalga tamamlanmadı";
+        hud.ShowGain(kept, 3.5f, result + progress);
         yield return new WaitForSeconds(0.4f);
 
+        var cam = Camera.main;
         int flying = 0;
-        foreach (var tube in tubes)
+        for (int c = 0; c < 4; c++)
         {
-            int added = state.GetLastRunAdded(tube.Color);
-            if (added <= 0) continue;
+            var color = (EnemyColor)c;
+            int amount = kept[c];
+            if (amount <= 0) continue;
 
             // Çok orb varsa her uçan orb birkaç tanesini taşır.
-            int visual = Mathf.Min(added, maxVisualOrbs);
+            int visual = Mathf.Min(amount, maxVisualOrbs);
             for (int i = 0; i < visual; i++)
             {
-                int amount = added / visual + (i < added % visual ? 1 : 0);
+                int part = amount / visual + (i < amount % visual ? 1 : 0);
                 flying++;
-                StartCoroutine(Fly(tube, amount, () => flying--));
+                StartCoroutine(Fly(cam, color, part, () => flying--));
                 yield return new WaitForSeconds(stagger);
             }
         }
 
         while (flying > 0) yield return null;
+        hud.SetPending(new int[4]);
         state.ConsumeRunResult();
     }
 
-    private IEnumerator Fly(Tube tube, int amount, System.Action done)
+    // "%50'si", "%30'u" gibi: Türkçe ek sayının okunuşuna göre değişir
+    private static string PercentText(float ratio)
+    {
+        int p = Mathf.RoundToInt(ratio * 100);
+        string suffix = (p % 100) switch
+        {
+            10 or 30 => "'u", 20 or 50 or 70 or 80 => "'si", 40 => "'ı", 60 => "'ı", 90 => "'ı",
+            _ => "'i",
+        };
+        if (p == 100) suffix = "'ü";
+        return "%" + p + suffix;
+    }
+
+    private IEnumerator Fly(Camera cam, EnemyColor color, int amount, System.Action done)
     {
         var orb = Instantiate(orbPrefab, source.position, Quaternion.identity);
-        orb.color = tube.Color.ToColor();
+        orb.color = color.ToColor();
 
         Vector3 start = source.position + (Vector3)(Random.insideUnitCircle * 0.5f);
-        Vector3 end = tube.Mouth;
-        // Yay çizerek uçsun diye ortada yukarı kalkan bir kontrol noktası
-        Vector3 control = (start + end) / 2f + Vector3.up * 2f + (Vector3)(Random.insideUnitCircle * 0.8f);
+        Vector3 control = start + Vector3.up * 2f + (Vector3)(Random.insideUnitCircle * 1.2f);
 
         for (float t = 0f; t < 1f; t += Time.deltaTime / flightTime)
         {
+            // Hedef her karede yeniden hesaplanır: cüzdan yazısı genişleyince kayar
+            Vector3 end = cam.ScreenToWorldPoint(hud.WalletScreenPoint(color));
+            end.z = 0f;
             float e = t * t * (3f - 2f * t);
             orb.transform.position = Vector3.Lerp(Vector3.Lerp(start, control, e), Vector3.Lerp(control, end, e), e);
             yield return null;
         }
 
         Destroy(orb.gameObject);
-        tube.AddShown(amount);
-        Sfx.Play(Sfx.Lib?.tubeFlow, 0.3f);
+        hud.Arrive(color, amount);
+        Sfx.Play(Sfx.Lib?.orbPickup, 0.3f);
         done();
     }
 }

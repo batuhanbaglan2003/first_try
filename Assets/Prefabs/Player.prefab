@@ -115,7 +115,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 8139510059981340834
+    rid: 8139510059981340904
   m_FalloffIntensity: 0.6
   m_Color: {r: 1, g: 0.95686275, b: 0.8784314, a: 1}
   m_Intensity: 1
@@ -161,7 +161,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 8139510059981340834
+    - rid: 8139510059981340904
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3
@@ -461,6 +461,9 @@ MonoBehaviour:
   muzzle: {fileID: 4856870104685264273}
   muzzleFlash: {fileID: 1774344551056572072}
   gun: {fileID: 4608222966954691331}
+  gunSprite: {fileID: 1577668344780044218}
+  explosionFxPrefab: {fileID: 187267801332471002, guid: 3c688c3edde09d943b24c129fc89fe06, type: 3}
+  explosionParticles: {fileID: 5789553230077666512, guid: 242fd8a98e815854db6e664b8f37cac3, type: 3}
 --- !u!114 &548943392763389420
 MonoBehaviour:
   m_ObjectHideFlags: 0

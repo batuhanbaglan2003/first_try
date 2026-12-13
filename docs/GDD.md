@@ -1,31 +1,34 @@
 # Dört Tüp — Oyun Tasarım Belgesi (GDD)
 
-> Çalışma adı. Sürüm 0.5, 13 Aralık 2026.
+> Çalışma adı. Sürüm 0.7, 13 Aralık 2026.
 > Bu belge hem tasarım hem uygulama referansıdır. Sayısal değerler başlangıç değerleridir, oynanış testinden sonra ayarlanacaktır.
+> 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
+> 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 
 ---
 
 ## 1. Özet
 
-**Tek cümle:** Her ölümde odaya dönüp topladığı XP ile yeni silahlar açan ve dört renk tüpünü doldurarak renk boss'larını çağıran bir nişancının arena oyunu.
+**Tek cümle:** Dalga dalga zorlaşan arenada renkli orb toplayan, bu orb'ları hem mermi hem para olarak kullanan ve dört renk tüpüne elle yükleyerek renk boss'larını çağıran bir nişancının arena oyunu.
 
 - **Tür:** Top-down arena shooter, ölümler arası kalıcı gelişim (roguelite)
 - **Motor:** Unity 6, Universal 2D (URP)
 - **Platform:** Tarayıcı (WebGL), itch.io
 - **Kontrol:** Klavye ve fare
 - **Hedef oyuncu:** Arka planda video açıkken bile oynanabilen, kısa turlu, rahat ama aksiyonlu bir oyun arayan oyuncu
-- **İlham:** Color Theory (Ayaz Jam 2026) görsel dili; Hades ve Brotato'daki oda/arena döngüsü
+- **İlham:** Color Theory (Ayaz Jam 2026) görsel dili; Hades ve Brotato'daki oda/arena döngüsü; eski tüplü televizyon ekranı
 
 ---
 
 ## 2. Ana döngü
 
-1. **Oda (hub):** Oyun doğrudan odada açılır, ayrı bir giriş menüsü yoktur. Oyuncu tüplerin doluluğunu görür, silah ağacından XP harcar ve portala girer.
-2. **Arena:** Dört tip düşman, dört renkten herhangi birinde, gittikçe yoğunlaşan dalgalar halinde gelir. Oyuncu çatışır, açtığı silahlar arasında geçiş yapar ve renkli orb toplar. **Arenada yükseltme seçimi yapılmaz.**
-3. **Tur sonu:** Oyuncu ya ara ara açılan çıkış kapısından kaçar ya da ölür. Kaçarsa turda toplanan bütün orb'lar, ölürse yarısı korunur. Korunan orb'lar hem renklerine göre tüplere dolar hem de XP olarak hesaba eklenir. Kısa bir tur özeti gösterilir.
-4. **Gelişim:** XP silah ağacında harcanır. Dolan tüp o rengin boss kapısını açar.
+1. **Oda (hub):** Oyun doğrudan odada açılır, ayrı bir giriş menüsü yoktur. Oyuncu silah standında silah açar, geliştirir ve tura götüreceği 2 renkli silahı seçer. Gelişim standında can, hız, atılma, çekim ve kalkan alır. Cüzdandaki orb'ları dilediği tüpe elle yükler. Sonra portala girer.
+2. **Arena:** Rastgele bir arena düzeninde raundlar başlar. 5 raund bir dalgadır. Raundlar ilerledikçe düşmanlar çoğalır, güçlenir, yeni tipler eklenir ve düşen orb'ların değeri büyür. Oyuncu renkli silahlarına orb harcar. **Arenada yükseltme seçimi yapılmaz.**
+3. **Dalga sonu:** Her dalganın son raundunda bir Bekçi çıkar. Dalga bitince ekranda "1. DALGA TAMAM" yazar ve çıkış kapısı açılır. Oyuncu ya çıkar ya da devam eder.
+4. **Tur sonu:** Kapıdan çıkarsa elindeki bütün orb'ları, ölürse %30'unu cüzdanına götürür.
+5. **Gelişim ve boss:** Cüzdandaki orb'lar ya standlarda harcanır ya da tüplere yüklenir. Tüpe giren orb geri çıkmaz. 4000 orb'a ulaşan tüp o rengin boss kapısını açar.
 
-İlk turlarda hızlı ölmek tasarımın parçasıdır. Oyuncu her turda biraz daha güçlenip biraz daha uzun dayanır. Çıkış kapısı her turda "biraz daha kalsam mı?" kararı verdirir.
+Oyuncunun iki büyük kararı vardır: arenada "elimdekiyle çıkayım mı, daha büyük orb'lar için kalayım mı?", odada "bu orb'larla güçleneyim mi, boss'a mı yatırayım?"
 
 ---
 
@@ -37,9 +40,10 @@
 | Fare | Nişan alma (silah imlece döner) |
 | Sol tık (basılı tut) | Ateş |
 | Space / sağ tık | Atılma (dash) |
-| 1 2 3 4 / fare tekerleği | Açık silahlar arasında geçiş |
-| E | Portal, boss kapısı veya silah ağacı masasıyla etkileşim |
-| Fare (ağaç ekranında) | Silah ve yükseltme açma |
+| 1 2 3 / fare tekerleği | Tura götürülen 3 silah arasında geçiş (1 her zaman temel silah) |
+| E | Portal, boss kapısı ve standlarla etkileşim |
+| E (tüpün önünde, basılı tut) | Cüzdandan o tüpe orb yükleme |
+| Fare (stand ekranlarında) | Satın alma ve silah seçme |
 | Esc | Duraklatma / açık paneli kapatma |
 
 Unity'nin yeni Input System paketi kullanılır.
@@ -48,8 +52,8 @@ Unity'nin yeni Input System paketi kullanılır.
 
 ## 4. Kazanma ve kaybetme
 
-- **Çıkış kapısından kaçmak:** Turda toplanan bütün orb'lar korunur, oyuncu odaya döner.
-- **Arenada ölmek:** Turda toplanan orb'ların her renkte yarısı korunur (yukarı yuvarlanır), oyuncu odaya döner. Silah ve XP kaybı yoktur.
+- **Çıkış kapısından çıkmak:** Elde kalan bütün orb'lar cüzdana gider.
+- **Arenada ölmek:** Elde kalan orb'ların her renkte %30'u cüzdana gider (yukarı yuvarlanır). Açılmış silahlar, yükseltmeler ve tüplere yüklenmiş orb'lar kaybolmaz.
 - **Boss'a yenilmek:** Tüp dolu kalır, oyuncu güçlenip tekrar dener.
 - **Kazanma:** Dört boss'un dördü de yenilince oyun biter ve bitiş ekranı gösterilir.
 
@@ -64,128 +68,202 @@ Unity'nin yeni Input System paketi kullanılır.
 | Hasar sonrası dokunulmazlık | 0,8 sn (sprite yanıp söner) |
 | Orb çekim yarıçapı | 1,5 birim |
 | Atılma | 3,5 birim, 0,15 sn, bekleme 0,9 sn |
+| Kalkan | Yok (gelişim standından alınır) |
 
 1 birim = 16 piksel = 1 tile.
 
 **Atılma (dash):** Hareket yönüne, tuşa basılmıyorsa nişan yönüne atılır. Atılırken hasar almaz, düşmanların ve mermilerin içinden geçer, duvardan geçmez. Atılırken ateş edebilir. Arkasında kısa süren soluk izler bırakır. Bekleme süresi HUD'da kalp barının altında gösterilir.
 
+**Kalkan:** Oyuncunun etrafında ince, yarı saydam bir halka. Bir vuruşu tamamen emer ve kırılır (kısa bir kırılma efekti, dokunulmazlık süresi başlar). Her raund başında yenilenir. Seviyeleri 7.3'te.
+
 ---
 
 ## 6. Silahlar
 
-Oyuncu arenaya açtığı bütün silahlarla girer ve tur içinde aralarında istediği an geçiş yapar (1-4 tuşları ya da fare tekerleği). Silahlar odada, silah ağacı masasından açılır. Başlangıçta sadece Tek Atış açıktır. Son kullanılan silah bir sonraki turda elde olur.
+### 6.1 Temel kurallar
 
-| Silah | Hasar | Atış aralığı | Mermi hızı | Özellik |
-|---|---|---|---|---|
-| Tek Atış | 10 | 0,35 sn | 14 | Tek mermi, başlangıç silahı |
-| Üçlü Atış | 7 x 3 | 0,5 sn | 13 | 15° aralıklı yelpaze |
-| Taramalı | 4 | 0,08 sn | 16 | ±5° rastgele sapma |
-| Sniper | 40 | 1,2 sn | 30 | 3 düşmanı delip geçer, uzun menzil |
+- **Temel silah (beyaz):** Tek Atış. Her zaman elde, 1 tuşunda. Mermisi sınırsızdır, renk bonusu yoktur.
+- **Renkli silahlar:** Her biri bir renge aittir ve o rengin orb'larını mermi olarak harcar. Oyuncu tura en fazla 2 renkli silah götürür (2 ve 3 tuşları). Aynı renkten iki silah seçilebilir.
+- **Mermi:** Elde tutulan orb'lar hem eve götürülecek kazanç hem mermidir. Renkli silah kendi rengindeki orb değerinden harcar: eldeki değerin her 1 birimi tablodaki "1 orb = N atış" kadar atış verir (3 değerli bir orb 3 katı atış eder). Orb'u biten renkli silahla ateş edilemez, oyuncu otomatik olarak temel silaha geçer. Kartın altında o rengin eldeki değeri yazar.
+- **Renk bonusu:** Renkli silah kendi rengindeki düşmana 1,5 kat hasar verir. Diğer renklere normal hasar verir.
+- Tura her zaman 0 orb'la başlanır.
+- Bütün mermiler 1,5 sn sonra ya da duvara çarpınca yok olur (aksi yazılmadıkça).
 
-Bütün mermiler 1,5 sn sonra ya da duvara çarpınca yok olur.
+### 6.2 Renklerin kimliği
+
+| Renk | Kimlik | Ne hissettirir |
+|---|---|---|
+| Kırmızı | Yakın ve sert | Kalabalığın içine dalıp temizlemek |
+| Mavi | Hassas ve delici | Uzaktan, sıraya girmiş düşmanları tek atışta biçmek, kontrol |
+| Sarı | Hızlı ve seri | Sürekli ateş, çok vuruş, hareket halinde |
+| Yeşil | Alan ve tuzak | Yer tutmak, patlamalar, kendiliğinden işleyen hasar |
+
+### 6.3 Silah listesi
+
+| Silah | Renk | Hasar | Atış aralığı | Mermi hızı | 1 orb = | Özellik | Durum |
+|---|---|---|---|---|---|---|---|
+| Tek Atış | Beyaz | 10 | 0,35 sn | 14 | Sınırsız | Tek mermi, temel silah | Var |
+| Üçlü Atış | Kırmızı | 7 x 3 | 0,5 sn | 13 | 4 atış | 15° aralıklı yelpaze | Var |
+| Pompalı | Kırmızı | 6 x 6 | 0,8 sn | 12 | 3 atış | 40° yelpazede 6 saçma, 0,4 sn ömür (kısa menzil) | Yeni |
+| Alev Püskürtücü | Kırmızı | 2 | 0,05 sn | 7 | 15 atış | Basılı tutunca kısa koni, 3 düşmana kadar deler, 0,35 sn ömür | Yeni |
+| Sniper | Mavi | 40 | 1,2 sn | 30 | 2 atış | 3 düşmanı delip geçer | Var |
+| Lazer | Mavi | 6 / 0,1 sn | sürekli | — | 1 sn = 1 orb | Basılı tutunca duvara kadar giden ince ışın, değdiği her düşmana vurur | Yeni |
+| Buz Tüfeği | Mavi | 8 | 0,3 sn | 15 | 5 atış | Vurduğu düşmanı 1,5 sn %50 yavaşlatır | Yeni |
+| Taramalı | Sarı | 4 | 0,08 sn | 16 | 10 atış | ±5° rastgele sapma | Var |
+| Şimşek | Sarı | 9 | 0,4 sn | 20 | 4 atış | İsabet eden düşmandan 2 yakın düşmana sıçrar (4 birim içinde) | Yeni |
+| Bumerang | Sarı | 12 | 0,6 sn | 11 | 3 atış | 5 birim gidip geri döner, gidişte ve dönüşte deler | Yeni |
+| Bomba Atar | Yeşil | 25 | 0,9 sn | 9 | 2 atış | Çarpınca ya da 0,8 sn sonra 1,5 birim yarıçapta patlar | Var |
+| Mayın Bırakıcı | Yeşil | 30 | 0,7 sn | — | 2 atış | Oyuncunun ayağının dibine mayın bırakır, düşman değince 1,5 birim patlar, en fazla 6 mayın | Yeni |
+| Güdümlü Roket | Yeşil | 15 | 0,7 sn | 8 | 3 atış | En yakın düşmana döner, 1 birim patlar | Yeni |
+
+Yeni silahlar sırayla, her renge birer tane eklenerek gelir (bkz. 18).
 
 ---
 
-## 7. Silah ağacı ve yükseltmeler
+## 7. Odadaki standlar ve satın alma
 
-Odada bir masa vardır, E ile ağaç ekranı açılır. Yetenek ağacı yoktur, sadece silah ağacı ve sınırlı can/hız yükseltmeleri vardır.
+Odada iki stand vardır, E ile ekranları açılır. Bütün satın almalar cüzdandaki renkli orb'larla yapılır. Yetenek ağacı yoktur.
 
-### 7.1 Silah açma
+### 7.1 Silah standı: silah açma
 
-| Düğüm | Maliyet (XP) | Gerekli |
-|---|---|---|
-| Tek Atış | Açık | — |
-| Üçlü Atış | 60 | Tek Atış |
-| Taramalı | 150 | Üçlü Atış |
-| Sniper | 300 | Taramalı |
+Ön koşul yoktur, her silah doğrudan açılabilir. Fiyat silahın renginden ödenir.
 
-### 7.2 Silah geliştirmeleri (her silah için ayrı)
+| Silah | Maliyet |
+|---|---|
+| Tek Atış | Açık |
+| Üçlü Atış | 60 kırmızı |
+| Sniper / Taramalı | 150 mavi / 150 sarı |
+| Bomba Atar | 200 yeşil |
+| Her rengin 2. silahı (Pompalı, Buz Tüfeği, Şimşek, Mayın Bırakıcı) | 500 |
+| Her rengin 3. silahı (Alev Püskürtücü, Lazer, Bumerang, Güdümlü Roket) | 1500 |
 
-| Geliştirme | Seviye 1 | Seviye 2 | Etki |
-|---|---|---|---|
-| Hasar | 40 XP | 80 XP | Seviye başına +%25 hasar |
-| Atış hızı | 40 XP | 80 XP | Seviye başına atış aralığı -%15 |
+### 7.2 Silah standı: silah geliştirmeleri (her silah için ayrı, silahın renginden)
 
-### 7.3 Ek yükseltmeler
+| Geliştirme | Seviye 1 | Seviye 2 | Seviye 3 | Etki |
+|---|---|---|---|---|
+| Hasar | 50 | 200 | 600 | Seviye başına +%25 hasar |
+| Atış hızı | 50 | 200 | 600 | Seviye başına atış aralığı -%12 |
+| Verim | 150 | 500 | — | Seviye başına orb başına %50 daha fazla atış (renkli silahlar) |
 
-| Yükseltme | Seviyeler | Maliyetler (XP) | Etki |
-|---|---|---|---|
-| Can | 5 | 50 / 100 / 150 / 200 / 250 | Seviye başına +1 kalp (en fazla 8) |
-| Hız | 3 | 60 / 120 / 180 | Seviye başına +%10 hareket hızı |
+Tek Atış'ın geliştirmeleri her renkten eşit ödenir: seviye 1 her renkten 15, seviye 2 her renkten 60, seviye 3 her renkten 180.
+
+### 7.3 Gelişim standı
+
+| Yükseltme | Renk | Seviyeler | Maliyetler | Etki |
+|---|---|---|---|---|
+| Can | Kırmızı | 5 | 80 / 200 / 400 / 800 / 1500 | Seviye başına +1 kalp (en fazla 8) |
+| Hız | Yeşil | 3 | 100 / 300 / 700 | Seviye başına +%10 hareket hızı |
+| Çekim | Sarı | 3 | 60 / 200 / 500 | Seviye başına orb çekim yarıçapı +0,5 birim |
+| Atılma | Mavi | 2 | 150 / 500 | Seviye başına atılma beklemesi -0,15 sn |
+| Kalkan | Her renkten | 3 | her renkten 100 / 400 / 1200 | 1: raund başında 1 kalkan. 2: kırılan kalkan 15 sn sonra yenilenir. 3: raund başında 2 kalkan |
+
+### 7.4 Silah seçimi
+
+Silah standında açık renkli silahlardan en fazla 2'si "tura götür" olarak işaretlenir. Seçim kayda yazılır, bir sonraki turda aynı kalır.
 
 ---
 
 ## 8. Düşmanlar
 
-Davranış renge bağlı değildir. Her tip dört renkten (kırmızı, mavi, sarı, yeşil) herhangi birinde çıkabilir. Renk sadece düşürülen orb'un hangi tüpe gideceğini belirler.
+Davranış renge bağlı değildir (renk kullanan düşmanlar hariç). Her tip dört renkten herhangi birinde çıkabilir. Renk, düşürülen orb'un rengini ve hangi renkli silahın ona 1,5 kat hasar verdiğini belirler.
 
-| Tip | Can | Hız | Davranış | Orb |
-|---|---|---|---|---|
-| Koşucu | 20 | 2,5 | Düz oyuncuya koşar. Temas hasarı 1. | 1 |
-| Nişancı | 25 | 1,5 | Oyuncuyla 6 birim mesafe korur, 2 sn'de bir oyuncuya mermi atar (mermi hızı 6, hasar 1). | 2 |
-| Patlayan | 15 | 3 | Oyuncuya 1,5 birim yaklaşınca durur, 0,6 sn şişip yanıp söner, sonra 2 birim yarıçapta patlar (hasar 1). Patlama diğer düşmanlara da hasar verir. | 1 |
-| Atılan | 30 | — | 1,5 sn bekler, 0,5 sn titreyerek uyarır, 0,3 sn boyunca oyuncunun o anki konumuna 14 hızla atılır, sonra yine bekler. Temas hasarı 1. | 2 |
+| Tip | Can | Hız | Davranış | Orb | İlk raund |
+|---|---|---|---|---|---|
+| Koşucu | 20 | 2,5 | Düz oyuncuya koşar. Temas hasarı 1. | 1 | 1 |
+| Nişancı | 25 | 1,5 | Oyuncuyla 6 birim mesafe korur, 2 sn'de bir mermi atar (hız 6, hasar 1). | 2 | 2 |
+| Patlayan | 15 | 3 | 1,5 birim yaklaşınca durur, 0,6 sn şişip yanıp söner, 2 birim yarıçapta patlar (hasar 1). Patlama diğer düşmanlara da vurur. | 1 | 3 |
+| Atılan | 30 | — | 1,5 sn bekler, 0,5 sn titreyerek uyarır, 0,3 sn oyuncunun konumuna 14 hızla atılır. Temas hasarı 1. | 2 | 4 |
+| Bölünen | 30 | 2 | Ölünce iki küçük, hızlı koşucuya (can 8, hız 3,5) bölünür. | 1 (+1'er) | 6 |
+| Sürü | 5 | 4 | 6-8'lik gruplar halinde çıkar, oyuncunun etrafında dolanıp üstüne çullanır. Temas hasarı 1. | 1 / 3 tanede | 7 |
+| Kalkanlı | 40 | 1,5 | Önünde oyuncuya dönük bir kalkan var, sadece yandan ve arkadan hasar alır. | 3 | 8 |
+| Çağıran | 35 | 1 | Oyuncudan 8 birim uzakta durur, 4 sn'de bir 2 küçük koşucu çıkarır. Çağırmadan önce 0,5 sn parlar. | 3 | 10 |
+| Bukalemun | 30 | 2 | 3 sn'de bir rengini değiştirir. Değiştirmeden 0,5 sn önce yeni renginde yanıp söner. Öldüğü andaki renginde orb düşürür. | 2 | 11 |
+| Yörüngeci | 25 | 3 | Oyuncunun etrafında 5 birim mesafede daire çizer, 1,5 sn'de bir mermi atar. | 2 | 12 |
+| Prizma | 60 | 1,2 | Kendi rengindeki silahtan tam hasar alır, diğer her şeyden %20. Üstünde dönen bir prizma parlar. | 4 | 13 |
+| Renk Kalkancısı | 40 | 1 | 4 birim içindeki düşmanlara kendi renginde bir kalkan verir (her biri bir vuruş emer). Ondan önce öldürülmeli. | 3 | 14 |
+| Mayıncı | 30 | 2 | Dolaşıp yere mayın bırakır, mayın 2 sn sonra 1,5 birimde patlar. Mayın yanıp sönerek uyarır. | 2 | 16 |
+| Işınlanan | 25 | — | 3 sn'de bir oyuncunun 4 birim yakınına ışınlanır. Önce yerde 0,6 sn işaret belirir. | 2 | 17 |
 
-**Uyarı kuralı:** Ani saldırısı olan her düşman (Patlayan, Atılan) saldırıdan önce görünür bir uyarı verir. Uyarısız hasar yoktur.
+**Uyarı kuralı:** Ani saldırısı olan her düşman saldırıdan önce görünür bir uyarı verir. Uyarısız hasar yoktur.
 
 **Vurulma geri bildirimi:** Vurulan düşman 0,05 sn beyaz yanar ve hafifçe geri itilir.
 
-### 8.1 Aday düşmanlar (eklenip çıkarılabilir)
+### 8.1 Bekçi (dalga sonu ara boss)
 
-| Tip | Davranış |
-|---|---|
-| Bölünen | Ölünce iki küçük, hızlı koşucuya bölünür. |
-| Kalkanlı | Önünde oyuncuya dönük bir kalkan var, sadece yandan ve arkadan hasar alır. |
-| Çağıran | Uzakta durur, birkaç saniyede bir küçük koşucular çıkarır. Önce o öldürülmeli. |
-| Yörüngeci | Oyuncunun etrafında belli mesafede daire çizer, döndükçe ateş eder. |
-| Mayıncı | Arenada dolaşıp yere mayın bırakır, mayınlar birkaç saniye sonra patlar. |
-| Işınlanan | Belli aralıklarla oyuncunun yakınına ışınlanır, ışınlanmadan önce yerde bir işaret belirir. |
+- Her dalganın 5. raundunda, raundun düşmanlarına ek olarak bir Bekçi çıkar. Raund, Bekçi ve diğer düşmanlar ölünce biter.
+- Bekçi, o ana kadar açılmış tiplerden birinin büyük ve elit hâlidir: 2 kat boy, can 300 + dalga başına 300, etrafında kendi renginde parlayan bir halka.
+- Tipine göre bir ek saldırısı vardır: Koşucu Bekçisi kısa atılmalar yapar, Nişancı Bekçisi 5'li yelpaze atar, Patlayan Bekçisi giderken mayın bırakır, Atılan Bekçisi üst üste 3 kez atılır.
+- Ekranın üstünde Bekçi'nin can barı görünür.
+- Ölünce kendi renginde 20 orb (o dalganın değerinde) saçar.
 
 ---
 
-## 9. Arena ve dalga sistemi
+## 9. Arena, raundlar ve dalgalar
 
 ### 9.1 Arena
 
-- **Boyut:** İç alan 64 x 40 tile, çevresinde 1 tile duvar. Ekranın yaklaşık 2 x 2,5 katı.
-- **Kamera:** Oyuncuyu hafif gecikmeyle takip eder, nişan alınan yöne biraz (en fazla 2,5 birim) kayar. Arenanın kenarında durur, duvarın dışını göstermez. Ekranda 480 x 270 piksel (30 x 17 tile) görünür.
-- **Engeller:** Arenada 12 duvar bloğu (2x2 ile 6x2 tile arası) siper ve kaçış yolu sağlar. Mermiler engellere çarpınca durur. Düşmanlar engellerin etrafından dolaşır. Orta alan boştur, oyuncu orada başlar.
+- **Boyut:** İç alan 64 x 40 tile, çevresinde 1 tile duvar.
+- **Kamera:** Oyuncuyu hafif gecikmeyle takip eder, nişan yönüne en fazla 2,5 birim kayar, arenanın kenarında durur. Ekranda 480 x 270 piksel (30 x 17 tile) görünür.
+- **Düzenler:** Her tura girişte biri rastgele seçilir, bloklar rastgele aynalanır. Orta 10 x 8 tile her düzende boştur, oyuncu orada başlar.
 
-### 9.2 Dalgalar
-
-| Zaman | Olay |
+| Düzen | Engeller |
 |---|---|
-| 0 sn | Koşucular başlar. 1,5 sn'de bir düşman. |
-| 30 sn | Nişancı eklenir. |
-| 60 sn | Patlayan eklenir. |
-| 90 sn | Atılan eklenir. |
-| Her 30 sn | Çıkma hızı %20 artar. |
+| Açık alan | 4-6 küçük blok (2x2), kenarlara yakın |
+| Sütunlar | 3x2 ızgarada düzenli 2x2 sütunlar, araları geniş koridor |
+| Siperler | 12 blok, 2x2 ile 6x2 arası, dağınık (şu anki düzen) |
+| Koridorlar | Arenayı üçe bölen iki uzun yatay duvar, her birinde 3 geçit |
+| Halka | Ortayı çevreleyen kırık bir halka (4 parça), dışında birkaç küçük blok |
 
-- Düşmanlar oyuncunun çevresinde, ekranın 4-6 birim dışında ve arenanın içinde çıkar; oyuncu onların ortaya çıktığını görmez. Oyuncuya en az 6 birim uzaktadır, engelin içinde çıkmaz.
-- Ekranın dışında yer yoksa (oyuncu köşedeyse) düşman oyuncudan 7-12 birim uzakta, ekranın içinde çıkar: yerde 1 sn boyunca kendi renginde bir yarık açılır (büyüyen halka, ortaya toplanan parçacıklar), düşman yarıktan 0,4 sn'de belirerek çıkar. Belirirken hareket etmez, vurulmaz, çarpmaz.
-- Ekran dışındaki düşmanlar için ekran kenarında, düşmanın renginde küçük bir ok görünür (en yakın 12 düşman).
-- Dalga yoğunluğu büyük haritada oynanınca yeniden ayarlanacak.
-- Renk dağılımı eşittir (her renk %25).
-- Aynı anda en fazla 60 düşman bulunur.
+### 9.2 Raundlar ve dalgalar
 
-### 9.3 Çıkış kapısı
+- **Raund:** Raundun düşman sayısı bellidir, hepsi ölünce raund biter.
+- **Dalga:** 5 raund bir dalgadır (raund 1-5: 1. dalga, 6-10: 2. dalga...).
+- **Raund arası:** 3 sn. Ara başlayınca yerdeki bütün orb'lar oyuncuya çekilir. Kalkan yenilenir.
+- **Düşman sayısı:** Raund r'de 8 + 4 x (r - 1) düşman.
+- **Çıkma aralığı:** Raund 1'de 1,2 sn. Her raundda %8 kısalır, en az 0,25 sn. Aynı anda en fazla 40 düşman.
+- **Güçlenme:** 2. dalgadan itibaren (6. raund) her raundda düşmanların canı %10, hızı %2 artar.
+- **Tip karışımı:** Bir tip ilk raundunda düşmanların %15'i kadar çıkar, sonra bütün açık tipler eşit ağırlıkla. Koşucu her zaman en az %25.
+- **Renk dağılımı:** Eşittir (her renk %25).
 
-- Turun 2. dakikasında ve sonra her 2 dakikada bir arenada bir çıkış kapısı açılır, 15 sn açık kalır, sonra kapanır.
-- Kapı oyuncudan 8-14 birim uzakta, engelin içinde olmayan bir yerde açılır. Ekran dışındaysa ekran kenarında mor bir okla gösterilir.
-- Açılınca ekranın üstünde "ÇIKIŞ AÇIK" yazar, yanında kapanmasına kalan saniye sayılır.
-- Oyuncu kapının üstüne gelince içine çekilir, tur biter, bütün orb'lar korunur.
-- Kapının dışarıdan bir sonraki açılışına kalan süre gösterilmez, oyuncu zamanlayıcıdan takip eder.
+### 9.3 Orb değeri
+
+Daha uzun kalanın daha çok kazanması için düşen orb'ların değeri dalgalarla büyür. Ekranda aynı sayıda orb uçar, ama orb'lar büyür ve parlar.
+
+| Dalga | Orb | Değer | Görünüş |
+|---|---|---|---|
+| 1 | Küçük | 1 | 8x8, sade |
+| 2 | Orta | 3 | 10x10, hafif parıltı |
+| 3 | Büyük | 10 | 12x12, parlak, ince halka |
+| 4 ve sonrası | Dev | 25 | 14x14, çok parlak, dönen halka |
+
+- **Dalga bonusu:** Dalga bitince her renkten 10 x o dalganın orb değeri kadar orb doğrudan ele eklenir (1. dalga her renkten 10, 2. dalga 30, 3. dalga 100).
+- HUD ve kartlardaki sayılar orb adedini değil toplam değeri gösterir.
+
+### 9.4 Doğma kuralları
+
+- Düşmanlar ekranın 4-6 birim dışında, arenanın içinde çıkar; oyuncu ortaya çıktıklarını görmez. Oyuncuya en az 6 birim uzak, engelin içinde değil.
+- Ekranın dışında yer yoksa 7-12 birim uzakta, yerde 1 sn kendi renginde bir yarık açılır, düşman 0,4 sn'de belirerek çıkar (bu sürede hareket etmez, vurulmaz, çarpmaz).
+- Ekran dışındaki düşmanlar için ekran kenarında düşmanın renginde küçük bir ok görünür (en yakın 12 düşman).
+
+### 9.5 Dalga sonu ve çıkış kapısı
+
+- Dalga bitince (5., 10., 15. ... raund) ekranın ortasında büyük "1. DALGA TAMAM" yazısı belirir, altında dalga bonusu sayılır.
+- Ara 3 sn yerine 12 sn sürer ve oyuncudan 6-10 birim uzakta, engelsiz bir yerde çıkış kapısı açılır. Ekran dışındaysa mor bir okla gösterilir.
+- Ekranın üstünde "ÇIKIŞ AÇIK" ve kalan saniye yazar. Son 3 saniyede kapı yanıp söner.
+- Oyuncu kapının üstüne gelince içine çekilir, tur biter, elindeki bütün orb'lar cüzdana gider.
+- Süre dolunca kapı kapanır, ekranda "2. DALGA" yazar ve sonraki raund başlar.
 
 ---
 
-## 10. Orb'lar, XP ve tüpler
+## 10. Orb'lar, cüzdan ve tüpler
 
-- **Orb:** Ölen düşman, kendi renginde, tipine göre 1 ya da 2 orb düşürür. Orb'lar çekim yarıçapına girince oyuncuya uçar. Arenadaki HUD bu turda toplanan orb'ları renk renk gösterir.
-- **Tur sonu:** Korunan her orb (kaçınca hepsi, ölünce yarısı) kendi rengindeki tüpe eklenir ve 1 XP olarak hesaba yazılır.
-- **XP:** Silah ağacında harcanır, harcandıkça azalır.
-- **Tüp:** Her tüpün hedefi 150 orb'dur. Tüpler boşalmaz. Dolan tüp parlar ve o rengin boss kapısını açar. Hedefe ulaşan tüpe giden fazla orb sadece XP olarak sayılır.
-- **Tur özeti:** Odaya dönüşte orb'ların tüplere aktığı kısa bir animasyon ve "+X XP" yazısı gösterilir. Altında "Kaçtın" ya da "Öldün: orb'ların yarısı kaldı" yazar.
-- **Denge notu:** Ölüm cezası gelirle birlikte XP fiyatları oynanınca yeniden ayarlanacak.
+- **Orb:** Ölen düşman kendi renginde orb düşürür (değeri 9.3'te). Orb'lar çekim yarıçapına girince oyuncuya uçar. HUD eldeki değeri renk renk gösterir, renkli silahla ateş etmek bunu azaltır.
+- **Tur sonu:** Kapıdan çıkınca eldeki orb'ların hepsi, ölünce her renkte %30'u (yukarı yuvarlanır) cüzdana gider. Tüpe otomatik bir şey akmaz.
+- **Cüzdan:** Harcanabilir orb. Standlardaki satın almalar buradan ödenir.
+- **Tüpe yükleme:** Odada bir tüpün önünde E basılı tutulunca cüzdandan o tüpe orb akar. Akış hızlanır (ilk saniye saniyede 10, sonra artarak saniyede 200'e kadar). Tüpe sadece kendi rengindeki orb girer. Tüpe giren orb geri çıkmaz. Hedef 4000'dir, dolunca akış durur.
+- **Dolan tüp** parlar ve o rengin boss kapısını açar.
+- **Tur özeti:** Odaya dönüşte portaldan cüzdana akan orb'lar, her renk için "+X" yazısı, altında "Kaçtın: bütün orb'lar senin" ya da "Öldün: orb'ların %30'u kaldı" ve "3. dalgaya kadar dayandın" yazar. En iyi dalga odada gösterilir.
+- **Denge hedefi:** İyi bir tur (3. dalganın sonunda kaçmak) renk başına yaklaşık 1000-1300 orb getirir. Bir tüpün dolması harcamalarla birlikte 6-10 iyi tur sürsün, ilk boss kapısı yaklaşık 45-60 dakikada açılsın.
 
 ---
 
@@ -195,7 +273,7 @@ Boss'ların tasarımı sonraya kalmıştır, prototipte ve ilk oynanabilir sür�
 
 Belli olan kurallar:
 - Her rengin bir boss'u vardır (4 boss).
-- Dolan tüp, odadaki o rengin boss kapısını açar.
+- 4000 orb'a ulaşan tüp, odadaki o rengin boss kapısını açar.
 - Boss'u yenmek o rengi tamamlar, ek bir güç ya da ödül vermez.
 - Boss'a yenilen oyuncu odaya döner, kapı açık kalır.
 
@@ -204,29 +282,35 @@ Belli olan kurallar:
 ## 12. Oda (hub)
 
 - **Boyut:** 16 x 10 tile, tek ekran, kamera sabit.
-- **Yerleşim:** Üst duvar boyunca 4 tüp (soldan sağa kırmızı, mavi, sarı, yeşil), her tüpün altında kendi boss kapısı (kapalıyken sönük). Solda silah ağacı masası, ortada portal. Oyuncu portalın önünde başlar.
-- **Etkileşim:** Oyuncu bir nesneye 1 birim yaklaşınca üstünde "E" işareti belirir.
+- **Yerleşim:** Üst duvar boyunca 4 tüp (soldan sağa kırmızı, mavi, sarı, yeşil), her tüpün altında kendi boss kapısı. Solda silah standı (silahların asılı durduğu bir raf), sağda gelişim standı. Ortada portal. Oyuncu portalın önünde başlar.
+- **Etkileşim:** Oyuncu bir nesneye 1 birim yaklaşınca üstünde "E" işareti belirir. Tüpün önünde "E basılı tut: yükle" yazar.
 
 ---
 
 ## 13. Arayüz
 
-- **Arena HUD:** Sol üstte kalp barı, altında atılma bekleme çubuğu, sağ üstte bu turda toplanan orb'lar (4 renk, sayılarla), üst ortada çıkış kapısı yazısı ve sayacı, altta geçen süre, sağ altta silah kartları, ekran kenarında ekran dışındaki düşmanların ve kapının okları.
-- **Kombo:** Düşmanları 2 sn'den kısa aralıklarla öldürünce sayaç artar, 3 ve üstünde üst ortada "x5 KOMBO" gibi görünür, her ölümde büyüyüp küçülür. 2 sn öldürmeyince ya da hasar alınca sıfırlanır. Şimdilik sadece görseldir, ödül vermez.
-- **Kalp barı:** Sayı yok. Solda bir kalp ikonu, yanında kalp sayısı kadar parçaya bölünmüş bir bar. Her hasarda bir parça söner. Can yükseltmesi barı uzatır.
-- **Silah kartları:** Sağ altta, Color Theory'deki gibi yelpaze şeklinde dizilmiş kartlar. Seçili silah önde ve büyük, diğerleri yanlarda yarı saydam. Kartların üstünde tuş numarası yazar. Sadece açık silahlar görünür.
-- **Oda:** Tüplerin üstünde "doluluk / 150" yazısı, köşede toplam XP.
-- **Ağaç ekranı:** Düğümler kilitli (gri), açılabilir (beyaz çerçeve), açık (dolu) olarak gösterilir. Üzerine gelince maliyet ve etki yazar.
-- **Duraklatma:** Devam et, ses seviyesi, oyunu sıfırla (onay ister).
-- **Font:** Hazır, ücretsiz bir piksel font (ör. m5x7).
-
----
+- **Arena HUD:**
+  - Sol üstte kalp barı, yanında kalkan simgeleri, altında atılma bekleme çubuğu.
+  - Sağ üstte eldeki orb değeri (4 renk). Ateş edilen rengin sayısı harcanınca kısa bir an parlar.
+  - Üst ortada küçük "DALGA 2 · RAUND 3/5" ve altında kalan düşman sayısı. Bekçi varken onun can barı.
+  - Altta geçen süre.
+  - Sağ altta silah kartları (3 kart).
+  - Ekran kenarında ekran dışındaki düşmanların ve kapının okları.
+- **Dalga yazıları:** Sadece dalga başında ("2. DALGA") ve sonunda ("1. DALGA TAMAM", altında bonus) ekranın ortasında büyük yazı çıkar, 2 sn'de söner. Raund geçişlerinde sadece üstteki sayaç değişir ve kısa bir an parlar.
+- **Kombo:** Düşmanları 2 sn'den kısa aralıklarla öldürünce sayaç artar, 3 ve üstünde üst ortada "x5 KOMBO" gibi görünür. 2 sn öldürmeyince ya da hasar alınca sıfırlanır. Sadece görseldir.
+- **Kalp barı:** Sayı yok. Kalp sayısı kadar parçalı bir bar, her hasarda bir parça söner.
+- **Silah kartları:** Sağ altta yelpaze şeklinde 3 kart. Seçili silah önde ve büyük. Kartın üstünde tuş numarası, kenarı silahın renginde, altında o rengin eldeki değeri. Orb'u biten kart grileşir.
+- **Oda:** Tüplerin üstünde doluluk sayısı (tüpler yan yana, "/4000" sığmaz), sol üst köşede cüzdan (4 renk) ve en iyi dalga.
+- **Stand ekranları:** Silah standında silah kartları (açma, tura götürme, geliştirmeler), gelişim standında yükseltme satırları. Her öğe kilitli (gri), alınabilir (beyaz çerçeve), alındı (dolu). Fiyat, ödenecek rengin renginde yazar. Üzerine gelince etki yazar.
+- **Duraklatma:** Devam et, ses seviyesi, ekran efekti (CRT) aç/kapa, oyunu sıfırla (onay ister).
+- **Font:** m5x7 piksel font.
 
 ### 13.1 Vuruş hissi (cila)
 
-- **Hasar sayıları:** Vurulan düşmanın üstünden hasar miktarı yazan küçük bir sayı yükselip söner.
-- **Duraklama (hit stop):** Düşman ölünce oyun 0,03 sn, oyuncu hasar alınca 0,08 sn durur. Arka arkaya ölümlerde en fazla 0,15 sn'de bir durur.
-- **Namlu parlaması:** Her atışta namlu ucunda 0,05 sn beyaz bir parlama, silah da hafifçe geri teper.
+- **Hasar sayıları:** Vurulan düşmanın üstünden hasar yazan küçük bir sayı yükselip söner. Renk bonusuyla vurulanın sayısı onun renginde ve kalın yazar.
+- **Duraklama (hit stop):** Düşman ölünce 0,03 sn, oyuncu hasar alınca 0,08 sn. En fazla 0,15 sn'de bir.
+- **Namlu parlaması:** Her atışta namlu ucunda 0,05 sn silahın renginde parlama, silah hafifçe geri teper.
+- **Büyük orb:** 3. dalgadan sonraki orb'lar toplanınca küçük bir ışık patlaması ve daha tok bir ses.
 
 ## 14. Görsel stil
 
@@ -236,6 +320,7 @@ Belli olan kurallar:
 - **Sprite boyutu:** 16x16 (boss'lar 32x32 ya da 48x48).
 - **Çözünürlük:** Arenada 480x270, odada 384x216 iç çözünürlük, Pixel Perfect Camera, itch.io'da 960x540 pencere (1920x1080 tam ekranda 4 kat).
 - **Işık:** Oyuncunun etrafında yumuşak bir URP 2D Point Light, orb ve tüplerde hafif parıltı, sahnede düşük bir Global Light.
+- **Ekran:** Oyun eski tüplü bir televizyonun camının arkasından bakılıyormuş gibi görünür (bkz. 14.7).
 
 ### 14.2 Palet
 
@@ -254,29 +339,42 @@ Düşmanlar, orb'lar ve tüp dolgusu **beyaz ya da açık gri** çizilir. Renk U
 ### 14.4 Çizim sorumluluğu
 
 - **Zemin ve duvarlar:** Kod tarafı (Claude Code) basit tile'lar olarak üretir. Ayrıntıya gerek yok, palete uygun ve dikişsiz olması yeterli (bkz. 14.6).
-- **Diğer her şey:** Karakterler, düşmanlar, silahlar, mermiler, orb, patlama, tüp, boss kapısı, portal, masa ve bütün arayüz ikonları ekip tarafından Aseprite'ta çizilir. Çizimler gelene kadar kod tarafı bunların yerine düz renkli kare ve dairelerle çalışır.
+- **Diğer her şey:** Karakterler, düşmanlar, silahlar, mermiler, orb, patlama, tüp, boss kapısı, portal, standlar ve bütün arayüz ikonları ekip tarafından Aseprite'ta çizilir. Çizimler gelene kadar kod tarafı bunların yerine düz renkli kare ve dairelerle çalışır.
 
 ### 14.5 Ekibin çizim listesi
 
 | Ne | Boyut | Kareler |
 |---|---|---|
 | Oyuncu | 16x16 | Bekleme 2, yürüme 4 |
-| 4 silah | yaklaşık 12x6 | 1'er. Oyuncudan ayrı, fareye döner |
+| 13 silah | yaklaşık 12x6 | 1'er. Oyuncudan ayrı, fareye döner. Renkli silahlar beyaz çizilir, renk koddan verilir |
 | Koşucu | 16x16 | Yürüme 4 |
 | Nişancı | 16x16 | Bekleme 2, ateş 1 |
 | Patlayan | 16x16 | Yürüme 2, şişme 3 |
 | Atılan | 16x16 | Bekleme 2, atılma 1 |
+| Bölünen / küçük koşucu | 16x16 / 10x10 | Yürüme 2'şer |
+| Kalkanlı | 16x16 + kalkan 6x14 | Yürüme 2 |
+| Çağıran | 16x16 | Bekleme 2, çağırma 2 |
+| Yörüngeci | 16x16 | Uçma 2 |
+| Sürü | 8x8 | Uçma 2 |
+| Bukalemun | 16x16 | Yürüme 2 |
+| Prizma | 16x16 | Dönme 4 |
+| Renk Kalkancısı | 16x16 + kalkan halkası 32x32 | Yürüme 2 |
+| Mayıncı / mayın | 16x16 / 8x8 | Yürüme 2 / yanıp sönme 2 |
+| Işınlanan / işaret | 16x16 / 16x16 | Kaybolma 3, belirme 3 / 2 |
+| Bekçi halkası | 48x48 | Dönme 4 (Bekçi, tipinin sprite'ının 2 katı büyütülmüş hâlidir) |
 | Patlama | 32x32 | 4-5 |
-| Mermiler (oyuncu / sniper / düşman) | 6x3 / 12x2 / 6x6 | 1'er |
-| Orb | 8x8 | Parıltı 2 |
+| Mermiler (oyuncu / sniper / bomba / saçma / alev / şimşek / bumerang / roket / düşman) | 6x3 / 12x2 / 6x6 / 3x3 / 8x8 / 12x4 / 8x8 / 8x4 / 6x6 | 1'er (alev 3, bumerang dönme 4) |
+| Lazer ışını | 16x3 parça | Döşenen 1, uç 1 |
+| Orb (küçük / orta / büyük / dev) | 8x8 / 10x10 / 12x12 / 14x14 | Parıltı 2'şer |
 | Doğma yarığı (ekranda doğan düşman) | 32x32 | 4 |
 | Çıkış kapısı (arena) | 32x32 | Dönme 4 |
 | Namlu parlaması | 8x8 | 2 |
+| Kalkan halkası / kırılma | 24x24 / 32x32 | 1 / 4 |
 | Tüp | 16x48 | Boş cam 1, ayrı dolgu şeridi 1 |
 | Boss kapısı | 16x16 | Kapalı 1, açık 1 |
 | Portal | 32x32 | Dönme 4 |
-| Silah ağacı masası | 32x16 | 1 |
-| Arayüz | 8x8 / 16x16 | Kalp ikonu, kalp barı parçası dolu/boş, XP ikonu, 4 silah kartı, ağaç düğümü kilitli/açık |
+| Silah standı (raf) / gelişim standı | 32x24 / 32x24 | 1'er |
+| Arayüz | 8x8 / 16x16 | Kalp ikonu, kalp barı parçası dolu/boş, kalkan ikonu, orb ikonu, silah kartları, stand öğesi kilitli/açık, Bekçi can barı |
 
 ### 14.6 Zemin ve duvar tileset'i (kod tarafı üretir)
 
@@ -301,6 +399,23 @@ Toplam 9 tile, tek bir 48x48 ya da 64x48 PNG'de.
 5. Sahnede iki Tilemap kullan: "Floor" (çarpışmasız) ve "Walls" (Tilemap Collider 2D + Composite Collider 2D).
 6. İsteğe bağlı: 2D Tilemap Extras paketindeki Rule Tile ile duvar köşeleri otomatik yerleşir. Arena tek bir dikdörtgen olduğu için elle döşemek de yeterli.
 
+### 14.7 Tüplü televizyon (CRT) ekranı
+
+Oyun, eski bir televizyonun camının arkasından bakılıyormuş gibi görünür. Bütün efekt tek bir tam ekran URP efektidir (Full Screen Pass Renderer Feature), WebGL'de ucuzdur.
+
+| Öğe | Değer |
+|---|---|
+| Tarama çizgileri | Her 2 ekran pikselinde bir koyu yatay çizgi, %12 koyuluk |
+| Kavis | Kenarlarda çok hafif bombe, köşeler yuvarlak ve siyah |
+| Köşe kararması | Kenarlara doğru %25 kararma |
+| Renk kayması | Kenarlarda kırmızı ve mavinin 1 piksel kayması, ortada yok |
+| Cam yansıması | Sol üstte çok soluk, çapraz bir parlama |
+| Titreşim | Parlaklıkta fark edilmeyecek kadar hafif titreme (%1) |
+
+- Piksel sanatın okunmasını bozmamalı: oynanışta yazılar ve mermiler net kalır.
+- Duraklatma menüsünden kapatılabilir, ayar kayda yazılır.
+- Referans ekran görüntüsü kullanıcıdan gelecek, değerler ona göre ayarlanacak.
+
 ---
 
 ## 15. Ses
@@ -316,8 +431,9 @@ Ses en son aşamada eklenir.
 ## 16. Kayıt
 
 - PlayerPrefs içinde tek bir JSON anahtarı: `dorttup_save` (WebGL'de tarayıcının IndexedDB'sine yazılır).
-- Saklananlar: XP, 4 tüpün doluluğu, açılan silahlar, silah geliştirme seviyeleri, can ve hız seviyeleri, son kullanılan silah, yenilen boss'lar.
-- Ne zaman: Odaya dönüşte ve ağaçta her satın almadan sonra.
+- Saklananlar: 4 tüpün doluluğu (yüklenen orb), 4 rengin cüzdanı, açılan silahlar, silah geliştirme seviyeleri, gelişim seviyeleri (kalkan dahil), tura götürülen 2 silah, son kullanılan silah, en iyi dalga, CRT efekti açık mı, yenilen boss'lar.
+- Eski (0.5) kayıt açılırsa XP her renge eşit bölünerek cüzdana aktarılır. Tüplerdeki orb'lar yüklenmiş sayılır ve 4000 hedefinde kalır.
+- Ne zaman: Odaya dönüşte, standlarda her satın almadan ya da silah seçiminden sonra ve tüpe yükleme bitince.
 - Duraklatma menüsünde "Oyunu sıfırla" seçeneği.
 
 ---
@@ -328,8 +444,8 @@ Ses en son aşamada eklenir.
 
 | Sahne | İçerik |
 |---|---|
-| Hub | Oda, tüpler, masa, portal, boss kapıları |
-| Arena | Arena tilemap'i, oyuncu, düşman çıkarıcı, HUD |
+| Hub | Oda, tüpler, silah standı, gelişim standı, portal, boss kapıları |
+| Arena | Arena tilemap'i (düzen açılışta koddan döşenir), oyuncu, raund yöneticisi, HUD |
 | Boss sahneleri | Sonra |
 
 Kalıcı veri bir `GameState` nesnesinde tutulur, sahneler arasında taşınır (DontDestroyOnLoad).
@@ -348,9 +464,9 @@ Assets/
     Player/      PlayerController, PlayerHealth, WeaponController
     Weapons/     Bullet, WeaponData (ScriptableObject)
     Enemies/     Enemy, EnemyData (ScriptableObject), Runner, Shooter, Exploder, Dasher
-    Arena/       WaveSpawner, Orb, RunTracker
-    Hub/         Tube, Portal, BossDoor, Interactable
-    UI/          HUD, WeaponTreeUI, PauseMenu, RunSummary
+    Arena/       RoundManager, WaveSpawner, ArenaLayout, Orb, RunTracker, ExitPortal
+    Hub/         Tube, Portal, BossDoor, Interactable, WeaponStand, UpgradeStand
+    UI/          HUD, WeaponTreeUI (silah standı ekranı), UpgradeStandUI, PauseMenu, RunSummary
 ```
 
 ### 17.3 Temel kararlar
@@ -381,17 +497,25 @@ Assets/
 | 6 | Yayın | WebGL build, itch.io sayfası, ekran görüntüleri. |
 | 7 | Boss'lar | Tasarım, sonra 4 boss. |
 
-- **Oynanış süresi:** Bir arena turu 1-5 dakika. Boss'lar hariç ilerleme yaklaşık 30-45 dakika.
-- **Hedef:** 1. aşama 13 Aralık gecesi. 2-6. aşamalar sonrası itch.io'da 20 Aralık 2026. Boss'lar sonraki güncelleme.
+- **Oynanış süresi:** Bir arena turu 3-10 dakika. Boss'lar hariç ilerleme yaklaşık 60-90 dakika.
+- **0.6-0.7 yeniden tasarımı parça parça yapılır, her parçadan sonra kullanıcı oynar:**
+  1. **Renk ekonomisi (yapıldı, test bekliyor):** XP'nin kalkması, cüzdan, renkli silahlar ve orb mermisi, Bomba Atar, renk bonusu, silah seçimi, Çekim ve Atılma yükseltmeleri, eski kaydın aktarılması.
+  2. **Raund, dalga ve ekonomi (yapıldı, test bekliyor):** raund ve dalga yöneticisi, dalga yazıları, dalga sonu kapı (zamanlı kapının yerine), ölünce %30, düşman güçlenmesi, orb değerinin büyümesi ve dalga bonusu, tüplere elle yükleme, tüp 4000, yeni fiyatlar, HUD'da dalga ve raund.
+  3. **Oda:** silah standı ve gelişim standı, Kalkan, en iyi dalga.
+  4. **İçerik:** 5 arena düzeni, Bekçi, yeni düşmanlar ve yeni silahlar (her renge birer silah eklenerek).
+  5. **CRT ekranı:** bağımsız, istenen an araya alınabilir.
+- **Hedef:** itch.io yayın tarihi bu parçalardan sonra yeniden belirlenecek. Boss'lar sonraki güncelleme.
 
 ---
 
 ## 19. Yapmayacaklarımız
 
-- Arenada seviye atlama ya da yükseltme seçimi (bütün seçimler odada, ölümden sonra)
+- Arenada seviye atlama ya da yükseltme seçimi (bütün seçimler odada, tur bittikten sonra)
+- Silahın rengini savaşta değiştirmek (renk silaha bağlıdır)
 - Boss'lardan kalıcı güç ya da artı/eksi ödül
-- Yetenek ağacı (sadece silah ağacı ve sınırlı can/hız)
-- 4'ten fazla silah, büyü sistemi
+- Yetenek ağacı (sadece iki stand ve sınırlı yükseltmeler)
+- Turda 3'ten fazla silah taşımak, büyü sistemi
+- Tüpten orb geri almak, bir rengin orb'unu başka renk tüpe yüklemek
 - Hikâye, diyalog, ara sahne
 - Ayrı bir giriş menüsü (oda menünün yerini tutar)
 - Yakın dövüş, taret, arkaya dizilen takipçiler
@@ -399,8 +523,9 @@ Assets/
 
 ## 20. Belki sonra
 
-- Aday düşmanlardan seçilenler (8.1)
+- Elit düşmanlar (Bekçi dışında), nadir eşyalar (kalp, mıknatıs, bomba)
+- Oynanabilir farklı karakterler
 - Yetenek ağacı
-- Daha fazla silah ve büyüler
+- Büyüler
 - Dört boss'tan sonra açılan final boss
 - Zorluk seviyeleri

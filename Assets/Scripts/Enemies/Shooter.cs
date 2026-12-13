@@ -19,8 +19,8 @@ public class Shooter : Enemy
         float distance = toPlayer.magnitude;
         Vector2 dir = toPlayer / Mathf.Max(distance, 0.001f);
 
-        if (distance > Stats.keepDistance + DistanceBand) body.linearVelocity = Steer(dir) * data.moveSpeed;
-        else if (distance < Stats.keepDistance - DistanceBand) body.linearVelocity = Steer(-dir) * data.moveSpeed;
+        if (distance > Stats.keepDistance + DistanceBand) body.linearVelocity = Steer(dir) * data.moveSpeed * SpeedMultiplier;
+        else if (distance < Stats.keepDistance - DistanceBand) body.linearVelocity = Steer(-dir) * data.moveSpeed * SpeedMultiplier;
         else body.linearVelocity = Vector2.zero;
 
         fireTimer -= Time.fixedDeltaTime;

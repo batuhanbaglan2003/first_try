@@ -10,7 +10,7 @@ Durumu güncel tut: `[ ]` yapılacak, `[~]` devam ediyor, `[x]` bitti.
 | 2 | Prototip | Ana mekanik, sadece gri kutular | Kutularla bile oynamak eğlenceli | [x] |
 | 3 | Tek bölüm | Bir bölüm baştan sona: başla, oyna, kazan/kaybet | Oyunun bütün döngüsü çalışıyor | [x] |
 | 4 | Çizim | Aseprite sprite'ları ve animasyonlar | Kutuların yerini çizimler aldı | [~] |
-| 5 | İçerik | Diğer bölümler, menü, arayüz | Oyun baştan sona oynanıyor | [ ] |
+| 5 | İçerik | GDD 0.6-0.7 yeniden tasarımı: renk ekonomisi, raund ve dalga ekonomisi, oda standları, içerik (haritalar, Bekçi, düşmanlar, silahlar), CRT ekranı | Oyun baştan sona oynanıyor | [ ] |
 | 6 | Ses | Müzik ve efektler | Sesler oyunda | [ ] |
 | 7 | Cila ve test | Arkadaşlara oynat, hataları düzelt | Başkası açıklamasız oynayabiliyor | [ ] |
 | 8 | Yayın | WebGL build, itch.io sayfası, README'ye GIF | Link herkese açık | [ ] |
@@ -19,3 +19,6 @@ Durumu güncel tut: `[ ]` yapılacak, `[~]` devam ediyor, `[x]` bitti.
 - Kapsam büyümeye başlarsa önce GDD'deki "Yapmayacaklarımız" listesine bak.
 - Yeni fikirler aşamayı bozmasın: `docs/GDD.md` sonundaki "Belki sonra" bölümüne yazılır.
 - 13 Aralık: Kullanıcının isteğiyle boss'lar dışındaki kod işleri tek seferde yapıldı (4-8. aşamaların kod tarafı): silah değiştirme ve kartlar, kalp barı, arena HUD'u, tur özeti, duraklatma menüsü, tileset, ışıklar, Pixel Perfect Camera, ekran sarsıntısı, patlama partikülleri, ses altyapısı, WebGL ayarları. Aşamaları bitirmek için kalanlar: Aseprite çizimleri (4), piksel font (5), ses dosyaları (6), arkadaş testi (7), itch.io yayını (8).
+- 13 Aralık: Büyük arena, takip kamerası, dash, zamanlı çıkış kapısı ve vuruş hissi eklendi (GDD 0.5).
+- 13 Aralık: GDD 0.6 yazıldı. XP kalkıyor, renkli orb'lar hem mermi hem para oluyor, arena raundlara bölünüyor. 5. aşama üç parça halinde yapılacak, her parçadan sonra kullanıcı oynayacak: 1) renk ekonomisi, 2) raundlar, 3) içerik. Yayın tarihi bu parçalardan sonra yeniden belirlenecek.
+- 13 Aralık: GDD 0.7 yazıldı. 5 raund bir dalga, çıkış kapısı dalga sonunda açılır, orb değeri dalgalarla büyür (1/3/10/25), tüplere orb elle yüklenir ve hedef 4000, odada silah ve gelişim standı (Kalkan yeni), renklerin silah kimliği (13 silah), renk kullanan düşmanlar ve Bekçi, CRT ekranı. 5. aşamanın parçaları: 1) renk ekonomisi (yapıldı, test bekliyor), 2) raund, dalga ve ekonomi (yapıldı, test bekliyor), 3) oda, 4) içerik, 5) CRT. Sıra GDD 18'de.

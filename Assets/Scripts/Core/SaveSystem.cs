@@ -1,38 +1,95 @@
 using System;
 using UnityEngine;
 
-// Kaydedilen her şey (GDD 16). Silahlar ağaçtaki sıralarıyla (0-3) tutulur.
+// Kaydedilen her şey (GDD 16). Silahlar masadaki sıralarıyla tutulur:
+// 0 Tek Atış, 1 Üçlü Atış, 2 Sniper, 3 Taramalı, 4 Bomba Atar (sonra eklenecekler için 9 yer var).
 [Serializable]
 public class SaveData
 {
-    public int version = 1;
-    public int xp;
-    public int[] tubes = new int[4];
-    public bool[] unlockedWeapons = { true, false, false, false }; // Tek Atış baştan açık
-    public int[] damageLevels = new int[4];
-    public int[] rateLevels = new int[4];
+    public const int CurrentVersion = 2;
+    public const int MaxWeapons = 9;
+
+    public int version = CurrentVersion;
+    public int[] tubes = new int[4];   // eve getirilen toplam orb, hiç azalmaz (GDD 10)
+    public int[] wallet = new int[4];  // harcanabilir orb
+    public bool[] unlockedWeapons = NewUnlocked();
+    public int[] damageLevels = new int[MaxWeapons];
+    public int[] rateLevels = new int[MaxWeapons];
+    public int[] efficiencyLevels = new int[MaxWeapons];
     public int heartLevel;
     public int speedLevel;
+    public int magnetLevel;
+    public int dashLevel;
+    public int[] loadout = { -1, -1 }; // tura götürülen 2 renkli silah (-1: boş)
     public int selectedWeapon;
+    public int bestRound;
     public bool[] bossesDefeated = new bool[4];
+
+    // Sadece eski (sürüm 1) kayıttan aktarmak için. Yeni kayıtta hep 0.
+    public int xp;
+
+    static bool[] NewUnlocked()
+    {
+        var a = new bool[MaxWeapons];
+        a[0] = true; // Tek Atış baştan açık
+        return a;
+    }
 
     // Eski ya da bozuk kayıtta eksik dizi kalmasın.
     public void Validate()
     {
-        tubes = Fit(tubes);
-        unlockedWeapons = Fit(unlockedWeapons);
+        if (version < 2) MigrateFromV1();
+
+        tubes = Fit(tubes, 4);
+        wallet = Fit(wallet, 4);
+        unlockedWeapons = Fit(unlockedWeapons, MaxWeapons);
         unlockedWeapons[0] = true;
-        damageLevels = Fit(damageLevels);
-        rateLevels = Fit(rateLevels);
-        bossesDefeated = Fit(bossesDefeated);
-        if (selectedWeapon < 0 || selectedWeapon > 3 || !unlockedWeapons[selectedWeapon]) selectedWeapon = 0;
+        damageLevels = Fit(damageLevels, MaxWeapons);
+        rateLevels = Fit(rateLevels, MaxWeapons);
+        efficiencyLevels = Fit(efficiencyLevels, MaxWeapons);
+        bossesDefeated = Fit(bossesDefeated, 4);
+        loadout = Fit(loadout ?? new[] { -1, -1 }, 2);
+        for (int i = 0; i < 2; i++)
+            if (loadout[i] <= 0 || loadout[i] >= MaxWeapons || !unlockedWeapons[loadout[i]]) loadout[i] = -1;
+        if (selectedWeapon < 0 || selectedWeapon >= MaxWeapons || !unlockedWeapons[selectedWeapon]) selectedWeapon = 0;
     }
 
-    static T[] Fit<T>(T[] a)
+    // Sürüm 1: XP vardı, silah sırası Tek, Üçlü, Taramalı, Sniper idi.
+    // XP her renge eşit bölünür, silahlar yeni sıraya taşınır, açık renkli silahlar tura seçilir.
+    private void MigrateFromV1()
     {
-        if (a != null && a.Length == 4) return a;
-        var fixedArr = new T[4];
-        if (a != null) Array.Copy(a, fixedArr, Mathf.Min(a.Length, 4));
+        wallet = Fit(wallet, 4);
+        for (int i = 0; i < 4; i++) wallet[i] += xp / 4 + (i < xp % 4 ? 1 : 0);
+        xp = 0;
+
+        int[] newIndex = { 0, 1, 3, 2 }; // eski sıra -> yeni sıra
+        var oldUnlocked = Fit(unlockedWeapons, 4);
+        var oldDamage = Fit(damageLevels, 4);
+        var oldRate = Fit(rateLevels, 4);
+        unlockedWeapons = new bool[MaxWeapons];
+        damageLevels = new int[MaxWeapons];
+        rateLevels = new int[MaxWeapons];
+        for (int i = 0; i < 4; i++)
+        {
+            unlockedWeapons[newIndex[i]] = oldUnlocked[i];
+            damageLevels[newIndex[i]] = oldDamage[i];
+            rateLevels[newIndex[i]] = oldRate[i];
+        }
+        selectedWeapon = selectedWeapon >= 0 && selectedWeapon < 4 ? newIndex[selectedWeapon] : 0;
+
+        loadout = new[] { -1, -1 };
+        int n = 0;
+        for (int i = 1; i < MaxWeapons && n < 2; i++)
+            if (unlockedWeapons[i]) loadout[n++] = i;
+
+        version = 2;
+    }
+
+    static T[] Fit<T>(T[] a, int length)
+    {
+        if (a != null && a.Length == length) return a;
+        var fixedArr = new T[length];
+        if (a != null) Array.Copy(a, fixedArr, Mathf.Min(a.Length, length));
         return fixedArr;
     }
 }
@@ -47,7 +104,13 @@ public static class SaveSystem
         SaveData data = null;
         if (PlayerPrefs.HasKey(Key))
         {
-            try { data = JsonUtility.FromJson<SaveData>(PlayerPrefs.GetString(Key)); }
+            try
+            {
+                string json = PlayerPrefs.GetString(Key);
+                data = JsonUtility.FromJson<SaveData>(json);
+                // Sürüm alanı olmayan çok eski kayıt da sürüm 1 sayılır
+                if (data != null && !json.Contains("\"version\"")) data.version = 1;
+            }
             catch (Exception e) { Debug.LogWarning("Kayıt okunamadı, yeni oyun başlıyor: " + e.Message); }
         }
         data ??= new SaveData();

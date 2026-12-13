@@ -1,0 +1,102 @@
+using System;
+using System.Collections;
+using UnityEngine;
+
+// Arenanın raund ve dalga düzeni (GDD 9.2, 9.3, 9.5).
+// Raund: düşmanları ölünce biter, 3 sn ara (yerdeki orb'lar oyuncuya çekilir).
+// Dalga: 5 raund. Dalga bitince büyük yazı, dalga bonusu ve 12 sn açık kalan çıkış kapısı.
+// Kapı kapanınca sonraki dalga başlar. Düşen orb'ların değeri dalgayla büyür.
+public class RoundManager : MonoBehaviour
+{
+    public const int RoundsPerWave = 5;
+
+    [SerializeField] private WaveSpawner spawner;
+    [SerializeField] private ExitSchedule exit;
+    [SerializeField] private RunTracker tracker;
+    [SerializeField] private OrbSpawner orbs;
+    [SerializeField] private float roundBreak = 3f;
+    [SerializeField] private float waveBreak = 12f;  // kapının açık kaldığı süre
+    [SerializeField] private int bonusPerValue = 10; // dalga bonusu: her renkten 10 x orb değeri
+
+    [Header("Test (sadece Editor'de)")]
+    [Tooltip("Tur bu raunddan başlar. Build'de her zaman 1'den başlar.")]
+    [SerializeField] private int editorStartRound = 1;
+
+    public static RoundManager Current { get; private set; }
+
+    public int Round { get; private set; }
+    public int Wave => WaveOf(Round);
+    public int RoundInWave => (Round - 1) % RoundsPerWave + 1;
+    public int WavesCleared { get; private set; }
+    public bool InBreak { get; private set; }
+
+    // Bir düşmanın düşürdüğü orb'un değeri (GDD 9.3)
+    public int OrbValue => OrbValueOf(Wave);
+
+    public static int WaveOf(int round) => (Mathf.Max(1, round) - 1) / RoundsPerWave + 1;
+    public static int OrbValueOf(int wave) => wave <= 1 ? 1 : wave == 2 ? 3 : wave == 3 ? 10 : 25;
+
+    // Ekranın ortasındaki büyük yazı: başlık ve alt satır (HUD gösterir)
+    public event Action<string, string> Announced;
+    // Raund başlayınca (HUD sayacı parlatır)
+    public event Action RoundStarted;
+
+    private void Awake() => Current = this;
+    private void OnDestroy() { if (Current == this) Current = null; }
+
+    private IEnumerator Start()
+    {
+        int first = 1;
+#if UNITY_EDITOR
+        first = Mathf.Max(1, editorStartRound);
+#endif
+        Round = first;
+        WavesCleared = Wave - 1;
+        yield return null; // HUD olaylara abone olsun
+        Announce($"{Wave}. DALGA", "");
+
+        while (!tracker.Ended)
+        {
+            InBreak = false;
+            spawner.BeginRound(Round);
+            RoundStarted?.Invoke();
+            while (!spawner.RoundCleared)
+            {
+                if (tracker.Ended) { spawner.Stop(); yield break; }
+                yield return null;
+            }
+
+            InBreak = true;
+            orbs.AttractAll();
+
+            if (RoundInWave < RoundsPerWave)
+            {
+                yield return Wait(roundBreak);
+                Round++;
+                continue;
+            }
+
+            // Dalga bitti: bonus, büyük yazı, çıkış kapısı
+            WavesCleared = Wave;
+            int bonus = bonusPerValue * OrbValue;
+            for (int i = 0; i < 4; i++) tracker.Add((EnemyColor)i, bonus);
+            Announce($"{Wave}. DALGA TAMAM", $"Dalga bonusu: her renkten +{bonus}");
+            Sfx.Play(Sfx.Lib?.tubeFull);
+
+            yield return new WaitForSeconds(0.6f);
+            while (!tracker.Ended && !exit.TryOpen(waveBreak)) yield return null;
+            while (!tracker.Ended && exit.IsOpen) yield return null;
+            if (tracker.Ended) yield break;
+
+            Round++;
+            Announce($"{Wave}. DALGA", $"Orb değeri: {OrbValue}");
+        }
+    }
+
+    private IEnumerator Wait(float seconds)
+    {
+        for (float t = 0f; t < seconds && !tracker.Ended; t += Time.deltaTime) yield return null;
+    }
+
+    private void Announce(string title, string subtitle) => Announced?.Invoke(title, subtitle);
+}

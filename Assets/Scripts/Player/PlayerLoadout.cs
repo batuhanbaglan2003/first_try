@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-// Kayıttaki seviyeleri oyuncuya uygular: kalp sayısı, hız, seçili silah ve geliştirmeleri (GDD 7).
+// Kayıttaki seviyeleri oyuncuya uygular (GDD 7): kalp, hız, orb çekimi, atılma beklemesi,
+// temel silah ve tura götürülen 2 renkli silah ile geliştirmeleri.
 // Odada satın alma yapılınca hemen yeniden uygular.
 public class PlayerLoadout : MonoBehaviour
 {
@@ -25,24 +27,33 @@ public class PlayerLoadout : MonoBehaviour
             health.SetMaxHearts(upgrades.baseHearts + s.heartLevel);
 
         if (TryGetComponent(out PlayerController controller))
+        {
             controller.SpeedMultiplier = upgrades.SpeedMultiplier(s.speedLevel);
+            controller.DashCooldownReduction = upgrades.DashReduction(s.dashLevel);
+        }
 
-        // Açık bütün silahlar ele alınır (GDD 6), son kullanılan seçili gelir.
+        Orb.RadiusBonus = upgrades.MagnetBonus(s.magnetLevel);
+
+        // 1: temel silah, 2-3: tura götürülen renkli silahlar (GDD 6.1, 7.4)
         if (TryGetComponent(out WeaponController weapon))
         {
-            var slots = new System.Collections.Generic.List<WeaponController.Slot>();
-            for (int i = 0; i < upgrades.weapons.Length; i++)
-            {
-                if (!s.unlockedWeapons[i]) continue;
-                slots.Add(new WeaponController.Slot
-                {
-                    treeIndex = i,
-                    weapon = upgrades.weapons[i].weapon,
-                    damageMultiplier = upgrades.DamageMultiplier(s.damageLevels[i]),
-                    intervalMultiplier = upgrades.IntervalMultiplier(s.rateLevels[i]),
-                });
-            }
+            var slots = new List<WeaponController.Slot> { MakeSlot(s, 0) };
+            foreach (int i in s.loadout)
+                if (i > 0 && i < upgrades.weapons.Length && s.unlockedWeapons[i]) slots.Add(MakeSlot(s, i));
             weapon.SetSlots(slots, s.selectedWeapon);
         }
+    }
+
+    private WeaponController.Slot MakeSlot(SaveData s, int i)
+    {
+        WeaponData w = upgrades.weapons[i].weapon;
+        return new WeaponController.Slot
+        {
+            weaponIndex = i,
+            weapon = w,
+            damageMultiplier = upgrades.DamageMultiplier(s.damageLevels[i]),
+            intervalMultiplier = upgrades.IntervalMultiplier(s.rateLevels[i]),
+            shotsPerOrb = Mathf.Max(1, Mathf.RoundToInt(w.shotsPerOrb * upgrades.EfficiencyMultiplier(s.efficiencyLevels[i]))),
+        };
     }
 }

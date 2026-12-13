@@ -54,7 +54,7 @@ public class Dasher : Enemy
                 break;
 
             case State.Dash:
-                body.linearVelocity = dashDir * Stats.dashSpeed;
+                body.linearVelocity = dashDir * Stats.dashSpeed * SpeedMultiplier;
                 if (timer <= 0f) Enter(State.Wait, Stats.waitTime);
                 break;
         }

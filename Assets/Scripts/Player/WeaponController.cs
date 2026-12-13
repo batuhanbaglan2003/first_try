@@ -5,16 +5,19 @@ using UnityEngine.InputSystem;
 using UnityEngine.Pool;
 
 // Silahı fareye çevirir, sol tık basılıyken ateş eder (GDD 6).
-// Açık silahlar arasında 1-4 tuşları ya da fare tekerleğiyle geçiş yapılır.
+// Tura götürülen 3 silah arasında 1-3 tuşları ya da fare tekerleğiyle geçiş yapılır: 1 her zaman temel silah.
+// Renkli silahlar kendi rengindeki orb'ları mermi olarak harcar, orb bitince temel silaha geçilir (GDD 6.1).
 public class WeaponController : MonoBehaviour
 {
     // Elde olan bir silah ve geliştirme çarpanları.
     public class Slot
     {
-        public int treeIndex;          // ağaçtaki sırası (0-3), 1-4 tuşlarına karşılık gelir
+        public int weaponIndex;        // masadaki ve kayıttaki sırası
         public WeaponData weapon;
         public float damageMultiplier = 1f;
         public float intervalMultiplier = 1f;
+        public int shotsPerOrb = 1;    // verim geliştirmesi dahil
+        public int pendingShots;       // harcanan son orb'dan kalan atış
     }
 
     [SerializeField] private InputActionAsset inputActions;
@@ -24,6 +27,9 @@ public class WeaponController : MonoBehaviour
     [SerializeField] private Transform muzzle;   // merminin çıktığı uç
     [SerializeField] private SpriteRenderer muzzleFlash; // atışta kısa parlama (GDD 13.1)
     [SerializeField] private Transform gun;      // atışta hafifçe geri teper
+    [SerializeField] private SpriteRenderer gunSprite; // seçili silahın renginde
+    [SerializeField] private SpriteRenderer explosionFxPrefab; // Bomba Atar patlaması
+    [SerializeField] private ParticleSystem explosionParticles;
 
     const float FlashTime = 0.05f;
     const float RecoilDistance = 0.15f;
@@ -40,6 +46,7 @@ public class WeaponController : MonoBehaviour
     private int current;
     private float flashTimer;
     private Vector3 gunRest;
+    private Action<Vector2, float, Color> explodeFx;
 
     public IReadOnlyList<Slot> Slots => slots;
     public int CurrentIndex => current;
@@ -57,12 +64,13 @@ public class WeaponController : MonoBehaviour
             // havuz sonra temizlenir. O yüzden yok olmuş mermiyi atlıyoruz.
             actionOnDestroy: b => { if (b != null) Destroy(b.gameObject); },
             collectionCheck: true, defaultCapacity: 32, maxSize: 256);
+        explodeFx = ShowExplosion;
 
         if (gun != null) gunRest = gun.localPosition;
         if (muzzleFlash != null) muzzleFlash.enabled = false;
 
         if (slots.Count == 0 && weapon != null)
-            slots.Add(new Slot { treeIndex = 0, weapon = weapon });
+            slots.Add(new Slot { weaponIndex = 0, weapon = weapon });
     }
 
     private void OnEnable() => attackAction.Enable();
@@ -80,10 +88,35 @@ public class WeaponController : MonoBehaviour
         cooldown -= Time.deltaTime;
         if (attackAction.IsPressed() && cooldown <= 0f && slots.Count > 0)
         {
-            Fire();
             Slot s = slots[current];
+            if (!TryUseAmmo(s))
+            {
+                Select(0); // orb bitti: temel silaha geç
+                return;
+            }
+            Fire();
             cooldown = s.weapon.fireInterval * s.intervalMultiplier;
         }
+    }
+
+    // Renkli silah için bir atışlık mermi ayırır. Odada (tur yokken) mermi harcanmaz.
+    private bool TryUseAmmo(Slot s)
+    {
+        if (!s.weapon.colored || RunTracker.Current == null) return true;
+        if (s.pendingShots <= 0)
+        {
+            if (!RunTracker.Current.TrySpend(s.weapon.color)) return false;
+            s.pendingShots += s.shotsPerOrb;
+        }
+        s.pendingShots--;
+        return true;
+    }
+
+    // Kartlar için: bu silahla şu an ateş edilebilir mi
+    public bool HasAmmo(Slot s)
+    {
+        if (!s.weapon.colored || RunTracker.Current == null) return true;
+        return s.pendingShots > 0 || RunTracker.Current.Get(s.weapon.color) > 0;
     }
 
     private void HandleSwitching()
@@ -93,9 +126,9 @@ public class WeaponController : MonoBehaviour
         var kb = Keyboard.current;
         if (kb != null)
         {
-            Key[] keys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4 };
-            for (int k = 0; k < keys.Length; k++)
-                if (kb[keys[k]].wasPressedThisFrame) SelectTreeIndex(k);
+            Key[] keys = { Key.Digit1, Key.Digit2, Key.Digit3 };
+            for (int k = 0; k < keys.Length && k < slots.Count; k++)
+                if (kb[keys[k]].wasPressedThisFrame) Select(k);
         }
 
         var mouse = Mouse.current;
@@ -121,27 +154,28 @@ public class WeaponController : MonoBehaviour
         gunPivot.localScale = new Vector3(1, dir.x < 0 ? -1 : 1, 1);
     }
 
-    // PlayerLoadout açık silahları ve son kullanılanı verir.
-    public void SetSlots(List<Slot> newSlots, int selectedTreeIndex)
+    // PlayerLoadout temel silahı ve tura götürülen renkli silahları verir.
+    public void SetSlots(List<Slot> newSlots, int selectedWeaponIndex)
     {
         slots.Clear();
         slots.AddRange(newSlots);
-        current = Mathf.Max(0, slots.FindIndex(s => s.treeIndex == selectedTreeIndex));
+        current = Mathf.Max(0, slots.FindIndex(s => s.weaponIndex == selectedWeaponIndex));
+        RefreshGunColor();
         WeaponsChanged?.Invoke();
-    }
-
-    public void SelectTreeIndex(int treeIndex)
-    {
-        int i = slots.FindIndex(s => s.treeIndex == treeIndex);
-        if (i >= 0) Select(i);
     }
 
     private void Select(int index)
     {
-        if (index == current) return;
+        if (index == current || index < 0 || index >= slots.Count) return;
         current = index;
-        GameState.Instance.RememberWeapon(slots[current].treeIndex);
+        GameState.Instance.RememberWeapon(slots[current].weaponIndex);
+        RefreshGunColor();
         WeaponsChanged?.Invoke();
+    }
+
+    private void RefreshGunColor()
+    {
+        if (gunSprite != null && slots.Count > 0) gunSprite.color = slots[current].weapon.DisplayColor;
     }
 
     private void Fire()
@@ -162,6 +196,8 @@ public class WeaponController : MonoBehaviour
             Bullet bullet = pool.Get();
             bullet.transform.localScale = size;
             bullet.Launch(muzzle.position, dir, w.bulletSpeed, w.damage * s.damageMultiplier, pool.Release, w.maxHits);
+            bullet.SetPayload(w.colored, w.color, w.explosionRadius, w.fuseTime, explodeFx);
+            if (bullet.TryGetComponent(out SpriteRenderer sr)) sr.color = w.DisplayColor;
         }
         Sfx.Play(w.fireSound);
 
@@ -169,9 +205,33 @@ public class WeaponController : MonoBehaviour
         if (muzzleFlash != null)
         {
             muzzleFlash.enabled = true;
+            muzzleFlash.color = w.DisplayColor;
             muzzleFlash.transform.localRotation = Quaternion.Euler(0, 0, UnityEngine.Random.Range(0f, 90f));
         }
         if (gun != null) gun.localPosition = gunRest - Vector3.right * RecoilDistance;
+    }
+
+    // Bomba Atar patlaması: kısa süre görünen daire ve parçacıklar
+    private void ShowExplosion(Vector2 center, float radius, Color color)
+    {
+        if (explosionFxPrefab != null)
+        {
+            var fx = Instantiate(explosionFxPrefab, center, Quaternion.identity);
+            fx.transform.localScale = Vector3.one * radius * 2f;
+            Color c = color;
+            c.a = 0.5f;
+            fx.color = c;
+            Destroy(fx.gameObject, 0.15f);
+        }
+        if (explosionParticles != null)
+        {
+            var ps = Instantiate(explosionParticles, center, Quaternion.identity);
+            var main = ps.main;
+            main.startColor = color;
+            ps.Play();
+        }
+        Sfx.Play(Sfx.Lib?.explosion, 0.6f);
+        CameraShake.Shake(0.15f, 0.12f);
     }
 
     // Namlu parlamasını söndürür, silahı yerine geri getirir.

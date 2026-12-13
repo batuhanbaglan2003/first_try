@@ -1,24 +1,36 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
 
 // Bir düşman ölünce, onun renginde ve tipine göre 1 ya da 2 orb düşürür (GDD 10).
+// Orb'un değeri dalgayla büyür (GDD 9.3): 1, 3, 10, 25.
 public class OrbSpawner : MonoBehaviour
 {
     [SerializeField] private Orb orbPrefab;
     [SerializeField] private Transform player;
     [SerializeField] private RunTracker tracker;
     [SerializeField] private float scatterSpeed = 3f;
+    [SerializeField] private OrbFlash flashPrefab; // büyük orb toplanınca (GDD 13.1)
 
     private ObjectPool<Orb> pool;
+    private readonly List<Orb> active = new List<Orb>();
+    private ObjectPool<OrbFlash> flashes;
 
     private void Awake()
     {
         pool = new ObjectPool<Orb>(
             createFunc: () => Instantiate(orbPrefab),
-            actionOnGet: o => o.gameObject.SetActive(true),
-            actionOnRelease: o => o.gameObject.SetActive(false),
+            actionOnGet: o => { o.gameObject.SetActive(true); active.Add(o); },
+            actionOnRelease: o => { o.gameObject.SetActive(false); active.Remove(o); },
             actionOnDestroy: o => { if (o != null) Destroy(o.gameObject); },
             collectionCheck: true, defaultCapacity: 64, maxSize: 512);
+        if (flashPrefab != null)
+            flashes = new ObjectPool<OrbFlash>(
+                createFunc: () => Instantiate(flashPrefab),
+                actionOnGet: f => f.gameObject.SetActive(true),
+                actionOnRelease: f => f.gameObject.SetActive(false),
+                actionOnDestroy: f => { if (f != null) Destroy(f.gameObject); },
+                collectionCheck: true, defaultCapacity: 8, maxSize: 32);
     }
 
     private void OnEnable() => Enemy.Died += OnEnemyDied;
@@ -27,18 +39,32 @@ public class OrbSpawner : MonoBehaviour
     private void OnEnemyDied(Enemy enemy)
     {
         int count = enemy.Data.orbCount;
+        int value = RoundManager.Current != null ? RoundManager.Current.OrbValue : 1;
         for (int i = 0; i < count; i++)
         {
             Vector2 scatter = count > 1 ? Random.insideUnitCircle.normalized * scatterSpeed : Vector2.zero;
             Orb orb = pool.Get();
-            orb.Init(enemy.transform.position, scatter, enemy.ColorType, player, Collect);
+            orb.Init(enemy.transform.position, scatter, enemy.ColorType, value, player, Collect);
         }
+    }
+
+    // Raund arasında yerdeki bütün orb'lar oyuncuya uçar (GDD 9.2).
+    public void AttractAll()
+    {
+        foreach (var orb in active) orb.Attract();
     }
 
     private void Collect(Orb orb)
     {
-        tracker.Add(orb.ColorType);
-        Sfx.Play(Sfx.Lib?.orbPickup, 0.4f);
+        tracker.Add(orb.ColorType, orb.Value);
+        // Büyük orb'lar ışık patlaması ve daha tok ses çıkarır (GDD 13.1)
+        if (orb.Value >= 10)
+        {
+            Sfx.PlayLow(Sfx.Lib?.orbPickup, 0.6f);
+            if (flashes != null)
+                flashes.Get().Play(orb.transform.position, orb.ColorType.ToColor(), orb.Value >= 25 ? 1.3f : 1f, flashes.Release);
+        }
+        else Sfx.Play(Sfx.Lib?.orbPickup, 0.4f);
         pool.Release(orb);
     }
 }

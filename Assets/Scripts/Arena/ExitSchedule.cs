@@ -1,41 +1,32 @@
 using UnityEngine;
 
-// Çıkış kapısının ne zaman ve nerede açılacağı (GDD 9.3):
-// 2. dakikada ve sonra her 2 dakikada bir, oyuncudan 8-14 birim uzakta, 15 sn açık.
+// Çıkış kapısının nerede açılacağı (GDD 9.5). Dalga bitince RoundManager açtırır:
+// oyuncudan 6-10 birim uzakta, engelsiz bir yerde, dalga arası boyunca açık.
 public class ExitSchedule : MonoBehaviour
 {
     [SerializeField] private ExitPortal portal;
     [SerializeField] private RunTracker tracker;
     [SerializeField] private Transform player;
-    [SerializeField] private float firstOpen = 120f;
-    [SerializeField] private float interval = 120f;
-    [SerializeField] private float openTime = 15f;
-    [SerializeField] private Vector2 distance = new Vector2(8f, 14f);
+    [SerializeField] private Vector2 distance = new Vector2(6f, 10f);
     [SerializeField] private Vector2 arenaHalfSize = new Vector2(32f, 20f);
 
-    // Kapı yeni açılınca (HUD duyurusu için).
-    public event System.Action Opened;
+    public bool IsOpen => portal.IsOpen;
 
-    private float nextOpen;
     private int wallMask;
 
     private void Awake()
     {
-        nextOpen = firstOpen;
         wallMask = LayerMask.GetMask("Wall");
         portal.gameObject.SetActive(false);
     }
 
-    private void Update()
+    // Uygun yer bulunamazsa false: RoundManager bir sonraki karede yeniden dener.
+    public bool TryOpen(float duration)
     {
-        if (tracker.Ended || portal.IsOpen || tracker.Elapsed < nextOpen) return;
-
-        // Uygun yer bulunamazsa bir sonraki karede yeniden dener.
-        if (!TryPickPoint(out Vector2 point)) return;
-        portal.Open(point, openTime, player, tracker);
-        nextOpen += interval;
+        if (tracker.Ended || portal.IsOpen || !TryPickPoint(out Vector2 point)) return false;
+        portal.Open(point, duration, player, tracker);
         Sfx.Play(Sfx.Lib?.exitOpen);
-        Opened?.Invoke();
+        return true;
     }
 
     private bool TryPickPoint(out Vector2 point)

@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// Bu turda toplanan orb'ları renk renk sayar (GDD 10).
+// Eldeki orb'ları renk renk sayar (GDD 10). Renkli silahlar buradan mermi harcar (GDD 6.1).
 // Tur, oyuncu ölünce ya da çıkış kapısından kaçınca biter (GDD 4, 9.3):
 // sayıları GameState'e aktarır ve Hub'a döner.
 public class RunTracker : MonoBehaviour
@@ -11,6 +11,15 @@ public class RunTracker : MonoBehaviour
     [SerializeField] private float pullTime = 0.4f; // oyuncunun kapıya çekilme süresi
 
     private readonly int[] counts = new int[4];
+
+    // Sahnedeki tur (arenada). Odada yoktur: orada renkli silahlar mermi harcamaz.
+    public static RunTracker Current { get; private set; }
+
+    // Eldeki orb sayısı değişince (HUD ve silah kartları için)
+    public event System.Action<EnemyColor> CountChanged;
+
+    private void Awake() => Current = this;
+    private void OnDestroy() { if (Current == this) Current = null; }
 
     // Turun geçen süresi (HUD'da altta gösterilir). Tur bitince durur.
     public float Elapsed { get; private set; }
@@ -28,7 +37,7 @@ public class RunTracker : MonoBehaviour
     {
         if (Ended) return;
         Ended = true;
-        GameState.Instance.AddRunResult(this, escaped: false);
+        GameState.Instance.AddRunResult(this, escaped: false, RoundReached, WavesCleared);
         StartCoroutine(ReturnToHub(returnDelay));
     }
 
@@ -38,7 +47,7 @@ public class RunTracker : MonoBehaviour
         if (Ended || player.IsDead) return;
         Ended = true;
         player.BeginEscape();
-        GameState.Instance.AddRunResult(this, escaped: true);
+        GameState.Instance.AddRunResult(this, escaped: true, RoundReached, WavesCleared);
         Sfx.Play(Sfx.Lib?.exitEnter);
         StartCoroutine(PullIntoPortal(portal.transform.position));
     }
@@ -66,6 +75,9 @@ public class RunTracker : MonoBehaviour
         SceneLoader.LoadHub();
     }
 
+    private static int RoundReached => RoundManager.Current != null ? RoundManager.Current.Round : 0;
+    private static int WavesCleared => RoundManager.Current != null ? RoundManager.Current.WavesCleared : 0;
+
     public int Get(EnemyColor color) => counts[(int)color];
 
     public int Total
@@ -78,9 +90,20 @@ public class RunTracker : MonoBehaviour
         }
     }
 
-    public void Add(EnemyColor color)
+    // amount: toplanan orb'un değeri (GDD 9.3) ya da dalga bonusu
+    public void Add(EnemyColor color, int amount = 1)
     {
-        if (Ended) return; // tur bittikten sonra toplanan orb sayılmaz
-        counts[(int)color]++;
+        if (Ended || amount <= 0) return; // tur bittikten sonra toplanan orb sayılmaz
+        counts[(int)color] += amount;
+        CountChanged?.Invoke(color);
+    }
+
+    // Renkli silah 1 birim orb değeri harcar ("1 orb = N atış"). Yoksa false.
+    public bool TrySpend(EnemyColor color)
+    {
+        if (Ended || counts[(int)color] <= 0) return false;
+        counts[(int)color]--;
+        CountChanged?.Invoke(color);
+        return true;
     }
 }

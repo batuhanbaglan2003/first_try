@@ -1,59 +1,112 @@
 using TMPro;
 using UnityEngine;
 
-// Odanın yazıları (GDD 13): köşede toplam XP, turdan dönünce ortada "+X XP".
+// Odanın yazıları (GDD 13): sol üst köşede renk cüzdanı, turdan dönünce ortada her renk için "+X" ve tur notu,
+// altta yakındaki nesnenin ipucu (örn. "E basılı tut: tüpe yükle").
 public class HubHud : MonoBehaviour
 {
-    private TextMeshProUGUI xpText;
+    private TextMeshProUGUI walletText;
     private TextMeshProUGUI gainText;
     private TextMeshProUGUI noteText;
+    private CanvasGroup gainGroup; // renkli yazılar renk etiketi taşıdığı için grup halinde söndürülür
     private float gainTimer;
-    private int shownXp = -1;
+    private readonly int[] shownWallet = { -1, -1, -1, -1 };
+    private readonly int[] pending = new int[4]; // tur özetinde henüz cüzdana uçmamış orb'lar
+    private TextMeshProUGUI hintText;
+
+    private static object hintOwner;
+    private static string hint = "";
+
+    public static void SetHint(object owner, string text) { hintOwner = owner; hint = text; }
+    public static void ClearHint(object owner) { if (hintOwner == owner) { hintOwner = null; hint = ""; } }
 
     private void Awake()
     {
         var root = (RectTransform)transform;
-        xpText = Ui.Text(Ui.Rect(root, "Xp", new Vector2(0, 1), new Vector2(10, -8), new Vector2(160, 18)),
-            "", 13, TMPro.TextAlignmentOptions.Left);
-        xpText.fontStyle = FontStyles.Bold;
-        gainText = Ui.Text(Ui.Rect(root, "Gain", new Vector2(0.5f, 0.5f), new Vector2(0, -40), new Vector2(200, 24)),
-            "", 18, TMPro.TextAlignmentOptions.Center);
+        walletText = Ui.Text(Ui.Rect(root, "Wallet", new Vector2(0, 1), new Vector2(10, -8), new Vector2(240, 18)),
+            "", 13, TextAlignmentOptions.Left);
+        walletText.fontStyle = FontStyles.Bold;
+        walletText.textWrappingMode = TextWrappingModes.NoWrap;
+
+        var gain = Ui.Rect(root, "GainGroup", new Vector2(0.5f, 0.5f), new Vector2(0, -50), new Vector2(300, 56));
+        gainGroup = gain.gameObject.AddComponent<CanvasGroup>();
+        gainText = Ui.Text(Ui.Rect(gain, "Gain", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(300, 24)),
+            "", 18, TextAlignmentOptions.Center);
         gainText.fontStyle = FontStyles.Bold;
-        noteText = Ui.Text(Ui.Rect(root, "Note", new Vector2(0.5f, 0.5f), new Vector2(0, -60), new Vector2(260, 18)),
-            "", 12, TMPro.TextAlignmentOptions.Center);
+        gainText.textWrappingMode = TextWrappingModes.NoWrap;
+        noteText = Ui.Text(Ui.Rect(gain, "Note", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(300, 30)),
+            "", 12, TextAlignmentOptions.Center);
+        gainGroup.alpha = 0f;
+
+        hintText = Ui.Text(Ui.Rect(root, "Hint", new Vector2(0.5f, 0f), new Vector2(0, 10), new Vector2(300, 16)),
+            "", 12, TextAlignmentOptions.Center);
+        hint = "";
+        hintOwner = null;
     }
 
-    // Tur özeti çağırır (RunSummary).
-    public void ShowGain(int xp, float duration, string note = "")
+    // Tur özeti: eve gelen orb'lar uçarken cüzdan eski hâlinden sayarak artar.
+    public void SetPending(int[] amounts)
     {
-        gainText.text = "+" + xp + " XP";
+        for (int i = 0; i < 4; i++) pending[i] = amounts[i];
+    }
+
+    public void Arrive(EnemyColor color, int amount)
+    {
+        int i = (int)color;
+        pending[i] = Mathf.Max(0, pending[i] - amount);
+    }
+
+    // Cüzdanda o rengin sayısının ekrandaki yeri (orb'lar oraya uçar)
+    public Vector2 WalletScreenPoint(EnemyColor color)
+    {
+        walletText.ForceMeshUpdate();
+        var info = walletText.textInfo;
+        int i = (int)color;
+        if (i < info.wordCount)
+        {
+            var w = info.wordInfo[i];
+            var a = info.characterInfo[w.firstCharacterIndex];
+            var b = info.characterInfo[w.lastCharacterIndex];
+            Vector3 local = (a.bottomLeft + b.topRight) / 2f;
+            return walletText.rectTransform.TransformPoint(local); // kaplama tuval: dünya noktası = ekran noktası
+        }
+        return walletText.rectTransform.position;
+    }
+
+    // Tur özeti çağırır (RunSummary): eve giden orb'lar renk renk.
+    public void ShowGain(int[] kept, float duration, string note = "")
+    {
+        string t = "";
+        for (int i = 0; i < 4; i++)
+            t += $"<color=#{ColorUtility.ToHtmlStringRGB(((EnemyColor)i).ToColor())}>+{kept[i]}</color>  ";
+        gainText.text = t.TrimEnd();
         noteText.text = note;
         gainTimer = duration;
     }
 
     private void Update()
     {
-        bool hidden = WeaponTreeUI.IsOpen; // ağaç ekranı kendi XP'sini gösterir
-        xpText.enabled = !hidden;
+        bool hidden = WeaponTreeUI.IsOpen; // masa ekranı kendi cüzdanını gösterir
+        walletText.enabled = !hidden;
 
-        int xp = GameState.Instance.Xp;
-        if (xp != shownXp)
+        var s = GameState.Instance.Data;
+        bool changed = false;
+        for (int i = 0; i < 4; i++)
         {
-            shownXp = xp;
-            xpText.text = "XP: " + xp;
+            int v = s.wallet[i] - pending[i];
+            if (v != shownWallet[i]) { shownWallet[i] = v; changed = true; }
+        }
+        if (changed)
+        {
+            string t = "";
+            for (int i = 0; i < 4; i++)
+                t += $"<color=#{ColorUtility.ToHtmlStringRGB(((EnemyColor)i).ToColor())}>{shownWallet[i]}</color>  ";
+            walletText.text = t.TrimEnd();
         }
 
-        if (gainTimer > 0f)
-        {
-            gainTimer -= Time.deltaTime;
-            Color c = gainText.color;
-            c.a = Mathf.Clamp01(gainTimer); // son saniyede söner
-            gainText.color = c;
-            Color n = noteText.color;
-            n.a = c.a;
-            noteText.color = n;
-        }
-        gainText.enabled = gainTimer > 0f && !hidden;
-        noteText.enabled = gainText.enabled;
+        hintText.text = hidden ? "" : hint;
+
+        if (gainTimer > 0f) gainTimer -= Time.deltaTime;
+        gainGroup.alpha = hidden ? 0f : Mathf.Clamp01(gainTimer); // son saniyede söner
     }
 }

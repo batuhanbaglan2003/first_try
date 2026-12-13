@@ -3,26 +3,34 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
 
-// Oyuncunun çevresinde, ekranın dışında düşman çıkarır (GDD 9.2).
-// Ekran dışında yer yoksa (oyuncu köşede) düşman ekranda, yerde açılan bir yarıktan çıkar.
-// Her düşman tipi kendi başlangıç saniyesinden sonra çıkmaya başlar.
+// Raundun düşmanlarını çıkarır (GDD 9.2, 9.4). Raundu RoundManager başlatır:
+// raund r'de 8 + 4(r-1) düşman, çıkma aralığı her raundda %8 kısalır, 6. raunddan sonra düşmanlar güçlenir.
+// Düşmanlar oyuncunun çevresinde, ekranın dışında çıkar. Ekran dışında yer yoksa (oyuncu köşede)
+// düşman ekranda, yerde açılan bir yarıktan çıkar. Her tip kendi ilk raundundan sonra çıkmaya başlar.
 public class WaveSpawner : MonoBehaviour
 {
     [System.Serializable]
     public class SpawnEntry
     {
         public Enemy prefab;
-        public float startTime; // turun kaçıncı saniyesinde eklenir
+        public int firstRound = 1; // bu raunddan itibaren çıkar
     }
 
-    [SerializeField] private SpawnEntry[] enemies;
+    [SerializeField] private SpawnEntry[] enemies; // ilk eleman Koşucu: her raundda en az %25
     [SerializeField] private SpawnRift riftPrefab; // ekranda çıkan düşmanın yarığı
     [SerializeField] private Transform player;
 
-    [Header("Zamanlama")]
-    [SerializeField] private float startInterval = 1.5f;  // 1,5 sn'de bir düşman
-    [SerializeField] private float rampEvery = 30f;       // her 30 sn'de
-    [SerializeField] private float rampFactor = 1.2f;     // çıkma hızı %20 artar
+    [Header("Raund (GDD 9.2)")]
+    [SerializeField] private int baseCount = 8;          // 1. raundun düşman sayısı
+    [SerializeField] private int countPerRound = 4;      // her raundda bu kadar fazla
+    [SerializeField] private float startInterval = 1.2f; // 1. raundda 1,2 sn'de bir düşman
+    [SerializeField] private float intervalFactor = 0.92f; // her raundda aralık %8 kısalır
+    [SerializeField] private float minInterval = 0.25f;
+    [SerializeField] private int strongerAfterRound = 5;  // bu raunddan sonra güçlenme başlar
+    [SerializeField] private float healthPerRound = 0.10f;
+    [SerializeField] private float speedPerRound = 0.02f;
+    [SerializeField] private float newTypeShare = 0.15f;  // bir tip ilk raundunda düşmanların bu kadarı
+    [SerializeField] private float runnerShare = 0.25f;   // Koşucu en az bu kadar
     [SerializeField] private float riftTime = 1f;
 
     [Header("Yer")]
@@ -33,25 +41,27 @@ public class WaveSpawner : MonoBehaviour
     [SerializeField] private float hiddenMargin = 3.5f;    // nokta, ekranın bu kadar dışında değilse "görünür" sayılır
     [SerializeField] private Vector2 riftDistance = new Vector2(7f, 12f); // yarık oyuncudan bu aralıkta açılır
     [SerializeField] private float minPlayerDistance = 6f;
-    [SerializeField] private int maxEnemies = 60;
-
-    [Header("Test (sadece Editor'de)")]
-    [Tooltip("Dalga bu saniyeden başlar. Build'de her zaman 0'dan başlar.")]
-    [SerializeField] private float editorStartTime = 0f;
+    [SerializeField] private int maxEnemies = 40;          // aynı anda en fazla
 
     private ObjectPool<Enemy>[] pools;
-    private readonly List<int> unlocked = new List<int>();
-    private float elapsed;
+    private readonly List<int> oldTypes = new List<int>();
+    private readonly List<int> newTypes = new List<int>();
+    private int round;
+    private int toSpawn;  // bu raundda daha çıkacak düşman
+    private float interval;
+    private float healthMultiplier = 1f, speedMultiplier = 1f;
     private float spawnTimer;
     private int pending; // yarığı açık ama henüz çıkmamış düşmanlar
     private Camera cam;
     private int wallMask;
 
+    // Raundun kalan düşmanı: çıkacaklar + yarıktakiler + yaşayanlar
+    public int Remaining => toSpawn + pending + ActiveCount();
+    public bool RoundCleared => round > 0 && Remaining == 0;
+    public int RoundTotal { get; private set; }
+
     private void Awake()
     {
-#if UNITY_EDITOR
-        elapsed = editorStartTime;
-#endif
         cam = Camera.main;
         wallMask = LayerMask.GetMask("Wall");
         pools = new ObjectPool<Enemy>[enemies.Length];
@@ -67,22 +77,43 @@ public class WaveSpawner : MonoBehaviour
         }
     }
 
+    // RoundManager çağırır: raundun düşman sayısını, hızını ve gücünü ayarlar.
+    public void BeginRound(int number)
+    {
+        round = number;
+        RoundTotal = toSpawn = baseCount + countPerRound * (number - 1);
+        interval = Mathf.Max(minInterval, startInterval * Mathf.Pow(intervalFactor, number - 1));
+        int steps = Mathf.Max(0, number - strongerAfterRound);
+        healthMultiplier = 1f + healthPerRound * steps;
+        speedMultiplier = 1f + speedPerRound * steps;
+        spawnTimer = 0.5f; // raund başında kısa bir nefes
+    }
+
+    // Tur bitince (kaçış ya da ölüm) yeni düşman çıkmaz.
+    public void Stop() => toSpawn = 0;
+
     private void Update()
     {
-        if (player == null) return;
+        if (player == null || toSpawn <= 0) return;
 
-        elapsed += Time.deltaTime;
         spawnTimer -= Time.deltaTime;
         if (spawnTimer > 0f) return;
 
-        spawnTimer = CurrentInterval();
-        if (ActiveCount() + pending >= maxEnemies || !TryPickType(out int type)) return;
+        spawnTimer = interval;
+        if (ActiveCount() + pending >= maxEnemies) return;
 
+        int type = PickType();
         EnemyColor color = EnemyColorExtensions.Random();
         if (TryPickHiddenPoint(out Vector2 point))
+        {
+            toSpawn--;
             SpawnNow(type, point, color, false);            // kimse görmüyor: hemen çıkar
+        }
         else if (TryPickRiftPoint(out point))
+        {
+            toSpawn--;
             StartCoroutine(SpawnFromRift(type, point, color)); // ekranda: yarıktan çıkar
+        }
     }
 
     private int ActiveCount()
@@ -92,28 +123,29 @@ public class WaveSpawner : MonoBehaviour
         return n;
     }
 
-    // Başlangıç saniyesi geçmiş tipler arasından eşit olasılıkla seçer.
-    private bool TryPickType(out int type)
+    // GDD 9.2: bu raundda yeni açılan tipler düşmanların %15'i, Koşucu en az %25, kalanı açık tipler arasında eşit.
+    private int PickType()
     {
-        unlocked.Clear();
+        oldTypes.Clear();
+        newTypes.Clear();
         for (int i = 0; i < enemies.Length; i++)
-            if (elapsed >= enemies[i].startTime) unlocked.Add(i);
+        {
+            if (enemies[i].firstRound == round) newTypes.Add(i);
+            else if (enemies[i].firstRound < round) oldTypes.Add(i);
+        }
+        if (oldTypes.Count == 0) return newTypes.Count > 0 ? newTypes[Random.Range(0, newTypes.Count)] : 0;
 
-        type = unlocked.Count > 0 ? unlocked[Random.Range(0, unlocked.Count)] : -1;
-        return type >= 0;
-    }
-
-    private float CurrentInterval()
-    {
-        int steps = Mathf.FloorToInt(elapsed / rampEvery);
-        return startInterval / Mathf.Pow(rampFactor, steps);
+        float r = Random.value;
+        if (newTypes.Count > 0 && r < newTypeShare) return newTypes[Random.Range(0, newTypes.Count)];
+        if (r < newTypeShare + runnerShare) return 0;
+        return oldTypes[Random.Range(0, oldTypes.Count)];
     }
 
     private void SpawnNow(int type, Vector2 point, EnemyColor color, bool emerge)
     {
         var pool = pools[type];
         Enemy enemy = pool.Get();
-        enemy.Spawn(point, color, player, pool.Release, emerge);
+        enemy.Spawn(point, color, player, pool.Release, emerge, healthMultiplier, speedMultiplier);
     }
 
     private IEnumerator SpawnFromRift(int type, Vector2 point, EnemyColor color)
