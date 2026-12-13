@@ -7,7 +7,7 @@ using UnityEngine;
 [Serializable]
 public class SaveData
 {
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
     public const int MaxWeapons = 13;
 
     public int version = CurrentVersion;
@@ -22,7 +22,7 @@ public class SaveData
     public int magnetLevel;
     public int dashLevel;
     public int shieldLevel; // GDD 7.3
-    public int[] loadout = { -1, -1 }; // tura götürülen 2 renkli silah (-1: boş)
+    public int[] loadout = { -1, -1, -1, -1 }; // renk başına tura götürülen silah: kırmızı, mavi, sarı, yeşil (-1: boş)
     public int selectedWeapon;
     public int bestRound;
     public bool[] bossesDefeated = new bool[4]; // eski (0.8) dört boss, kullanılmıyor
@@ -39,10 +39,14 @@ public class SaveData
         return a;
     }
 
+    // Silahın rengi stand sırasından gelir: 1-4, 5-8, 9-12 hep kırmızı, mavi, sarı, yeşil. 0 temel silah (renksiz).
+    public static EnemyColor ColorOf(int weaponIndex) => (EnemyColor)((weaponIndex - 1) % 4);
+
     // Eski ya da bozuk kayıtta eksik dizi kalmasın.
     public void Validate()
     {
         if (version < 2) MigrateFromV1();
+        if (version < 3) MigrateLoadoutV3();
 
         tubes = Fit(tubes, 4);
         wallet = Fit(wallet, 4);
@@ -59,9 +63,12 @@ public class SaveData
         rateLevels = Fit(rateLevels, MaxWeapons);
         efficiencyLevels = Fit(efficiencyLevels, MaxWeapons);
         bossesDefeated = Fit(bossesDefeated, 4);
-        loadout = Fit(loadout ?? new[] { -1, -1 }, 2);
-        for (int i = 0; i < 2; i++)
-            if (loadout[i] <= 0 || loadout[i] >= MaxWeapons || !unlockedWeapons[loadout[i]]) loadout[i] = -1;
+        loadout = Fit(loadout ?? new[] { -1, -1, -1, -1 }, 4);
+        for (int c = 0; c < 4; c++)
+        {
+            int w = loadout[c];
+            if (w <= 0 || w >= MaxWeapons || !unlockedWeapons[w] || (int)ColorOf(w) != c) loadout[c] = -1;
+        }
         if (selectedWeapon < 0 || selectedWeapon >= MaxWeapons || !unlockedWeapons[selectedWeapon]) selectedWeapon = 0;
     }
 
@@ -94,6 +101,21 @@ public class SaveData
             if (unlockedWeapons[i]) loadout[n++] = i;
 
         version = 2;
+    }
+
+    // Sürüm 2: tura en fazla 2 renkli silah gidiyordu. Seçilenler kendi renklerine yerleşir,
+    // boş kalan renge o rengin ilk açık silahı seçilir (GDD 7.4).
+    private void MigrateLoadoutV3()
+    {
+        unlockedWeapons = Fit(unlockedWeapons, MaxWeapons);
+        var next = new[] { -1, -1, -1, -1 };
+        if (loadout != null)
+            foreach (int w in loadout)
+                if (w > 0 && w < MaxWeapons && unlockedWeapons[w] && next[(int)ColorOf(w)] < 0) next[(int)ColorOf(w)] = w;
+        for (int w = 1; w < MaxWeapons; w++)
+            if (unlockedWeapons[w] && next[(int)ColorOf(w)] < 0) next[(int)ColorOf(w)] = w;
+        loadout = next;
+        version = 3;
     }
 
     static T[] Fit<T>(T[] a, int length)

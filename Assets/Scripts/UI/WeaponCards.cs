@@ -38,7 +38,7 @@ public class WeaponCards : MonoBehaviour
         weapons = source;
         cardSprite = card;
         // Yelpazenin ortası sağ kenardan içeride: seçili silah 1 iken sağdaki kartlar ekrandan taşmasın
-        root = Ui.Rect(parent, "WeaponCards", new Vector2(1, 0), new Vector2(-70, 10), new Vector2(40, 60));
+        root = Ui.Rect(parent, "WeaponCards", new Vector2(1, 0), new Vector2(-106, 10), new Vector2(40, 60)); // 5 kart sığsın
         weapons.WeaponsChanged += Rebuild;
         Rebuild();
     }
@@ -80,7 +80,7 @@ public class WeaponCards : MonoBehaviour
         else DrawPlaceholderIcon(iconArea, slot.weapon);
 
         var number = Ui.Text(Ui.Rect(rt, "Key", new Vector2(0.5f, 1f), new Vector2(0, 11), new Vector2(20, 10)),
-            (index + 1).ToString(), 9, TextAlignmentOptions.Center);
+            WeaponController.KeyOf(slot).ToString(), 9, TextAlignmentOptions.Center);
         number.fontStyle = FontStyles.Bold;
 
         TextMeshProUGUI ammo = null;

@@ -1,10 +1,11 @@
 # Dört Tüp — Oyun Tasarım Belgesi (GDD)
 
-> Çalışma adı. Sürüm 0.9, 13 Aralık 2026.
+> Çalışma adı. Sürüm 0.10, 14 Aralık 2026.
 > Bu belge hem tasarım hem uygulama referansıdır. Sayısal değerler başlangıç değerleridir, oynanış testinden sonra ayarlanacaktır.
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
+> 0.10: Tura her renkten bir silah götürülür (2 yerine 4 renkli silah, tuşlar 1-5). Oyun başında sadece Tek Atış açıktır.
 > 0.8: Üçlü Atış güçlendi. Mermi kuralı değişti: bir orb her dalgada aynı sayıda atış verir. Nişancı ve Atılan daha tehlikeli. 0.7'nin bütün parçaları kodlandı.
 
 ---
@@ -24,7 +25,7 @@
 
 ## 2. Ana döngü
 
-1. **Oda (hub):** Oyun doğrudan odada açılır, ayrı bir giriş menüsü yoktur. Oyuncu silah standında silah açar, geliştirir ve tura götüreceği 2 renkli silahı seçer. Gelişim standında can, hız, atılma, çekim ve kalkan alır. Cüzdandaki orb'ları dilediği tüpe elle yükler. Sonra portala girer.
+1. **Oda (hub):** Oyun doğrudan odada açılır, ayrı bir giriş menüsü yoktur. Oyuncu silah standında silah açar, geliştirir ve tura her renkten götüreceği silahı seçer. Gelişim standında can, hız, atılma, çekim ve kalkan alır. Cüzdandaki orb'ları dilediği tüpe elle yükler. Sonra portala girer.
 2. **Arena:** Rastgele bir arena düzeninde raundlar başlar. 5 raund bir dalgadır. Raundlar ilerledikçe düşmanlar çoğalır, güçlenir, yeni tipler eklenir ve düşen orb'ların değeri büyür. Oyuncu renkli silahlarına orb harcar. **Arenada yükseltme seçimi yapılmaz.**
 3. **Dalga sonu:** Her dalganın son raundunda bir Bekçi çıkar. Dalga bitince ekranda "1. DALGA TAMAM" yazar ve çıkış kapısı açılır. Oyuncu ya çıkar ya da devam eder.
 4. **Tur sonu:** Kapıdan çıkarsa elindeki bütün orb'ları, ölürse %30'unu cüzdanına götürür.
@@ -43,7 +44,7 @@ Oyuncunun iki büyük kararı vardır: arenada "elimdekiyle çıkayım mı, daha
 | Fare | Nişan alma (silah imlece döner) |
 | Sol tık (basılı tut) | Ateş |
 | Space / sağ tık | Atılma (dash) |
-| 1 2 3 / fare tekerleği | Tura götürülen 3 silah arasında geçiş (1 her zaman temel silah) |
+| 1 2 3 4 5 / fare tekerleği | Silahlar arasında geçiş: 1 temel silah, 2 kırmızı, 3 mavi, 4 sarı, 5 yeşil (o renkte silah seçilmediyse tuş boştur) |
 | E | Portal, boss kapısı, standlar, çıkış masası ve arcade masasıyla etkileşim |
 | E (tüpün önünde, basılı tut) | Cüzdandan o tüpe orb yükleme |
 | Fare (stand ekranlarında) | Satın alma ve silah seçme |
@@ -86,7 +87,7 @@ Unity'nin yeni Input System paketi kullanılır.
 ### 6.1 Temel kurallar
 
 - **Temel silah (beyaz):** Tek Atış. Her zaman elde, 1 tuşunda. Mermisi sınırsızdır, renk bonusu yoktur.
-- **Renkli silahlar:** Her biri bir renge aittir ve o rengin orb'larını mermi olarak harcar. Oyuncu tura en fazla 2 renkli silah götürür (2 ve 3 tuşları). Aynı renkten iki silah seçilebilir.
+- **Renkli silahlar:** Her biri bir renge aittir ve o rengin orb'larını mermi olarak harcar. Oyuncu tura her renkten en fazla bir silah götürür: en fazla 4 renkli silah. Her rengin tuşu sabittir (2 kırmızı, 3 mavi, 4 sarı, 5 yeşil).
 - **Mermi:** Elde tutulan orb'lar hem eve götürülecek kazanç hem mermidir. Renkli silah kendi rengindeki orb'ları harcar. Bir orb her dalgada tablodaki "1 orb = N atış" kadar atış verir: bir orb'luk mermi, eldeki değerden o dalganın orb değeri kadar düşer (1. dalgada 1, 2. dalgada 3, 3. dalgada 10, sonra 25). Böylece ileri dalgalarda büyüyen orb'lar mermiyi şişirmez. Elde orb değerinden azı kaldıysa orantılı atış verir. Orb'u biten renkli silahla ateş edilemez, oyuncu otomatik olarak temel silaha geçer. Kartın altında o rengin eldeki değeri yazar.
 - **Renk bonusu:** Renkli silah kendi rengindeki düşmana 1,5 kat hasar verir. Diğer renklere normal hasar verir.
 - Tura her zaman 0 orb'la başlanır.
@@ -129,7 +130,7 @@ Odada iki stand vardır, E ile ekranları açılır. Bütün satın almalar cüz
 
 ### 7.1 Silah standı: silah açma
 
-Ön koşul yoktur, her silah doğrudan açılabilir. Fiyat silahın renginden ödenir.
+Oyun başında sadece Tek Atış açıktır. Ön koşul yoktur, her silah doğrudan açılabilir. Fiyat silahın renginden ödenir.
 
 | Silah | Maliyet |
 |---|---|
@@ -162,7 +163,9 @@ Tek Atış'ın geliştirmeleri her renkten eşit ödenir: seviye 1 her renkten 1
 
 ### 7.4 Silah seçimi
 
-Silah standında açık renkli silahlardan en fazla 2'si "tura götür" olarak işaretlenir. Seçim kayda yazılır, bir sonraki turda aynı kalır.
+Silah standında her renkten bir açık silah "tura götür" olarak işaretlenir. Aynı renkten başka bir silah seçilince öncekinin yerine geçer; seçili silaha tekrar tıklanınca o renk boş kalır. Yeni açılan silah, o renkte seçili silah yoksa tura kendiliğinden eklenir. Seçim kayda yazılır, bir sonraki turda aynı kalır.
+
+Eski kayıt (en fazla 2 renkli silah) açılırsa seçili silahlar kendi renklerine yerleşir, boş kalan renklere o rengin ilk açık silahı seçilir.
 
 ---
 
@@ -555,7 +558,7 @@ Assets/
   1. **Renk ekonomisi (yapıldı):** XP'nin kalkması, cüzdan, renkli silahlar ve orb mermisi, Bomba Atar, renk bonusu, silah seçimi, Çekim ve Atılma yükseltmeleri, eski kaydın aktarılması.
   2. **Raund, dalga ve ekonomi (yapıldı):** raund ve dalga yöneticisi, dalga yazıları, dalga sonu kapı (zamanlı kapının yerine), ölünce %30, düşman güçlenmesi, orb değerinin büyümesi ve dalga bonusu, tüplere elle yükleme, tüp 4000, yeni fiyatlar, HUD'da dalga ve raund.
   3. **Oda (yapıldı):** silah standı ve gelişim standı, Kalkan, en iyi dalga.
-  4. **İçerik (yapıldı):** 5 arena düzeni, Bekçi, 10 yeni düşman, 8 yeni silah. Şimdilik bütün silahlar açık.
+  4. **İçerik (yapıldı):** 5 arena düzeni, Bekçi, 10 yeni düşman, 8 yeni silah. (0.10'dan beri yeni oyunda sadece Tek Atış açık.)
   5. **CRT ekranı (yapıldı).**
 - **0.9 parçaları (sırayla):**
   6. **Oda ve tüpler (yapıldı, test bekliyor):** yeni oda düzeni, çıkış masası, tüp hedefi 1500, arka duvardaki boss kapısı ve 4 ışığı, eski kaydın aktarılması.

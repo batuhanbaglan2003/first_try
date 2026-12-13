@@ -128,21 +128,21 @@ public class GameState : MonoBehaviour
         return true;
     }
 
-    // Masada bir renkli silahı tura ekler ya da çıkarır (GDD 7.4).
-    // İki yer doluysa en eski seçim çıkar, yenisi eklenir.
+    // Standda bir renkli silahı tura ekler ya da çıkarır (GDD 7.4): her renkten bir silah.
+    // O renkte başka silah seçiliyse yerine geçer; seçili silah tekrar seçilirse renk boş kalır.
     public void ToggleLoadout(int weaponIndex)
     {
         if (weaponIndex <= 0 || weaponIndex >= data.unlockedWeapons.Length || !data.unlockedWeapons[weaponIndex]) return;
-        int[] l = data.loadout;
-        if (l[0] == weaponIndex) { l[0] = l[1]; l[1] = -1; }
-        else if (l[1] == weaponIndex) l[1] = -1;
-        else if (l[0] < 0) l[0] = weaponIndex;
-        else if (l[1] < 0) l[1] = weaponIndex;
-        else { l[0] = l[1]; l[1] = weaponIndex; }
+        int c = (int)SaveData.ColorOf(weaponIndex);
+        data.loadout[c] = data.loadout[c] == weaponIndex ? -1 : weaponIndex;
         Commit();
     }
 
-    public bool InLoadout(int weaponIndex) => data.loadout[0] == weaponIndex || data.loadout[1] == weaponIndex;
+    public bool InLoadout(int weaponIndex) =>
+        weaponIndex > 0 && weaponIndex < SaveData.MaxWeapons && data.loadout[(int)SaveData.ColorOf(weaponIndex)] == weaponIndex;
+
+    // O renkte tura seçili silah (-1: boş)
+    public int LoadoutOf(EnemyColor color) => data.loadout[(int)color];
 
     // Arenada silah değişince son kullanılanı hatırlar. Tur sonunda kayda yazılır.
     // Changed çağrılmaz: oyuncunun silahları yeniden kurulmasın.

@@ -37,7 +37,7 @@ public class PlayerLoadout : MonoBehaviour
 
         Orb.RadiusBonus = upgrades.MagnetBonus(s.magnetLevel);
 
-        // 1: temel silah, 2-3: tura götürülen renkli silahlar (GDD 6.1, 7.4)
+        // Temel silah ve renk sırasıyla (kırmızı, mavi, sarı, yeşil) tura götürülen silahlar (GDD 6.1, 7.4)
         if (TryGetComponent(out WeaponController weapon))
         {
             var slots = new List<WeaponController.Slot> { MakeSlot(s, 0) };

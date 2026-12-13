@@ -143,9 +143,14 @@ public class WeaponController : MonoBehaviour
         var kb = Keyboard.current;
         if (kb != null)
         {
-            Key[] keys = { Key.Digit1, Key.Digit2, Key.Digit3 };
-            for (int k = 0; k < keys.Length && k < slots.Count; k++)
-                if (kb[keys[k]].wasPressedThisFrame) Select(k);
+            // Tuşlar sabit: 1 temel silah, 2 kırmızı, 3 mavi, 4 sarı, 5 yeşil (GDD 3)
+            Key[] keys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5 };
+            for (int k = 0; k < keys.Length; k++)
+                if (kb[keys[k]].wasPressedThisFrame)
+                {
+                    int slot = slots.FindIndex(s => KeyOf(s) == k + 1);
+                    if (slot >= 0) Select(slot);
+                }
         }
 
         var mouse = Mouse.current;
@@ -170,6 +175,9 @@ public class WeaponController : MonoBehaviour
         // Sola nişan alınca silah ters dönmesin diye dikeyde çeviriyoruz.
         gunPivot.localScale = new Vector3(1, dir.x < 0 ? -1 : 1, 1);
     }
+
+    // Silahın tuşu: temel silah 1, renkli silahlar renklerine göre 2-5
+    public static int KeyOf(Slot s) => s.weapon.colored ? (int)s.weapon.color + 2 : 1;
 
     // PlayerLoadout temel silahı ve tura götürülen renkli silahları verir.
     public void SetSlots(List<Slot> newSlots, int selectedWeaponIndex)

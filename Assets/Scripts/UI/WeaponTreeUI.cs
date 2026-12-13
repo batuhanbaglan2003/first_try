@@ -67,8 +67,9 @@ public class WeaponTreeUI : MonoBehaviour
         IsOpen = true;
         if (player != null) player.enabled = false;
         root.gameObject.SetActive(true);
-        var l = GameState.Instance.Data.loadout;
-        selected = l[0] > 0 ? l[0] : 1;
+        selected = 1;
+        foreach (int w in GameState.Instance.Data.loadout)
+            if (w > 0) { selected = w; break; }
         Refresh();
     }
 
@@ -204,9 +205,8 @@ public class WeaponTreeUI : MonoBehaviour
                     if (GameState.Instance.TryPurchase(price, d => d.unlockedWeapons[i] = true))
                     {
                         Sfx.Play(Sfx.Lib?.weaponUnlock);
-                        // Boş yer varsa yeni silah hemen tura eklenir
-                        var l = GameState.Instance.Data.loadout;
-                        if (l[0] < 0 || l[1] < 0) GameState.Instance.ToggleLoadout(i);
+                        // O renkte seçili silah yoksa yeni silah hemen tura eklenir
+                        if (GameState.Instance.LoadoutOf(w.color) < 0) GameState.Instance.ToggleLoadout(i);
                     }
                 },
                 $"{w.displayName} silahını açar", SetTooltip);
@@ -218,7 +218,7 @@ public class WeaponTreeUI : MonoBehaviour
         {
             Ui.Button(area, "Loadout", new Vector2(0.5f, 1), middle, new Vector2(bw, 24),
                 inLoadout ? "TURADA (çıkar)" : "Tura götür", 11, () => GameState.Instance.ToggleLoadout(i),
-                inLoadout ? "Tıkla: turdan çıkar" : "Tura en fazla 2 renkli silah götürülür. İkisi doluysa ilk seçilen çıkar.",
+                inLoadout ? "Tıkla: turdan çıkar, bu renk boş kalır" : "Her renkten tura bir silah götürülür. Bu renkte seçili silahın yerine geçer.",
                 SetTooltip);
         }
 
@@ -234,10 +234,17 @@ public class WeaponTreeUI : MonoBehaviour
 
     private void BuildLoadoutLine(RectTransform area, SaveData s)
     {
-        string a = s.loadout[0] > 0 ? upgrades.weapons[s.loadout[0]].weapon.displayName : "boş";
-        string b = s.loadout[1] > 0 ? upgrades.weapons[s.loadout[1]].weapon.displayName : "boş";
-        Ui.Text(Ui.Rect(area, "Loadout", new Vector2(0, 0), new Vector2(8, 6), new Vector2(DetailW - 16, 14)),
-            $"Turada: {a} · {b}", 9, TextAlignmentOptions.Left, SoftText);
+        // Her renk kendi renginde: "Turada: Üçlü Atış · Sniper · boş · Bomba Atar"
+        string t = "Turada: ";
+        for (int c = 0; c < 4; c++)
+        {
+            int w = s.loadout[c];
+            string name = w > 0 ? upgrades.weapons[w].weapon.displayName : "boş";
+            if (c > 0) t += " · ";
+            t += $"<color=#{ColorUtility.ToHtmlStringRGB(((EnemyColor)c).ToColor())}>{name}</color>";
+        }
+        Ui.Text(Ui.Rect(area, "Loadout", new Vector2(0, 0), new Vector2(8, 4), new Vector2(DetailW - 16, 24)),
+            t, 9, TextAlignmentOptions.BottomLeft, SoftText);
     }
 
     private string WeaponStats(WeaponData w, SaveData s, int i)
