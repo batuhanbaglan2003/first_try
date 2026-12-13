@@ -18,7 +18,7 @@ public class RunSummary : MonoBehaviour
         var state = GameState.Instance;
         if (!state.HasRunResult) yield break;
 
-        hud.ShowGain(state.LastRunXp, 3.5f);
+        hud.ShowGain(state.LastRunXp, 3.5f, state.LastRunEscaped ? "Kaçtın: bütün orb'lar senin" : "Öldün: orb'ların yarısı kaldı");
         yield return new WaitForSeconds(0.4f);
 
         int flying = 0;

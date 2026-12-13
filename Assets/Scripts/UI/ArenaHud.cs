@@ -3,8 +3,10 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Arena HUD'u (GDD 13): sol üstte kalp barı, sağ üstte bu turun orb'ları,
-// altta geçen süre, sağ altta silah kartları, ekran kenarında ekran dışındaki düşmanların okları. Parçalar açılışta koddan kurulur.
+// Arena HUD'u (GDD 13): sol üstte kalp barı ve atılma çubuğu, sağ üstte bu turun orb'ları,
+// üst ortada çıkış kapısı yazısı ve kombo, altta geçen süre, sağ altta silah kartları,
+// ekran kenarında ekran dışındaki düşmanların ve kapının okları, düşmanların üstünde hasar sayıları.
+// Parçalar açılışta koddan kurulur.
 public class ArenaHud : MonoBehaviour
 {
     [SerializeField] private PlayerHealth player;
@@ -27,14 +29,30 @@ public class ArenaHud : MonoBehaviour
     private TextMeshProUGUI timerText;
     private int shownSeconds = -1;
     private WeaponCards cards;
+    private PlayerController mover;
+    private RectTransform dashFill;
+    private Image dashFillImage;
+    private TextMeshProUGUI exitText;
+    private int shownExitSeconds = -1;
+
+    const float DashBarW = 30f, DashBarH = 3f;
+    static readonly Color ExitColor = new Color32(0xB5, 0x8C, 0xFF, 0xFF);
 
     private void Start()
     {
         var root = (RectTransform)transform;
         // Oklar en altta: HUD parçaları üstlerinde kalsın
         gameObject.AddComponent<OffscreenArrows>().Build(root, arrowSprite, viewHalfSize);
+        gameObject.AddComponent<DamageNumbers>().Build(root, viewHalfSize);
         BuildHeartBar(root);
+        BuildDashBar(root);
         BuildOrbCounters(root);
+
+        exitText = Ui.Text(Ui.Rect(root, "Exit", new Vector2(0.5f, 1f), new Vector2(0, -8), new Vector2(200, 16)),
+            "", 12, TextAlignmentOptions.Center, ExitColor);
+        exitText.fontStyle = FontStyles.Bold;
+        exitText.enabled = false;
+        gameObject.AddComponent<ComboCounter>().Build(root, player);
 
         timerText = Ui.Text(Ui.Rect(root, "Timer", new Vector2(0.5f, 0f), new Vector2(0, 6), new Vector2(80, 16)),
             "0:00", 12, TextAlignmentOptions.Bottom);
@@ -62,6 +80,9 @@ public class ArenaHud : MonoBehaviour
                 orbTexts[i].text = n.ToString();
             }
         }
+
+        RefreshDash();
+        RefreshExit();
 
         int seconds = Mathf.FloorToInt(tracker.Elapsed);
         if (seconds != shownSeconds)
@@ -103,6 +124,46 @@ public class ArenaHud : MonoBehaviour
         }
         for (int i = 0; i < segments.Count; i++)
             segments[i].color = i < player.Hearts ? Ui.White : new Color(0.08f, 0.09f, 0.13f);
+    }
+
+    // ---------- Atılma çubuğu ----------
+
+    // Kalp barının altında ince çubuk: dolunca tekrar atılabilir.
+    private void BuildDashBar(RectTransform root)
+    {
+        mover = player.GetComponent<PlayerController>();
+        var frame = Ui.Rect(root, "DashBar", new Vector2(0, 1), new Vector2(26, -26), new Vector2(DashBarW + 2, DashBarH + 2));
+        Ui.Image(frame, null, Ui.Dark);
+        dashFill = Ui.Rect(frame, "Fill", new Vector2(0, 0.5f), new Vector2(1, 0), new Vector2(DashBarW, DashBarH));
+        dashFillImage = Ui.Image(dashFill, null, Ui.White);
+    }
+
+    private void RefreshDash()
+    {
+        if (mover == null) return;
+        float k = mover.DashReady;
+        dashFill.sizeDelta = new Vector2(DashBarW * k, DashBarH);
+        dashFillImage.color = k >= 1f ? Ui.White : Ui.Mid;
+    }
+
+    // ---------- Çıkış kapısı ----------
+
+    private void RefreshExit()
+    {
+        var portal = ExitPortal.Current;
+        if (portal == null || tracker.Ended)
+        {
+            exitText.enabled = false;
+            shownExitSeconds = -1;
+            return;
+        }
+        int s = Mathf.CeilToInt(portal.TimeLeft);
+        if (s != shownExitSeconds)
+        {
+            shownExitSeconds = s;
+            exitText.text = "ÇIKIŞ AÇIK  " + s;
+        }
+        exitText.enabled = true;
     }
 
     // ---------- Orb sayaçları ----------

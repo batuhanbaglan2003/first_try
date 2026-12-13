@@ -1,6 +1,6 @@
 # Dört Tüp — Oyun Tasarım Belgesi (GDD)
 
-> Çalışma adı. Sürüm 0.4, 13 Aralık 2026.
+> Çalışma adı. Sürüm 0.5, 13 Aralık 2026.
 > Bu belge hem tasarım hem uygulama referansıdır. Sayısal değerler başlangıç değerleridir, oynanış testinden sonra ayarlanacaktır.
 
 ---
@@ -22,10 +22,10 @@
 
 1. **Oda (hub):** Oyun doğrudan odada açılır, ayrı bir giriş menüsü yoktur. Oyuncu tüplerin doluluğunu görür, silah ağacından XP harcar ve portala girer.
 2. **Arena:** Dört tip düşman, dört renkten herhangi birinde, gittikçe yoğunlaşan dalgalar halinde gelir. Oyuncu çatışır, açtığı silahlar arasında geçiş yapar ve renkli orb toplar. **Arenada yükseltme seçimi yapılmaz.**
-3. **Ölüm:** Oyuncu odaya döner. Turda toplanan orb'lar hem renklerine göre tüplere dolar hem de XP olarak hesaba eklenir. Kısa bir tur özeti gösterilir.
+3. **Tur sonu:** Oyuncu ya ara ara açılan çıkış kapısından kaçar ya da ölür. Kaçarsa turda toplanan bütün orb'lar, ölürse yarısı korunur. Korunan orb'lar hem renklerine göre tüplere dolar hem de XP olarak hesaba eklenir. Kısa bir tur özeti gösterilir.
 4. **Gelişim:** XP silah ağacında harcanır. Dolan tüp o rengin boss kapısını açar.
 
-İlk turlarda hızlı ölmek tasarımın parçasıdır. Oyuncu her turda biraz daha güçlenip biraz daha uzun dayanır.
+İlk turlarda hızlı ölmek tasarımın parçasıdır. Oyuncu her turda biraz daha güçlenip biraz daha uzun dayanır. Çıkış kapısı her turda "biraz daha kalsam mı?" kararı verdirir.
 
 ---
 
@@ -36,6 +36,7 @@
 | W A S D | Hareket |
 | Fare | Nişan alma (silah imlece döner) |
 | Sol tık (basılı tut) | Ateş |
+| Space / sağ tık | Atılma (dash) |
 | 1 2 3 4 / fare tekerleği | Açık silahlar arasında geçiş |
 | E | Portal, boss kapısı veya silah ağacı masasıyla etkileşim |
 | Fare (ağaç ekranında) | Silah ve yükseltme açma |
@@ -47,7 +48,8 @@ Unity'nin yeni Input System paketi kullanılır.
 
 ## 4. Kazanma ve kaybetme
 
-- **Arenada ölmek:** Kalıcı kayıp yoktur. Turda toplanan bütün orb'lar korunur, oyuncu odaya döner.
+- **Çıkış kapısından kaçmak:** Turda toplanan bütün orb'lar korunur, oyuncu odaya döner.
+- **Arenada ölmek:** Turda toplanan orb'ların her renkte yarısı korunur (yukarı yuvarlanır), oyuncu odaya döner. Silah ve XP kaybı yoktur.
 - **Boss'a yenilmek:** Tüp dolu kalır, oyuncu güçlenip tekrar dener.
 - **Kazanma:** Dört boss'un dördü de yenilince oyun biter ve bitiş ekranı gösterilir.
 
@@ -61,8 +63,11 @@ Unity'nin yeni Input System paketi kullanılır.
 | Can | 3 kalp |
 | Hasar sonrası dokunulmazlık | 0,8 sn (sprite yanıp söner) |
 | Orb çekim yarıçapı | 1,5 birim |
+| Atılma | 3,5 birim, 0,15 sn, bekleme 0,9 sn |
 
 1 birim = 16 piksel = 1 tile.
+
+**Atılma (dash):** Hareket yönüne, tuşa basılmıyorsa nişan yönüne atılır. Atılırken hasar almaz, düşmanların ve mermilerin içinden geçer, duvardan geçmez. Atılırken ateş edebilir. Arkasında kısa süren soluk izler bırakır. Bekleme süresi HUD'da kalp barının altında gösterilir.
 
 ---
 
@@ -163,15 +168,24 @@ Davranış renge bağlı değildir. Her tip dört renkten (kırmızı, mavi, sar
 - Renk dağılımı eşittir (her renk %25).
 - Aynı anda en fazla 60 düşman bulunur.
 
+### 9.3 Çıkış kapısı
+
+- Turun 2. dakikasında ve sonra her 2 dakikada bir arenada bir çıkış kapısı açılır, 15 sn açık kalır, sonra kapanır.
+- Kapı oyuncudan 8-14 birim uzakta, engelin içinde olmayan bir yerde açılır. Ekran dışındaysa ekran kenarında mor bir okla gösterilir.
+- Açılınca ekranın üstünde "ÇIKIŞ AÇIK" yazar, yanında kapanmasına kalan saniye sayılır.
+- Oyuncu kapının üstüne gelince içine çekilir, tur biter, bütün orb'lar korunur.
+- Kapının dışarıdan bir sonraki açılışına kalan süre gösterilmez, oyuncu zamanlayıcıdan takip eder.
+
 ---
 
 ## 10. Orb'lar, XP ve tüpler
 
 - **Orb:** Ölen düşman, kendi renginde, tipine göre 1 ya da 2 orb düşürür. Orb'lar çekim yarıçapına girince oyuncuya uçar. Arenadaki HUD bu turda toplanan orb'ları renk renk gösterir.
-- **Ölünce:** Turda toplanan her orb kendi rengindeki tüpe eklenir ve 1 XP olarak hesaba yazılır.
+- **Tur sonu:** Korunan her orb (kaçınca hepsi, ölünce yarısı) kendi rengindeki tüpe eklenir ve 1 XP olarak hesaba yazılır.
 - **XP:** Silah ağacında harcanır, harcandıkça azalır.
 - **Tüp:** Her tüpün hedefi 150 orb'dur. Tüpler boşalmaz. Dolan tüp parlar ve o rengin boss kapısını açar. Hedefe ulaşan tüpe giden fazla orb sadece XP olarak sayılır.
-- **Tur özeti:** Odaya dönüşte orb'ların tüplere aktığı kısa bir animasyon ve "+X XP" yazısı gösterilir.
+- **Tur özeti:** Odaya dönüşte orb'ların tüplere aktığı kısa bir animasyon ve "+X XP" yazısı gösterilir. Altında "Kaçtın" ya da "Öldün: orb'ların yarısı kaldı" yazar.
+- **Denge notu:** Ölüm cezası gelirle birlikte XP fiyatları oynanınca yeniden ayarlanacak.
 
 ---
 
@@ -197,7 +211,8 @@ Belli olan kurallar:
 
 ## 13. Arayüz
 
-- **Arena HUD:** Sol üstte kalp barı, sağ üstte bu turda toplanan orb'lar (4 renk, sayılarla), altta geçen süre, sağ altta silah kartları, ekran kenarında ekran dışındaki düşmanların okları.
+- **Arena HUD:** Sol üstte kalp barı, altında atılma bekleme çubuğu, sağ üstte bu turda toplanan orb'lar (4 renk, sayılarla), üst ortada çıkış kapısı yazısı ve sayacı, altta geçen süre, sağ altta silah kartları, ekran kenarında ekran dışındaki düşmanların ve kapının okları.
+- **Kombo:** Düşmanları 2 sn'den kısa aralıklarla öldürünce sayaç artar, 3 ve üstünde üst ortada "x5 KOMBO" gibi görünür, her ölümde büyüyüp küçülür. 2 sn öldürmeyince ya da hasar alınca sıfırlanır. Şimdilik sadece görseldir, ödül vermez.
 - **Kalp barı:** Sayı yok. Solda bir kalp ikonu, yanında kalp sayısı kadar parçaya bölünmüş bir bar. Her hasarda bir parça söner. Can yükseltmesi barı uzatır.
 - **Silah kartları:** Sağ altta, Color Theory'deki gibi yelpaze şeklinde dizilmiş kartlar. Seçili silah önde ve büyük, diğerleri yanlarda yarı saydam. Kartların üstünde tuş numarası yazar. Sadece açık silahlar görünür.
 - **Oda:** Tüplerin üstünde "doluluk / 150" yazısı, köşede toplam XP.
@@ -206,6 +221,12 @@ Belli olan kurallar:
 - **Font:** Hazır, ücretsiz bir piksel font (ör. m5x7).
 
 ---
+
+### 13.1 Vuruş hissi (cila)
+
+- **Hasar sayıları:** Vurulan düşmanın üstünden hasar miktarı yazan küçük bir sayı yükselip söner.
+- **Duraklama (hit stop):** Düşman ölünce oyun 0,03 sn, oyuncu hasar alınca 0,08 sn durur. Arka arkaya ölümlerde en fazla 0,15 sn'de bir durur.
+- **Namlu parlaması:** Her atışta namlu ucunda 0,05 sn beyaz bir parlama, silah da hafifçe geri teper.
 
 ## 14. Görsel stil
 
@@ -249,6 +270,8 @@ Düşmanlar, orb'lar ve tüp dolgusu **beyaz ya da açık gri** çizilir. Renk U
 | Mermiler (oyuncu / sniper / düşman) | 6x3 / 12x2 / 6x6 | 1'er |
 | Orb | 8x8 | Parıltı 2 |
 | Doğma yarığı (ekranda doğan düşman) | 32x32 | 4 |
+| Çıkış kapısı (arena) | 32x32 | Dönme 4 |
+| Namlu parlaması | 8x8 | 2 |
 | Tüp | 16x48 | Boş cam 1, ayrı dolgu şeridi 1 |
 | Boss kapısı | 16x16 | Kapalı 1, açık 1 |
 | Portal | 32x32 | Dönme 4 |
@@ -372,7 +395,6 @@ Assets/
 - Hikâye, diyalog, ara sahne
 - Ayrı bir giriş menüsü (oda menünün yerini tutar)
 - Yakın dövüş, taret, arkaya dizilen takipçiler
-- Kamerası kayan büyük arena
 - Online skor tablosu, mobil kontrol
 
 ## 20. Belki sonra
@@ -380,7 +402,5 @@ Assets/
 - Aday düşmanlardan seçilenler (8.1)
 - Yetenek ağacı
 - Daha fazla silah ve büyüler
-- Arenada ara ara açılan çıkış portalı
 - Dört boss'tan sonra açılan final boss
-- Arenaya engel blokları
 - Zorluk seviyeleri

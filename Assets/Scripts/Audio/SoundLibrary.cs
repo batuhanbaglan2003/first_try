@@ -17,6 +17,9 @@ public class SoundLibrary : ScriptableObject
     public AudioClip portalEnter;
     public AudioClip playerHurt;
     public AudioClip playerDeath;
+    public AudioClip dash;           // oyuncunun atılması
+    public AudioClip exitOpen;       // arenada çıkış kapısı açılınca
+    public AudioClip exitEnter;      // çıkış kapısından kaçınca
     public AudioClip uiClick;
 
     [Header("Müzik")]

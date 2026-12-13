@@ -15,12 +15,19 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     public event Action HealthChanged;
     public bool IsDead => dead;
 
+    // Çıkış kapısına çekilirken hasar almaz, kontrol edilemez.
+    public bool IsEscaping { get; private set; }
+
     // Can sıfırlanınca bir kez haber verir. Turu RunTracker bitirir.
     public event Action Died;
+
+    // Hasar alınca (kombo sıfırlanır).
+    public event Action Hurt;
 
     private SpriteRenderer[] sprites;
     private Behaviour[] controls; // ölünce kapatılacak bileşenler
     private Rigidbody2D body;
+    private PlayerController mover;
     private float invulnerableTimer;
     private bool dead;
     private int enemyLayer;
@@ -31,6 +38,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         sprites = GetComponentsInChildren<SpriteRenderer>();
         controls = new Behaviour[] { GetComponent<PlayerController>(), GetComponent<WeaponController>() };
         body = GetComponent<Rigidbody2D>();
+        mover = GetComponent<PlayerController>();
         enemyLayer = LayerMask.NameToLayer("Enemy");
     }
 
@@ -61,11 +69,14 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     public void TakeDamage(float amount, Vector2 hitDirection)
     {
-        if (dead || invulnerableTimer > 0f) return;
+        if (dead || IsEscaping || invulnerableTimer > 0f) return;
+        if (mover != null && mover.IsDashing) return; // atılırken hasar alınmaz (GDD 5)
 
         Hearts = Mathf.Max(0, Hearts - Mathf.CeilToInt(amount));
         HealthChanged?.Invoke();
+        Hurt?.Invoke();
         CameraShake.Shake(0.25f, 0.2f);
+        HitStop.Freeze(0.08f, ignoreGap: true);
         if (Hearts == 0)
         {
             Die();
@@ -73,6 +84,17 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         }
         invulnerableTimer = invulnerableTime;
         Sfx.Play(Sfx.Lib?.playerHurt);
+    }
+
+    // RunTracker çağırır (GDD 9.3).
+    public void BeginEscape()
+    {
+        IsEscaping = true;
+        foreach (var c in controls) c.enabled = false;
+        body.linearVelocity = Vector2.zero;
+        body.simulated = false; // kapıya çekilirken fizik itmesin
+        invulnerableTimer = 0f;
+        SetVisible(true);
     }
 
     private void Die()

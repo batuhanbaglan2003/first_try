@@ -39,6 +39,7 @@ public class GameState : MonoBehaviour
     public int Xp => data.xp;
     public int LastRunXp { get; private set; }
     public bool HasRunResult { get; private set; }
+    public bool LastRunEscaped { get; private set; }
 
     public int GetTube(EnemyColor color) => data.tubes[(int)color];
     public bool IsTubeFull(EnemyColor color) => data.tubes[(int)color] >= TubeTarget;
@@ -48,14 +49,16 @@ public class GameState : MonoBehaviour
     // Tur özeti bir kez gösterildikten sonra çağrılır.
     public void ConsumeRunResult() => HasRunResult = false;
 
-    // Ölünce çağrılır: her orb kendi tüpüne ve 1 XP olarak hesaba eklenir.
-    // Dolu tüpe giden fazla orb sadece XP sayılır.
-    public void AddRunResult(RunTracker run)
+    // Tur bitince çağrılır (GDD 4, 10): kaçınca bütün orb'lar, ölünce her renkte yarısı (yukarı yuvarlanır) korunur.
+    // Korunan her orb kendi tüpüne ve 1 XP olarak hesaba eklenir. Dolu tüpe giden fazla orb sadece XP sayılır.
+    public void AddRunResult(RunTracker run, bool escaped)
     {
         LastRunXp = 0;
+        LastRunEscaped = escaped;
         for (int i = 0; i < 4; i++)
         {
-            int orbs = run.Get((EnemyColor)i);
+            int collected = run.Get((EnemyColor)i);
+            int orbs = escaped ? collected : (collected + 1) / 2;
             lastRunOrbs[i] = orbs;
             int before = data.tubes[i];
             data.tubes[i] = Mathf.Min(TubeTarget, before + orbs);

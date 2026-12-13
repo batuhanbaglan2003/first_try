@@ -22,6 +22,12 @@ public class WeaponController : MonoBehaviour
     [SerializeField] private Bullet bulletPrefab;
     [SerializeField] private Transform gunPivot; // fareye dönen nokta
     [SerializeField] private Transform muzzle;   // merminin çıktığı uç
+    [SerializeField] private SpriteRenderer muzzleFlash; // atışta kısa parlama (GDD 13.1)
+    [SerializeField] private Transform gun;      // atışta hafifçe geri teper
+
+    const float FlashTime = 0.05f;
+    const float RecoilDistance = 0.15f;
+    const float RecoilReturn = 12f; // geri tepmeden dönüş hızı
 
     // Elde olan silahlar ya da seçili silah değişince (silah kartları için).
     public event Action WeaponsChanged;
@@ -32,6 +38,8 @@ public class WeaponController : MonoBehaviour
     private float cooldown;
     private readonly List<Slot> slots = new List<Slot>();
     private int current;
+    private float flashTimer;
+    private Vector3 gunRest;
 
     public IReadOnlyList<Slot> Slots => slots;
     public int CurrentIndex => current;
@@ -50,6 +58,9 @@ public class WeaponController : MonoBehaviour
             actionOnDestroy: b => { if (b != null) Destroy(b.gameObject); },
             collectionCheck: true, defaultCapacity: 32, maxSize: 256);
 
+        if (gun != null) gunRest = gun.localPosition;
+        if (muzzleFlash != null) muzzleFlash.enabled = false;
+
         if (slots.Count == 0 && weapon != null)
             slots.Add(new Slot { treeIndex = 0, weapon = weapon });
     }
@@ -63,6 +74,7 @@ public class WeaponController : MonoBehaviour
 
         Aim();
         HandleSwitching();
+        UpdateFeedback();
 
         // Bekleme süresi silah değişince sıfırlanmaz: Sniper'dan hızlı silaha geçip hile yapılmasın.
         cooldown -= Time.deltaTime;
@@ -152,5 +164,25 @@ public class WeaponController : MonoBehaviour
             bullet.Launch(muzzle.position, dir, w.bulletSpeed, w.damage * s.damageMultiplier, pool.Release, w.maxHits);
         }
         Sfx.Play(w.fireSound);
+
+        flashTimer = FlashTime;
+        if (muzzleFlash != null)
+        {
+            muzzleFlash.enabled = true;
+            muzzleFlash.transform.localRotation = Quaternion.Euler(0, 0, UnityEngine.Random.Range(0f, 90f));
+        }
+        if (gun != null) gun.localPosition = gunRest - Vector3.right * RecoilDistance;
+    }
+
+    // Namlu parlamasını söndürür, silahı yerine geri getirir.
+    private void UpdateFeedback()
+    {
+        if (flashTimer > 0f)
+        {
+            flashTimer -= Time.deltaTime;
+            if (flashTimer <= 0f && muzzleFlash != null) muzzleFlash.enabled = false;
+        }
+        if (gun != null)
+            gun.localPosition = Vector3.MoveTowards(gun.localPosition, gunRest, RecoilReturn * RecoilDistance * Time.deltaTime);
     }
 }

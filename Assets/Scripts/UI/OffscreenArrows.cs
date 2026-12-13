@@ -4,6 +4,7 @@ using UnityEngine.UI;
 
 // Ekran dışındaki düşmanlar için ekran kenarında, düşmanın renginde ok (GDD 9.2, 13).
 // En yakın 12 düşman gösterilir. Yakın olanın oku daha belirgindir.
+// Açık çıkış kapısı ekran dışındaysa onun için de büyük mor bir ok çıkar (GDD 9.3).
 public class OffscreenArrows : MonoBehaviour
 {
     const int MaxArrows = 12;
@@ -12,6 +13,8 @@ public class OffscreenArrows : MonoBehaviour
 
     private RectTransform root;
     private readonly Image[] arrows = new Image[MaxArrows];
+    private Image exitArrow;
+    static readonly Color ExitColor = new Color32(0xB5, 0x8C, 0xFF, 0xFF);
     private readonly List<(float dist, Enemy enemy)> offscreen = new List<(float, Enemy)>();
     private Transform cam;
     private Vector2 viewHalf;
@@ -25,6 +28,17 @@ public class OffscreenArrows : MonoBehaviour
             arrows[i] = Ui.Image(Ui.Rect(root, "Arrow" + i, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(8, 8)), sprite, Color.white);
             arrows[i].enabled = false;
         }
+        exitArrow = Ui.Image(Ui.Rect(root, "ExitArrow", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(16, 16)), sprite, ExitColor);
+        exitArrow.enabled = false;
+    }
+
+    // Dünyadaki bir noktaya giden çizginin ekran kenarını kestiği yere oku koyar.
+    private void Place(Image img, Vector2 d, Vector2 half)
+    {
+        float t = Mathf.Min(viewHalf.x / Mathf.Max(Mathf.Abs(d.x), 0.001f), viewHalf.y / Mathf.Max(Mathf.Abs(d.y), 0.001f));
+        Vector2 edge = d * t;
+        img.rectTransform.anchoredPosition = new Vector2(edge.x / viewHalf.x * half.x, edge.y / viewHalf.y * half.y);
+        img.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
     }
 
     private void LateUpdate()
@@ -57,17 +71,22 @@ public class OffscreenArrows : MonoBehaviour
             }
 
             var (dist, enemy) = offscreen[i];
-            Vector2 d = (Vector2)enemy.transform.position - center;
-            // Düşmana giden çizginin ekran kenarını kestiği nokta
-            float t = Mathf.Min(viewHalf.x / Mathf.Max(Mathf.Abs(d.x), 0.001f), viewHalf.y / Mathf.Max(Mathf.Abs(d.y), 0.001f));
-            Vector2 edge = d * t;
-            img.rectTransform.anchoredPosition = new Vector2(edge.x / viewHalf.x * half.x, edge.y / viewHalf.y * half.y);
-            img.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+            Place(img, (Vector2)enemy.transform.position - center, half);
 
             Color c = enemy.ColorType.ToColor();
             c.a = Mathf.Lerp(1f, 0.35f, dist / FadeDistance);
             img.color = c;
             img.enabled = true;
         }
+
+        var portal = ExitPortal.Current;
+        bool show = false;
+        if (portal != null)
+        {
+            Vector2 d = (Vector2)portal.transform.position - center;
+            show = Mathf.Abs(d.x) > viewHalf.x || Mathf.Abs(d.y) > viewHalf.y;
+            if (show) Place(exitArrow, d, half - new Vector2(4f, 4f));
+        }
+        exitArrow.enabled = show;
     }
 }

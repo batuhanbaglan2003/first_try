@@ -105,6 +105,7 @@ public static partial class PrototypeBuilder
         SetRefs(exploderPrefab.GetComponent<Exploder>(), ("explosionFxPrefab", fxPrefab), ("particlesPrefab", particles));
         PrefabUtility.SavePrefabAsset(exploderPrefab.gameObject);
         SpawnRift riftPrefab = BuildSpawnRiftPrefab();
+        ExitPortal exitPrefab = BuildExitPortalPrefab();
         Orb orbPrefab = BuildOrbPrefab();
 
         // Arena 64x40 tile, kamera oyuncuyu takip eder (GDD 9.1)
@@ -168,6 +169,14 @@ public static partial class PrototypeBuilder
         var tso = new SerializedObject(tracker);
         tso.FindProperty("player").objectReferenceValue = player.GetComponent<PlayerHealth>();
         tso.ApplyModifiedPropertiesWithoutUndo();
+
+        // Çıkış kapısı ve zamanlaması (GDD 9.3)
+        var exit = (GameObject)PrefabUtility.InstantiatePrefab(exitPrefab.gameObject);
+        var schedule = runGo.AddComponent<ExitSchedule>();
+        SetRefs(schedule, ("portal", exit.GetComponent<ExitPortal>()), ("tracker", tracker), ("player", player.transform));
+        var xso = new SerializedObject(schedule);
+        xso.FindProperty("arenaHalfSize").vector2Value = new Vector2(ArenaW / 2f, ArenaH / 2f);
+        xso.ApplyModifiedPropertiesWithoutUndo();
 
         // Arayüz: HUD ve duraklatma menüsü (GDD 13)
         var canvas = CreateCanvas();
@@ -463,6 +472,60 @@ public static partial class PrototypeBuilder
         return SavePrefab(go, "SpawnRift").GetComponent<SpawnRift>();
     }
 
+    // Arenadaki çıkış kapısı (GDD 9.3): dönen mor halka, içinde soluk daire, ortaya toplanan parçacıklar, ışık
+    static ExitPortal BuildExitPortalPrefab()
+    {
+        var color = Hex("#B58CFF");
+        var go = new GameObject("ExitPortal");
+
+        var visual = new GameObject("Visual");
+        visual.transform.SetParent(go.transform, false);
+        visual.transform.localScale = new Vector3(2f, 2f, 1); // 32x32 piksel
+        var sr = visual.AddComponent<SpriteRenderer>();
+        sr.sprite = LoadSprite("Ring");
+        sr.color = color;
+        sr.sortingOrder = 3;
+        sr.sharedMaterial = UnlitMaterial;
+
+        var core = new GameObject("Core");
+        core.transform.SetParent(visual.transform, false);
+        core.transform.localScale = new Vector3(0.7f, 0.7f, 1);
+        var coreSr = core.AddComponent<SpriteRenderer>();
+        coreSr.sprite = LoadSprite("Diamond");
+        coreSr.color = new Color(color.r, color.g, color.b, 0.35f);
+        coreSr.sortingOrder = 2;
+        coreSr.sharedMaterial = UnlitMaterial;
+
+        var psGo = new GameObject("Gather");
+        psGo.transform.SetParent(go.transform, false);
+        var ps = psGo.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = ps.main;
+        main.loop = true;
+        main.playOnAwake = false;
+        main.startLifetime = 0.7f;
+        main.startSpeed = -2.4f;
+        main.startSize = new ParticleSystem.MinMaxCurve(2f / 16f, 3f / 16f);
+        main.startColor = color;
+        main.maxParticles = 80;
+        main.simulationSpace = ParticleSystemSimulationSpace.Local;
+        var emission = ps.emission;
+        emission.rateOverTime = 40f;
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Circle;
+        shape.radius = 1.8f;
+        shape.radiusThickness = 0f;
+        var psr = psGo.GetComponent<ParticleSystemRenderer>();
+        psr.sharedMaterial = UnlitMaterial;
+        psr.sortingOrder = 4;
+
+        AddPointLight(go, color, 4f, 1.2f, 0.5f);
+
+        var portal = go.AddComponent<ExitPortal>();
+        SetRefs(portal, ("visual", visual.transform), ("gather", ps));
+        return SavePrefab(go, "ExitPortal").GetComponent<ExitPortal>();
+    }
+
     static Orb BuildOrbPrefab()
     {
         var go = new GameObject("Orb");
@@ -570,6 +633,17 @@ public static partial class PrototypeBuilder
         muzzle.SetParent(pivot, false);
         muzzle.localPosition = new Vector3(1.0f, 0, 0);
 
+        // Namlu parlaması (GDD 13.1): atışta 0,05 sn görünen küçük baklava
+        var flash = new GameObject("MuzzleFlash");
+        flash.transform.SetParent(muzzle, false);
+        flash.transform.localScale = new Vector3(0.5f, 0.5f, 1); // 8x8 piksel
+        var flashSr = flash.AddComponent<SpriteRenderer>();
+        flashSr.sprite = LoadSprite("Diamond");
+        flashSr.color = White;
+        flashSr.sortingOrder = 12;
+        flashSr.sharedMaterial = UnlitMaterial;
+        flashSr.enabled = false;
+
         var wc = go.AddComponent<WeaponController>();
         so = new SerializedObject(wc);
         so.FindProperty("inputActions").objectReferenceValue = input;
@@ -577,6 +651,8 @@ public static partial class PrototypeBuilder
         so.FindProperty("bulletPrefab").objectReferenceValue = bulletPrefab;
         so.FindProperty("gunPivot").objectReferenceValue = pivot;
         so.FindProperty("muzzle").objectReferenceValue = muzzle;
+        so.FindProperty("muzzleFlash").objectReferenceValue = flashSr;
+        so.FindProperty("gun").objectReferenceValue = gun.transform;
         so.ApplyModifiedPropertiesWithoutUndo();
 
         go.AddComponent<PlayerHealth>();

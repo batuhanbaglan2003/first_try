@@ -2,37 +2,67 @@ using System.Collections;
 using UnityEngine;
 
 // Bu turda toplanan orb'ları renk renk sayar (GDD 10).
-// Oyuncu ölünce turu bitirir: sayıları GameState'e aktarır ve Hub'a döner.
+// Tur, oyuncu ölünce ya da çıkış kapısından kaçınca biter (GDD 4, 9.3):
+// sayıları GameState'e aktarır ve Hub'a döner.
 public class RunTracker : MonoBehaviour
 {
     [SerializeField] private PlayerHealth player;
     [SerializeField] private float returnDelay = 1f;
+    [SerializeField] private float pullTime = 0.4f; // oyuncunun kapıya çekilme süresi
 
     private readonly int[] counts = new int[4];
-    private bool ended;
 
-    // Turun geçen süresi (HUD'da altta gösterilir). Ölünce durur.
+    // Turun geçen süresi (HUD'da altta gösterilir). Tur bitince durur.
     public float Elapsed { get; private set; }
+    public bool Ended { get; private set; }
 
     private void Update()
     {
-        if (!ended) Elapsed += Time.deltaTime;
+        if (!Ended) Elapsed += Time.deltaTime;
     }
 
-    private void OnEnable() => player.Died += EndRun;
-    private void OnDisable() => player.Died -= EndRun;
+    private void OnEnable() => player.Died += OnDied;
+    private void OnDisable() => player.Died -= OnDied;
 
-    private void EndRun()
+    private void OnDied()
     {
-        if (ended) return;
-        ended = true;
-        GameState.Instance.AddRunResult(this);
-        StartCoroutine(ReturnToHub());
+        if (Ended) return;
+        Ended = true;
+        GameState.Instance.AddRunResult(this, escaped: false);
+        StartCoroutine(ReturnToHub(returnDelay));
     }
 
-    private IEnumerator ReturnToHub()
+    // Çıkış kapısı çağırır: oyuncu kapıya çekilir, bütün orb'lar korunur.
+    public void Escape(ExitPortal portal)
     {
-        yield return new WaitForSeconds(returnDelay);
+        if (Ended || player.IsDead) return;
+        Ended = true;
+        player.BeginEscape();
+        GameState.Instance.AddRunResult(this, escaped: true);
+        Sfx.Play(Sfx.Lib?.exitEnter);
+        StartCoroutine(PullIntoPortal(portal.transform.position));
+    }
+
+    private IEnumerator PullIntoPortal(Vector3 center)
+    {
+        Transform t = player.transform;
+        Vector3 start = t.position;
+        Vector3 scale = t.localScale;
+        for (float k = 0f; k < 1f; k += Time.deltaTime / pullTime)
+        {
+            float e = k * k;
+            t.position = Vector3.Lerp(start, center, e);
+            t.localScale = scale * (1f - e);
+            t.Rotate(0, 0, 720f * Time.deltaTime);
+            yield return null;
+        }
+        player.gameObject.SetActive(false);
+        yield return ReturnToHub(returnDelay);
+    }
+
+    private IEnumerator ReturnToHub(float delay)
+    {
+        yield return new WaitForSeconds(delay);
         SceneLoader.LoadHub();
     }
 
@@ -50,7 +80,7 @@ public class RunTracker : MonoBehaviour
 
     public void Add(EnemyColor color)
     {
-        if (ended) return; // öldükten sonra toplanan orb sayılmaz
+        if (Ended) return; // tur bittikten sonra toplanan orb sayılmaz
         counts[(int)color]++;
     }
 }

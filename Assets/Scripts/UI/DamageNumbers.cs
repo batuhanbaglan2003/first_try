@@ -1,0 +1,85 @@
+using TMPro;
+using UnityEngine;
+
+// Vurulan düşmanın üstünden yükselip sönen hasar sayısı (GDD 13.1).
+// Yazılar HUD'da durur, dünya konumu her karede ekrana çevrilir (piksel font keskin kalsın diye).
+public class DamageNumbers : MonoBehaviour
+{
+    const int Max = 40;          // aynı anda en fazla bu kadar sayı, fazlası en eskinin yerine geçer
+    const float Life = 0.6f;
+    const float Rise = 0.9f;     // ömrü boyunca bu kadar birim yükselir
+
+    private struct Entry
+    {
+        public TextMeshProUGUI text;
+        public Vector2 world;
+        public float age;
+        public bool alive;
+    }
+
+    private RectTransform root;
+    private readonly Entry[] entries = new Entry[Max];
+    private int next;
+    private Transform cam;
+    private Vector2 viewHalf;
+
+    public void Build(RectTransform parent, Vector2 viewHalfSize)
+    {
+        root = Ui.Stretch(parent, "DamageNumbers");
+        viewHalf = viewHalfSize;
+        for (int i = 0; i < Max; i++)
+        {
+            var t = Ui.Text(Ui.Rect(root, "Num" + i, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40, 16)),
+                "", 12, TextAlignmentOptions.Center);
+            t.textWrappingMode = TextWrappingModes.NoWrap;
+            t.enabled = false;
+            entries[i].text = t;
+        }
+        Enemy.Damaged += OnDamaged;
+    }
+
+    private void OnDestroy() => Enemy.Damaged -= OnDamaged;
+
+    private void OnDamaged(Vector2 position, float amount)
+    {
+        if (root == null) return;
+        ref Entry e = ref entries[next];
+        next = (next + 1) % Max;
+        e.world = position + new Vector2(Random.Range(-0.3f, 0.3f), 0.5f);
+        e.age = 0f;
+        e.alive = true;
+        e.text.text = Mathf.Max(1, Mathf.RoundToInt(amount)).ToString();
+        e.text.enabled = true;
+    }
+
+    private void LateUpdate()
+    {
+        if (root == null) return;
+        if (cam == null && Camera.main != null) cam = Camera.main.transform;
+        if (cam == null) return;
+
+        Vector2 center = cam.position;
+        Vector2 half = root.rect.size * 0.5f;
+        for (int i = 0; i < Max; i++)
+        {
+            ref Entry e = ref entries[i];
+            if (!e.alive) continue;
+
+            e.age += Time.deltaTime;
+            if (e.age >= Life)
+            {
+                e.alive = false;
+                e.text.enabled = false;
+                continue;
+            }
+
+            float k = e.age / Life;
+            Vector2 world = e.world + Vector2.up * Rise * (1f - (1f - k) * (1f - k));
+            Vector2 d = world - center;
+            e.text.rectTransform.anchoredPosition = new Vector2(d.x / viewHalf.x * half.x, d.y / viewHalf.y * half.y);
+            Color c = Ui.White;
+            c.a = k < 0.5f ? 1f : 1f - (k - 0.5f) * 2f;
+            e.text.color = c;
+        }
+    }
+}

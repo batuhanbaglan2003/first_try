@@ -19,6 +19,9 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     // Bir düşman öldüğünde haber verir (orb düşürme için kullanılacak).
     public static event Action<Enemy> Died;
 
+    // Düşman vurulunca: konum ve hasar (hasar sayıları için, GDD 13.1).
+    public static event Action<Vector2, float> Damaged;
+
     // Sahnedeki etkin düşmanlar (ekran kenarı okları için)
     public static readonly List<Enemy> Active = new List<Enemy>();
     private static int wallMask;
@@ -98,6 +101,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         if (!alive) return;
 
         health -= amount;
+        Damaged?.Invoke(transform.position, amount);
         flashTimer = FlashTime;
         sprite.color = Color.white;
         knockbackVelocity = hitDirection.normalized * KnockbackSpeed;
@@ -160,6 +164,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     {
         alive = false;
         Sfx.Play(Sfx.Lib?.enemyDeath, 0.7f);
+        HitStop.Freeze(0.03f);
         Died?.Invoke(this);
         release(this);
     }
