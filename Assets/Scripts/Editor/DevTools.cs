@@ -25,4 +25,24 @@ public static class DevTools
         AssetDatabase.SaveAssets();
         Debug.Log("[DevTools] WebGL ayarları uygulandı.");
     }
+
+    // Sadece test için: her şeyi açar ve son seviyeye çıkarır, tüpleri doldurur, boss'u yenilmiş sayar (arcade masası açılır).
+    // Play modunda da çalışır: o an oynanan kayda uygulanır.
+    [MenuItem("Dört Tüp/Test: kaydı fulle", priority = 42)]
+    public static void MaxOutSave()
+    {
+        var upgrades = AssetDatabase.LoadAssetAtPath<UpgradeData>("Assets/Data/Upgrades.asset");
+        if (EditorApplication.isPlaying)
+        {
+            GameState.Instance.Data.DevMaxOut(upgrades);
+            GameState.Instance.SaveLoad();
+        }
+        else
+        {
+            var data = SaveSystem.Load();
+            data.DevMaxOut(upgrades);
+            SaveSystem.Save(data);
+        }
+        Debug.Log("[DevTools] Kayıt fullendi: bütün silahlar ve yükseltmeler son seviye, tüpler dolu, boss yenildi.");
+    }
 }

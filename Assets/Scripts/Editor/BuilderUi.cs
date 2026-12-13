@@ -43,6 +43,17 @@ public static partial class PrototypeBuilder
         return rt;
     }
 
+    // Sprite dizisi alanı (SetRefs sadece tek referans yazar)
+    static void SetSprites(Object target, string name, Sprite[] sprites)
+    {
+        var so = new SerializedObject(target);
+        var prop = so.FindProperty(name);
+        if (prop == null) { Debug.LogError($"[PrototypeBuilder] {target.GetType().Name}.{name} bulunamadı"); return; }
+        prop.arraySize = sprites.Length;
+        for (int i = 0; i < sprites.Length; i++) prop.GetArrayElementAtIndex(i).objectReferenceValue = sprites[i];
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
     static void SetRefs(Object target, params (string name, Object value)[] refs)
     {
         var so = new SerializedObject(target);

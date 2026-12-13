@@ -9,9 +9,9 @@ using UnityEngine.UI;
 public class WeaponCards : MonoBehaviour
 {
     const float CardW = 26f, CardH = 34f;
-    const float Spacing = 22f;   // yan kartların merkezden uzaklığı
-    const float Tilt = 14f;      // yan kartların eğimi (derece)
-    const float Drop = 5f;       // yan kartlar biraz aşağıda
+    const float Spacing = 18f;   // yan kartların merkezden uzaklığı (5 kart sığsın)
+    const float Tilt = 9f;       // yan kartların eğimi (derece)
+    const float Drop = 3f;       // yan kartlar biraz aşağıda
     const float Smooth = 14f;
 
     class Card
@@ -38,7 +38,7 @@ public class WeaponCards : MonoBehaviour
         weapons = source;
         cardSprite = card;
         // Yelpazenin ortası sağ kenardan içeride: seçili silah 1 iken sağdaki kartlar ekrandan taşmasın
-        root = Ui.Rect(parent, "WeaponCards", new Vector2(1, 0), new Vector2(-106, 10), new Vector2(40, 60)); // 5 kart sığsın
+        root = Ui.Rect(parent, "WeaponCards", new Vector2(1, 0), new Vector2(-118, 18), new Vector2(40, 60)); // 1 seçiliyken 5 kart sağa taşmasın
         weapons.WeaponsChanged += Rebuild;
         Rebuild();
     }
@@ -128,7 +128,7 @@ public class WeaponCards : MonoBehaviour
             if (n == c.shownAmmo && empty == c.shownEmpty) continue;
             c.shownAmmo = n;
             c.shownEmpty = empty;
-            c.ammo.text = run != null ? n.ToString() : "";
+            c.ammo.text = run != null && !run.Arcade ? n.ToString() : ""; // arcade'de sınırsız
             c.bg.color = empty ? EmptyTint : slot.weapon.DisplayColor;
             c.ammo.color = empty ? EmptyTint : slot.weapon.DisplayColor;
         }

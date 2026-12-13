@@ -42,6 +42,9 @@ public class GameState : MonoBehaviour
     public string HubNote { get; set; } = "";
 
     public bool HasRunResult { get; private set; }
+
+    // Arcade masasından girilen tur (GDD 11.3): sınırsız mermi, orb yok, rekor ayrı. Tur bitince kapanır.
+    public bool ArcadeRun { get; private set; }
     public bool LastRunEscaped { get; private set; }
     public int LastRunWavesCleared { get; private set; }
 
@@ -110,6 +113,31 @@ public class GameState : MonoBehaviour
         Commit();
     }
 
+    public void StartArcade()
+    {
+        if (!data.bossDefeated) return;
+        ArcadeRun = true;
+        SceneLoader.LoadArena();
+    }
+
+    // Arcade turu bitince (ölünce ya da duraklatma menüsünden): rekor yazılır, odada not gösterilir.
+    public void EndArcade(int round)
+    {
+        if (!ArcadeRun) return;
+        ArcadeRun = false;
+        bool record = round > data.arcadeBestRound;
+        if (record) data.arcadeBestRound = round;
+        HubNote = $"Arcade: {RoundManager.WaveOf(round)}. dalga, {round}. raund" + (record ? "\nYeni rekor!" : "");
+        Commit();
+    }
+
+    // Arcade masasının üstündeki yazı
+    public string ArcadeRecordText()
+    {
+        int r = data.arcadeBestRound;
+        return r <= 0 ? "En iyi: henüz yok" : $"En iyi: {RoundManager.WaveOf(r)}. dalga, {r}. raund";
+    }
+
     public bool CanAfford(Price price)
     {
         if (!price.Valid) return false;
@@ -158,8 +186,10 @@ public class GameState : MonoBehaviour
         SaveSystem.Delete();
         data = SaveSystem.Load();
         HasRunResult = false;
+        ArcadeRun = false;
         Changed?.Invoke();
     }
+
 
     private void Commit()
     {

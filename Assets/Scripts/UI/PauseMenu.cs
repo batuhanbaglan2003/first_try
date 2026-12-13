@@ -88,6 +88,15 @@ public class PauseMenu : MonoBehaviour
         Ui.Button(mainPanel, "Reset", new Vector2(0.5f, 1f), new Vector2(0, -156), new Vector2(160, 24),
             "Oyunu sıfırla", 11, () => ShowConfirm(true));
 
+        // Arcade turu buradan bitirilebilir (GDD 11.3): rekor yazılır, odaya dönülür
+        var run = RunTracker.Current;
+        if (run != null && run.Arcade)
+        {
+            mainPanel.sizeDelta += new Vector2(0, 34);
+            Ui.Button(mainPanel, "Quit", new Vector2(0.5f, 1f), new Vector2(0, -190), new Vector2(160, 24),
+                "Odaya dön", 11, () => { SetPaused(false); run.QuitArcade(); });
+        }
+
         // Onay paneli
         confirmPanel = Ui.Rect(root, "Confirm", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(240, 110));
         Ui.Image(confirmPanel, null, Ui.Panel);

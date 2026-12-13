@@ -5,7 +5,7 @@
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
-> 0.10: Tura her renkten bir silah götürülür (2 yerine 4 renkli silah, tuşlar 1-5). Oyun başında sadece Tek Atış açıktır.
+> 0.10: Arena düzeni her dalga sonunda değişir. Kalkanlı'nın kalkanı yavaş döner. Tura her renkten bir silah götürülür (2 yerine 4 renkli silah, tuşlar 1-5). Oyun başında sadece Tek Atış açıktır.
 > 0.8: Üçlü Atış güçlendi. Mermi kuralı değişti: bir orb her dalgada aynı sayıda atış verir. Nişancı ve Atılan daha tehlikeli. 0.7'nin bütün parçaları kodlandı.
 
 ---
@@ -109,7 +109,7 @@ Unity'nin yeni Input System paketi kullanılır.
 | Tek Atış | Beyaz | 10 | 0,35 sn | 14 | Sınırsız | Tek mermi, temel silah | Var |
 | Üçlü Atış | Kırmızı | 9 x 3 | 0,4 sn | 13 | 6 atış | 8° aralıklı dar yelpaze, yakında üçü birden vurur | Var |
 | Pompalı | Kırmızı | 6 x 6 | 0,8 sn | 12 | 3 atış | 40° yelpazede 6 saçma, 0,4 sn ömür (kısa menzil) | Var |
-| Alev Püskürtücü | Kırmızı | 2 | 0,05 sn | 7 | 15 atış | Basılı tutunca kısa koni, 3 düşmana kadar deler, 0,35 sn ömür | Var |
+| Alev Püskürtücü | Kırmızı | 2 | 0,05 sn | 7 | 15 atış | Basılı tutunca kısa koni, 3 düşmana kadar deler, 0,5 sn ömür (menzil ~3,5 birim) | Var |
 | Sniper | Mavi | 40 | 1,2 sn | 30 | 2 atış | 3 düşmanı delip geçer | Var |
 | Lazer | Mavi | 6 / 0,1 sn | sürekli | — | 1 sn = 1 orb | Basılı tutunca duvara kadar giden ince ışın, değdiği her düşmana vurur | Var |
 | Buz Tüfeği | Mavi | 8 | 0,3 sn | 15 | 5 atış | Vurduğu düşmanı 1,5 sn %50 yavaşlatır | Var |
@@ -181,7 +181,7 @@ Davranış renge bağlı değildir (renk kullanan düşmanlar hariç). Her tip d
 | Atılan | 30 | 2 | Oyuncuya 7 birime kadar yürür. 0,5 sn titreyerek uyarır, bu sırada atılma yönünü ve uzunluğunu gösteren bir çizgi belirir. 0,4 sn 20 hızla atılır (8 birim), sonra 0,8 sn bekler. Temas hasarı 1. | 2 | 4 |
 | Bölünen | 30 | 2 | Ölünce iki küçük, hızlı koşucuya (can 8, hız 3,5) bölünür. | 1 (+1'er) | 6 |
 | Sürü | 5 | 4 | 6-8'lik gruplar halinde çıkar, oyuncunun etrafında dolanıp üstüne çullanır. Temas hasarı 1. | 1 / 3 tanede | 7 |
-| Kalkanlı | 40 | 1,5 | Önünde oyuncuya dönük bir kalkan var, sadece yandan ve arkadan hasar alır. | 3 | 8 |
+| Kalkanlı | 40 | 1,5 | Önünde oyuncuya dönük bir kalkan var, önden ±55° korur, sadece yandan ve arkadan hasar alır. Kalkan yavaş döner (saniyede 70°): etrafında dolaşan oyuncu arkasını bulur. Patlamalar kalkanı aşar. | 3 | 8 |
 | Çağıran | 35 | 1 | Oyuncudan 8 birim uzakta durur, 4 sn'de bir 2 küçük koşucu çıkarır. Çağırmadan önce 0,5 sn parlar. | 3 | 10 |
 | Bukalemun | 30 | 2 | 3 sn'de bir rengini değiştirir. Değiştirmeden 0,5 sn önce yeni renginde yanıp söner. Öldüğü andaki renginde orb düşürür. | 2 | 11 |
 | Yörüngeci | 25 | 3 | Oyuncunun etrafında 5 birim mesafede daire çizer, 1,5 sn'de bir mermi atar. | 2 | 12 |
@@ -211,7 +211,7 @@ Davranış renge bağlı değildir (renk kullanan düşmanlar hariç). Her tip d
 
 - **Boyut:** İç alan 64 x 40 tile, çevresinde 1 tile duvar.
 - **Kamera:** Oyuncuyu hafif gecikmeyle takip eder, nişan yönüne en fazla 2,5 birim kayar, arenanın kenarında durur. Ekranda 480 x 270 piksel (30 x 17 tile) görünür.
-- **Düzenler:** Her tura girişte biri rastgele seçilir, bloklar rastgele aynalanır. Orta 10 x 8 tile her düzende boştur, oyuncu orada başlar.
+- **Düzenler:** Tura girişte ve her dalga sonunda (çıkış kapısı kapanıp sonraki dalga başlarken) biri rastgele seçilir; dalga sonunda bir öncekinden farklı olur. Bloklar rastgele aynalanır. Düzen değişince oyuncu yeni bir bloğun içinde kalırsa ortaya alınır, dalga yazısının altında düzenin adı yazar. Orta 10 x 8 tile her düzende boştur, oyuncu orada başlar.
 
 | Düzen | Engeller |
 |---|---|
@@ -303,9 +303,9 @@ Oyunda tek bir boss vardır. Sayılar taslaktır, oynanış testinden sonra ayar
 
 - Odanın sağındaki arcade masası boss yenilene kadar kilitlidir, üstünde kilit görünür.
 - E ile girilir. Silah standındaki tura götürme seçimiyle normal arenaya girilir: rastgele düzen, raundlar, dalgalar, Bekçi.
-- Renkli silahların mermisi sınırsızdır. Orb düşmez, cüzdana bir şey gitmez, dalga bonusu ve çıkış kapısı yoktur.
+- Renkli silahların mermisi sınırsızdır. Orb düşmez, cüzdana bir şey gitmez, dalga bonusu ve çıkış kapısı yoktur. Dalga bitince 4 sn ara, sonra yeni harita ve sonraki dalga. HUD'da orb sayaçlarının yerinde "ARCADE · En iyi: ..." yazar.
 - Standlardan alınan bütün yükseltmeler arcade'de de geçerlidir.
-- Tur ölünce ya da duraklatma menüsünden "Odaya dön" ile biter.
+- Tur ölünce ya da duraklatma menüsünden "Odaya dön" ile biter (bu düğme sadece arcade'de görünür). Odaya dönünce ortada ulaşılan raund yazar, rekor kırıldıysa "Yeni rekor!". Normal modun en iyi rekoru arcade'den etkilenmez.
 - **Arcade rekoru:** Ulaşılan en yüksek raund. Odada masanın üstünde yazar ("En iyi: 4. dalga, 18. raund").
 
 ---

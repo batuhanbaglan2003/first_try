@@ -18,7 +18,14 @@ public class RunTracker : MonoBehaviour
     // Eldeki orb sayısı değişince (HUD ve silah kartları için)
     public event System.Action<EnemyColor> CountChanged;
 
-    private void Awake() => Current = this;
+    // Arcade turu (GDD 11.3): renkli mermi sınırsız, orb sayılmaz, cüzdana bir şey gitmez.
+    public bool Arcade { get; private set; }
+
+    private void Awake()
+    {
+        Current = this;
+        Arcade = GameState.Instance.ArcadeRun;
+    }
     private void OnDestroy() { if (Current == this) Current = null; }
 
     // Turun geçen süresi (HUD'da altta gösterilir). Tur bitince durur.
@@ -37,14 +44,24 @@ public class RunTracker : MonoBehaviour
     {
         if (Ended) return;
         Ended = true;
-        GameState.Instance.AddRunResult(this, escaped: false, RoundReached, WavesCleared);
+        if (Arcade) GameState.Instance.EndArcade(RoundReached);
+        else GameState.Instance.AddRunResult(this, escaped: false, RoundReached, WavesCleared);
         StartCoroutine(ReturnToHub(returnDelay));
+    }
+
+    // Duraklatma menüsünden "Odaya dön" (sadece arcade'de, GDD 11.3)
+    public void QuitArcade()
+    {
+        if (!Arcade || Ended) return;
+        Ended = true;
+        GameState.Instance.EndArcade(RoundReached);
+        SceneLoader.LoadHub();
     }
 
     // Çıkış kapısı çağırır: oyuncu kapıya çekilir, bütün orb'lar korunur.
     public void Escape(ExitPortal portal)
     {
-        if (Ended || player.IsDead) return;
+        if (Ended || player.IsDead || Arcade) return;
         Ended = true;
         player.BeginEscape();
         GameState.Instance.AddRunResult(this, escaped: true, RoundReached, WavesCleared);
@@ -93,7 +110,7 @@ public class RunTracker : MonoBehaviour
     // amount: toplanan orb'un değeri (GDD 9.3) ya da dalga bonusu
     public void Add(EnemyColor color, int amount = 1)
     {
-        if (Ended || amount <= 0) return; // tur bittikten sonra toplanan orb sayılmaz
+        if (Ended || amount <= 0 || Arcade) return; // tur bittikten sonra toplanan orb sayılmaz
         counts[(int)color] += amount;
         CountChanged?.Invoke(color);
     }

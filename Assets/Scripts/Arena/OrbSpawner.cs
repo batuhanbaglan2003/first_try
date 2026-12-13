@@ -38,6 +38,7 @@ public class OrbSpawner : MonoBehaviour
 
     private void OnEnemyDied(Enemy enemy)
     {
+        if (tracker.Arcade) return; // arcade'de orb düşmez (GDD 11.3)
         // Bekçi 20 orb saçar (GDD 8.1). Sürü 3 tanede 1 orb düşürür.
         int count = enemy.IsGuardian ? 20 : Random.value <= enemy.Data.orbChance ? enemy.Data.orbCount : 0;
         int value = RoundManager.Current != null ? RoundManager.Current.OrbValue : 1;

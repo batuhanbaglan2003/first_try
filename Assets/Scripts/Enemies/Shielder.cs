@@ -2,10 +2,12 @@ using UnityEngine;
 
 // Kalkanlı: yavaşça oyuncuya yürür. Önünde oyuncuya dönük bir kalkan var:
 // önden gelen mermiler engellenir, sadece yandan ve arkadan hasar alır (GDD 8). Patlamalar kalkanı aşar.
+// Kalkan saniyede en fazla TurnSpeed derece döner: etrafında dolaşan oyuncu arkasını bulur.
 public class Shielder : Enemy
 {
     const float ShieldDistance = 0.55f;
-    const float BlockCos = 0.35f; // önden ±70°
+    const float BlockCos = 0.57f;   // önden ±55°
+    const float TurnSpeed = 70f;    // derece/sn (oyuncu 3 birimden dolaşınca ~95°/sn döner)
 
     private SpriteRenderer shield;
     private Vector2 facing = Vector2.right;
@@ -23,7 +25,7 @@ public class Shielder : Enemy
     {
         Vector2 toPlayer = (Vector2)target.position - body.position;
         if (toPlayer.sqrMagnitude > 0.001f)
-            facing = Vector2.Lerp(facing, toPlayer.normalized, 0.15f).normalized; // yavaş döner: arkasına dolaşılabilir
+            facing = Vector3.RotateTowards(facing, toPlayer.normalized, TurnSpeed * Mathf.Deg2Rad * Time.fixedDeltaTime, 0f);
         body.linearVelocity = Steer(toPlayer.normalized) * data.moveSpeed * SpeedMultiplier;
     }
 

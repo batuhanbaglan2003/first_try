@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 856018345526148538}
   - component: {fileID: 187267801332471002}
+  - component: {fileID: 4719405265435802728}
   m_Layer: 0
   m_Name: ExplosionFx
   m_TagString: Untagged
@@ -81,7 +82,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 12
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 03b0a48d1e68e914b92c98f271542cab, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 1b63c0312bd40894c819a218ffe04942, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -92,3 +93,23 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &4719405265435802728
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9188594006986730105}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 930a85e65337c8245895e124505d0f45, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteFlipbook
+  frames:
+  - {fileID: 21300000, guid: 1b63c0312bd40894c819a218ffe04942, type: 3}
+  - {fileID: 21300000, guid: 819085f9bb5a31147a57c5918de00266, type: 3}
+  - {fileID: 21300000, guid: 2094943b5bb1b9c4babf484e4200adc8, type: 3}
+  - {fileID: 21300000, guid: 41e65f53dbf3e8041b3490ae7ee48abb, type: 3}
+  - {fileID: 21300000, guid: 9168013336415f145a89eb9e83e66788, type: 3}
+  fps: 30
+  loop: 0

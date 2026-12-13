@@ -38,4 +38,5 @@ MonoBehaviour:
   explosionRadius: 0
   fuseTime: 0.8
   icon: {fileID: 0}
+  bulletSprite: {fileID: 0}
   fireSound: {fileID: 0}

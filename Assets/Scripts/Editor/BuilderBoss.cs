@@ -43,7 +43,7 @@ public static partial class PrototypeBuilder
         // Ortak efektler (mayın, uyarı çizgileri, patlama)
         SetRefs(new GameObject("ArenaFx").AddComponent<ArenaFx>(), ("explosionPrefab", explosion), ("particlesPrefab", particles),
             ("squareSprite", LoadSprite("Square")), ("ringSprite", LoadSprite("ThinRing")), ("circleSprite", LoadSprite("Circle")),
-            ("auraSprite", LoadSprite("AuraRing")));
+            ("auraSprite", LoadSprite("AuraRing")), ("mineSprite", GameSprite("Mine")));
         SetRefs(new GameObject("EnemyBullets").AddComponent<EnemyBulletPool>(), ("bulletPrefab", enemyBullet));
 
         // Oyuncu altta, boss'a bakar
@@ -56,7 +56,8 @@ public static partial class PrototypeBuilder
         var canvas = CreateCanvas();
         var hud = CreateLayer(canvas, "HUD").gameObject.AddComponent<ArenaHud>();
         SetRefs(hud, ("player", player.GetComponent<PlayerHealth>()), ("weapons", player.GetComponent<WeaponController>()),
-            ("heartSprite", LoadSprite("Heart")), ("orbSprite", LoadSprite("Circle")), ("cardSprite", LoadSprite("Card")), ("arrowSprite", LoadSprite("Arrow")));
+            ("heartSprite", LoadSprite("Heart")), ("orbSprite", GameSprite("IconOrb")), ("shieldSprite", GameSprite("IconShield")),
+            ("cardSprite", LoadSprite("Card")), ("arrowSprite", LoadSprite("Arrow")));
         var hso = new SerializedObject(hud);
         hso.FindProperty("viewHalfSize").vector2Value = ArenaViewHalf;
         hso.ApplyModifiedPropertiesWithoutUndo();

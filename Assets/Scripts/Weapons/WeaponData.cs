@@ -64,5 +64,7 @@ public class WeaponData : ScriptableObject
     [Header("Görünüm ve ses")]
     [Tooltip("Silah kartındaki ikon. Boşsa yer tutucu çizilir.")]
     public Sprite icon;
+    [Tooltip("Merminin piksel çizimi, sağa bakar. Boşsa beyaz kare bulletSize'a göre uzatılır.")]
+    public Sprite bulletSprite;
     public AudioClip fireSound; // GDD 15: her silahın kendi atış sesi
 }

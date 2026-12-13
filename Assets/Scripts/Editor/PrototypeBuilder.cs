@@ -62,6 +62,7 @@ public static partial class PrototypeBuilder
         TileSet tiles = EnsureTiles();
         WeaponData[] weapons = EnsureWeapons();
         UpgradeData upgrades = EnsureUpgrades(weapons);
+        GenerateSprites(); // orb, mermi, efekt ve ikon çizimleri (silah verisine mermi sprite'ı da yazar)
         Bullet bulletPrefab = BuildBulletPrefab();
         GameObject playerPrefab = BuildPlayerPrefab(weapons[0], bulletPrefab, upgrades);
         Bullet enemyBulletPrefab = BuildEnemyBulletPrefab();
@@ -101,9 +102,15 @@ public static partial class PrototypeBuilder
         // Patlama efekti (yer tutucu): kısa süre görünen yarı saydam daire
         var fxGo = new GameObject("ExplosionFx");
         var fxSr = fxGo.AddComponent<SpriteRenderer>();
-        fxSr.sprite = LoadSprite("Circle");
+        fxSr.sprite = GameSprite("Explosion_0"); // 32 PPU: 1 birim, kod yarıçapa göre büyütür
         fxSr.sortingOrder = 12;
         fxSr.sharedMaterial = UnlitMaterial;
+        var fxAnim = fxGo.AddComponent<SpriteFlipbook>();
+        SetSprites(fxAnim, "frames", GameSprites("Explosion", 5));
+        var fxSo = new SerializedObject(fxAnim);
+        fxSo.FindProperty("fps").floatValue = 30f; // 0,15 sn'de 5 kare
+        fxSo.FindProperty("loop").boolValue = false;
+        fxSo.ApplyModifiedPropertiesWithoutUndo();
         var fxPrefab = SavePrefab(fxGo, "ExplosionFx").GetComponent<SpriteRenderer>();
         var particles = BuildExplosionParticles();
         SetRefs(exploderPrefab.GetComponent<Exploder>(), ("explosionFxPrefab", fxPrefab), ("particlesPrefab", particles));
@@ -111,7 +118,7 @@ public static partial class PrototypeBuilder
         // Ortak efektler (düşman mayını, şimşek çizgisi, ışınlanma işareti, kalkan halkası)
         SetRefs(new GameObject("ArenaFx").AddComponent<ArenaFx>(), ("explosionPrefab", fxPrefab), ("particlesPrefab", particles),
             ("squareSprite", LoadSprite("Square")), ("ringSprite", LoadSprite("ThinRing")), ("circleSprite", LoadSprite("Circle")),
-            ("auraSprite", LoadSprite("AuraRing")));
+            ("auraSprite", LoadSprite("AuraRing")), ("mineSprite", GameSprite("Mine")));
         // Bomba Atar da aynı patlama görüntüsünü kullanır
         SetRefs(playerPrefab.GetComponent<WeaponController>(), ("explosionFxPrefab", fxPrefab), ("explosionParticles", particles));
         PrefabUtility.SavePrefabAsset(playerPrefab);
@@ -130,6 +137,7 @@ public static partial class PrototypeBuilder
         // Oyuncu ortada
         var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
         player.transform.position = Vector3.zero;
+        SetRefs(arenaWalls.transform.parent.GetComponent<ArenaLayout>(), ("player", player.transform));
 
         // Kamera takibi: takip eden kök, sarsılan çocuk kamera
         var rig = new GameObject("CameraRig");
@@ -207,7 +215,8 @@ public static partial class PrototypeBuilder
         var hud = CreateLayer(canvas, "HUD").gameObject.AddComponent<ArenaHud>();
         SetRefs(hud, ("player", player.GetComponent<PlayerHealth>()), ("tracker", tracker),
             ("weapons", player.GetComponent<WeaponController>()), ("rounds", rounds), ("spawner", spawner),
-            ("heartSprite", LoadSprite("Heart")), ("orbSprite", LoadSprite("Circle")), ("cardSprite", LoadSprite("Card")), ("arrowSprite", LoadSprite("Arrow")));
+            ("heartSprite", LoadSprite("Heart")), ("orbSprite", GameSprite("IconOrb")), ("shieldSprite", GameSprite("IconShield")),
+            ("cardSprite", LoadSprite("Card")), ("arrowSprite", LoadSprite("Arrow")));
         var hso = new SerializedObject(hud);
         hso.FindProperty("viewHalfSize").vector2Value = ArenaViewHalf;
         hso.ApplyModifiedPropertiesWithoutUndo();
@@ -263,8 +272,8 @@ public static partial class PrototypeBuilder
         var table = CreateBox("WeaponStand", new Vector2(-6f, 2.3f), new Vector2(2f, 1f), WallTop, 0);
         var upgradeStand = CreateBox("UpgradeStand", new Vector2(-6f, 0f), new Vector2(2f, 1f), Hex("#4A5070"), 0);
         var exitDesk = CreateBox("ExitDesk", new Vector2(-6f, -2.3f), new Vector2(2f, 1f), Hex("#5A3A48"), 0);
-        // Arcade masası: final boss yenilene kadar kilitli (GDD 11.3, işlevi 8. parçada)
-        CreateBox("ArcadeTable", new Vector2(6f, 0f), new Vector2(2f, 1f), Hex("#34384F"), 0);
+        // Arcade masası: final boss yenilene kadar kilitli (GDD 11.3)
+        var arcade = CreateBox("ArcadeTable", new Vector2(6f, 0f), new Vector2(2f, 1f), Hex("#34384F"), 0);
         // Arka (alt) duvarın ortasında boss kapısı ve 4 renk ışığı (GDD 11.1)
         var bossDoor = CreateBossDoor(new Vector2(0f, -HubH / 2f - 0.5f));
         var portal = CreateBox("Portal", new Vector2(0f, -1.5f), new Vector2(2f, 2f), Hex("#8A6BD1"), 0);
@@ -298,6 +307,15 @@ public static partial class PrototypeBuilder
         SetRefs(exitScreen, ("player", player.GetComponent<PlayerController>()));
 
         // Çıkış masası (E: kaydet ve çık) ve boss kapısı
+        // Masanın ekranı ve kilit: dünya ölçeğiyle konur (masa 2x1 ölçekli)
+        var arcadeScreen = CreateBox("ArcadeScreen", new Vector2(6f, 0.1f), new Vector2(1.25f, 0.5f), Hex("#2A2E40"), 1);
+        var arcadeLock = CreateBox("ArcadeLock", new Vector2(6f, 0.1f), new Vector2(0.375f, 0.375f), Hex("#B5B9CC"), 2);
+        arcadeLock.GetComponent<SpriteRenderer>().sprite = LoadSprite("Diamond");
+        arcadeScreen.transform.SetParent(arcade.transform, true);
+        arcadeLock.transform.SetParent(arcade.transform, true);
+        SetRefs(arcade.AddComponent<ArcadeTable>(), ("inputActions", input), ("player", player.transform),
+            ("prompt", CreatePrompt(arcade, 1.1f)), ("uiLayer", worldLabels), ("screen", arcadeScreen.GetComponent<SpriteRenderer>()),
+            ("lockIcon", arcadeLock));
         SetRefs(exitDesk.AddComponent<ExitDesk>(), ("inputActions", input), ("player", player.transform), ("screen", exitScreen),
             ("prompt", CreatePrompt(exitDesk, 1.1f)));
         SetRefs(bossDoor, ("inputActions", input), ("player", player.transform), ("prompt", CreatePrompt(bossDoor.gameObject, 2.3f))); // kapının önünde duran oyuncunun başının üstünde
@@ -465,7 +483,7 @@ public static partial class PrototypeBuilder
         var flame = EnsureWeapon("AlevPuskurtucu", w =>
         {
             w.displayName = "Alev Püskürtücü"; w.damage = 2f; w.fireInterval = 0.05f; w.bulletSpeed = 7f;
-            w.maxHits = 3; w.lifetime = 0.35f; w.randomSpread = 12f; w.bulletSize = new Vector2(8f, 8f); w.fadeOut = true;
+            w.maxHits = 3; w.lifetime = 0.5f; w.randomSpread = 12f; w.bulletSize = new Vector2(8f, 8f); w.fadeOut = true;
             w.description = "Kısa menzilli alev seli, 3 düşmandan geçer.";
         });
         var laser = EnsureWeapon("Lazer", w =>
@@ -712,17 +730,17 @@ public static partial class PrototypeBuilder
     {
         var go = new GameObject("Orb");
         go.layer = LayerMask.NameToLayer("Orb");
-        go.transform.localScale = new Vector3(0.5f, 0.5f, 1); // 8x8 piksel (GDD 14.5)
+        // Çizim kendi boyunda (8-14 piksel), ölçek 1 (GDD 9.3, 14.5)
         var sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = LoadSprite("Circle");
+        sr.sprite = GameSprite("Orb8_0");
         sr.sortingOrder = 4;
         sr.sharedMaterial = UnlitMaterial;
-        AddPointLight(go, Color.white, 2f, 0.6f); // hafif parıltı (GDD 14.1), rengi Orb verir. Ölçek 0,5: gerçek yarıçap 1
+        AddPointLight(go, Color.white, 1f, 0.6f, 0.15f); // hafif parıltı (GDD 14.1), rengi Orb verir
 
         // Büyük orb'un ince halkası ve dev orb'un etrafında dönen parça (GDD 9.3), Orb açıp kapar
         var ring = new GameObject("Ring");
         ring.transform.SetParent(go.transform, false);
-        ring.transform.localScale = Vector3.one * 1.7f;
+        ring.transform.localScale = Vector3.one * 0.95f;
         var rsr = ring.AddComponent<SpriteRenderer>();
         rsr.sprite = LoadSprite("ThinRing");
         rsr.sortingOrder = 3;
@@ -733,19 +751,23 @@ public static partial class PrototypeBuilder
         orbiter.transform.SetParent(go.transform, false);
         var dot = new GameObject("Dot");
         dot.transform.SetParent(orbiter.transform, false);
-        dot.transform.localPosition = new Vector3(1.05f, 0f, 0f);
-        dot.transform.localScale = Vector3.one * 0.3f;
+        dot.transform.localPosition = new Vector3(0.55f, 0f, 0f);
+        dot.transform.localScale = Vector3.one * 0.125f; // 2x2 piksel
         var dsr = dot.AddComponent<SpriteRenderer>();
         dsr.sprite = LoadSprite("Square");
         dsr.sortingOrder = 5;
         dsr.sharedMaterial = UnlitMaterial;
         var dot2 = Object.Instantiate(dot, orbiter.transform);
         dot2.name = "Dot2";
-        dot2.transform.localPosition = new Vector3(-1.05f, 0f, 0f);
+        dot2.transform.localPosition = new Vector3(-0.55f, 0f, 0f);
         orbiter.SetActive(false);
 
         var orb = go.AddComponent<Orb>();
         SetRefs(orb, ("ring", rsr), ("orbiter", orbiter.transform));
+        var frames = new Sprite[8];
+        for (int t = 0; t < 4; t++)
+            for (int f = 0; f < 2; f++) frames[t * 2 + f] = GameSprite($"Orb{OrbSizes[t]}_{f}");
+        SetSprites(orb, "tierFrames", frames);
         return SavePrefab(go, "Orb").GetComponent<Orb>();
     }
 
@@ -792,10 +814,9 @@ public static partial class PrototypeBuilder
     {
         var go = new GameObject("EnemyBullet");
         go.layer = LayerMask.NameToLayer("EnemyBullet");
-        go.transform.localScale = new Vector3(6f / 16f, 6f / 16f, 1);
 
         var sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = LoadSprite("Circle");
+        sr.sprite = GameSprite("BulletEnemy"); // 6x6 piksel, kendi boyunda
         sr.sortingOrder = 8;
         sr.sharedMaterial = UnlitMaterial;
 
@@ -805,6 +826,7 @@ public static partial class PrototypeBuilder
 
         var col = go.AddComponent<CircleCollider2D>();
         col.isTrigger = true;
+        col.radius = 3f / 16f;
 
         var bullet = go.AddComponent<Bullet>();
         var so = new SerializedObject(bullet);
@@ -860,9 +882,8 @@ public static partial class PrototypeBuilder
         // Namlu parlaması (GDD 13.1): atışta 0,05 sn görünen küçük baklava
         var flash = new GameObject("MuzzleFlash");
         flash.transform.SetParent(muzzle, false);
-        flash.transform.localScale = new Vector3(0.5f, 0.5f, 1); // 8x8 piksel
         var flashSr = flash.AddComponent<SpriteRenderer>();
-        flashSr.sprite = LoadSprite("Diamond");
+        flashSr.sprite = GameSprite("Flash_0"); // 8x8 piksel
         flashSr.color = White;
         flashSr.sortingOrder = 12;
         flashSr.sharedMaterial = UnlitMaterial;
@@ -879,6 +900,7 @@ public static partial class PrototypeBuilder
         so.FindProperty("gun").objectReferenceValue = gun.transform;
         so.FindProperty("gunSprite").objectReferenceValue = gunSr;
         so.ApplyModifiedPropertiesWithoutUndo();
+        SetSprites(wc, "flashFrames", GameSprites("Flash", 2));
 
         SetRefs(go.AddComponent<PlayerHealth>(), ("ringSprite", LoadSprite("ThinRing")), ("ringMaterial", UnlitMaterial));
 

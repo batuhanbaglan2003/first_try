@@ -1,0 +1,313 @@
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+// Koddan üretilen piksel çizimler (GDD 14.5'in geometrik kısmı): orb'lar, mermiler, namlu parlaması,
+// patlama, mayın ve arayüz ikonları. Hepsi beyaz ve gri tonlarda çizilir, renk koddan verilir (GDD 14.3).
+// Dosyalar Assets/Art/Sprites altına yazılır; her kurulumda yeniden üretilir.
+// Aseprite'ta elle çizilen bir dosya aynı ada konursa onun yerine o kullanılabilir (üretici üzerine yazar, dikkat).
+public static partial class PrototypeBuilder
+{
+    const string SpriteDir = "Assets/Art/Sprites";
+
+    [MenuItem("Dört Tüp/Sprite'ları üret", priority = 30)]
+    public static void GenerateSprites()
+    {
+        EnsureFolder(SpriteDir);
+        GenerateOrbs();
+        GenerateBullets();
+        GenerateEffects();
+        GenerateIcons();
+        AssignWeaponSprites();
+        AssetDatabase.SaveAssets();
+        Debug.Log("[PrototypeBuilder] Sprite'lar üretildi: " + SpriteDir);
+    }
+
+    // ---------- Çizim tuvali ----------
+
+    // Küçük piksel tuvali: v parlaklık (0-1), a saydamlık. (0,0) sol alt.
+    class Px
+    {
+        public readonly int W, H;
+        readonly Color[] c;
+
+        public Px(int w, int h)
+        {
+            W = w; H = h;
+            c = new Color[w * h];
+        }
+
+        public void Set(int x, int y, float v, float a = 1f)
+        {
+            if (x < 0 || y < 0 || x >= W || y >= H) return;
+            c[y * W + x] = new Color(v, v, v, a);
+        }
+
+        public bool Filled(int x, int y) => x >= 0 && y >= 0 && x < W && y < H && c[y * W + x].a > 0f;
+
+        // Merkezi (cx, cy) piksel köşesinde, yarıçapı r olan dolu daire
+        public void Disc(float cx, float cy, float r, float v, float a = 1f)
+        {
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    float dx = x + 0.5f - cx, dy = y + 0.5f - cy;
+                    if (dx * dx + dy * dy <= r * r) Set(x, y, v, a);
+                }
+        }
+
+        public void Ring(float cx, float cy, float r, float thickness, float v, float a = 1f)
+        {
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    float dx = x + 0.5f - cx, dy = y + 0.5f - cy, d = Mathf.Sqrt(dx * dx + dy * dy);
+                    if (d <= r && d >= r - thickness) Set(x, y, v, a);
+                }
+        }
+
+        // Dolu şeklin dış kenarını koyulaştırır (okunurluk için)
+        public void Outline(float v)
+        {
+            var copy = (Color[])c.Clone();
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    if (copy[y * W + x].a <= 0f) continue;
+                    bool edge = x == 0 || y == 0 || x == W - 1 || y == H - 1
+                        || copy[y * W + x - 1].a <= 0f || copy[y * W + x + 1].a <= 0f
+                        || copy[(y - 1) * W + x].a <= 0f || copy[(y + 1) * W + x].a <= 0f;
+                    if (edge) c[y * W + x] = new Color(v, v, v, copy[y * W + x].a);
+                }
+        }
+
+        public void Save(string name, int ppu = 16)
+        {
+            string path = $"{SpriteDir}/{name}.png";
+            var tex = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            tex.SetPixels(c);
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.spritePixelsPerUnit = ppu;
+            importer.filterMode = FilterMode.Point;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.alphaIsTransparency = true;
+            importer.mipmapEnabled = false;
+            importer.SaveAndReimport();
+        }
+    }
+
+    static Sprite GameSprite(string name) => AssetDatabase.LoadAssetAtPath<Sprite>($"{SpriteDir}/{name}.png");
+
+    static Sprite[] GameSprites(string prefix, int count)
+    {
+        var a = new Sprite[count];
+        for (int i = 0; i < count; i++) a[i] = GameSprite($"{prefix}_{i}");
+        return a;
+    }
+
+    // ---------- Orb'lar (GDD 9.3): 8, 10, 12, 14 piksel, 2'şer parıltı karesi ----------
+
+    static readonly int[] OrbSizes = { 8, 10, 12, 14 };
+
+    static void GenerateOrbs()
+    {
+        for (int tier = 0; tier < OrbSizes.Length; tier++)
+        {
+            int s = OrbSizes[tier];
+            for (int frame = 0; frame < 2; frame++)
+            {
+                var p = new Px(s, s);
+                float c = s / 2f;
+                p.Disc(c, c, c, 0.85f);
+                p.Outline(0.6f);
+                // Büyük orb'larda parlak çekirdek
+                if (tier >= 2) p.Disc(c, c, c * 0.45f, 1f);
+                // Sol üstte parlama; ikinci karede biraz daha büyük ve sağ altta küçük bir yansıma
+                int h = Mathf.Max(1, s / 5);
+                for (int y = 0; y < h; y++)
+                    for (int x = 0; x < h; x++)
+                        p.Set(Mathf.RoundToInt(c - c * 0.45f) + x - (frame == 1 ? 1 : 0), Mathf.RoundToInt(c + c * 0.3f) + y, 1f);
+                if (frame == 1) p.Set(Mathf.RoundToInt(c + c * 0.4f), Mathf.RoundToInt(c - c * 0.45f), 1f);
+                p.Save($"Orb{s}_{frame}");
+            }
+        }
+    }
+
+    // ---------- Mermiler (GDD 14.5): sağa bakar, kod döndürür ----------
+
+    static void GenerateBullets()
+    {
+        // Oyuncu mermisi 6x3: parlak uç, arkaya doğru incelen gövde
+        var p = new Px(6, 3);
+        for (int x = 0; x < 6; x++) p.Set(x, 1, x >= 4 ? 1f : 0.85f, x == 0 ? 0.5f : 1f);
+        for (int x = 2; x < 5; x++) { p.Set(x, 0, 0.7f); p.Set(x, 2, 0.7f); }
+        p.Save("BulletBolt");
+
+        // Sniper 12x2: arkadan öne kuvvetlenen ince iz
+        p = new Px(12, 2);
+        for (int x = 0; x < 12; x++)
+        {
+            float a = Mathf.Lerp(0.25f, 1f, x / 11f);
+            p.Set(x, 0, x >= 9 ? 1f : 0.8f, a);
+            p.Set(x, 1, x >= 9 ? 1f : 0.8f, a);
+        }
+        p.Save("BulletSniper");
+
+        // Bomba 6x6: yuvarlak gövde, parlama ve fitil
+        p = new Px(6, 6);
+        p.Disc(3f, 2.6f, 2.6f, 0.8f);
+        p.Outline(0.55f);
+        p.Set(2, 3, 1f);
+        p.Set(4, 5, 1f);
+        p.Save("BulletBomb");
+
+        // Saçma 3x3: artı
+        p = new Px(3, 3);
+        p.Set(1, 1, 1f); p.Set(0, 1, 0.75f); p.Set(2, 1, 0.75f); p.Set(1, 0, 0.75f); p.Set(1, 2, 0.75f);
+        p.Save("BulletPellet");
+
+        // Alev 8x8: yumuşak kenarlı alev topu (kod büyütüp söndürür)
+        p = new Px(8, 8);
+        p.Disc(4f, 4f, 3.6f, 0.75f, 0.55f);
+        p.Disc(4.5f, 4f, 2.6f, 0.9f, 0.85f);
+        p.Disc(5f, 4f, 1.4f, 1f);
+        p.Save("BulletFlame");
+
+        // Şimşek 12x4: zikzak
+        p = new Px(12, 4);
+        int[] zig = { 1, 2, 2, 3, 2, 1, 0, 1, 2, 2, 1, 1 };
+        for (int x = 0; x < 12; x++)
+        {
+            p.Set(x, zig[x], 1f);
+            if (x > 0 && zig[x] != zig[x - 1]) p.Set(x, zig[x - 1], 0.8f);
+        }
+        p.Save("BulletLightning");
+
+        // Bumerang 8x8: V şekli (kod döndürür)
+        p = new Px(8, 8);
+        for (int i = 0; i < 7; i++)
+        {
+            p.Set(i, 6, 0.9f); p.Set(i, 7, 0.7f);   // üst kol
+            p.Set(1, 6 - i, 0.9f); p.Set(0, 6 - i, 0.7f); // sol kol
+        }
+        p.Set(1, 6, 1f);
+        p.Save("BulletBoomerang");
+
+        // Roket 8x4: sivri burun, gövde, kanatçık, arkada alev
+        p = new Px(8, 4);
+        for (int x = 2; x < 7; x++) { p.Set(x, 1, 0.85f); p.Set(x, 2, 0.85f); }
+        p.Set(7, 1, 1f); p.Set(7, 2, 1f);
+        p.Set(2, 0, 0.6f); p.Set(2, 3, 0.6f); p.Set(3, 0, 0.6f); p.Set(3, 3, 0.6f);
+        p.Set(1, 1, 1f, 0.7f); p.Set(1, 2, 1f, 0.7f); p.Set(0, 1, 1f, 0.35f); p.Set(0, 2, 1f, 0.35f);
+        p.Save("BulletRocket");
+
+        // Düşman mermisi 6x6: koyu kenarlı, parlak merkezli top (oyuncu mermisinden ayırt edilsin)
+        p = new Px(6, 6);
+        p.Disc(3f, 3f, 3f, 0.85f);
+        p.Outline(0.5f);
+        p.Disc(3f, 3f, 1.2f, 1f);
+        p.Save("BulletEnemy");
+
+        // Mayın 8x8: dört dikenli yuvarlak, ortada ışık
+        p = new Px(8, 8);
+        p.Disc(4f, 4f, 2.8f, 0.7f);
+        p.Outline(0.5f);
+        p.Set(3, 7, 0.8f); p.Set(4, 7, 0.8f); p.Set(3, 0, 0.8f); p.Set(4, 0, 0.8f);
+        p.Set(0, 3, 0.8f); p.Set(0, 4, 0.8f); p.Set(7, 3, 0.8f); p.Set(7, 4, 0.8f);
+        p.Set(3, 4, 1f); p.Set(4, 4, 1f); p.Set(3, 3, 1f); p.Set(4, 3, 1f);
+        p.Save("Mine");
+    }
+
+    // Silah verisine mermi sprite'ı (adıyla eşlenir). Lazer mermi atmaz.
+    static void AssignWeaponSprites()
+    {
+        foreach (string guid in AssetDatabase.FindAssets("t:WeaponData", new[] { DataDir }))
+        {
+            var w = AssetDatabase.LoadAssetAtPath<WeaponData>(AssetDatabase.GUIDToAssetPath(guid));
+            string sprite = w.displayName switch
+            {
+                "Sniper" => "BulletSniper",
+                "Bomba Atar" => "BulletBomb",
+                "Pompalı" => "BulletPellet",
+                "Alev Püskürtücü" => "BulletFlame",
+                "Şimşek" => "BulletLightning",
+                "Bumerang" => "BulletBoomerang",
+                "Güdümlü Roket" => "BulletRocket",
+                "Mayın Bırakıcı" => "Mine",
+                "Lazer" => null,
+                _ => "BulletBolt", // Tek Atış, Üçlü Atış, Taramalı, Buz Tüfeği
+            };
+            w.bulletSprite = sprite != null ? GameSprite(sprite) : null;
+            EditorUtility.SetDirty(w);
+        }
+    }
+
+    // ---------- Efektler ----------
+
+    static void GenerateEffects()
+    {
+        // Namlu parlaması 8x8, 2 kare: yıldız ve baklava
+        var p = new Px(8, 8);
+        for (int i = 0; i < 8; i++) { p.Set(i, 3, 0.9f); p.Set(i, 4, 0.9f); p.Set(3, i, 0.9f); p.Set(4, i, 0.9f); }
+        p.Disc(4f, 4f, 1.6f, 1f);
+        p.Save("Flash_0");
+        p = new Px(8, 8);
+        for (int y = 0; y < 8; y++)
+            for (int x = 0; x < 8; x++)
+                if (Mathf.Abs(x + 0.5f - 4f) + Mathf.Abs(y + 0.5f - 4f) <= 3.5f) p.Set(x, y, 0.85f);
+        p.Disc(4f, 4f, 1.4f, 1f);
+        p.Save("Flash_1");
+
+        // Patlama 32x32, 5 kare: parlak çekirdek, genişleyen halka, dağılan kıvılcımlar.
+        // 32 PPU: sprite 1 birim, kod yarıçapa göre büyütür.
+        var rng = new System.Random(7);
+        for (int f = 0; f < 5; f++)
+        {
+            p = new Px(32, 32);
+            float k = f / 4f;
+            if (f == 0) p.Disc(16f, 16f, 8f, 1f);
+            if (f == 1) { p.Disc(16f, 16f, 12f, 0.85f); p.Disc(16f, 16f, 7f, 1f); }
+            if (f >= 1) p.Ring(16f, 16f, Mathf.Lerp(12f, 16f, k), Mathf.Lerp(4f, 1f, k), 1f, Mathf.Lerp(1f, 0.6f, k));
+            if (f == 2) p.Disc(16f, 16f, 5f, 0.9f, 0.7f);
+            // Kıvılcımlar: karelere göre dışa kayan noktalar, son karede seyrek
+            int sparks = f == 4 ? 8 : 14;
+            for (int i = 0; i < sparks; i++)
+            {
+                float ang = (float)rng.NextDouble() * Mathf.PI * 2f;
+                float r = Mathf.Lerp(6f, 15f, k) + (float)rng.NextDouble() * 2f;
+                int x = Mathf.RoundToInt(16f + Mathf.Cos(ang) * r), y = Mathf.RoundToInt(16f + Mathf.Sin(ang) * r);
+                p.Set(x, y, 1f, 1f - k * 0.4f);
+            }
+            p.Save($"Explosion_{f}", 32);
+        }
+    }
+
+    // ---------- Arayüz ikonları ----------
+
+    static void GenerateIcons()
+    {
+        // Kalkan 8x8: üstü düz, altı sivri
+        var p = new Px(8, 8);
+        for (int y = 0; y < 8; y++)
+        {
+            int half = y >= 3 ? 4 : y + 1; // aşağıdan yukarı: sivri uç, sonra tam genişlik
+            for (int x = 4 - half; x < 4 + half; x++) p.Set(x, y, 0.85f);
+        }
+        p.Outline(0.6f);
+        p.Set(3, 5, 1f); p.Set(4, 5, 1f); p.Set(3, 4, 1f);
+        p.Save("IconShield");
+
+        // Orb ikonu 8x8: küçük orb'un aynısı
+        p = new Px(8, 8);
+        p.Disc(4f, 4f, 4f, 0.85f);
+        p.Outline(0.6f);
+        p.Set(2, 5, 1f);
+        p.Save("IconOrb");
+    }
+}

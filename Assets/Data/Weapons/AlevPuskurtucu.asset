@@ -23,7 +23,7 @@ MonoBehaviour:
   randomSpread: 12
   maxHits: 3
   bulletSize: {x: 8, y: 8}
-  lifetime: 0.35
+  lifetime: 0.5
   fadeOut: 1
   slowFactor: 1
   slowTime: 0
@@ -38,4 +38,5 @@ MonoBehaviour:
   explosionRadius: 0
   fuseTime: 0.8
   icon: {fileID: 0}
+  bulletSprite: {fileID: 21300000, guid: d2fad91f877a6464da4b6773918d86b5, type: 3}
   fireSound: {fileID: 0}

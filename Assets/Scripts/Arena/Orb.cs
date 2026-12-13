@@ -15,6 +15,9 @@ public class Orb : MonoBehaviour
     [SerializeField] private SpriteRenderer ring;   // büyük orb'un ince halkası (değer 10 ve üstü)
     [SerializeField] private Transform orbiter;     // dev orb'un etrafında dönen parça (değer 25)
     [SerializeField] private float orbiterSpeed = 240f;
+    // Boy boy çizimler (GDD 9.3): 8, 10, 12, 14 piksel, her biri 2 parıltı karesi. Boşsa daire büyütülür.
+    [SerializeField] private Sprite[] tierFrames;
+    [SerializeField] private float sparkleFps = 3f;
 
     public EnemyColor ColorType { get; private set; }
     public int Value { get; private set; } = 1; // dalgaya göre 1, 3, 10, 25 (GDD 9.3)
@@ -40,6 +43,10 @@ public class Orb : MonoBehaviour
     private float scatterTimer;
     private Vector3 baseScale;
     private float baseGlow;
+    private int tier;
+    private float sparkleOffset;
+    private float ringScale = 1.7f;
+    private bool Drawn => tierFrames != null && tierFrames.Length >= 8;
 
     private void Awake()
     {
@@ -56,8 +63,21 @@ public class Orb : MonoBehaviour
         transform.position = position;
         ColorType = color;
         Value = value;
-        float size = value >= 25 ? 1.75f : value >= 10 ? 1.5f : value >= 3 ? 1.25f : 1f; // 8, 10, 12, 14 piksel
-        transform.localScale = baseScale * size;
+        tier = value >= 25 ? 3 : value >= 10 ? 2 : value >= 3 ? 1 : 0;
+        float size = 1f + tier * 0.25f; // 8, 10, 12, 14 piksel
+        if (Drawn)
+        {
+            // Çizim kendi boyunda: büyütülmez, halka orb'un etrafına oturur
+            transform.localScale = baseScale;
+            sparkleOffset = UnityEngine.Random.value;
+            sprite.sprite = tierFrames[tier * 2];
+            ringScale = tier >= 3 ? 1.1f : 0.95f;
+        }
+        else
+        {
+            transform.localScale = baseScale * size;
+            ringScale = 1.7f;
+        }
         if (glow != null) glow.intensity = baseGlow * (value >= 25 ? 2.5f : value >= 10 ? 2f : value >= 3 ? 1.4f : 1f);
         // GDD 9.3: büyük orb'da ince halka, dev orb'da dönen halka
         if (ring != null)
@@ -90,8 +110,10 @@ public class Orb : MonoBehaviour
         if (ring != null && ring.gameObject.activeSelf)
         {
             float pulse = 1f + 0.08f * Mathf.Sin(Time.time * 6f);
-            ring.transform.localScale = Vector3.one * 1.7f * pulse;
+            ring.transform.localScale = Vector3.one * ringScale * pulse;
         }
+        // Parıltı: iki kare arasında gidip gelir, her orb kendi zamanında
+        if (Drawn) sprite.sprite = tierFrames[tier * 2 + (Mathf.FloorToInt(Time.time * sparkleFps + sparkleOffset * 2f) & 1)];
 
         if (scatterTimer > 0f)
         {

@@ -18,6 +18,7 @@ public class RoundManager : MonoBehaviour
     [SerializeField] private float waveBreak = 12f;  // kapının açık kaldığı süre
     [SerializeField] private int bonusPerValue = 10; // dalga bonusu: her renkten 10 x orb değeri
     [SerializeField] private float guardianDelay = 4f; // son raund başladıktan sonra Bekçi gelir
+    [SerializeField] private float arcadeWaveBreak = 4f; // arcade'de dalgalar arası (kapı yok)
 
     [Header("Test (sadece Editor'de)")]
     [Tooltip("Tur bu raunddan başlar. Build'de her zaman 1'den başlar.")]
@@ -54,7 +55,7 @@ public class RoundManager : MonoBehaviour
         Round = first;
         WavesCleared = Wave - 1;
         yield return null; // HUD olaylara abone olsun
-        Announce($"{Wave}. DALGA", "");
+        Announce($"{Wave}. DALGA", tracker.Arcade ? "Arcade" : "");
 
         while (!tracker.Ended)
         {
@@ -82,8 +83,18 @@ public class RoundManager : MonoBehaviour
                 continue;
             }
 
-            // Dalga bitti: bonus, büyük yazı, çıkış kapısı
+            // Dalga bitti: bonus, büyük yazı, çıkış kapısı. Arcade'de bonus ve kapı yok, kısa ara (GDD 11.3)
             WavesCleared = Wave;
+            if (tracker.Arcade)
+            {
+                Announce($"{Wave}. DALGA TAMAM", "");
+                Sfx.Play(Sfx.Lib?.tubeFull);
+                yield return Wait(arcadeWaveBreak);
+                if (tracker.Ended) yield break;
+                Round++;
+                NextMap();
+                continue;
+            }
             int bonus = bonusPerValue * OrbValue;
             for (int i = 0; i < 4; i++) tracker.Add((EnemyColor)i, bonus);
             Announce($"{Wave}. DALGA TAMAM", $"Dalga bonusu: her renkten +{bonus}");
@@ -95,8 +106,17 @@ public class RoundManager : MonoBehaviour
             if (tracker.Ended) yield break;
 
             Round++;
-            Announce($"{Wave}. DALGA", $"Orb değeri: {OrbValue}");
+            NextMap();
         }
+    }
+
+    // Her dalga yeni bir haritada (GDD 9.1)
+    private void NextMap()
+    {
+        var layout = ArenaLayout.Instance;
+        if (layout != null) layout.Change();
+        string map = layout != null ? ArenaLayout.Names[(int)layout.Current] : "";
+        Announce($"{Wave}. DALGA", tracker.Arcade ? $"Arcade · {map}" : $"Orb değeri: {OrbValue}" + (map != "" ? " · " + map : ""));
     }
 
     // Dalganın son raundunda, raund başladıktan biraz sonra Bekçi çıkar (GDD 8.1)

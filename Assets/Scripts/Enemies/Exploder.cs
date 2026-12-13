@@ -89,7 +89,7 @@ public class Exploder : Enemy
             var fx = Instantiate(explosionFxPrefab, center, Quaternion.identity);
             fx.transform.localScale = Vector3.one * Stats.radius * 2f;
             Color c = ColorType.ToColor();
-            c.a = 0.5f;
+            c.a = 0.85f; // çizimli patlama karelerinin içi zaten seyrek
             fx.color = c;
             Destroy(fx.gameObject, 0.15f);
         }

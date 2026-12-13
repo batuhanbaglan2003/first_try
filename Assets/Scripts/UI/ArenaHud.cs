@@ -18,6 +18,7 @@ public class ArenaHud : MonoBehaviour
     [SerializeField] private WaveSpawner spawner;
     [SerializeField] private Sprite heartSprite;
     [SerializeField] private Sprite orbSprite;
+    [SerializeField] private Sprite shieldSprite; // boşsa orb ikonu kullanılır
     [SerializeField] private Sprite cardSprite;
     [SerializeField] private Sprite arrowSprite;
     [SerializeField] private Vector2 viewHalfSize = new Vector2(15f, 8.4375f); // ekranda görünen dünya alanının yarısı
@@ -73,7 +74,10 @@ public class ArenaHud : MonoBehaviour
         shieldRoot = Ui.Rect(root, "Shields", new Vector2(0, 1), new Vector2(62, -24), new Vector2(60, 8));
         player.ShieldsChanged += RefreshShields;
         RefreshShields();
-        if (tracker != null) BuildOrbCounters(root);
+        if (tracker != null && !tracker.Arcade) BuildOrbCounters(root);
+        else if (tracker != null) // arcade: orb sayaçlarının yerinde rekor
+            Ui.Text(Ui.Rect(root, "Arcade", new Vector2(1, 1), new Vector2(-8, -8), new Vector2(160, 14)),
+                "ARCADE · " + GameState.Instance.ArcadeRecordText(), 10, TextAlignmentOptions.TopRight, SoftText);
 
         BuildRoundCounter(root);
         exitText = Ui.Text(Ui.Rect(root, "Exit", new Vector2(0.5f, 1f), new Vector2(0, -48), new Vector2(200, 16)),
@@ -117,7 +121,7 @@ public class ArenaHud : MonoBehaviour
 
     private void Update()
     {
-        for (int i = 0; i < 4 && tracker != null; i++)
+        for (int i = 0; i < 4 && orbTexts[i] != null; i++)
         {
             int n = tracker.Get((EnemyColor)i);
             if (n != shownOrbs[i])
@@ -253,7 +257,7 @@ public class ArenaHud : MonoBehaviour
         while (shieldIcons.Count < max)
         {
             var r = Ui.Rect(shieldRoot, "Shield" + shieldIcons.Count, new Vector2(0, 0.5f), new Vector2(shieldIcons.Count * 10, 0), new Vector2(7, 7));
-            shieldIcons.Add(Ui.Image(r, orbSprite, Ui.White));
+            shieldIcons.Add(Ui.Image(r, shieldSprite != null ? shieldSprite : orbSprite, Ui.White));
         }
         for (int i = 0; i < shieldIcons.Count; i++)
         {

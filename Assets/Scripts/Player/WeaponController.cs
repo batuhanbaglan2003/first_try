@@ -29,6 +29,7 @@ public class WeaponController : MonoBehaviour
     [SerializeField] private Transform gunPivot; // fareye dönen nokta
     [SerializeField] private Transform muzzle;   // merminin çıktığı uç
     [SerializeField] private SpriteRenderer muzzleFlash; // atışta kısa parlama (GDD 13.1)
+    [SerializeField] private Sprite[] flashFrames;       // parlamanın kareleri, her atışta biri seçilir
     [SerializeField] private Transform gun;      // atışta hafifçe geri teper
     [SerializeField] private SpriteRenderer gunSprite; // seçili silahın renginde
     [SerializeField] private SpriteRenderer explosionFxPrefab; // Bomba Atar patlaması
@@ -113,7 +114,7 @@ public class WeaponController : MonoBehaviour
     // Renkli silah için bir atışlık mermi ayırır. Odada (tur yokken) mermi harcanmaz.
     private bool TryUseAmmo(Slot s)
     {
-        if (!s.weapon.colored || RunTracker.Current == null) return true;
+        if (!s.weapon.colored || RunTracker.Current == null || RunTracker.Current.Arcade) return true;
         if (s.pendingShots <= 0)
         {
             // Bir orb'luk mermi: o dalganın orb değeri kadar harcanır. Elde daha azı kaldıysa orantılı atış.
@@ -132,7 +133,7 @@ public class WeaponController : MonoBehaviour
     // Kartlar için: bu silahla şu an ateş edilebilir mi
     public bool HasAmmo(Slot s)
     {
-        if (!s.weapon.colored || RunTracker.Current == null) return true;
+        if (!s.weapon.colored || RunTracker.Current == null || RunTracker.Current.Arcade) return true;
         return s.pendingShots > 0 || RunTracker.Current.Get(s.weapon.color) > 0;
     }
 
@@ -224,7 +225,15 @@ public class WeaponController : MonoBehaviour
             Vector2 dir = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
 
             Bullet bullet = pool.Get();
-            bullet.transform.localScale = size;
+            // Çizimi olan mermi kendi boyunda (1 piksel = 1 piksel), olmayan beyaz kare uzatılır
+            bool drawn = w.bulletSprite != null;
+            bullet.transform.localScale = drawn ? Vector3.one : size;
+            if (bullet.TryGetComponent(out SpriteRenderer bsr))
+            {
+                if (defaultBulletSprite == null) defaultBulletSprite = bulletPrefab.GetComponent<SpriteRenderer>().sprite;
+                bsr.sprite = drawn ? w.bulletSprite : defaultBulletSprite;
+            }
+            if (bullet.TryGetComponent(out BoxCollider2D box)) box.size = drawn ? (Vector2)w.bulletSprite.bounds.size : Vector2.one;
             bullet.Launch(w.kind == WeaponKind.Mine ? (Vector2)transform.position : (Vector2)muzzle.position, dir, w.bulletSpeed, w.damage * s.damageMultiplier, pool.Release, w.maxHits);
             bullet.SetPayload(w.colored, w.color, w.explosionRadius, w.fuseTime, explodeFx);
             bullet.Configure(w, transform);
@@ -238,12 +247,17 @@ public class WeaponController : MonoBehaviour
         {
             muzzleFlash.enabled = true;
             muzzleFlash.color = w.DisplayColor;
-            muzzleFlash.transform.localRotation = Quaternion.Euler(0, 0, UnityEngine.Random.Range(0f, 90f));
+            if (flashFrames != null && flashFrames.Length > 0)
+                muzzleFlash.sprite = flashFrames[UnityEngine.Random.Range(0, flashFrames.Length)];
+            else
+                muzzleFlash.transform.localRotation = Quaternion.Euler(0, 0, UnityEngine.Random.Range(0f, 90f));
         }
         if (gun != null) gun.localPosition = gunRest - Vector3.right * RecoilDistance;
     }
 
     // Mayın Bırakıcı: en fazla 6 mayın, fazlası olunca en eskisi kalkar
+    private Sprite defaultBulletSprite;
+
     private void TrackMine(Bullet bullet, int max)
     {
         mines.Enqueue((bullet, bullet.Serial));
@@ -312,7 +326,7 @@ public class WeaponController : MonoBehaviour
             var fx = Instantiate(explosionFxPrefab, center, Quaternion.identity);
             fx.transform.localScale = Vector3.one * radius * 2f;
             Color c = color;
-            c.a = 0.5f;
+            c.a = 0.85f; // çizimli patlama karelerinin içi zaten seyrek
             fx.color = c;
             Destroy(fx.gameObject, 0.15f);
         }

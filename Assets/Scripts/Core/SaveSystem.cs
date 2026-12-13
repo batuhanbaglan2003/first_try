@@ -28,6 +28,7 @@ public class SaveData
     public bool[] bossesDefeated = new bool[4]; // eski (0.8) dört boss, kullanılmıyor
     public bool bossDefeated;  // final boss yenildi mi (GDD 11.2): arcade masası açılır
     public float playTime;     // toplam oynama süresi, saniye (bitiş ekranı için)
+    public int arcadeBestRound; // arcade rekoru: ulaşılan en yüksek raund (GDD 11.3)
 
     // Sadece eski (sürüm 1) kayıttan aktarmak için. Yeni kayıtta hep 0.
     public int xp;
@@ -41,6 +42,33 @@ public class SaveData
 
     // Silahın rengi stand sırasından gelir: 1-4, 5-8, 9-12 hep kırmızı, mavi, sarı, yeşil. 0 temel silah (renksiz).
     public static EnemyColor ColorOf(int weaponIndex) => (EnemyColor)((weaponIndex - 1) % 4);
+
+#if UNITY_EDITOR
+    // Sadece test için (Editor menüsü): her şeyi açar ve son seviyeye çıkarır, tüpleri doldurur, boss'u yenilmiş sayar.
+    public void DevMaxOut(UpgradeData u)
+    {
+        for (int i = 0; i < unlockedWeapons.Length; i++) unlockedWeapons[i] = true;
+        for (int i = 0; i < SaveData.MaxWeapons; i++)
+        {
+            bool basic = i < u.weapons.Length && !u.weapons[i].weapon.colored;
+            damageLevels[i] = basic ? u.baseWeaponCosts.Length : u.damageCosts.Length;
+            rateLevels[i] = basic ? u.baseWeaponCosts.Length : u.rateCosts.Length;
+            efficiencyLevels[i] = basic ? 0 : u.efficiencyCosts.Length;
+        }
+        heartLevel = u.heartCosts.Length;
+        speedLevel = u.speedCosts.Length;
+        magnetLevel = u.magnetCosts.Length;
+        dashLevel = u.dashCosts.Length;
+        shieldLevel = u.shieldCosts.Length;
+        for (int c = 0; c < 4; c++)
+        {
+            tubes[c] = GameState.TubeTarget;
+            wallet[c] = Mathf.Max(wallet[c], 9999);
+            if (loadout[c] < 0) loadout[c] = c + 1;
+        }
+        bossDefeated = true;
+    }
+#endif
 
     // Eski ya da bozuk kayıtta eksik dizi kalmasın.
     public void Validate()

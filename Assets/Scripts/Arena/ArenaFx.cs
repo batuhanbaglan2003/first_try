@@ -11,6 +11,7 @@ public class ArenaFx : MonoBehaviour
     [SerializeField] private Sprite ringSprite;
     [SerializeField] private Sprite circleSprite;
     [SerializeField] private Sprite auraSprite; // geniş ince halka (Renk Kalkancısı)
+    [SerializeField] private Sprite mineSprite; // düşman mayını 8x8, boşsa küçültülmüş daire
 
     public static ArenaFx Instance { get; private set; }
 
@@ -40,7 +41,7 @@ public class ArenaFx : MonoBehaviour
             var fx = Instantiate(explosionPrefab, center, Quaternion.identity);
             fx.transform.localScale = Vector3.one * radius * 2f;
             Color c = color;
-            c.a = 0.5f;
+            c.a = 0.85f; // çizimli patlama karelerinin içi zaten seyrek
             fx.color = c;
             Destroy(fx.gameObject, 0.15f);
         }
@@ -120,16 +121,17 @@ public class ArenaFx : MonoBehaviour
     {
         var go = new GameObject("EnemyMine");
         go.transform.position = position;
-        go.transform.localScale = Vector3.one * 0.5f; // 8x8 piksel
+        bool drawn = mineSprite != null;
+        go.transform.localScale = Vector3.one * (drawn ? 1f : 0.5f); // 8x8 piksel
         var sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = circleSprite;
+        sr.sprite = drawn ? mineSprite : circleSprite;
         if (material != null) sr.sharedMaterial = material;
         sr.sortingOrder = 3;
 
         // Patlama alanı soluk bir halkayla gösterilir (uyarısız hasar yok, GDD 8)
         var area = new GameObject("Area");
         area.transform.SetParent(go.transform, false);
-        area.transform.localScale = Vector3.one * radius * 2f / 0.5f;
+        area.transform.localScale = Vector3.one * radius * 2f / go.transform.localScale.x;
         var asr = area.AddComponent<SpriteRenderer>();
         asr.sprite = ringSprite;
         if (material != null) asr.sharedMaterial = material;
