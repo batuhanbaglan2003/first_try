@@ -8,7 +8,7 @@ Durumu güncel tut: `[ ]` yapılacak, `[~]` devam ediyor, `[x]` bitti.
 | 0 | İskelet | Unity, Git, GitHub, CLAUDE.md, README | Repo GitHub'da | [x] |
 | 1 | Fikir ve GDD | Oyun fikri, `docs/GDD.md` doldurulur | Oyun iki cümleyle anlatılabiliyor | [x] |
 | 2 | Prototip | Ana mekanik, sadece gri kutular | Kutularla bile oynamak eğlenceli | [x] |
-| 3 | Tek bölüm | Bir bölüm baştan sona: başla, oyna, kazan/kaybet | Oyunun bütün döngüsü çalışıyor | [ ] |
+| 3 | Tek bölüm | Bir bölüm baştan sona: başla, oyna, kazan/kaybet | Oyunun bütün döngüsü çalışıyor | [x] |
 | 4 | Çizim | Aseprite sprite'ları ve animasyonlar | Kutuların yerini çizimler aldı | [ ] |
 | 5 | İçerik | Diğer bölümler, menü, arayüz | Oyun baştan sona oynanıyor | [ ] |
 | 6 | Ses | Müzik ve efektler | Sesler oyunda | [ ] |

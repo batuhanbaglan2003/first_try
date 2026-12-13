@@ -27,6 +27,13 @@ public abstract class Interactable : MonoBehaviour
 
     private void Update()
     {
+        // Bir panel (silah ağacı) açıkken odadaki nesneler tepki vermez.
+        if (WeaponTreeUI.IsOpen)
+        {
+            playerNear = false;
+            return;
+        }
+
         // Mesafe nesnenin merkezine değil kenarına göre ölçülür.
         Vector3 closest = sprite.bounds.ClosestPoint(player.position);
         playerNear = Vector2.Distance(closest, player.position) <= range;

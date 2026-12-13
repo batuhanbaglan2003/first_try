@@ -1,0 +1,82 @@
+using UnityEngine;
+
+// Patlayan: oyuncuya koşar, 1,5 birim yaklaşınca durur, 0,6 sn şişip yanıp söner,
+// sonra 2 birim yarıçapta patlar. Patlama oyuncuya ve diğer düşmanlara hasar verir (GDD 8).
+public class Exploder : Enemy
+{
+    const float BlinkInterval = 0.08f;
+
+    [SerializeField] private SpriteRenderer explosionFxPrefab; // kısa süre görünen patlama dairesi
+
+    private ExploderData Stats => (ExploderData)data;
+    private float fuseTimer;
+    private bool lit;
+    private int hitMask;
+
+    protected override void Awake()
+    {
+        base.Awake();
+        hitMask = LayerMask.GetMask("Player", "Enemy");
+    }
+
+    protected override void OnSpawn()
+    {
+        lit = false;
+        transform.localScale = Vector3.one;
+    }
+
+    protected override void Move()
+    {
+        if (!lit)
+        {
+            Vector2 toPlayer = (Vector2)target.position - body.position;
+            if (toPlayer.magnitude <= Stats.triggerDistance)
+            {
+                lit = true;
+                fuseTimer = Stats.fuseTime;
+            }
+            else
+            {
+                body.linearVelocity = toPlayer.normalized * data.moveSpeed;
+                return;
+            }
+        }
+
+        // Fitil: yerinde durur, şişer ve beyazla kendi rengi arasında yanıp söner.
+        body.linearVelocity = Vector2.zero;
+        fuseTimer -= Time.fixedDeltaTime;
+        float t = 1f - Mathf.Clamp01(fuseTimer / Stats.fuseTime);
+        transform.localScale = Vector3.one * Mathf.Lerp(1f, Stats.swellScale, t);
+        bool white = Mathf.FloorToInt(fuseTimer / BlinkInterval) % 2 == 0;
+        sprite.color = white ? Color.white : ColorType.ToColor();
+
+        if (fuseTimer <= 0f) Explode();
+    }
+
+    private void Explode()
+    {
+        Vector2 center = body.position;
+        foreach (var hit in Physics2D.OverlapCircleAll(center, Stats.radius, hitMask))
+        {
+            if (hit.gameObject == gameObject) continue;
+            if (!hit.TryGetComponent(out IDamageable target)) continue;
+
+            bool isPlayer = hit.gameObject.layer == LayerMask.NameToLayer("Player");
+            Vector2 away = (Vector2)hit.transform.position - center;
+            target.TakeDamage(isPlayer ? Stats.playerDamage : Stats.enemyDamage, away);
+        }
+
+        if (explosionFxPrefab != null)
+        {
+            var fx = Instantiate(explosionFxPrefab, center, Quaternion.identity);
+            fx.transform.localScale = Vector3.one * Stats.radius * 2f;
+            Color c = ColorType.ToColor();
+            c.a = 0.5f;
+            fx.color = c;
+            Destroy(fx.gameObject, 0.15f);
+        }
+
+        transform.localScale = Vector3.one;
+        Die();
+    }
+}

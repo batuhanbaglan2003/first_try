@@ -9,6 +9,9 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private InputActionAsset inputActions;
     [SerializeField] private float moveSpeed = 5f; // GDD 5: 5 birim/sn
 
+    // Hız yükseltmesi (GDD 7.3). PlayerLoadout ayarlar.
+    public float SpeedMultiplier { get; set; } = 1f;
+
     private Rigidbody2D body;
     private InputAction moveAction;
     private Vector2 moveInput;
@@ -20,7 +23,11 @@ public class PlayerController : MonoBehaviour
     }
 
     private void OnEnable() => moveAction.Enable();
-    private void OnDisable() => moveAction.Disable();
+    private void OnDisable()
+    {
+        moveAction.Disable();
+        if (body != null) body.linearVelocity = Vector2.zero; // kapatılınca kaymaya devam etmesin
+    }
 
     private void Update()
     {
@@ -30,6 +37,6 @@ public class PlayerController : MonoBehaviour
     private void FixedUpdate()
     {
         // Çaprazda daha hızlı gitmesin diye uzunluğu en fazla 1 yapıyoruz.
-        body.linearVelocity = Vector2.ClampMagnitude(moveInput, 1f) * moveSpeed;
+        body.linearVelocity = Vector2.ClampMagnitude(moveInput, 1f) * moveSpeed * SpeedMultiplier;
     }
 }

@@ -9,4 +9,16 @@ public class WeaponData : ScriptableObject
     [Tooltip("İki atış arası süre (sn)")]
     public float fireInterval = 0.35f;
     public float bulletSpeed = 14f;
+
+    [Header("Atış şekli")]
+    [Tooltip("Bir atışta çıkan mermi sayısı")]
+    public int projectiles = 1;
+    [Tooltip("Mermiler arası açı (derece), yelpaze için")]
+    public float spreadAngle = 0f;
+    [Tooltip("Her mermiye eklenen ± rastgele sapma (derece)")]
+    public float randomSpread = 0f;
+    [Tooltip("Bir merminin vurabileceği düşman sayısı")]
+    public int maxHits = 1;
+    [Tooltip("Mermi boyutu (piksel)")]
+    public Vector2 bulletSize = new Vector2(6f, 3f);
 }

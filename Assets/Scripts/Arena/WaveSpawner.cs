@@ -1,12 +1,20 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
 
 // Arenanın kenarlarından düşman çıkarır (GDD 9.2).
-// Prototipte sadece Koşucu var. Diğer tipler 3. aşamada eklenecek.
+// Her düşman tipi kendi başlangıç saniyesinden sonra çıkmaya başlar.
 public class WaveSpawner : MonoBehaviour
 {
-    [SerializeField] private Enemy runnerPrefab;
+    [System.Serializable]
+    public class SpawnEntry
+    {
+        public Enemy prefab;
+        public float startTime; // turun kaçıncı saniyesinde eklenir
+    }
+
+    [SerializeField] private SpawnEntry[] enemies;
     [SerializeField] private SpriteRenderer markerPrefab; // çıkmadan önceki işaret
     [SerializeField] private Transform player;
 
@@ -22,19 +30,32 @@ public class WaveSpawner : MonoBehaviour
     [SerializeField] private float minPlayerDistance = 6f;
     [SerializeField] private int maxEnemies = 60;
 
-    private ObjectPool<Enemy> pool;
+    [Header("Test (sadece Editor'de)")]
+    [Tooltip("Dalga bu saniyeden başlar. Build'de her zaman 0'dan başlar.")]
+    [SerializeField] private float editorStartTime = 0f;
+
+    private ObjectPool<Enemy>[] pools;
+    private readonly List<int> unlocked = new List<int>();
     private float elapsed;
     private float spawnTimer;
     private int pending; // işareti görünen ama henüz çıkmamış düşmanlar
 
     private void Awake()
     {
-        pool = new ObjectPool<Enemy>(
-            createFunc: () => Instantiate(runnerPrefab),
-            actionOnGet: e => e.gameObject.SetActive(true),
-            actionOnRelease: e => e.gameObject.SetActive(false),
-            actionOnDestroy: e => { if (e != null) Destroy(e.gameObject); },
-            collectionCheck: true, defaultCapacity: 32, maxSize: 128);
+#if UNITY_EDITOR
+        elapsed = editorStartTime;
+#endif
+        pools = new ObjectPool<Enemy>[enemies.Length];
+        for (int i = 0; i < enemies.Length; i++)
+        {
+            Enemy prefab = enemies[i].prefab;
+            pools[i] = new ObjectPool<Enemy>(
+                createFunc: () => Instantiate(prefab),
+                actionOnGet: e => e.gameObject.SetActive(true),
+                actionOnRelease: e => e.gameObject.SetActive(false),
+                actionOnDestroy: e => { if (e != null) Destroy(e.gameObject); },
+                collectionCheck: true, defaultCapacity: 16, maxSize: 128);
+        }
     }
 
     private void Update()
@@ -46,8 +67,26 @@ public class WaveSpawner : MonoBehaviour
         if (spawnTimer > 0f) return;
 
         spawnTimer = CurrentInterval();
-        if (pool.CountActive + pending < maxEnemies && TryPickSpawnPoint(out Vector2 point))
-            StartCoroutine(SpawnWithMarker(point, EnemyColorExtensions.Random()));
+        if (ActiveCount() + pending < maxEnemies && TryPickType(out int type) && TryPickSpawnPoint(out Vector2 point))
+            StartCoroutine(SpawnWithMarker(type, point, EnemyColorExtensions.Random()));
+    }
+
+    private int ActiveCount()
+    {
+        int n = 0;
+        foreach (var p in pools) n += p.CountActive;
+        return n;
+    }
+
+    // Başlangıç saniyesi geçmiş tipler arasından eşit olasılıkla seçer.
+    private bool TryPickType(out int type)
+    {
+        unlocked.Clear();
+        for (int i = 0; i < enemies.Length; i++)
+            if (elapsed >= enemies[i].startTime) unlocked.Add(i);
+
+        type = unlocked.Count > 0 ? unlocked[Random.Range(0, unlocked.Count)] : -1;
+        return type >= 0;
     }
 
     private float CurrentInterval()
@@ -56,7 +95,7 @@ public class WaveSpawner : MonoBehaviour
         return startInterval / Mathf.Pow(rampFactor, steps);
     }
 
-    private IEnumerator SpawnWithMarker(Vector2 point, EnemyColor color)
+    private IEnumerator SpawnWithMarker(int type, Vector2 point, EnemyColor color)
     {
         pending++;
         var marker = Instantiate(markerPrefab, point, Quaternion.identity);
@@ -68,6 +107,7 @@ public class WaveSpawner : MonoBehaviour
 
         Destroy(marker.gameObject);
         pending--;
+        var pool = pools[type];
         Enemy enemy = pool.Get();
         enemy.Spawn(point, color, player, pool.Release);
     }

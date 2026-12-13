@@ -20,6 +20,7 @@ public class HubHud : MonoBehaviour
 
     private void OnGUI()
     {
+        if (WeaponTreeUI.IsOpen) return; // ağaç ekranı kendi XP'sini gösterir
         var state = GameState.Instance;
         var style = new GUIStyle(GUI.skin.label) { fontSize = 28 };
         style.normal.textColor = Color.white;

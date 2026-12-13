@@ -25,6 +25,7 @@ public class Tube : MonoBehaviour
     // GEÇİCİ: tüpün üstünde "doluluk / 150" yazısı (GDD 13).
     private void OnGUI()
     {
+        if (WeaponTreeUI.IsOpen) return;
         if (cam == null) return;
         Vector3 top = cam.WorldToScreenPoint(transform.position + Vector3.up * 1.9f);
         var style = new GUIStyle(GUI.skin.label) { fontSize = 20, alignment = TextAnchor.MiddleCenter };

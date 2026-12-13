@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Pool;
 
-// Silahı fareye çevirir, sol tık basılıyken ateş eder.
+// Silahı fareye çevirir, sol tık basılıyken ateş eder (GDD 6).
 public class WeaponController : MonoBehaviour
 {
     [SerializeField] private InputActionAsset inputActions;
@@ -15,6 +15,8 @@ public class WeaponController : MonoBehaviour
     private InputAction attackAction;
     private ObjectPool<Bullet> pool;
     private float cooldown;
+    private float damageMultiplier = 1f;   // silah geliştirmeleri (GDD 7.2)
+    private float intervalMultiplier = 1f;
 
     private void Awake()
     {
@@ -41,7 +43,7 @@ public class WeaponController : MonoBehaviour
         if (attackAction.IsPressed() && cooldown <= 0f)
         {
             Fire();
-            cooldown = weapon.fireInterval;
+            cooldown = weapon.fireInterval * intervalMultiplier;
         }
     }
 
@@ -59,9 +61,33 @@ public class WeaponController : MonoBehaviour
         gunPivot.localScale = new Vector3(1, dir.x < 0 ? -1 : 1, 1);
     }
 
+    public WeaponData Weapon => weapon;
+
+    // Silah ağacından seçilen silahı ve geliştirme çarpanlarını takar.
+    public void SetWeapon(WeaponData data, float damageMult = 1f, float intervalMult = 1f)
+    {
+        weapon = data;
+        damageMultiplier = damageMult;
+        intervalMultiplier = intervalMult;
+        cooldown = 0f;
+    }
+
     private void Fire()
     {
-        Bullet bullet = pool.Get();
-        bullet.Launch(muzzle.position, gunPivot.right, weapon.bulletSpeed, weapon.damage, pool.Release);
+        float baseAngle = gunPivot.eulerAngles.z;
+        int n = Mathf.Max(1, weapon.projectiles);
+        Vector3 size = new Vector3(weapon.bulletSize.x / 16f, weapon.bulletSize.y / 16f, 1f);
+
+        for (int i = 0; i < n; i++)
+        {
+            // Yelpaze ortadan iki yana açılır, üstüne rastgele sapma eklenir.
+            float angle = baseAngle + (i - (n - 1) / 2f) * weapon.spreadAngle
+                        + Random.Range(-weapon.randomSpread, weapon.randomSpread);
+            Vector2 dir = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
+
+            Bullet bullet = pool.Get();
+            bullet.transform.localScale = size;
+            bullet.Launch(muzzle.position, dir, weapon.bulletSpeed, weapon.damage * damageMultiplier, pool.Release, weapon.maxHits);
+        }
     }
 }

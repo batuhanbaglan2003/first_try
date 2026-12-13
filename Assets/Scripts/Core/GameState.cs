@@ -1,8 +1,8 @@
+using System;
 using UnityEngine;
 
-// Sahneler arasında kalan kalıcı veri (GDD 17.1): XP ve tüplerin doluluğu.
-// İlk erişildiğinde kendini yaratır ve sahne değişince yok olmaz.
-// Kayıt (PlayerPrefs) 3. aşamada eklenecek.
+// Sahneler arasında kalan kalıcı veri (GDD 17.1). İlk erişildiğinde kendini yaratır,
+// kaydı yükler ve sahne değişince yok olmaz. Odaya dönüşte ve her satın almada kaydeder (GDD 16).
 public class GameState : MonoBehaviour
 {
     public const int TubeTarget = 150; // GDD 10
@@ -17,21 +17,30 @@ public class GameState : MonoBehaviour
             {
                 var go = new GameObject("GameState");
                 instance = go.AddComponent<GameState>();
+                instance.data = SaveSystem.Load();
                 DontDestroyOnLoad(go);
             }
             return instance;
         }
     }
 
-    private readonly int[] tubes = new int[4];
+    // Oyun kapanırken yeni bir GameState yaratmadan var mı diye bakmak için.
+    public static bool HasInstance => instance != null;
+
+    // XP, seviye ya da seçili silah değişince haber verir (oyuncu yeniden ayarlanır).
+    public event Action Changed;
+
+    private SaveData data;
     private readonly int[] lastRunOrbs = new int[4];
 
-    public int Xp { get; private set; }
+    public SaveData Data => data; // okumak için. Değiştirmek için aşağıdaki metotlar.
+
+    public int Xp => data.xp;
     public int LastRunXp { get; private set; }
     public bool HasRunResult { get; private set; }
 
-    public int GetTube(EnemyColor color) => tubes[(int)color];
-    public bool IsTubeFull(EnemyColor color) => tubes[(int)color] >= TubeTarget;
+    public int GetTube(EnemyColor color) => data.tubes[(int)color];
+    public bool IsTubeFull(EnemyColor color) => data.tubes[(int)color] >= TubeTarget;
     public int GetLastRunOrbs(EnemyColor color) => lastRunOrbs[(int)color];
 
     // Ölünce çağrılır: her orb kendi tüpüne ve 1 XP olarak hesaba eklenir.
@@ -43,10 +52,44 @@ public class GameState : MonoBehaviour
         {
             int orbs = run.Get((EnemyColor)i);
             lastRunOrbs[i] = orbs;
-            tubes[i] = Mathf.Min(TubeTarget, tubes[i] + orbs);
+            data.tubes[i] = Mathf.Min(TubeTarget, data.tubes[i] + orbs);
             LastRunXp += orbs;
         }
-        Xp += LastRunXp;
+        data.xp += LastRunXp;
         HasRunResult = true;
+        Commit();
+    }
+
+    // XP yetiyorsa harcar, değişikliği uygular ve kaydeder.
+    public bool TryPurchase(int cost, Action<SaveData> apply)
+    {
+        if (cost < 0 || data.xp < cost) return false;
+        data.xp -= cost;
+        apply(data);
+        Commit();
+        return true;
+    }
+
+    public void SelectWeapon(int index)
+    {
+        if (index < 0 || index >= data.unlockedWeapons.Length || !data.unlockedWeapons[index]) return;
+        data.selectedWeapon = index;
+        Commit();
+    }
+
+    // Kaydı siler ve sıfırdan başlar (duraklatma menüsü gelene kadar Editor menüsünden).
+    public void ResetProgress()
+    {
+        SaveSystem.Delete();
+        data = SaveSystem.Load();
+        HasRunResult = false;
+        LastRunXp = 0;
+        Changed?.Invoke();
+    }
+
+    private void Commit()
+    {
+        SaveSystem.Save(data);
+        Changed?.Invoke();
     }
 }

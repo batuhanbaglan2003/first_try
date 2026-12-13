@@ -43,8 +43,15 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     private void OnCollisionStay2D(Collision2D collision)
     {
         if (collision.gameObject.layer != enemyLayer) return;
-        if (collision.gameObject.TryGetComponent(out Enemy enemy))
+        if (collision.gameObject.TryGetComponent(out Enemy enemy) && enemy.Data.contactDamage > 0)
             TakeDamage(enemy.Data.contactDamage, Vector2.zero);
+    }
+
+    // Can yükseltmesi (GDD 7.3). Tur başında çağrılır, can doldurulur.
+    public void SetMaxHearts(int hearts)
+    {
+        maxHearts = hearts;
+        Hearts = hearts;
     }
 
     public void TakeDamage(float amount, Vector2 hitDirection)

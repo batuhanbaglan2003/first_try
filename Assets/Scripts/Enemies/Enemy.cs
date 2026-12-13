@@ -21,7 +21,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
 
     protected Rigidbody2D body;
     protected Transform target;
-    private SpriteRenderer sprite;
+    protected SpriteRenderer sprite;
     private Action<Enemy> release;
     private float health;
     private float flashTimer;
@@ -49,7 +49,11 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         flashTimer = 0f;
         knockbackTimer = 0f;
         alive = true;
+        OnSpawn();
     }
+
+    // Tipe özel başlangıç ayarları (örn. Nişancının atış sayacı).
+    protected virtual void OnSpawn() { }
 
     public void TakeDamage(float amount, Vector2 hitDirection)
     {
@@ -88,7 +92,9 @@ public abstract class Enemy : MonoBehaviour, IDamageable
 
     protected abstract void Move();
 
-    private void Die()
+    protected bool IsAlive => alive;
+
+    protected void Die()
     {
         alive = false;
         Died?.Invoke(this);
