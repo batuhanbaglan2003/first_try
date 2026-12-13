@@ -59,7 +59,7 @@ public class Tube : MonoBehaviour
     private void LateUpdate()
     {
         if (label == null || cam == null) return;
-        label.enabled = !WeaponTreeUI.IsOpen;
+        label.enabled = !HubPanels.AnyOpen;
         Vector2 screen = cam.WorldToScreenPoint(transform.position + Vector3.up * 1.85f);
         RectTransformUtility.ScreenPointToLocalPointInRectangle(uiLayer, screen, null, out Vector2 local);
         label.rectTransform.anchoredPosition = local;

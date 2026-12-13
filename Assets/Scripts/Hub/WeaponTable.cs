@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Odadaki silah masası: E ile masa ekranını açar (GDD 7).
+// Odadaki silah standı: E ile silah standı ekranını açar (GDD 7.1, 12).
 public class WeaponTable : Interactable
 {
     [SerializeField] private WeaponTreeUI treeUI;

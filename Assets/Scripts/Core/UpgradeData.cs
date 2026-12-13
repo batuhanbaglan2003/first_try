@@ -7,7 +7,7 @@ using UnityEngine;
 public class UpgradeData : ScriptableObject
 {
     // Varlığın yapısı değişince kurucu (PrototypeBuilder) değerleri yeniler.
-    public const int LatestVersion = 3; // 3: GDD 0.7 fiyatları (orb değeri dalgalarla büyür)
+    public const int LatestVersion = 4; // 3: GDD 0.7 fiyatları, 4: 13 silah ve Kalkan
     public int dataVersion;
 
     [Serializable]
@@ -39,6 +39,9 @@ public class UpgradeData : ScriptableObject
     public float magnetPerLevel = 0.5f;                     // orb çekim yarıçapı +0,5 birim
     public int[] dashCosts = { 150, 500 };                  // mavi
     public float dashPerLevel = 0.15f;                      // atılma beklemesi -0,15 sn
+    [Tooltip("Kalkan her renkten ödenir. 1: raund başında 1 kalkan, 2: kırılınca 15 sn'de yenilenir, 3: raund başında 2 kalkan")]
+    public int[] shieldCosts = { 100, 400, 1200 };
+    public float shieldRegenTime = 15f;
 
     public const EnemyColor HeartColor = EnemyColor.Red;
     public const EnemyColor SpeedColor = EnemyColor.Green;
@@ -59,6 +62,12 @@ public class UpgradeData : ScriptableObject
         }
         int cost = NextCost(costs, level);
         return cost < 0 ? Price.None : Price.Of(w.color, cost);
+    }
+
+    public static Price EachColorPrice(int[] costs, int level)
+    {
+        int cost = NextCost(costs, level);
+        return cost < 0 ? Price.None : Price.EachColor(cost);
     }
 
     public static Price LevelPrice(int[] costs, int level, EnemyColor color)

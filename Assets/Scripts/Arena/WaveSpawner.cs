@@ -14,9 +14,15 @@ public class WaveSpawner : MonoBehaviour
     {
         public Enemy prefab;
         public int firstRound = 1; // bu raunddan itibaren çıkar
+        [Tooltip("1'den büyükse grup halinde çıkar (Sürü: 6-8)")]
+        public int groupMin = 1;
+        public int groupMax = 1;
+        [Tooltip("Dalga sonunda Bekçi olarak çıkabilir (GDD 8.1)")]
+        public bool canBeGuardian;
     }
 
     [SerializeField] private SpawnEntry[] enemies; // ilk eleman Koşucu: her raundda en az %25
+    [SerializeField] private Enemy minionPrefab;   // Bölünen ve Çağıran'ın küçük koşucusu
     [SerializeField] private SpawnRift riftPrefab; // ekranda çıkan düşmanın yarığı
     [SerializeField] private Transform player;
 
@@ -32,6 +38,7 @@ public class WaveSpawner : MonoBehaviour
     [SerializeField] private float newTypeShare = 0.15f;  // bir tip ilk raundunda düşmanların bu kadarı
     [SerializeField] private float runnerShare = 0.25f;   // Koşucu en az bu kadar
     [SerializeField] private float riftTime = 1f;
+    [SerializeField] private float guardianHealthPerWave = 300f; // Bekçi canı: 300 x dalga (GDD 8.1)
 
     [Header("Yer")]
     [SerializeField] private Vector2 arenaHalfSize = new Vector2(32f, 20f); // iç alanın yarısı
@@ -43,7 +50,14 @@ public class WaveSpawner : MonoBehaviour
     [SerializeField] private float minPlayerDistance = 6f;
     [SerializeField] private int maxEnemies = 40;          // aynı anda en fazla
 
+    public static WaveSpawner Instance { get; private set; }
+
+    // Sahnedeki Bekçi (HUD can barı için). Yoksa ya da öldüyse null.
+    public Enemy Guardian => guardian != null && guardian.IsAlive && guardian.IsGuardian ? guardian : null;
+
     private ObjectPool<Enemy>[] pools;
+    private ObjectPool<Enemy> minionPool;
+    private Enemy guardian;
     private readonly List<int> oldTypes = new List<int>();
     private readonly List<int> newTypes = new List<int>();
     private int round;
@@ -55,13 +69,22 @@ public class WaveSpawner : MonoBehaviour
     private Camera cam;
     private int wallMask;
 
-    // Raundun kalan düşmanı: çıkacaklar + yarıktakiler + yaşayanlar
-    public int Remaining => toSpawn + pending + ActiveCount();
+    // Raundun kalan düşmanı: çıkacaklar + yarıktakiler + yaşayanlar (küçük koşucular ve Bekçi dahil)
+    public int Remaining => toSpawn + pending + ActiveCount() + (GuardianPending ? 1 : 0);
+
+    // Bekçi henüz çıkmadıysa raund bitmez
+    public bool GuardianPending { get; set; }
     public bool RoundCleared => round > 0 && Remaining == 0;
     public int RoundTotal { get; private set; }
 
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
     private void Awake()
     {
+        Instance = this;
         cam = Camera.main;
         wallMask = LayerMask.GetMask("Wall");
         pools = new ObjectPool<Enemy>[enemies.Length];
@@ -75,6 +98,39 @@ public class WaveSpawner : MonoBehaviour
                 actionOnDestroy: e => { if (e != null) Destroy(e.gameObject); },
                 collectionCheck: true, defaultCapacity: 16, maxSize: 128);
         }
+        if (minionPrefab != null)
+            minionPool = new ObjectPool<Enemy>(
+                createFunc: () => Instantiate(minionPrefab),
+                actionOnGet: e => e.gameObject.SetActive(true),
+                actionOnRelease: e => e.gameObject.SetActive(false),
+                actionOnDestroy: e => { if (e != null) Destroy(e.gameObject); },
+                collectionCheck: true, defaultCapacity: 16, maxSize: 128);
+    }
+
+    // Bölünen ölünce ve Çağıran çağırınca: raundun sayısına eklenmez ama raund onlar da ölünce biter.
+    public void SpawnMinion(Vector2 position, EnemyColor color)
+    {
+        if (minionPool == null || player == null) return;
+        if (Physics2D.OverlapCircle(position, 0.3f, wallMask)) position = ClampToArena(position);
+        Enemy e = minionPool.Get();
+        e.Spawn(position, color, player, minionPool.Release, false, healthMultiplier, speedMultiplier);
+    }
+
+    // Dalganın son raundunda Bekçi çıkar (GDD 8.1): açık tiplerden birinin büyük hâli.
+    public bool SpawnGuardian(int wave)
+    {
+        var options = new List<int>();
+        for (int i = 0; i < enemies.Length; i++)
+            if (enemies[i].canBeGuardian && enemies[i].firstRound <= round) options.Add(i);
+        if (options.Count == 0 || player == null) return false;
+        if (!TryPickHiddenPoint(out Vector2 point) && !TryPickRiftPoint(out point)) return false;
+
+        int type = options[Random.Range(0, options.Count)];
+        var pool = pools[type];
+        GuardianPending = false;
+        guardian = pool.Get();
+        guardian.Spawn(point, EnemyColorExtensions.Random(), player, pool.Release, true, 1f, speedMultiplier, guardianHealthPerWave * wave);
+        return true;
     }
 
     // RoundManager çağırır: raundun düşman sayısını, hızını ve gücünü ayarlar.
@@ -106,8 +162,14 @@ public class WaveSpawner : MonoBehaviour
         EnemyColor color = EnemyColorExtensions.Random();
         if (TryPickHiddenPoint(out Vector2 point))
         {
-            toSpawn--;
-            SpawnNow(type, point, color, false);            // kimse görmüyor: hemen çıkar
+            // Grup (Sürü): aynı yerde 6-8 tane, hepsi raundun sayısından düşer
+            int group = Mathf.Min(toSpawn, Random.Range(enemies[type].groupMin, enemies[type].groupMax + 1));
+            for (int i = 0; i < Mathf.Max(1, group); i++)
+            {
+                toSpawn--;
+                Vector2 p = i == 0 ? point : ClampToArena(point + Random.insideUnitCircle * 1.2f);
+                SpawnNow(type, p, color, false);            // kimse görmüyor: hemen çıkar
+            }
         }
         else if (TryPickRiftPoint(out point))
         {
@@ -120,6 +182,7 @@ public class WaveSpawner : MonoBehaviour
     {
         int n = 0;
         foreach (var p in pools) n += p.CountActive;
+        if (minionPool != null) n += minionPool.CountActive;
         return n;
     }
 

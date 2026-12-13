@@ -8,4 +8,6 @@ public class EnemyData : ScriptableObject
     public float moveSpeed = 2.5f;
     public int contactDamage = 1;
     public int orbCount = 1;
+    [Tooltip("Orb düşürme olasılığı (Sürü: 3 tanede 1)")]
+    [Range(0f, 1f)] public float orbChance = 1f;
 }

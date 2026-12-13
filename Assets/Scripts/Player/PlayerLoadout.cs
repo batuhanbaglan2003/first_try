@@ -24,7 +24,10 @@ public class PlayerLoadout : MonoBehaviour
         SaveData s = GameState.Instance.Data;
 
         if (TryGetComponent(out PlayerHealth health))
+        {
             health.SetMaxHearts(upgrades.baseHearts + s.heartLevel);
+            health.SetShieldLevel(s.shieldLevel, upgrades.shieldRegenTime);
+        }
 
         if (TryGetComponent(out PlayerController controller))
         {

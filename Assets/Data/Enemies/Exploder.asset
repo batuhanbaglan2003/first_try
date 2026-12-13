@@ -16,6 +16,7 @@ MonoBehaviour:
   moveSpeed: 3
   contactDamage: 0
   orbCount: 1
+  orbChance: 1
   triggerDistance: 1.5
   fuseTime: 0.6
   radius: 2

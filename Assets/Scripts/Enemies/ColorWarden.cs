@@ -1,0 +1,55 @@
+using UnityEngine;
+
+// Renk Kalkancısı: oyuncudan 6 birim uzakta durur. 4 birim içindeki düşmanlara kendi renginde
+// bir vuruşu emen kalkan verir, 2 sn'de bir yeniler (GDD 8). Etrafında etki alanını gösteren soluk bir halka var.
+public class ColorWarden : Enemy
+{
+    const float KeepDistance = 6f, Band = 0.6f;
+    const float AuraRadius = 4f, Every = 2f;
+
+    private float timer;
+    private SpriteRenderer aura;
+
+    protected override void OnSpawn()
+    {
+        timer = 0.5f;
+        if (aura == null && (AuraSprite != null || RingSprite != null))
+        {
+            var go = new GameObject("Aura");
+            go.transform.SetParent(transform, false);
+            aura = go.AddComponent<SpriteRenderer>();
+            aura.sprite = AuraSprite != null ? AuraSprite : RingSprite;
+            if (RingMaterial != null) aura.sharedMaterial = RingMaterial;
+            aura.sortingOrder = 1;
+        }
+        if (aura != null)
+        {
+            // Halka, ebeveynin ölçeğinden bağımsız 4 birim yarıçap
+            aura.transform.localScale = Vector3.one * AuraRadius * 2f / aura.sprite.bounds.size.x / transform.localScale.x;
+            Color c = ColorType.ToColor();
+            c.a = 0.35f;
+            aura.color = c;
+        }
+    }
+
+    protected override void Move()
+    {
+        Vector2 toPlayer = (Vector2)target.position - body.position;
+        float distance = toPlayer.magnitude;
+        Vector2 dir = toPlayer / Mathf.Max(distance, 0.001f);
+        float speed = data.moveSpeed * SpeedMultiplier;
+        if (distance > KeepDistance + Band) body.linearVelocity = Steer(dir) * speed;
+        else if (distance < KeepDistance - Band) body.linearVelocity = Steer(-dir) * speed;
+        else body.linearVelocity = Vector2.zero;
+
+        timer -= Time.fixedDeltaTime;
+        if (timer > 0f) return;
+        timer = Every;
+        float r2 = AuraRadius * AuraRadius;
+        foreach (var e in Active)
+        {
+            if (e == this || e is ColorWarden || !e.IsAlive || e.HasShield) continue;
+            if (((Vector2)e.transform.position - body.position).sqrMagnitude <= r2) e.GiveShield(ColorType.ToColor());
+        }
+    }
+}

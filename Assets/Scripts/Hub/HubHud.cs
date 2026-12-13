@@ -13,6 +13,9 @@ public class HubHud : MonoBehaviour
     private readonly int[] shownWallet = { -1, -1, -1, -1 };
     private readonly int[] pending = new int[4]; // tur özetinde henüz cüzdana uçmamış orb'lar
     private TextMeshProUGUI hintText;
+    private RectTransform hintBox;
+    private RectTransform walletBox;
+    private TextMeshProUGUI bestText;
 
     private static object hintOwner;
     private static string hint = "";
@@ -23,7 +26,12 @@ public class HubHud : MonoBehaviour
     private void Awake()
     {
         var root = (RectTransform)transform;
-        walletText = Ui.Text(Ui.Rect(root, "Wallet", new Vector2(0, 1), new Vector2(10, -8), new Vector2(240, 18)),
+        // Sol üstte koyu kutu içinde cüzdan ve en iyi rekor (GDD 13)
+        walletBox = Ui.Rect(root, "WalletBox", new Vector2(0, 1), new Vector2(12, -10), new Vector2(170, 32));
+        Ui.Border(Ui.Image(walletBox, null, new Color(0.08f, 0.09f, 0.14f, 0.9f)), Ui.Mid);
+        bestText = Ui.Text(Ui.Rect(walletBox, "Best", new Vector2(0, 0), new Vector2(6, 2), new Vector2(160, 12)),
+            BestText(), 9, TextAlignmentOptions.Left, new Color(0.72f, 0.74f, 0.82f));
+        walletText = Ui.Text(Ui.Rect(walletBox, "Wallet", new Vector2(0, 1), new Vector2(6, -2), new Vector2(160, 18)),
             "", 13, TextAlignmentOptions.Left);
         walletText.fontStyle = FontStyles.Bold;
         walletText.textWrappingMode = TextWrappingModes.NoWrap;
@@ -38,10 +46,18 @@ public class HubHud : MonoBehaviour
             "", 12, TextAlignmentOptions.Center);
         gainGroup.alpha = 0f;
 
-        hintText = Ui.Text(Ui.Rect(root, "Hint", new Vector2(0.5f, 0f), new Vector2(0, 10), new Vector2(300, 16)),
-            "", 12, TextAlignmentOptions.Center);
+        hintBox = Ui.Rect(root, "HintBox", new Vector2(0.5f, 0f), new Vector2(0, 6), new Vector2(200, 18));
+        Ui.Border(Ui.Image(hintBox, null, new Color(0.08f, 0.09f, 0.14f, 0.9f)), Ui.Mid);
+        hintText = Ui.Text(Ui.Stretch(hintBox, "Hint"), "", 12, TextAlignmentOptions.Center);
         hint = "";
         hintOwner = null;
+    }
+
+    // En iyi rekor: ulaşılan en yüksek raund ve dalgası
+    private static string BestText()
+    {
+        int r = GameState.Instance.Data.bestRound;
+        return r <= 0 ? "En iyi: henüz yok" : $"En iyi: {RoundManager.WaveOf(r)}. dalga, {r}. raund";
     }
 
     // Tur özeti: eve gelen orb'lar uçarken cüzdan eski hâlinden sayarak artar.
@@ -86,7 +102,8 @@ public class HubHud : MonoBehaviour
 
     private void Update()
     {
-        bool hidden = WeaponTreeUI.IsOpen; // masa ekranı kendi cüzdanını gösterir
+        bool hidden = HubPanels.AnyOpen; // stand ekranı kendi cüzdanını gösterir
+        walletBox.gameObject.SetActive(!hidden);
         walletText.enabled = !hidden;
 
         var s = GameState.Instance.Data;
@@ -105,6 +122,7 @@ public class HubHud : MonoBehaviour
         }
 
         hintText.text = hidden ? "" : hint;
+        hintBox.gameObject.SetActive(!hidden && hint.Length > 0);
 
         if (gainTimer > 0f) gainTimer -= Time.deltaTime;
         gainGroup.alpha = hidden ? 0f : Mathf.Clamp01(gainTimer); // son saniyede söner

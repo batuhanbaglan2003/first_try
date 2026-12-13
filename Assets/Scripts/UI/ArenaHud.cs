@@ -40,6 +40,12 @@ public class ArenaHud : MonoBehaviour
     private TextMeshProUGUI exitText;
     private int shownExitSeconds = -1;
 
+    private readonly List<Image> shieldIcons = new List<Image>();
+    private RectTransform shieldRoot;
+    private RectTransform guardianRoot;
+    private RectTransform guardianFill;
+    private Image guardianFillImage;
+    const float GuardianBarW = 160f;
     private TextMeshProUGUI roundText;
     private TextMeshProUGUI remainingText;
     private float roundFlash;
@@ -63,10 +69,13 @@ public class ArenaHud : MonoBehaviour
         gameObject.AddComponent<DamageNumbers>().Build(root, viewHalfSize);
         BuildHeartBar(root);
         BuildDashBar(root);
+        shieldRoot = Ui.Rect(root, "Shields", new Vector2(0, 1), new Vector2(62, -24), new Vector2(60, 8));
+        player.ShieldsChanged += RefreshShields;
+        RefreshShields();
         BuildOrbCounters(root);
 
         BuildRoundCounter(root);
-        exitText = Ui.Text(Ui.Rect(root, "Exit", new Vector2(0.5f, 1f), new Vector2(0, -30), new Vector2(200, 16)),
+        exitText = Ui.Text(Ui.Rect(root, "Exit", new Vector2(0.5f, 1f), new Vector2(0, -48), new Vector2(200, 16)),
             "", 12, TextAlignmentOptions.Center, ExitColor);
         exitText.fontStyle = FontStyles.Bold;
         exitText.enabled = false;
@@ -98,7 +107,11 @@ public class ArenaHud : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (player != null) player.HealthChanged -= RefreshHearts;
+        if (player != null)
+        {
+            player.HealthChanged -= RefreshHearts;
+            player.ShieldsChanged -= RefreshShields;
+        }
     }
 
     private void Update()
@@ -123,6 +136,7 @@ public class ArenaHud : MonoBehaviour
         RefreshExit();
         RefreshRound();
         RefreshAnnounce();
+        RefreshGuardian();
 
         int seconds = Mathf.FloorToInt(tracker.Elapsed);
         if (seconds != shownSeconds)
@@ -229,6 +243,44 @@ public class ArenaHud : MonoBehaviour
     }
 
     private void OnRoundStarted() => roundFlash = 0.3f;
+
+    // Kalkan simgeleri: atılma çubuğunun yanında, kalkan başına bir halka (GDD 13)
+    private void RefreshShields()
+    {
+        if (shieldRoot == null) return;
+        int max = player.MaxShields;
+        while (shieldIcons.Count < max)
+        {
+            var r = Ui.Rect(shieldRoot, "Shield" + shieldIcons.Count, new Vector2(0, 0.5f), new Vector2(shieldIcons.Count * 10, 0), new Vector2(7, 7));
+            shieldIcons.Add(Ui.Image(r, orbSprite, Ui.White));
+        }
+        for (int i = 0; i < shieldIcons.Count; i++)
+        {
+            shieldIcons[i].gameObject.SetActive(i < max);
+            shieldIcons[i].color = i < player.Shields ? new Color(0.75f, 0.9f, 1f) : new Color(0.2f, 0.22f, 0.3f);
+        }
+    }
+
+    // Bekçi can barı: üst ortada, kalan düşman yazısının altında (GDD 8.1)
+    private void RefreshGuardian()
+    {
+        var g = spawner != null ? spawner.Guardian : null;
+        if (guardianRoot == null)
+        {
+            var root = (RectTransform)transform;
+            guardianRoot = Ui.Rect(root, "GuardianBar", new Vector2(0.5f, 1f), new Vector2(0, -32), new Vector2(GuardianBarW + 2, 12));
+            Ui.Text(Ui.Rect(guardianRoot, "Label", new Vector2(0.5f, 1f), new Vector2(0, 2), new Vector2(120, 10)),
+                "BEKÇİ", 9, TextAlignmentOptions.Center);
+            var frame = Ui.Rect(guardianRoot, "Frame", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(GuardianBarW + 2, 5));
+            Ui.Image(frame, null, Ui.Dark);
+            guardianFill = Ui.Rect(frame, "Fill", new Vector2(0, 0.5f), new Vector2(1, 0), new Vector2(GuardianBarW, 3));
+            guardianFillImage = Ui.Image(guardianFill, null, Ui.White);
+        }
+        guardianRoot.gameObject.SetActive(g != null);
+        if (g == null) return;
+        guardianFill.sizeDelta = new Vector2(GuardianBarW * g.HealthRatio, 3);
+        guardianFillImage.color = g.ColorType.ToColor();
+    }
 
     private void Announce(string title, string subtitle)
     {

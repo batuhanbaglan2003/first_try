@@ -31,7 +31,7 @@ public abstract class Interactable : MonoBehaviour
     private void Update()
     {
         // Bir panel (silah ağacı, duraklatma) açıkken odadaki nesneler tepki vermez.
-        if (WeaponTreeUI.IsOpen || GamePause.IsPaused)
+        if (HubPanels.AnyOpen || GamePause.IsPaused)
         {
             SetNear(false);
             EndHold();

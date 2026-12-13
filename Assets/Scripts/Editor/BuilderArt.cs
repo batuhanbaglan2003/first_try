@@ -184,7 +184,7 @@ public static partial class PrototypeBuilder
     }
 
     // Zemin ve çevresinde 1 tile duvar: iki Tilemap (GDD 14.6, 5. adım).
-    static void CreateTileRoom(TileSet tiles, int w, int h, RectInt[] obstacles = null)
+    static Tilemap CreateTileRoom(TileSet tiles, int w, int h, RectInt[] obstacles = null)
     {
         var grid = new GameObject("Grid").AddComponent<Grid>();
 
@@ -238,6 +238,7 @@ public static partial class PrototypeBuilder
             map.SetTile(pos, tile);
             if (flipped) map.SetTransformMatrix(pos, flip);
         }
+        return wallMap;
     }
 
     static Tilemap CreateTilemap(Transform grid, string name, int order)

@@ -13,11 +13,13 @@ MonoBehaviour:
   m_Name: Dasher
   m_EditorClassIdentifier: Assembly-CSharp::DasherData
   maxHealth: 30
-  moveSpeed: 0
+  moveSpeed: 2
   contactDamage: 1
   orbCount: 2
-  waitTime: 1.5
+  orbChance: 1
+  approachDistance: 7
+  waitTime: 0.8
   warnTime: 0.5
-  dashTime: 0.3
-  dashSpeed: 14
+  dashTime: 0.4
+  dashSpeed: 20
   shakeSpeed: 6

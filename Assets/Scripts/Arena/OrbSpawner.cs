@@ -38,11 +38,12 @@ public class OrbSpawner : MonoBehaviour
 
     private void OnEnemyDied(Enemy enemy)
     {
-        int count = enemy.Data.orbCount;
+        // Bekçi 20 orb saçar (GDD 8.1). Sürü 3 tanede 1 orb düşürür.
+        int count = enemy.IsGuardian ? 20 : Random.value <= enemy.Data.orbChance ? enemy.Data.orbCount : 0;
         int value = RoundManager.Current != null ? RoundManager.Current.OrbValue : 1;
         for (int i = 0; i < count; i++)
         {
-            Vector2 scatter = count > 1 ? Random.insideUnitCircle.normalized * scatterSpeed : Vector2.zero;
+            Vector2 scatter = count > 1 ? Random.insideUnitCircle.normalized * scatterSpeed * (enemy.IsGuardian ? 2f : 1f) : Vector2.zero;
             Orb orb = pool.Get();
             orb.Init(enemy.transform.position, scatter, enemy.ColorType, value, player, Collect);
         }

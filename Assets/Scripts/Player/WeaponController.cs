@@ -7,6 +7,9 @@ using UnityEngine.Pool;
 // Silahı fareye çevirir, sol tık basılıyken ateş eder (GDD 6).
 // Tura götürülen 3 silah arasında 1-3 tuşları ya da fare tekerleğiyle geçiş yapılır: 1 her zaman temel silah.
 // Renkli silahlar kendi rengindeki orb'ları mermi olarak harcar, orb bitince temel silaha geçilir (GDD 6.1).
+// Mermi dengesi: bir orb her dalgada aynı sayıda atış verir. Orb değeri büyüdükçe (1, 3, 10, 25)
+// bir orb'luk mermi eldeki değerden o kadar fazla düşer (GDD 9.3).
+// Lazer basılı tutulunca sürekli ışın, Mayın Bırakıcı ayağın dibine mayın bırakır (GDD 6.3).
 public class WeaponController : MonoBehaviour
 {
     // Elde olan bir silah ve geliştirme çarpanları.
@@ -47,6 +50,10 @@ public class WeaponController : MonoBehaviour
     private float flashTimer;
     private Vector3 gunRest;
     private Action<Vector2, float, Color> explodeFx;
+    private readonly Queue<(Bullet bullet, int serial)> mines = new Queue<(Bullet, int)>();
+    private SpriteRenderer beam;
+    private float beamVisible;
+    private int wallMask, enemyMask;
 
     public IReadOnlyList<Slot> Slots => slots;
     public int CurrentIndex => current;
@@ -65,6 +72,8 @@ public class WeaponController : MonoBehaviour
             actionOnDestroy: b => { if (b != null) Destroy(b.gameObject); },
             collectionCheck: true, defaultCapacity: 32, maxSize: 256);
         explodeFx = ShowExplosion;
+        wallMask = LayerMask.GetMask("Wall");
+        enemyMask = LayerMask.GetMask("Enemy");
 
         if (gun != null) gunRest = gun.localPosition;
         if (muzzleFlash != null) muzzleFlash.enabled = false;
@@ -86,6 +95,8 @@ public class WeaponController : MonoBehaviour
 
         // Bekleme süresi silah değişince sıfırlanmaz: Sniper'dan hızlı silaha geçip hile yapılmasın.
         cooldown -= Time.deltaTime;
+        if (beamVisible > 0f) beamVisible -= Time.deltaTime;
+        if (beam != null) beam.enabled = beamVisible > 0f;
         if (attackAction.IsPressed() && cooldown <= 0f && slots.Count > 0)
         {
             Slot s = slots[current];
@@ -105,8 +116,14 @@ public class WeaponController : MonoBehaviour
         if (!s.weapon.colored || RunTracker.Current == null) return true;
         if (s.pendingShots <= 0)
         {
-            if (!RunTracker.Current.TrySpend(s.weapon.color)) return false;
-            s.pendingShots += s.shotsPerOrb;
+            // Bir orb'luk mermi: o dalganın orb değeri kadar harcanır. Elde daha azı kaldıysa orantılı atış.
+            var run = RunTracker.Current;
+            int value = RoundManager.Current != null ? RoundManager.Current.OrbValue : 1;
+            int have = run.Get(s.weapon.color);
+            if (have <= 0) return false;
+            int spend = Mathf.Min(value, have);
+            for (int k = 0; k < spend; k++) run.TrySpend(s.weapon.color);
+            s.pendingShots += Mathf.Max(1, Mathf.RoundToInt(s.shotsPerOrb * (float)spend / value));
         }
         s.pendingShots--;
         return true;
@@ -182,6 +199,11 @@ public class WeaponController : MonoBehaviour
     {
         Slot s = slots[current];
         WeaponData w = s.weapon;
+        if (w.kind == WeaponKind.Beam)
+        {
+            FireBeam(s);
+            return;
+        }
         float baseAngle = gunPivot.eulerAngles.z;
         int n = Mathf.Max(1, w.projectiles);
         Vector3 size = new Vector3(w.bulletSize.x / 16f, w.bulletSize.y / 16f, 1f);
@@ -195,9 +217,11 @@ public class WeaponController : MonoBehaviour
 
             Bullet bullet = pool.Get();
             bullet.transform.localScale = size;
-            bullet.Launch(muzzle.position, dir, w.bulletSpeed, w.damage * s.damageMultiplier, pool.Release, w.maxHits);
+            bullet.Launch(w.kind == WeaponKind.Mine ? (Vector2)transform.position : (Vector2)muzzle.position, dir, w.bulletSpeed, w.damage * s.damageMultiplier, pool.Release, w.maxHits);
             bullet.SetPayload(w.colored, w.color, w.explosionRadius, w.fuseTime, explodeFx);
+            bullet.Configure(w, transform);
             if (bullet.TryGetComponent(out SpriteRenderer sr)) sr.color = w.DisplayColor;
+            if (w.kind == WeaponKind.Mine) TrackMine(bullet, w.maxMines);
         }
         Sfx.Play(w.fireSound);
 
@@ -209,6 +233,67 @@ public class WeaponController : MonoBehaviour
             muzzleFlash.transform.localRotation = Quaternion.Euler(0, 0, UnityEngine.Random.Range(0f, 90f));
         }
         if (gun != null) gun.localPosition = gunRest - Vector3.right * RecoilDistance;
+    }
+
+    // Mayın Bırakıcı: en fazla 6 mayın, fazlası olunca en eskisi kalkar
+    private void TrackMine(Bullet bullet, int max)
+    {
+        mines.Enqueue((bullet, bullet.Serial));
+        // Patlamış ya da havuza dönmüş mayınları at
+        int n = 0;
+        foreach (var m in mines) if (m.bullet.IsActive && m.bullet.Serial == m.serial) n++;
+        while (n > max && mines.Count > 0)
+        {
+            var (b, serial) = mines.Dequeue();
+            if (b.IsActive && b.Serial == serial) { b.Remove(); n--; }
+        }
+        while (mines.Count > 0 && !(mines.Peek().bullet.IsActive && mines.Peek().bullet.Serial == mines.Peek().serial))
+            mines.Dequeue();
+    }
+
+    // Lazer: namludan duvara kadar giden ince ışın, değdiği her düşmana vurur (GDD 6.3)
+    private void FireBeam(Slot s)
+    {
+        WeaponData w = s.weapon;
+        Vector2 from = muzzle.position;
+        float angle = gunPivot.eulerAngles.z * Mathf.Deg2Rad;
+        Vector2 dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+        RaycastHit2D wall = Physics2D.Raycast(from, dir, 40f, wallMask);
+        float length = wall ? wall.distance : 40f;
+
+        foreach (var hit in Physics2D.CircleCastAll(from, 0.15f, dir, length, enemyMask))
+            if (hit.collider.TryGetComponent(out IDamageable target))
+                Bullet.ApplyHit(target, w.damage * s.damageMultiplier, w.colored, w.color, dir);
+
+        if (beam == null)
+        {
+            var go = new GameObject("Beam");
+            beam = go.AddComponent<SpriteRenderer>();
+            var proto = bulletPrefab.GetComponent<SpriteRenderer>();
+            beam.sprite = proto.sprite;
+            beam.sharedMaterial = proto.sharedMaterial;
+            beam.sortingOrder = 9;
+        }
+        beam.color = Color.Lerp(w.DisplayColor, Color.white, 0.35f);
+        Vector2 end = from + dir * length;
+        beam.transform.position = (from + end) / 2f;
+        beam.transform.rotation = Quaternion.Euler(0, 0, angle * Mathf.Rad2Deg);
+        // Kare sprite 1 birim: genişlik titrer
+        beam.transform.localScale = new Vector3(length, 0.14f + 0.04f * Mathf.Sin(Time.time * 40f), 1f);
+        beamVisible = w.fireInterval * s.intervalMultiplier + 0.03f;
+
+        if (Time.frameCount % 6 == 0) Sfx.Play(w.fireSound, 0.4f);
+        if (muzzleFlash != null)
+        {
+            flashTimer = FlashTime;
+            muzzleFlash.enabled = true;
+            muzzleFlash.color = w.DisplayColor;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (beam != null) Destroy(beam.gameObject);
     }
 
     // Bomba Atar patlaması: kısa süre görünen daire ve parçacıklar

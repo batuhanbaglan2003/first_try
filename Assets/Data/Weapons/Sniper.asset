@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Sniper
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Sniper
+  description: "Yava\u015F, g\xFC\xE7l\xFC, 3 d\xFC\u015Fmandan ge\xE7er."
+  kind: 0
   damage: 40
   fireInterval: 1.2
   bulletSpeed: 30
@@ -21,6 +23,15 @@ MonoBehaviour:
   randomSpread: 0
   maxHits: 3
   bulletSize: {x: 12, y: 2}
+  lifetime: 0
+  fadeOut: 0
+  slowFactor: 1
+  slowTime: 0
+  chainCount: 0
+  chainRange: 4
+  returnDistance: 0
+  homingTurn: 0
+  maxMines: 6
   colored: 1
   color: 1
   shotsPerOrb: 2

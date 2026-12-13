@@ -1,13 +1,14 @@
 using System;
 using UnityEngine;
 
-// Kaydedilen her şey (GDD 16). Silahlar masadaki sıralarıyla tutulur:
-// 0 Tek Atış, 1 Üçlü Atış, 2 Sniper, 3 Taramalı, 4 Bomba Atar (sonra eklenecekler için 9 yer var).
+// Kaydedilen her şey (GDD 16). Silahlar standdaki sıralarıyla tutulur:
+// 0 Tek Atış, 1 Üçlü Atış, 2 Sniper, 3 Taramalı, 4 Bomba Atar,
+// 5 Pompalı, 6 Buz Tüfeği, 7 Şimşek, 8 Mayın Bırakıcı, 9 Alev Püskürtücü, 10 Lazer, 11 Bumerang, 12 Güdümlü Roket.
 [Serializable]
 public class SaveData
 {
     public const int CurrentVersion = 2;
-    public const int MaxWeapons = 9;
+    public const int MaxWeapons = 13;
 
     public int version = CurrentVersion;
     public int[] tubes = new int[4];   // eve getirilen toplam orb, hiç azalmaz (GDD 10)
@@ -20,6 +21,7 @@ public class SaveData
     public int speedLevel;
     public int magnetLevel;
     public int dashLevel;
+    public int shieldLevel; // GDD 7.3
     public int[] loadout = { -1, -1 }; // tura götürülen 2 renkli silah (-1: boş)
     public int selectedWeapon;
     public int bestRound;

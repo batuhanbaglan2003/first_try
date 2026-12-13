@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80b952653a0bf5445a8daca805d6dd17, type: 3}
+  m_Name: Bumerang
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  displayName: Bumerang
+  description: "5 birim gidip d\xF6ner, gidi\u015Fte ve d\xF6n\xFC\u015Fte her \u015Feyi deler."
+  kind: 0
+  damage: 12
+  fireInterval: 0.6
+  bulletSpeed: 11
+  projectiles: 1
+  spreadAngle: 0
+  randomSpread: 0
+  maxHits: 1
+  bulletSize: {x: 6, y: 6}
+  lifetime: 3
+  fadeOut: 0
+  slowFactor: 1
+  slowTime: 0
+  chainCount: 0
+  chainRange: 4
+  returnDistance: 5
+  homingTurn: 0
+  maxMines: 6
+  colored: 1
+  color: 2
+  shotsPerOrb: 3
+  explosionRadius: 0
+  fuseTime: 0.8
+  icon: {fileID: 0}
+  fireSound: {fileID: 0}

@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80b952653a0bf5445a8daca805d6dd17, type: 3}
+  m_Name: Pompali
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  displayName: "Pompal\u0131"
+  description: "6 sa\xE7ma, k\u0131sa menzil. Dibinden \xE7ok vurur."
+  kind: 0
+  damage: 6
+  fireInterval: 0.8
+  bulletSpeed: 12
+  projectiles: 6
+  spreadAngle: 8
+  randomSpread: 0
+  maxHits: 1
+  bulletSize: {x: 6, y: 3}
+  lifetime: 0.4
+  fadeOut: 0
+  slowFactor: 1
+  slowTime: 0
+  chainCount: 0
+  chainRange: 4
+  returnDistance: 0
+  homingTurn: 0
+  maxMines: 6
+  colored: 1
+  color: 0
+  shotsPerOrb: 3
+  explosionRadius: 0
+  fuseTime: 0.8
+  icon: {fileID: 0}
+  fireSound: {fileID: 0}

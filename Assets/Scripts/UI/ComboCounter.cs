@@ -20,7 +20,7 @@ public class ComboCounter : MonoBehaviour
     public void Build(RectTransform parent, PlayerHealth target)
     {
         player = target;
-        text = Ui.Text(Ui.Rect(parent, "Combo", new Vector2(0.5f, 1f), new Vector2(0, -44), new Vector2(160, 16)),
+        text = Ui.Text(Ui.Rect(parent, "Combo", new Vector2(0.5f, 1f), new Vector2(0, -62), new Vector2(160, 16)),
             "", 12, TextAlignmentOptions.Center);
         text.fontStyle = FontStyles.Bold;
         text.enabled = false;

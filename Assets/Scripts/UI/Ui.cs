@@ -78,7 +78,7 @@ public static class Ui
         button.onClick.AddListener(() =>
         {
             Sfx.Play(Sfx.Lib?.uiClick, 0.6f);
-            onClick();
+            onClick?.Invoke();
         });
 
         var text = Text(Stretch(rt, "Label"), label, fontSize, TextAlignmentOptions.Center);

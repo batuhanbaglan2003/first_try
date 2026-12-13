@@ -17,6 +17,7 @@ public class RoundManager : MonoBehaviour
     [SerializeField] private float roundBreak = 3f;
     [SerializeField] private float waveBreak = 12f;  // kapının açık kaldığı süre
     [SerializeField] private int bonusPerValue = 10; // dalga bonusu: her renkten 10 x orb değeri
+    [SerializeField] private float guardianDelay = 4f; // son raund başladıktan sonra Bekçi gelir
 
     [Header("Test (sadece Editor'de)")]
     [Tooltip("Tur bu raunddan başlar. Build'de her zaman 1'den başlar.")]
@@ -60,6 +61,11 @@ public class RoundManager : MonoBehaviour
             InBreak = false;
             spawner.BeginRound(Round);
             RoundStarted?.Invoke();
+            if (RoundInWave == RoundsPerWave)
+            {
+                spawner.GuardianPending = true;
+                StartCoroutine(SpawnGuardian());
+            }
             while (!spawner.RoundCleared)
             {
                 if (tracker.Ended) { spawner.Stop(); yield break; }
@@ -91,6 +97,14 @@ public class RoundManager : MonoBehaviour
             Round++;
             Announce($"{Wave}. DALGA", $"Orb değeri: {OrbValue}");
         }
+    }
+
+    // Dalganın son raundunda, raund başladıktan biraz sonra Bekçi çıkar (GDD 8.1)
+    private IEnumerator SpawnGuardian()
+    {
+        yield return Wait(guardianDelay);
+        while (!tracker.Ended && !spawner.SpawnGuardian(Wave)) yield return null;
+        if (!tracker.Ended) Announce("BEKÇİ", "");
     }
 
     private IEnumerator Wait(float seconds)

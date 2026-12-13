@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: BombaAtar
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Bomba Atar
+  description: "\xC7arp\u0131nca ya da 0,8 sn sonra 1,5 birimde patlar."
+  kind: 0
   damage: 25
   fireInterval: 0.9
   bulletSpeed: 9
@@ -21,6 +23,15 @@ MonoBehaviour:
   randomSpread: 0
   maxHits: 1
   bulletSize: {x: 6, y: 6}
+  lifetime: 0
+  fadeOut: 0
+  slowFactor: 1
+  slowTime: 0
+  chainCount: 0
+  chainRange: 4
+  returnDistance: 0
+  homingTurn: 0
+  maxMines: 6
   colored: 1
   color: 3
   shotsPerOrb: 2

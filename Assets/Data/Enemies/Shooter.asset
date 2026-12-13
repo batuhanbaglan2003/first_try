@@ -16,7 +16,12 @@ MonoBehaviour:
   moveSpeed: 1.5
   contactDamage: 0
   orbCount: 2
-  keepDistance: 6
-  fireInterval: 2
-  bulletSpeed: 6
+  orbChance: 1
+  keepDistance: 7
+  fireInterval: 2.2
+  burstCount: 3
+  burstGap: 0.15
+  warnTime: 0.3
+  bulletSpeed: 8
   bulletDamage: 1
+  leadTime: 0.35

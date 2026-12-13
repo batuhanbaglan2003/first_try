@@ -13,17 +13,28 @@ MonoBehaviour:
   m_Name: UcluAtis
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "\xDC\xE7l\xFC At\u0131\u015F"
-  damage: 7
-  fireInterval: 0.5
+  description: "Dar yelpazede 3 mermi. Yak\u0131nda \xFC\xE7\xFC birden vurur."
+  kind: 0
+  damage: 9
+  fireInterval: 0.4
   bulletSpeed: 13
   projectiles: 3
-  spreadAngle: 15
+  spreadAngle: 8
   randomSpread: 0
   maxHits: 1
   bulletSize: {x: 6, y: 3}
+  lifetime: 0
+  fadeOut: 0
+  slowFactor: 1
+  slowTime: 0
+  chainCount: 0
+  chainRange: 4
+  returnDistance: 0
+  homingTurn: 0
+  maxMines: 6
   colored: 1
   color: 0
-  shotsPerOrb: 4
+  shotsPerOrb: 6
   explosionRadius: 0
   fuseTime: 0.8
   icon: {fileID: 0}

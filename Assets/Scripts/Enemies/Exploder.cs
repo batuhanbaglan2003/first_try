@@ -2,6 +2,7 @@ using UnityEngine;
 
 // Patlayan: oyuncuya koşar, 1,5 birim yaklaşınca durur, 0,6 sn şişip yanıp söner,
 // sonra 2 birim yarıçapta patlar. Patlama oyuncuya ve diğer düşmanlara hasar verir (GDD 8).
+// Bekçi hâli: patlamaz, oyuncuyu kovalarken 2 sn'de bir arkasına mayın bırakır (GDD 8.1).
 public class Exploder : Enemy
 {
     const float BlinkInterval = 0.08f;
@@ -13,6 +14,7 @@ public class Exploder : Enemy
     private float fuseTimer;
     private bool lit;
     private int hitMask;
+    private float mineTimer;
 
     protected override void Awake()
     {
@@ -23,11 +25,25 @@ public class Exploder : Enemy
     protected override void OnSpawn()
     {
         lit = false;
-        transform.localScale = Vector3.one;
+        mineTimer = 2f;
+        transform.localScale = BaseSize;
     }
 
     protected override void Move()
     {
+        if (IsGuardian)
+        {
+            Vector2 d = (Vector2)target.position - body.position;
+            body.linearVelocity = Steer(d.normalized) * data.moveSpeed * 0.8f * SpeedMultiplier;
+            mineTimer -= Time.fixedDeltaTime;
+            if (mineTimer <= 0f)
+            {
+                mineTimer = 2f;
+                ArenaFx.Instance?.DropMine(body.position, ColorType.ToColor());
+            }
+            return;
+        }
+
         if (!lit)
         {
             Vector2 toPlayer = (Vector2)target.position - body.position;
@@ -47,7 +63,7 @@ public class Exploder : Enemy
         body.linearVelocity = Vector2.zero;
         fuseTimer -= Time.fixedDeltaTime;
         float t = 1f - Mathf.Clamp01(fuseTimer / Stats.fuseTime);
-        transform.localScale = Vector3.one * Mathf.Lerp(1f, Stats.swellScale, t);
+        transform.localScale = BaseSize * Mathf.Lerp(1f, Stats.swellScale, t);
         bool white = Mathf.FloorToInt(fuseTimer / BlinkInterval) % 2 == 0;
         sprite.color = white ? Color.white : ColorType.ToColor();
 
@@ -61,6 +77,7 @@ public class Exploder : Enemy
         {
             if (hit.gameObject == gameObject) continue;
             if (!hit.TryGetComponent(out IDamageable target)) continue;
+            if (target is Enemy e && e.IsGuardian) continue; // Bekçi düşman patlamasından etkilenmez
 
             bool isPlayer = hit.gameObject.layer == LayerMask.NameToLayer("Player");
             Vector2 away = (Vector2)hit.transform.position - center;
@@ -87,7 +104,7 @@ public class Exploder : Enemy
         Sfx.Play(Sfx.Lib?.explosion);
         CameraShake.Shake(0.3f, 0.25f);
 
-        transform.localScale = Vector3.one;
+        transform.localScale = BaseSize;
         Die();
     }
 }

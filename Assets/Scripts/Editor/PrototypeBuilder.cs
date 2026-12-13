@@ -31,13 +31,6 @@ public static partial class PrototypeBuilder
     static readonly Vector2 ArenaViewHalf = new Vector2(ArenaViewW / 32f, ArenaViewH / 32f);
 
     // Arena içindeki duvar blokları (tile, sol alt köşe + boyut). Orta alan boş: oyuncu orada başlar.
-    static readonly RectInt[] ArenaObstacles =
-    {
-        new RectInt(-10, 4, 2, 2), new RectInt(8, 4, 2, 2), new RectInt(-10, -6, 2, 2), new RectInt(8, -6, 2, 2),
-        new RectInt(-3, 11, 6, 2), new RectInt(-3, -13, 6, 2),
-        new RectInt(-23, 9, 4, 2), new RectInt(19, 9, 4, 2), new RectInt(-23, -11, 4, 2), new RectInt(19, -11, 4, 2),
-        new RectInt(-28, -1, 2, 3), new RectInt(26, -1, 2, 3),
-    };
 
     // Hub: iç alan 16x10 (GDD 12)
     const float HubW = 16f, HubH = 10f;
@@ -73,26 +66,36 @@ public static partial class PrototypeBuilder
         Bullet enemyBulletPrefab = BuildEnemyBulletPrefab();
 
         // Düşmanlar (GDD 8). Şekiller yer tutucu: Koşucu daire, Nişancı üçgen, Patlayan halka, Atılan baklava.
-        var runnerData = EnsureEnemyData<EnemyData>("Runner", d =>
-        {
-            d.maxHealth = 20; d.moveSpeed = 2.5f; d.contactDamage = 1; d.orbCount = 1;
-        });
+        var runnerData = EnsureEnemyData<EnemyData>("Runner", d => Stats(d, 20, 2.5f, 1, 1));
         var shooterData = EnsureEnemyData<ShooterData>("Shooter", d =>
         {
-            d.maxHealth = 25; d.moveSpeed = 1.5f; d.contactDamage = 0; d.orbCount = 2;
+            Stats(d, 25, 1.5f, 0, 2);
+            d.keepDistance = 7f; d.fireInterval = 2.2f; d.burstCount = 3; d.burstGap = 0.15f;
+            d.warnTime = 0.3f; d.bulletSpeed = 8f; d.bulletDamage = 1; d.leadTime = 0.35f;
         });
-        var exploderData = EnsureEnemyData<ExploderData>("Exploder", d =>
-        {
-            d.maxHealth = 15; d.moveSpeed = 3f; d.contactDamage = 0; d.orbCount = 1;
-        });
+        var exploderData = EnsureEnemyData<ExploderData>("Exploder", d => Stats(d, 15, 3f, 0, 1));
         var dasherData = EnsureEnemyData<DasherData>("Dasher", d =>
         {
-            d.maxHealth = 30; d.moveSpeed = 0f; d.contactDamage = 1; d.orbCount = 2;
+            Stats(d, 30, 2f, 1, 2);
+            d.approachDistance = 7f; d.waitTime = 0.8f; d.warnTime = 0.5f; d.dashTime = 0.4f; d.dashSpeed = 20f;
         });
         Enemy runnerPrefab = BuildEnemyPrefab<Runner>("Runner", "Circle", runnerData);
         Enemy shooterPrefab = BuildEnemyPrefab<Shooter>("Shooter", "Triangle", shooterData);
         Enemy exploderPrefab = BuildEnemyPrefab<Exploder>("Exploder", "Ring", exploderData);
         Enemy dasherPrefab = BuildEnemyPrefab<Dasher>("Dasher", "Diamond", dasherData);
+
+        // Yeni düşmanlar (GDD 8). Şekiller yer tutucu; ekip çizecek.
+        Enemy minionPrefab = BuildEnemyPrefab<Runner>("Minion", "Circle", EnsureEnemyData<EnemyData>("Minion", d => Stats(d, 8, 3.5f, 1, 0)), 0.6f);
+        Enemy splitterPrefab = BuildEnemyPrefab<Splitter>("Splitter", "Square", EnsureEnemyData<EnemyData>("Splitter", d => Stats(d, 30, 2f, 1, 1)));
+        Enemy swarmPrefab = BuildEnemyPrefab<Swarm>("Swarm", "Circle", EnsureEnemyData<EnemyData>("Swarm", d => { Stats(d, 5, 4f, 1, 1); d.orbChance = 0.34f; }), 0.5f);
+        Enemy shielderPrefab = BuildEnemyPrefab<Shielder>("Shielder", "Square", EnsureEnemyData<EnemyData>("Shielder", d => Stats(d, 40, 1.5f, 1, 3)));
+        Enemy summonerPrefab = BuildEnemyPrefab<Summoner>("Summoner", "Diamond", EnsureEnemyData<EnemyData>("Summoner", d => Stats(d, 35, 1f, 0, 3)));
+        Enemy chameleonPrefab = BuildEnemyPrefab<Chameleon>("Chameleon", "Circle", EnsureEnemyData<EnemyData>("Chameleon", d => Stats(d, 30, 2f, 1, 2)));
+        Enemy orbiterPrefab = BuildEnemyPrefab<Orbiter>("Orbiter", "Triangle", EnsureEnemyData<EnemyData>("Orbiter", d => Stats(d, 25, 3f, 0, 2)));
+        Enemy prismPrefab = BuildEnemyPrefab<Prism>("Prism", "Diamond", EnsureEnemyData<EnemyData>("Prism", d => Stats(d, 60, 1.2f, 1, 4)), 1.2f);
+        Enemy wardenPrefab = BuildEnemyPrefab<ColorWarden>("ColorWarden", "Ring", EnsureEnemyData<EnemyData>("ColorWarden", d => Stats(d, 40, 1f, 0, 3)));
+        Enemy minerPrefab = BuildEnemyPrefab<Miner>("Miner", "Square", EnsureEnemyData<EnemyData>("Miner", d => Stats(d, 30, 2f, 1, 2)));
+        Enemy blinkerPrefab = BuildEnemyPrefab<Blinker>("Blinker", "Triangle", EnsureEnemyData<EnemyData>("Blinker", d => Stats(d, 25, 1f, 1, 2)));
 
         // Patlama efekti (yer tutucu): kısa süre görünen yarı saydam daire
         var fxGo = new GameObject("ExplosionFx");
@@ -104,6 +107,10 @@ public static partial class PrototypeBuilder
         var particles = BuildExplosionParticles();
         SetRefs(exploderPrefab.GetComponent<Exploder>(), ("explosionFxPrefab", fxPrefab), ("particlesPrefab", particles));
         PrefabUtility.SavePrefabAsset(exploderPrefab.gameObject);
+        // Ortak efektler (düşman mayını, şimşek çizgisi, ışınlanma işareti, kalkan halkası)
+        SetRefs(new GameObject("ArenaFx").AddComponent<ArenaFx>(), ("explosionPrefab", fxPrefab), ("particlesPrefab", particles),
+            ("squareSprite", LoadSprite("Square")), ("ringSprite", LoadSprite("ThinRing")), ("circleSprite", LoadSprite("Circle")),
+            ("auraSprite", LoadSprite("AuraRing")));
         // Bomba Atar da aynı patlama görüntüsünü kullanır
         SetRefs(playerPrefab.GetComponent<WeaponController>(), ("explosionFxPrefab", fxPrefab), ("explosionParticles", particles));
         PrefabUtility.SavePrefabAsset(playerPrefab);
@@ -114,7 +121,10 @@ public static partial class PrototypeBuilder
         // Arena 64x40 tile, kamera oyuncuyu takip eder (GDD 9.1)
         var camGo = CreatePixelCamera(ArenaViewW, ArenaViewH);
         CreateGlobalLight(0.35f);
-        CreateTileRoom(tiles, (int)ArenaW, (int)ArenaH, ArenaObstacles);
+        // Engeller tur başında rastgele düzenden yazılır (GDD 9.1)
+        var arenaWalls = CreateTileRoom(tiles, (int)ArenaW, (int)ArenaH);
+        SetRefs(arenaWalls.transform.parent.gameObject.AddComponent<ArenaLayout>(),
+            ("walls", arenaWalls), ("frontTile", tiles.northWall), ("topTile", tiles.northTop));
 
         // Oyuncu ortada
         var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
@@ -135,11 +145,13 @@ public static partial class PrototypeBuilder
         var spawnerGo = new GameObject("WaveSpawner");
         var spawner = spawnerGo.AddComponent<WaveSpawner>();
         var sso = new SerializedObject(spawner);
-        // İlk raundlar (GDD 8): Koşucu 1, Nişancı 2, Patlayan 3, Atılan 4. Koşucu ilk eleman olmalı.
+        // İlk raundlar (GDD 8). Koşucu ilk eleman olmalı. İlk dördü Bekçi olabilir.
         var entries = sso.FindProperty("enemies");
         var waves = new (Enemy prefab, int start)[]
         {
             (runnerPrefab, 1), (shooterPrefab, 2), (exploderPrefab, 3), (dasherPrefab, 4),
+            (splitterPrefab, 6), (swarmPrefab, 7), (shielderPrefab, 8), (summonerPrefab, 10), (chameleonPrefab, 11),
+            (orbiterPrefab, 12), (prismPrefab, 13), (wardenPrefab, 14), (minerPrefab, 16), (blinkerPrefab, 17),
         };
         entries.arraySize = waves.Length;
         for (int i = 0; i < waves.Length; i++)
@@ -147,7 +159,12 @@ public static partial class PrototypeBuilder
             var e = entries.GetArrayElementAtIndex(i);
             e.FindPropertyRelative("prefab").objectReferenceValue = waves[i].prefab;
             e.FindPropertyRelative("firstRound").intValue = waves[i].start;
+            bool swarm = waves[i].prefab == swarmPrefab;
+            e.FindPropertyRelative("groupMin").intValue = swarm ? 6 : 1;
+            e.FindPropertyRelative("groupMax").intValue = swarm ? 8 : 1;
+            e.FindPropertyRelative("canBeGuardian").boolValue = i < 4;
         }
+        sso.FindProperty("minionPrefab").objectReferenceValue = minionPrefab;
         sso.FindProperty("riftPrefab").objectReferenceValue = riftPrefab;
         sso.FindProperty("player").objectReferenceValue = player.transform;
         sso.FindProperty("arenaHalfSize").vector2Value = new Vector2(ArenaW / 2f, ArenaH / 2f);
@@ -244,7 +261,8 @@ public static partial class PrototypeBuilder
         }
 
         // Solda silah ağacı masası, ortada portal
-        var table = CreateBox("WeaponTable", new Vector2(-6f, 0f), new Vector2(2f, 1f), WallTop, 0);
+        var table = CreateBox("WeaponStand", new Vector2(-6f, 0f), new Vector2(2f, 1f), WallTop, 0);
+        var upgradeStand = CreateBox("UpgradeStand", new Vector2(6f, 0f), new Vector2(2f, 1f), Hex("#4A5070"), 0);
         var portal = CreateBox("Portal", new Vector2(0f, -1.5f), new Vector2(2f, 2f), Hex("#8A6BD1"), 0);
         portal.GetComponent<SpriteRenderer>().sprite = LoadSprite("Circle");
         AddPointLight(portal, Hex("#8A6BD1"), 2.5f, 1.2f); // ışık çocuk nesnede, ölçek 2: yarıçap 5 birim değil
@@ -267,8 +285,15 @@ public static partial class PrototypeBuilder
         var treeUI = CreateLayer(canvas, "WeaponTree").gameObject.AddComponent<WeaponTreeUI>();
         SetRefs(treeUI, ("upgrades", AssetDatabase.LoadAssetAtPath<UpgradeData>("Assets/Data/Upgrades.asset")),
             ("player", player.GetComponent<PlayerController>()));
+        var upgradeUI = CreateLayer(canvas, "UpgradeStand").gameObject.AddComponent<UpgradeStandUI>();
+        SetRefs(upgradeUI, ("upgrades", AssetDatabase.LoadAssetAtPath<UpgradeData>("Assets/Data/Upgrades.asset")),
+            ("player", player.GetComponent<PlayerController>()));
         var pause = CreateLayer(canvas, "Pause").gameObject.AddComponent<PauseMenu>();
-        SetRefs(pause, ("treeUI", treeUI));
+        SetRefs(pause, ("treeUI", treeUI), ("upgradeUI", upgradeUI));
+
+        // Gelişim standı (E ile açılır): Can, Hız, Çekim, Atılma, Kalkan
+        SetRefs(upgradeStand.AddComponent<UpgradeStand>(), ("inputActions", input), ("player", player.transform), ("ui", upgradeUI),
+            ("prompt", CreatePrompt(upgradeStand, 1.1f)));
 
         // Silah ağacı masası (E ile açılır)
         var tableComp = table.AddComponent<WeaponTable>();
@@ -361,32 +386,95 @@ public static partial class PrototypeBuilder
         });
         var triple = EnsureWeapon("UcluAtis", w =>
         {
-            w.displayName = "Üçlü Atış"; w.damage = 7f; w.fireInterval = 0.5f; w.bulletSpeed = 13f;
-            w.projectiles = 3; w.spreadAngle = 15f;
+            w.displayName = "Üçlü Atış"; w.damage = 9f; w.fireInterval = 0.4f; w.bulletSpeed = 13f;
+            w.projectiles = 3; w.spreadAngle = 8f;
+            w.description = "Dar yelpazede 3 mermi. Yakında üçü birden vurur.";
         });
         var sniper = EnsureWeapon("Sniper", w =>
         {
             w.displayName = "Sniper"; w.damage = 40f; w.fireInterval = 1.2f; w.bulletSpeed = 30f;
             w.maxHits = 3; w.bulletSize = new Vector2(12f, 2f);
+            w.description = "Yavaş, güçlü, 3 düşmandan geçer.";
         });
         var auto = EnsureWeapon("Taramali", w =>
         {
             w.displayName = "Taramalı"; w.damage = 4f; w.fireInterval = 0.08f; w.bulletSpeed = 16f;
             w.randomSpread = 5f;
+            w.description = "Çok hızlı, zayıf mermiler.";
         });
         var bomb = EnsureWeapon("BombaAtar", w =>
         {
             w.displayName = "Bomba Atar"; w.damage = 25f; w.fireInterval = 0.9f; w.bulletSpeed = 9f;
             w.bulletSize = new Vector2(6f, 6f); w.fuseTime = 0.8f;
+            w.description = "Çarpınca ya da 0,8 sn sonra 1,5 birimde patlar.";
+        });
+        single.description = "Hep elde, mermisi sınırsız.";
+
+        // İkinci ve üçüncü sıra silahlar (GDD 6.3)
+        var shotgun = EnsureWeapon("Pompali", w =>
+        {
+            w.displayName = "Pompalı"; w.damage = 6f; w.fireInterval = 0.8f; w.bulletSpeed = 12f;
+            w.projectiles = 6; w.spreadAngle = 8f; w.lifetime = 0.4f;
+            w.description = "6 saçma, kısa menzil. Dibinden çok vurur.";
+        });
+        var ice = EnsureWeapon("BuzTufegi", w =>
+        {
+            w.displayName = "Buz Tüfeği"; w.damage = 8f; w.fireInterval = 0.3f; w.bulletSpeed = 15f;
+            w.slowFactor = 0.5f; w.slowTime = 1.5f;
+            w.description = "Vurduğunu 1,5 sn yarı hıza düşürür.";
+        });
+        var lightning = EnsureWeapon("Simsek", w =>
+        {
+            w.displayName = "Şimşek"; w.damage = 9f; w.fireInterval = 0.4f; w.bulletSpeed = 20f;
+            w.chainCount = 2; w.chainRange = 4f; w.bulletSize = new Vector2(8f, 2f);
+            w.description = "İsabetten sonra 4 birimdeki 2 düşmana sıçrar.";
+        });
+        var mines = EnsureWeapon("MayinBirakici", w =>
+        {
+            w.displayName = "Mayın Bırakıcı"; w.damage = 30f; w.fireInterval = 0.7f; w.bulletSpeed = 0f;
+            w.kind = WeaponKind.Mine; w.maxMines = 6; w.lifetime = 30f; w.bulletSize = new Vector2(6f, 6f);
+            w.description = "Ayağının dibine mayın bırakır, düşman basınca patlar. En fazla 6.";
+        });
+        var flame = EnsureWeapon("AlevPuskurtucu", w =>
+        {
+            w.displayName = "Alev Püskürtücü"; w.damage = 2f; w.fireInterval = 0.05f; w.bulletSpeed = 7f;
+            w.maxHits = 3; w.lifetime = 0.35f; w.randomSpread = 12f; w.bulletSize = new Vector2(8f, 8f); w.fadeOut = true;
+            w.description = "Kısa menzilli alev seli, 3 düşmandan geçer.";
+        });
+        var laser = EnsureWeapon("Lazer", w =>
+        {
+            w.displayName = "Lazer"; w.damage = 6f; w.fireInterval = 0.1f; w.bulletSpeed = 0f;
+            w.kind = WeaponKind.Beam;
+            w.description = "Basılı tut: duvara kadar ışın, değdiği her şeye vurur.";
+        });
+        var boomerang = EnsureWeapon("Bumerang", w =>
+        {
+            w.displayName = "Bumerang"; w.damage = 12f; w.fireInterval = 0.6f; w.bulletSpeed = 11f;
+            w.returnDistance = 5f; w.lifetime = 3f; w.bulletSize = new Vector2(6f, 6f);
+            w.description = "5 birim gidip döner, gidişte ve dönüşte her şeyi deler.";
+        });
+        var rocket = EnsureWeapon("GudumluRoket", w =>
+        {
+            w.displayName = "Güdümlü Roket"; w.damage = 15f; w.fireInterval = 0.7f; w.bulletSpeed = 8f;
+            w.homingTurn = 300f; w.lifetime = 3f; w.bulletSize = new Vector2(8f, 4f);
+            w.description = "En yakın düşmana döner, 1 birimde patlar.";
         });
 
         // Renk, mermi ve patlama silahın kimliği: varlık önceden varsa da her kurulumda yazılır (GDD 6.1-6.2)
         SetIdentity(single, false, EnemyColor.Red, 1, 0f);
-        SetIdentity(triple, true, EnemyColor.Red, 4, 0f);
+        SetIdentity(triple, true, EnemyColor.Red, 6, 0f);
         SetIdentity(sniper, true, EnemyColor.Blue, 2, 0f);
         SetIdentity(auto, true, EnemyColor.Yellow, 10, 0f);
         SetIdentity(bomb, true, EnemyColor.Green, 2, 1.5f);
-        return new[] { single, triple, sniper, auto, bomb };
+        SetIdentity(shotgun, true, EnemyColor.Red, 3, 0f);
+        SetIdentity(ice, true, EnemyColor.Blue, 5, 0f);
+        SetIdentity(lightning, true, EnemyColor.Yellow, 4, 0f);
+        SetIdentity(mines, true, EnemyColor.Green, 2, 1.5f);
+        SetIdentity(flame, true, EnemyColor.Red, 15, 0f);
+        SetIdentity(laser, true, EnemyColor.Blue, 10, 0f);
+        SetIdentity(boomerang, true, EnemyColor.Yellow, 3, 0f);
+        SetIdentity(rocket, true, EnemyColor.Green, 3, 1f);
+        return new[] { single, triple, sniper, auto, bomb, shotgun, ice, lightning, mines, flame, laser, boomerang, rocket };
     }
 
     static void SetIdentity(WeaponData w, bool colored, EnemyColor color, int shotsPerOrb, float explosionRadius)
@@ -416,7 +504,7 @@ public static partial class PrototypeBuilder
         }
         if (!create) Object.DestroyImmediate(fresh);
 
-        int[] costs = { 0, 60, 150, 150, 200 }; // GDD 7.1, silahın renginden
+        int[] costs = { 0, 60, 150, 150, 200, 500, 500, 500, 500, 1500, 1500, 1500, 1500 }; // GDD 7.1, silahın renginden
         data.weapons = new UpgradeData.WeaponNode[weapons.Length];
         for (int i = 0; i < weapons.Length; i++)
             data.weapons[i] = new UpgradeData.WeaponNode { weapon = weapons[i], unlockCost = costs[i] };
@@ -430,8 +518,14 @@ public static partial class PrototypeBuilder
     static WeaponData EnsureWeapon(string fileName, System.Action<WeaponData> init)
     {
         string path = $"{DataDir}/{fileName}.asset";
+        // Değerler GDD'den her kurulumda yazılır (denge GDD'de tutulur). Ses ve simge korunur.
         var data = AssetDatabase.LoadAssetAtPath<WeaponData>(path);
-        if (data != null) return data;
+        if (data != null)
+        {
+            init(data);
+            EditorUtility.SetDirty(data);
+            return data;
+        }
 
         EnsureFolder(DataDir);
         data = ScriptableObject.CreateInstance<WeaponData>();
@@ -445,8 +539,14 @@ public static partial class PrototypeBuilder
     {
         const string dir = "Assets/Data/Enemies";
         string path = $"{dir}/{name}.asset";
+        // Değerler GDD'den her kurulumda yazılır
         var data = AssetDatabase.LoadAssetAtPath<T>(path);
-        if (data != null) return data;
+        if (data != null)
+        {
+            init(data);
+            EditorUtility.SetDirty(data);
+            return data;
+        }
 
         EnsureFolder(dir);
         data = ScriptableObject.CreateInstance<T>();
@@ -455,9 +555,15 @@ public static partial class PrototypeBuilder
         return data;
     }
 
-    static Enemy BuildEnemyPrefab<T>(string name, string spriteName, EnemyData data) where T : Enemy
+    static void Stats(EnemyData d, float hp, float speed, int contact, int orbs)
+    {
+        d.maxHealth = hp; d.moveSpeed = speed; d.contactDamage = contact; d.orbCount = orbs; d.orbChance = 1f;
+    }
+
+    static Enemy BuildEnemyPrefab<T>(string name, string spriteName, EnemyData data, float scale = 1f) where T : Enemy
     {
         var go = new GameObject(name);
+        go.transform.localScale = new Vector3(scale, scale, 1f);
         go.layer = LayerMask.NameToLayer("Enemy");
 
         var sr = go.AddComponent<SpriteRenderer>();
@@ -747,7 +853,7 @@ public static partial class PrototypeBuilder
         so.FindProperty("gunSprite").objectReferenceValue = gunSr;
         so.ApplyModifiedPropertiesWithoutUndo();
 
-        go.AddComponent<PlayerHealth>();
+        SetRefs(go.AddComponent<PlayerHealth>(), ("ringSprite", LoadSprite("ThinRing")), ("ringMaterial", UnlitMaterial));
 
         // Oyuncunun etrafında yumuşak ışık (GDD 14.1)
         AddPointLight(go, Hex("#FFF4E0"), 7f, 1f, 1.5f);
@@ -858,6 +964,12 @@ public static partial class PrototypeBuilder
         });
         MakeSprite("Diamond", (x, y) => Mathf.Abs(x - 7.5f) + Mathf.Abs(y - 7.5f) <= 8f);
         // Büyük orb halkası ve toplama patlaması için 1 piksellik ince halka
+        // Geniş, 1 piksel kalınlığında halka (128 piksel = 8 birim): Renk Kalkancısı'nın etki alanı
+        MakeSprite("AuraRing", (x, y) =>
+        {
+            float dx = x - 63.5f, dy = y - 63.5f, d = dx * dx + dy * dy;
+            return d <= 64f * 64f && d >= 62.6f * 62.6f;
+        }, 128);
         MakeSprite("ThinRing", (x, y) =>
         {
             float dx = x - 7.5f, dy = y - 7.5f, d = dx * dx + dy * dy;
@@ -865,14 +977,14 @@ public static partial class PrototypeBuilder
         });
     }
 
-    static void MakeSprite(string name, System.Func<int, int, bool> filled)
+    static void MakeSprite(string name, System.Func<int, int, bool> filled, int size = 16)
     {
         string path = $"{PlaceholderDir}/{name}.png";
         if (File.Exists(path)) return;
 
-        var tex = new Texture2D(16, 16, TextureFormat.RGBA32, false);
-        for (int y = 0; y < 16; y++)
-            for (int x = 0; x < 16; x++)
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
                 tex.SetPixel(x, y, filled(x, y) ? Color.white : Color.clear);
         File.WriteAllBytes(path, tex.EncodeToPNG());
         Object.DestroyImmediate(tex);

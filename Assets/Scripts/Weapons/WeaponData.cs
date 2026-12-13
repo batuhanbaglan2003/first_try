@@ -1,10 +1,15 @@
 using UnityEngine;
 
-// Bir silahın değerleri (GDD 6.2). Denge ayarı kodu değiştirmeden bu varlıktan yapılır.
+// Silahın atış biçimi: mermi, sürekli ışın (Lazer) ya da yere bırakılan mayın
+public enum WeaponKind { Bullet, Beam, Mine }
+
+// Bir silahın değerleri (GDD 6.3). Denge ayarı kodu değiştirmeden bu varlıktan yapılır.
 [CreateAssetMenu(menuName = "Dört Tüp/Silah", fileName = "NewWeapon")]
 public class WeaponData : ScriptableObject
 {
     public string displayName = "Tek Atış";
+    [TextArea] public string description = "";
+    public WeaponKind kind = WeaponKind.Bullet;
     public float damage = 10f;
     [Tooltip("İki atış arası süre (sn)")]
     public float fireInterval = 0.35f;
@@ -21,6 +26,24 @@ public class WeaponData : ScriptableObject
     public int maxHits = 1;
     [Tooltip("Mermi boyutu (piksel)")]
     public Vector2 bulletSize = new Vector2(6f, 3f);
+    [Tooltip("Merminin ömrü (sn). 0: varsayılan 1,5 sn")]
+    public float lifetime = 0f;
+    [Tooltip("Mermi ömrü boyunca büyüyüp söner (Alev)")]
+    public bool fadeOut;
+
+    [Header("Özel etkiler")]
+    [Tooltip("Vurduğu düşmanı yavaşlatır: hız çarpanı (0,5 = yarı hız). 1: yok")]
+    public float slowFactor = 1f;
+    public float slowTime = 0f;
+    [Tooltip("İsabetten sonra kaç yakın düşmana sıçrar (Şimşek)")]
+    public int chainCount = 0;
+    public float chainRange = 4f;
+    [Tooltip("0'dan büyükse bu kadar gidip oyuncuya geri döner (Bumerang)")]
+    public float returnDistance = 0f;
+    [Tooltip("0'dan büyükse en yakın düşmana bu hızla döner, derece/sn (Güdümlü Roket)")]
+    public float homingTurn = 0f;
+    [Tooltip("Mayın: aynı anda en fazla bu kadar")]
+    public int maxMines = 6;
 
     [Header("Renk ve mermi (GDD 6.1)")]
     [Tooltip("Renkli silah kendi rengindeki orb'ları mermi olarak harcar. Temel silahta kapalı.")]

@@ -4,9 +4,10 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "Dört Tüp/Atılan", fileName = "NewDasher")]
 public class DasherData : EnemyData
 {
-    public float waitTime = 1.5f;
-    public float warnTime = 0.5f;  // titreyerek uyarı
-    public float dashTime = 0.3f;
-    public float dashSpeed = 14f;
-    public float shakeSpeed = 6f;  // uyarıdaki titreme şiddeti
+    public float approachDistance = 7f; // bu kadar yaklaşınca atılmaya hazırlanır
+    public float waitTime = 0.8f;       // atılmadan sonra
+    public float warnTime = 0.5f;       // titreyerek ve yön çizgisiyle uyarı
+    public float dashTime = 0.4f;
+    public float dashSpeed = 20f;
+    public float shakeSpeed = 6f;       // uyarıdaki titreme şiddeti
 }

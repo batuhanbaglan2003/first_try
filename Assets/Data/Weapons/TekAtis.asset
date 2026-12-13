@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: TekAtis
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Tek At\u0131\u015F"
+  description: "Hep elde, mermisi s\u0131n\u0131rs\u0131z."
+  kind: 0
   damage: 10
   fireInterval: 0.35
   bulletSpeed: 14
@@ -21,6 +23,15 @@ MonoBehaviour:
   randomSpread: 0
   maxHits: 1
   bulletSize: {x: 6, y: 3}
+  lifetime: 0
+  fadeOut: 0
+  slowFactor: 1
+  slowTime: 0
+  chainCount: 0
+  chainRange: 4
+  returnDistance: 0
+  homingTurn: 0
+  maxMines: 6
   colored: 0
   color: 0
   shotsPerOrb: 1

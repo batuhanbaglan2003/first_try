@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 // Mermi (oyuncunun ve düşmanların). Havuzdan alınır, süresi dolunca ya da duvara çarpınca havuza döner.
 // Renkli silahın mermisi kendi rengindeki düşmana fazla vurur (GDD 6.1).
-// Patlayan mermi (Bomba Atar) çarpınca ya da süresi dolunca alandaki bütün düşmanlara vurur.
+// Oyuncu silahlarının özel etkileri (GDD 6.3): patlama (Bomba Atar, Güdümlü Roket, Mayın), yavaşlatma (Buz),
+// sıçrama (Şimşek), gidip dönme (Bumerang), hedefe dönme (Güdümlü Roket), yerde bekleme (Mayın), sönme (Alev).
 [RequireComponent(typeof(Rigidbody2D))]
 public class Bullet : MonoBehaviour
 {
@@ -11,13 +13,16 @@ public class Bullet : MonoBehaviour
     [SerializeField] private string targetLayerName = "Enemy"; // kime hasar verir
 
     private Rigidbody2D body;
+    private SpriteRenderer sprite;
     private Action<Bullet> release;
     private float timer;
+    private float life;
     private bool active;
     private int wallLayer;
     private int targetLayer;
     private int targetMask;
     private int hitsLeft;
+    private Vector3 baseScale;
 
     // Renk ve patlama (oyuncu mermisi için, Launch'tan sonra SetPayload ile verilir)
     private bool colored;
@@ -25,11 +30,25 @@ public class Bullet : MonoBehaviour
     private float explosionRadius;
     private Action<Vector2, float, Color> onExplode; // patlama görüntüsü
 
+    // Özel etkiler (Configure ile)
+    private WeaponData weapon;
+    private Transform owner;     // Bumerang'ın döneceği oyuncu
+    private Vector2 origin;
+    private bool returning;
+    private bool isMine;
+    private float speed;
+    private readonly HashSet<Collider2D> hitOnce = new HashSet<Collider2D>(); // Bumerang: gidişte ve dönüşte birer kez
+    private float homingRetarget;
+    private Transform homingTarget;
+
     public float Damage { get; private set; }
+    public int Serial { get; private set; } // havuzdan her çıkışta artar (mayın sınırı için)
+    public bool IsActive => active;
 
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
+        sprite = GetComponent<SpriteRenderer>();
         wallLayer = LayerMask.NameToLayer("Wall");
         targetLayer = LayerMask.NameToLayer(targetLayerName);
         targetMask = 1 << targetLayer;
@@ -41,16 +60,26 @@ public class Bullet : MonoBehaviour
         transform.SetPositionAndRotation(position, Quaternion.Euler(0, 0, angle));
         body.position = position;
         body.linearVelocity = direction.normalized * speed;
+        this.speed = speed;
 
         Damage = damage;
         release = releaseToPool;
-        timer = lifetime;
+        timer = life = lifetime;
         hitsLeft = Mathf.Max(1, maxHits);
         active = true;
+        Serial++;
+        origin = position;
+        baseScale = transform.localScale;
 
         colored = false;
         explosionRadius = 0f;
         onExplode = null;
+        weapon = null;
+        owner = null;
+        returning = false;
+        isMine = false;
+        homingTarget = null;
+        hitOnce.Clear();
     }
 
     // Silahın rengi ve patlaması. fuse: patlayan merminin ömrü.
@@ -60,15 +89,82 @@ public class Bullet : MonoBehaviour
         color = bulletColor;
         explosionRadius = radius;
         onExplode = explodeFx;
-        if (radius > 0f) timer = fuse;
+        if (radius > 0f) timer = life = fuse;
+    }
+
+    // Silahın özel etkileri (oyuncu mermisi). SetPayload'dan sonra çağrılır.
+    public void Configure(WeaponData w, Transform player)
+    {
+        weapon = w;
+        owner = player;
+        isMine = w.kind == WeaponKind.Mine;
+        if (w.lifetime > 0f) timer = life = w.lifetime;
+        if (w.returnDistance > 0f) hitsLeft = int.MaxValue; // Bumerang her şeyi deler
     }
 
     private void Update()
     {
         timer -= Time.deltaTime;
+
+        if (weapon != null)
+        {
+            if (weapon.fadeOut && sprite != null)
+            {
+                // Alev: büyür ve söner
+                float k = 1f - Mathf.Clamp01(timer / life);
+                transform.localScale = baseScale * Mathf.Lerp(1f, 2.2f, k);
+                Color c = sprite.color;
+                c.a = 1f - k * k;
+                sprite.color = c;
+            }
+            if (isMine && sprite != null)
+            {
+                // Mayın yanıp söner
+                Color c = sprite.color;
+                c.a = Mathf.FloorToInt(Time.time * 4f) % 2 == 0 ? 1f : 0.5f;
+                sprite.color = c;
+            }
+            if (weapon.returnDistance > 0f) UpdateBoomerang();
+            if (weapon.homingTurn > 0f) UpdateHoming();
+        }
+
         if (timer > 0f) return;
-        if (explosionRadius > 0f) Explode();
+        if (explosionRadius > 0f && !isMine) Explode();
         else Despawn();
+    }
+
+    private void UpdateBoomerang()
+    {
+        transform.Rotate(0, 0, 900f * Time.deltaTime);
+        if (!returning && Vector2.Distance(body.position, origin) >= weapon.returnDistance) StartReturn();
+        if (!returning || owner == null) return;
+        Vector2 toOwner = (Vector2)owner.position - body.position;
+        if (toOwner.magnitude < 0.5f) { Despawn(); return; }
+        body.linearVelocity = toOwner.normalized * speed * 1.2f;
+    }
+
+    private void StartReturn()
+    {
+        returning = true;
+        hitOnce.Clear(); // dönüşte aynı düşmana yeniden vurabilir
+        timer = Mathf.Max(timer, 2f);
+    }
+
+    private void UpdateHoming()
+    {
+        homingRetarget -= Time.deltaTime;
+        if (homingRetarget <= 0f || homingTarget == null || !homingTarget.gameObject.activeInHierarchy)
+        {
+            homingRetarget = 0.15f;
+            homingTarget = Nearest(body.position, 9f, null)?.transform;
+        }
+        if (homingTarget == null) return;
+        Vector2 v = body.linearVelocity;
+        Vector2 want = ((Vector2)homingTarget.position - body.position).normalized * v.magnitude;
+        float maxRad = weapon.homingTurn * Mathf.Deg2Rad * Time.deltaTime;
+        Vector2 nv = Vector3.RotateTowards(v, want, maxRad, 0f);
+        body.linearVelocity = nv;
+        transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(nv.y, nv.x) * Mathf.Rad2Deg);
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -82,12 +178,20 @@ public class Bullet : MonoBehaviour
                 Explode();
                 return;
             }
+            if (weapon != null && weapon.returnDistance > 0f && !hitOnce.Add(other)) return;
             Hit(target, body.linearVelocity);
-            // Delici mermi (Sniper) birkaç düşmandan geçer.
+            if (weapon != null && weapon.chainCount > 0 && target is Enemy first) Chain(first);
+            // Delici mermi (Sniper, Alev, Bumerang) birkaç düşmandan geçer.
             if (--hitsLeft <= 0) Despawn();
         }
         else if (other.gameObject.layer == wallLayer)
         {
+            if (weapon != null && weapon.returnDistance > 0f)
+            {
+                if (!returning) StartReturn(); // Bumerang duvara çarpınca döner, dönüşte duvardan geçer
+                return;
+            }
+            if (isMine) return;
             if (explosionRadius > 0f) Explode();
             else Despawn();
         }
@@ -96,10 +200,47 @@ public class Bullet : MonoBehaviour
     // Renk bonusu: renkli mermi kendi rengindeki düşmana 1,5 kat vurur
     private void Hit(IDamageable target, Vector2 direction)
     {
+        ApplyHit(target, Damage, colored, color, direction);
+        if (weapon != null && weapon.slowFactor < 1f && target is Enemy e) e.ApplySlow(weapon.slowFactor, weapon.slowTime);
+    }
+
+    // Lazer ve sıçrama da kullanır
+    public static void ApplyHit(IDamageable target, float damage, bool colored, EnemyColor color, Vector2 direction)
+    {
         if (colored && target is Enemy enemy && enemy.ColorType == color)
-            enemy.TakeDamage(Damage * Enemy.ColorBonus, direction, true);
+            enemy.TakeDamage(damage * Enemy.ColorBonus, direction, true);
         else
-            target.TakeDamage(Damage, direction);
+            target.TakeDamage(damage, direction);
+    }
+
+    // Şimşek: isabetten sonra en yakın düşmanlara sırayla sıçrar
+    private void Chain(Enemy first)
+    {
+        var hit = new HashSet<Enemy> { first };
+        Enemy from = first;
+        for (int i = 0; i < weapon.chainCount; i++)
+        {
+            Enemy next = Nearest(from.transform.position, weapon.chainRange, hit);
+            if (next == null) break;
+            hit.Add(next);
+            Vector2 dir = next.transform.position - from.transform.position;
+            ArenaFx.Instance?.Flash(from.transform.position, next.transform.position, Color.Lerp(color.ToColor(), Color.white, 0.4f));
+            ApplyHit(next, Damage, colored, color, dir);
+            from = next;
+        }
+    }
+
+    private static Enemy Nearest(Vector2 point, float range, HashSet<Enemy> skip)
+    {
+        Enemy best = null;
+        float bestD = range * range;
+        foreach (var e in Enemy.Active)
+        {
+            if (!e.IsAlive || (skip != null && skip.Contains(e))) continue;
+            float d = ((Vector2)e.transform.position - point).sqrMagnitude;
+            if (d < bestD) { bestD = d; best = e; }
+        }
+        return best;
     }
 
     private void Explode()
@@ -114,11 +255,16 @@ public class Bullet : MonoBehaviour
         Despawn();
     }
 
+    // Mayın sınırı aşılınca en eskisi sessizce kalkar
+    public void Remove() => Despawn();
+
     private void Despawn()
     {
         // Aynı karede iki kez havuza dönmesin.
         if (!active) return;
         active = false;
+        transform.localScale = baseScale;
+        if (sprite != null) { Color c = sprite.color; c.a = 1f; sprite.color = c; }
         release(this);
     }
 }

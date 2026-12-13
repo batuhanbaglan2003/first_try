@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c053b48e3c8cb93429e840ebadbfe3c4, type: 3}
   m_Name: Upgrades
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
-  dataVersion: 3
+  dataVersion: 4
   weapons:
   - weapon: {fileID: 11400000, guid: 15bfd96ca52e69143acc986f95021f6b, type: 2}
     unlockCost: 0
@@ -24,6 +24,22 @@ MonoBehaviour:
     unlockCost: 150
   - weapon: {fileID: 11400000, guid: 03ddb69b19d098b4e8ecffd18e834503, type: 2}
     unlockCost: 200
+  - weapon: {fileID: 11400000, guid: 41b298c4067a3f44784c108c3e7a02fa, type: 2}
+    unlockCost: 500
+  - weapon: {fileID: 11400000, guid: 894a540977217cf46960580921ea26f5, type: 2}
+    unlockCost: 500
+  - weapon: {fileID: 11400000, guid: dcae65d5d851f2d41b4f75f0e7cd33ba, type: 2}
+    unlockCost: 500
+  - weapon: {fileID: 11400000, guid: 9c78d3ac0887b2e4fa5ec5456338f2bb, type: 2}
+    unlockCost: 500
+  - weapon: {fileID: 11400000, guid: e1eec34daedf2c74fa50fa92aaa217dd, type: 2}
+    unlockCost: 1500
+  - weapon: {fileID: 11400000, guid: 797481f92ad685c47afc8cb5854aa40b, type: 2}
+    unlockCost: 1500
+  - weapon: {fileID: 11400000, guid: 0973ea3f4ee370541a4413c00b0ee6c7, type: 2}
+    unlockCost: 1500
+  - weapon: {fileID: 11400000, guid: 1c253e45d55a49846bc810496c9b7514, type: 2}
+    unlockCost: 1500
   damageCosts: 32000000c800000058020000i
   damagePerLevel: 0.25
   rateCosts: 32000000c800000058020000i
@@ -39,3 +55,5 @@ MonoBehaviour:
   magnetPerLevel: 0.5
   dashCosts: 96000000f4010000i
   dashPerLevel: 0.15
+  shieldCosts: 6400000090010000b0040000i
+  shieldRegenTime: 15
