@@ -5,7 +5,7 @@ using UnityEngine;
 // kaydı yükler ve sahne değişince yok olmaz. Odaya dönüşte ve her satın almada kaydeder (GDD 16).
 public class GameState : MonoBehaviour
 {
-    public const int TubeTarget = 4000; // GDD 10
+    public const int TubeTarget = 1500; // GDD 10
 
     // Ölünce eldeki orb'ların ne kadarı eve gider (GDD 4).
     public const float DeathKeepRatio = 0.3f;
@@ -45,6 +45,17 @@ public class GameState : MonoBehaviour
     public int GetTube(EnemyColor color) => data.tubes[(int)color];
     public int GetWallet(EnemyColor color) => data.wallet[(int)color];
     public bool IsTubeFull(EnemyColor color) => data.tubes[(int)color] >= TubeTarget;
+
+    // Dört tüp de dolunca arka duvardaki boss kapısı açılır (GDD 11.1)
+    public bool AllTubesFull
+    {
+        get
+        {
+            for (int i = 0; i < 4; i++)
+                if (!IsTubeFull((EnemyColor)i)) return false;
+            return true;
+        }
+    }
     public int GetLastRunKept(EnemyColor color) => lastRunKept[(int)color];
 
     // Tur özeti bir kez gösterildikten sonra çağrılır.

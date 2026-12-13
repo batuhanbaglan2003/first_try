@@ -243,9 +243,8 @@ public static partial class PrototypeBuilder
         CreateGlobalLight(0.45f);
         CreateTileRoom(tiles, (int)HubW, (int)HubH);
 
-        // Üst duvar boyunca 4 tüp, altlarında boss kapıları (GDD 12)
+        // Üst duvar boyunca 4 tüp (GDD 12)
         float tubeY = HubH / 2f - 1.5f;   // 16x48 piksel tüp, üst duvara yaslı
-        float doorY = tubeY - 2f;
         float[] xs = { -3f, -1f, 1f, 3f };
         // Arayüz önce kurulur: tüp yazıları onun bir katmanına konur
         var canvas = CreateCanvas();
@@ -256,13 +255,17 @@ public static partial class PrototypeBuilder
         for (int i = 0; i < 4; i++)
         {
             var color = (EnemyColor)i;
-            var door = CreateBossDoor(tubes.transform, color, new Vector2(xs[i], doorY));
-            tubeComps[i] = CreateTube(tubes.transform, color, new Vector2(xs[i], tubeY), door, worldLabels);
+            tubeComps[i] = CreateTube(tubes.transform, color, new Vector2(xs[i], tubeY), worldLabels);
         }
 
-        // Solda silah ağacı masası, ortada portal
-        var table = CreateBox("WeaponStand", new Vector2(-6f, 0f), new Vector2(2f, 1f), WallTop, 0);
-        var upgradeStand = CreateBox("UpgradeStand", new Vector2(6f, 0f), new Vector2(2f, 1f), Hex("#4A5070"), 0);
+        // Solda yukarıdan aşağı silah standı, gelişim standı, çıkış masası; sağda arcade masası; ortada portal (GDD 12)
+        var table = CreateBox("WeaponStand", new Vector2(-6f, 2.3f), new Vector2(2f, 1f), WallTop, 0);
+        var upgradeStand = CreateBox("UpgradeStand", new Vector2(-6f, 0f), new Vector2(2f, 1f), Hex("#4A5070"), 0);
+        var exitDesk = CreateBox("ExitDesk", new Vector2(-6f, -2.3f), new Vector2(2f, 1f), Hex("#5A3A48"), 0);
+        // Arcade masası: final boss yenilene kadar kilitli (GDD 11.3, işlevi 8. parçada)
+        CreateBox("ArcadeTable", new Vector2(6f, 0f), new Vector2(2f, 1f), Hex("#34384F"), 0);
+        // Arka (alt) duvarın ortasında boss kapısı ve 4 renk ışığı (GDD 11.1)
+        var bossDoor = CreateBossDoor(new Vector2(0f, -HubH / 2f - 0.5f));
         var portal = CreateBox("Portal", new Vector2(0f, -1.5f), new Vector2(2f, 2f), Hex("#8A6BD1"), 0);
         portal.GetComponent<SpriteRenderer>().sprite = LoadSprite("Circle");
         AddPointLight(portal, Hex("#8A6BD1"), 2.5f, 1.2f); // ışık çocuk nesnede, ölçek 2: yarıçap 5 birim değil
@@ -290,6 +293,13 @@ public static partial class PrototypeBuilder
             ("player", player.GetComponent<PlayerController>()));
         var pause = CreateLayer(canvas, "Pause").gameObject.AddComponent<PauseMenu>();
         SetRefs(pause, ("treeUI", treeUI), ("upgradeUI", upgradeUI));
+        var exitScreen = CreateLayer(canvas, "Exit").gameObject.AddComponent<ExitScreen>();
+        SetRefs(exitScreen, ("player", player.GetComponent<PlayerController>()));
+
+        // Çıkış masası (E: kaydet ve çık) ve boss kapısı
+        SetRefs(exitDesk.AddComponent<ExitDesk>(), ("inputActions", input), ("player", player.transform), ("screen", exitScreen),
+            ("prompt", CreatePrompt(exitDesk, 1.1f)));
+        SetRefs(bossDoor, ("inputActions", input), ("player", player.transform), ("prompt", CreatePrompt(bossDoor.gameObject, 2.3f))); // kapının önünde duran oyuncunun başının üstünde
 
         // Gelişim standı (E ile açılır): Can, Hız, Çekim, Atılma, Kalkan
         SetRefs(upgradeStand.AddComponent<UpgradeStand>(), ("inputActions", input), ("player", player.transform), ("ui", upgradeUI),
@@ -338,7 +348,7 @@ public static partial class PrototypeBuilder
         Debug.Log("[PrototypeBuilder] Hub kuruldu: " + scenePath);
     }
 
-    static Tube CreateTube(Transform parent, EnemyColor color, Vector2 pos, BossDoor door, RectTransform uiLayer)
+    static Tube CreateTube(Transform parent, EnemyColor color, Vector2 pos, RectTransform uiLayer)
     {
         var root = new GameObject("Tube_" + color);
         root.transform.SetParent(parent);
@@ -357,19 +367,35 @@ public static partial class PrototypeBuilder
         so.FindProperty("color").enumValueIndex = (int)color;
         so.FindProperty("fill").objectReferenceValue = fill.GetComponent<SpriteRenderer>();
         so.FindProperty("glow").objectReferenceValue = glow;
-        so.FindProperty("door").objectReferenceValue = door;
         so.FindProperty("uiLayer").objectReferenceValue = uiLayer;
         so.ApplyModifiedPropertiesWithoutUndo();
         return tube;
     }
 
-    static BossDoor CreateBossDoor(Transform parent, EnemyColor color, Vector2 pos)
+    // Duvarın üstüne oturan 3x1 kapı, üstünde 4 renk ışığı (kırmızı, mavi, sarı, yeşil)
+    static BossDoor CreateBossDoor(Vector2 pos)
     {
-        var door = CreateBox("BossDoor_" + color, pos, Vector2.one, color.ToColor(), 0);
-        door.transform.SetParent(parent, true);
+        var door = CreateBox("BossDoor", pos, new Vector2(3f, 1f), Hex("#2A2E45"), 1);
+        var lights = new SpriteRenderer[4];
+        for (int i = 0; i < 4; i++)
+        {
+            // Kapı ölçeği 3x1: çocukların yerel konum ve ölçeği buna göre
+            var l = new GameObject("Light_" + (EnemyColor)i);
+            l.transform.SetParent(door.transform, false);
+            l.transform.localPosition = new Vector3((-0.9f + i * 0.6f) / 3f, 0.15f, 0f);
+            l.transform.localScale = new Vector3(0.25f / 3f, 0.25f, 1f);
+            var sr = l.AddComponent<SpriteRenderer>();
+            sr.sprite = LoadSprite("Square");
+            sr.sortingOrder = 2;
+            sr.sharedMaterial = UnlitMaterial;
+            lights[i] = sr;
+        }
         var bd = door.AddComponent<BossDoor>();
         var so = new SerializedObject(bd);
-        so.FindProperty("color").enumValueIndex = (int)color;
+        var lp = so.FindProperty("lights");
+        lp.arraySize = 4;
+        for (int i = 0; i < 4; i++) lp.GetArrayElementAtIndex(i).objectReferenceValue = lights[i];
+        so.FindProperty("body").objectReferenceValue = door.GetComponent<SpriteRenderer>();
         so.ApplyModifiedPropertiesWithoutUndo();
         return bd;
     }

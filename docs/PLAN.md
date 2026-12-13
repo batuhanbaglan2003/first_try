@@ -11,6 +11,7 @@ Durumu güncel tut: `[ ]` yapılacak, `[~]` devam ediyor, `[x]` bitti.
 | 3 | Tek bölüm | Bir bölüm baştan sona: başla, oyna, kazan/kaybet | Oyunun bütün döngüsü çalışıyor | [x] |
 | 4 | Çizim | Aseprite sprite'ları ve animasyonlar | Kutuların yerini çizimler aldı | [~] |
 | 5 | İçerik | GDD 0.6-0.7 yeniden tasarımı: renk ekonomisi, raund ve dalga ekonomisi, oda standları, içerik (haritalar, Bekçi, düşmanlar, silahlar), CRT ekranı | Oyun baştan sona oynanıyor | [x] |
+| 5b | Final boss ve arcade | GDD 0.9: oda düzeni ve çıkış masası, tüp 1500 ve boss kapısı, tek final boss, arcade modu | Boss yenilebiliyor, arcade açılıyor | [~] |
 | 6 | Ses | Müzik ve efektler | Sesler oyunda | [ ] |
 | 7 | Cila ve test | Arkadaşlara oynat, hataları düzelt | Başkası açıklamasız oynayabiliyor | [ ] |
 | 8 | Yayın | WebGL build, itch.io sayfası, README'ye GIF | Link herkese açık | [ ] |
@@ -24,3 +25,4 @@ Durumu güncel tut: `[ ]` yapılacak, `[~]` devam ediyor, `[x]` bitti.
 - 13 Aralık: GDD 0.7 yazıldı. 5 raund bir dalga, çıkış kapısı dalga sonunda açılır, orb değeri dalgalarla büyür (1/3/10/25), tüplere orb elle yüklenir ve hedef 4000, odada silah ve gelişim standı (Kalkan yeni), renklerin silah kimliği (13 silah), renk kullanan düşmanlar ve Bekçi, CRT ekranı. 5. aşamanın parçaları: 1) renk ekonomisi (yapıldı, test bekliyor), 2) raund, dalga ve ekonomi (yapıldı, test bekliyor), 3) oda, 4) içerik, 5) CRT. Sıra GDD 18'de.
 - 13 Aralık: GDD 0.8. 5. aşamanın bütün parçaları kodlandı, kullanıcı testi bekliyor: oda standları ve Kalkan, 5 arena düzeni, Bekçi, 10 yeni düşman, 8 yeni silah (şimdilik hepsi açık), CRT ekranı. Üçlü Atış, Nişancı ve Atılan güçlendi, mermi kuralı değişti (bir orb her dalgada aynı atışı verir). Kullanıcı test edip onaylayınca aşama [x] olur.
 - 13 Aralık: Kullanıcı 5. aşamayı test etti ve onayladı. 5. aşama bitti.
+- 13 Aralık: GDD 0.9 yazıldı. 4 boss yerine tek final boss, dört tüp de 1500'e dolunca arka duvardaki kapı açılır. Odaya çıkış masası (tarayıcıda kaydedip "sekmeyi kapatabilirsin" ekranı) ve boss'tan sonra açılan arcade masası (sınırsız mermi, orb cüzdana gitmez, kendi rekoru) eklendi. 5b aşaması üç parça: 6) oda ve tüpler, 7) final boss, 8) arcade.

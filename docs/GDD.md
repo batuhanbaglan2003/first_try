@@ -1,16 +1,17 @@
 # Dört Tüp — Oyun Tasarım Belgesi (GDD)
 
-> Çalışma adı. Sürüm 0.8, 13 Aralık 2026.
+> Çalışma adı. Sürüm 0.9, 13 Aralık 2026.
 > Bu belge hem tasarım hem uygulama referansıdır. Sayısal değerler başlangıç değerleridir, oynanış testinden sonra ayarlanacaktır.
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
+> 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
 > 0.8: Üçlü Atış güçlendi. Mermi kuralı değişti: bir orb her dalgada aynı sayıda atış verir. Nişancı ve Atılan daha tehlikeli. 0.7'nin bütün parçaları kodlandı.
 
 ---
 
 ## 1. Özet
 
-**Tek cümle:** Dalga dalga zorlaşan arenada renkli orb toplayan, bu orb'ları hem mermi hem para olarak kullanan ve dört renk tüpüne elle yükleyerek renk boss'larını çağıran bir nişancının arena oyunu.
+**Tek cümle:** Dalga dalga zorlaşan arenada renkli orb toplayan, bu orb'ları hem mermi hem para olarak kullanan ve dört renk tüpünü doldurarak final boss'un kapısını açan bir nişancının arena oyunu.
 
 - **Tür:** Top-down arena shooter, ölümler arası kalıcı gelişim (roguelite)
 - **Motor:** Unity 6, Universal 2D (URP)
@@ -27,7 +28,8 @@
 2. **Arena:** Rastgele bir arena düzeninde raundlar başlar. 5 raund bir dalgadır. Raundlar ilerledikçe düşmanlar çoğalır, güçlenir, yeni tipler eklenir ve düşen orb'ların değeri büyür. Oyuncu renkli silahlarına orb harcar. **Arenada yükseltme seçimi yapılmaz.**
 3. **Dalga sonu:** Her dalganın son raundunda bir Bekçi çıkar. Dalga bitince ekranda "1. DALGA TAMAM" yazar ve çıkış kapısı açılır. Oyuncu ya çıkar ya da devam eder.
 4. **Tur sonu:** Kapıdan çıkarsa elindeki bütün orb'ları, ölürse %30'unu cüzdanına götürür.
-5. **Gelişim ve boss:** Cüzdandaki orb'lar ya standlarda harcanır ya da tüplere yüklenir. Tüpe giren orb geri çıkmaz. 4000 orb'a ulaşan tüp o rengin boss kapısını açar.
+5. **Gelişim ve boss:** Cüzdandaki orb'lar ya standlarda harcanır ya da tüplere yüklenir. Tüpe giren orb geri çıkmaz. Dört tüpün dördü de 1500'e dolunca odanın arka duvarındaki boss kapısı açılır.
+6. **Oyun sonu:** Final boss yenilince bitiş ekranı gelir ve odadaki arcade masası açılır.
 
 Oyuncunun iki büyük kararı vardır: arenada "elimdekiyle çıkayım mı, daha büyük orb'lar için kalayım mı?", odada "bu orb'larla güçleneyim mi, boss'a mı yatırayım?"
 
@@ -42,7 +44,7 @@ Oyuncunun iki büyük kararı vardır: arenada "elimdekiyle çıkayım mı, daha
 | Sol tık (basılı tut) | Ateş |
 | Space / sağ tık | Atılma (dash) |
 | 1 2 3 / fare tekerleği | Tura götürülen 3 silah arasında geçiş (1 her zaman temel silah) |
-| E | Portal, boss kapısı ve standlarla etkileşim |
+| E | Portal, boss kapısı, standlar, çıkış masası ve arcade masasıyla etkileşim |
 | E (tüpün önünde, basılı tut) | Cüzdandan o tüpe orb yükleme |
 | Fare (stand ekranlarında) | Satın alma ve silah seçme |
 | Esc | Duraklatma / açık paneli kapatma |
@@ -55,8 +57,8 @@ Unity'nin yeni Input System paketi kullanılır.
 
 - **Çıkış kapısından çıkmak:** Elde kalan bütün orb'lar cüzdana gider.
 - **Arenada ölmek:** Elde kalan orb'ların her renkte %30'u cüzdana gider (yukarı yuvarlanır). Açılmış silahlar, yükseltmeler ve tüplere yüklenmiş orb'lar kaybolmaz.
-- **Boss'a yenilmek:** Tüp dolu kalır, oyuncu güçlenip tekrar dener.
-- **Kazanma:** Dört boss'un dördü de yenilince oyun biter ve bitiş ekranı gösterilir.
+- **Boss'a yenilmek:** Tüpler dolu ve kapı açık kalır, oyuncu güçlenip tekrar dener. Tekrar denemek bedavadır.
+- **Kazanma:** Final boss yenilince bitiş ekranı gösterilir, sonra oyuncu odaya döner ve arcade modu açılır.
 
 ---
 
@@ -262,29 +264,70 @@ Daha uzun kalanın daha çok kazanması için düşen orb'ların değeri dalgala
 - **Orb:** Ölen düşman kendi renginde orb düşürür (değeri 9.3'te). Orb'lar çekim yarıçapına girince oyuncuya uçar. HUD eldeki değeri renk renk gösterir, renkli silahla ateş etmek bunu azaltır.
 - **Tur sonu:** Kapıdan çıkınca eldeki orb'ların hepsi, ölünce her renkte %30'u (yukarı yuvarlanır) cüzdana gider. Tüpe otomatik bir şey akmaz.
 - **Cüzdan:** Harcanabilir orb. Standlardaki satın almalar buradan ödenir.
-- **Tüpe yükleme:** Odada bir tüpün önünde E basılı tutulunca cüzdandan o tüpe orb akar. Akış hızlanır (ilk saniye saniyede 10, sonra artarak saniyede 200'e kadar). Tüpe sadece kendi rengindeki orb girer. Tüpe giren orb geri çıkmaz. Hedef 4000'dir, dolunca akış durur.
-- **Dolan tüp** parlar ve o rengin boss kapısını açar.
+- **Tüpe yükleme:** Odada bir tüpün önünde E basılı tutulunca cüzdandan o tüpe orb akar. Akış hızlanır (ilk saniye saniyede 10, sonra artarak saniyede 200'e kadar). Tüpe sadece kendi rengindeki orb girer. Tüpe giren orb geri çıkmaz. Hedef 1500'dür, dolunca akış durur.
+- **Dolan tüp** parlar ve boss kapısının üstündeki 4 ışıktan kendi rengindekini yakar. Dört ışık da yanınca kapı açılır.
 - **Tur özeti:** Odaya dönüşte portaldan cüzdana akan orb'lar, her renk için "+X" yazısı, altında "Kaçtın: bütün orb'lar senin" ya da "Öldün: orb'ların %30'u kaldı" ve "3 dalga tamamladın" yazar (hiç dalga bitmediyse "İlk dalga tamamlanmadı"). En iyi dalga odada gösterilir.
-- **Denge hedefi:** İyi bir tur (3. dalganın sonunda kaçmak) renk başına yaklaşık 1000-1300 orb getirir. Bir tüpün dolması harcamalarla birlikte 6-10 iyi tur sürsün, ilk boss kapısı yaklaşık 45-60 dakikada açılsın.
+- **Denge hedefi:** İyi bir tur (3. dalganın sonunda kaçmak) renk başına yaklaşık 1000-1300 orb getirir. Dört tüpün dolması harcamalarla birlikte boss kapısını yaklaşık 45-60 dakikada açsın. Sayı oynanış testine göre ayarlanır.
 
 ---
 
-## 11. Boss'lar
+## 11. Final boss ve arcade
 
-Boss'ların tasarımı sonraya kalmıştır, prototipte ve ilk oynanabilir sürümde boss yoktur.
+Oyunda tek bir boss vardır. Sayılar taslaktır, oynanış testinden sonra ayarlanır.
 
-Belli olan kurallar:
-- Her rengin bir boss'u vardır (4 boss).
-- 4000 orb'a ulaşan tüp, odadaki o rengin boss kapısını açar.
-- Boss'u yenmek o rengi tamamlar, ek bir güç ya da ödül vermez.
-- Boss'a yenilen oyuncu odaya döner, kapı açık kalır.
+### 11.1 Boss kapısı ve arena
+
+- Boss kapısı odanın arka (alt) duvarının ortasındadır. Üstünde 4 renk ışığı vardır, her tüp dolunca kendi rengindeki ışık yanar. Dört ışık da yanınca kapı açılır, E ile girilir.
+- **Boss arenası:** 26 x 14 tile, tek ekran, kamera sabit. Köşelere yakın dört küçük sütun (2x2) siper olur.
+- Boss'a tura götürülen silahlarla girilir. **Boss savaşında renkli silahların mermisi sınırsızdır** (güç tüplerden gelir). Orb düşmez.
+
+### 11.2 Final boss (çalışma adı: Çekirdek)
+
+- 48x48, arenanın ortasında. Dört aşaması vardır, her aşamada bir renge bürünür: kırmızı, mavi, sarı, yeşil. Her aşama 1500 can.
+- **Hasar:** O anki rengindeki renkli silah 1,5 kat vurur, diğer her şey (temel silah dahil) %50.
+- **Aşama değişimi:** 1,5 sn beyaz parlar ve dokunulmaz olur, sonra yeni rengine geçer. Ekranın ortasında aşamanın rengi yazar.
+- **Saldırılar** (hepsi uyarılı, bkz. 8):
+  - **Kırmızı:** Uyarı çizgisiyle oyuncuya 3 kez hücum eder, ardından etrafına 8 mermilik halka atar.
+  - **Mavi:** 3 ince ışının yerini 0,8 sn çizgiyle gösterir, sonra ışınları ateşler. Işınlar yavaşça döner.
+  - **Sarı:** Etrafına dönen mermi sarmalı yağdırır, aralarında geçilecek boşluklar bırakır.
+  - **Yeşil:** Arenaya 6 mayın saçar ve 4 sn'de bir 2 Koşucu çağırır.
+- Üstte boss'un can barı, aşama renklerine bölünmüş.
+- **Yenilince:** Beyaz bir patlama, bitiş ekranı ("Dört Tüp tamamlandı", toplam oynama süresi), ardından odaya dönüş. Arcade masası açılır.
+- **Yenilirse:** Odaya dönülür, tüpler dolu ve kapı açık kalır.
+- Boss'u yenmek kalıcı bir güç vermez.
+
+### 11.3 Arcade modu
+
+- Odanın sağındaki arcade masası boss yenilene kadar kilitlidir, üstünde kilit görünür.
+- E ile girilir. Silah standındaki tura götürme seçimiyle normal arenaya girilir: rastgele düzen, raundlar, dalgalar, Bekçi.
+- Renkli silahların mermisi sınırsızdır. Orb düşmez, cüzdana bir şey gitmez, dalga bonusu ve çıkış kapısı yoktur.
+- Standlardan alınan bütün yükseltmeler arcade'de de geçerlidir.
+- Tur ölünce ya da duraklatma menüsünden "Odaya dön" ile biter.
+- **Arcade rekoru:** Ulaşılan en yüksek raund. Odada masanın üstünde yazar ("En iyi: 4. dalga, 18. raund").
 
 ---
 
 ## 12. Oda (hub)
 
 - **Boyut:** 16 x 10 tile, tek ekran, kamera sabit.
-- **Yerleşim:** Üst duvar boyunca 4 tüp (soldan sağa kırmızı, mavi, sarı, yeşil), her tüpün altında kendi boss kapısı. Solda silah standı (silahların asılı durduğu bir raf), sağda gelişim standı. Ortada portal. Oyuncu portalın önünde başlar.
+- **Yerleşim:**
+  - Üst duvar boyunca 4 tüp (soldan sağa kırmızı, mavi, sarı, yeşil).
+  - Solda yukarıdan aşağı: silah standı (silahların asılı durduğu bir raf), gelişim standı, çıkış masası.
+  - Sağda arcade masası.
+  - Ortada portal, oyuncu portalın önünde başlar.
+  - Arka (alt) duvarın ortasında boss kapısı.
+
+```
+        [ tüp ][ tüp ][ tüp ][ tüp ]
+
+ [silah standı]                  [arcade masası]
+ [gelişim standı]    (portal)
+ [çıkış masası]
+                     oyuncu
+ ════════════════[ boss kapısı ]════════════════
+```
+
+- **Çıkış masası:** E ile oyun kaydedilir, ekran kararır ve "Kaydedildi. Sekmeyi kapatabilirsin." yazar. Bir tuşa basınca odaya geri dönülür. Tarayıcı oyunu kendini kapatamaz; bilgisayara indirilen sürümde oyun gerçekten kapanır.
 - **Etkileşim:** Oyuncu bir nesneye 1 birim yaklaşınca üstünde "E" işareti belirir. Tüpün önünde "E basılı tut: yükle" yazar.
 
 ---
@@ -302,7 +345,7 @@ Belli olan kurallar:
 - **Kombo:** Düşmanları 2 sn'den kısa aralıklarla öldürünce sayaç artar, 3 ve üstünde üst ortada "x5 KOMBO" gibi görünür. 2 sn öldürmeyince ya da hasar alınca sıfırlanır. Sadece görseldir.
 - **Kalp barı:** Sayı yok. Kalp sayısı kadar parçalı bir bar, her hasarda bir parça söner.
 - **Silah kartları:** Sağ altta yelpaze şeklinde 3 kart. Seçili silah önde ve büyük. Kartın üstünde tuş numarası, kenarı silahın renginde, altında o rengin eldeki değeri. Orb'u biten kart grileşir.
-- **Oda:** Tüplerin üstünde doluluk sayısı (tüpler yan yana, "/4000" sığmaz), sol üst köşede cüzdan (4 renk) ve en iyi dalga.
+- **Oda:** Tüplerin üstünde doluluk sayısı (tüpler yan yana, "/1500" sığmaz), sol üst köşede cüzdan (4 renk) ve en iyi dalga. Boss yenildikten sonra arcade masasının üstünde arcade rekoru.
 - **Stand ekranları:** Silah standında silah kartları (açma, tura götürme, geliştirmeler), gelişim standında yükseltme satırları. Her öğe kilitli (gri), alınabilir (beyaz çerçeve), alındı (dolu). Fiyat, ödenecek rengin renginde yazar. Üzerine gelince etki yazar.
 - **Duraklatma:** Devam et, ses seviyesi, ekran efekti (CRT) aç/kapa, oyunu sıfırla (onay ister).
 - **Font:** m5x7 piksel font.
@@ -319,7 +362,7 @@ Belli olan kurallar:
 ### 14.1 Genel
 
 - Color Theory tarzında: karanlık zemin, tek renkli basit karakterler, ışıkla verilen atmosfer.
-- **Sprite boyutu:** 16x16 (boss'lar 32x32 ya da 48x48).
+- **Sprite boyutu:** 16x16 (final boss 48x48).
 - **Çözünürlük:** Arenada 480x270, odada 384x216 iç çözünürlük, Pixel Perfect Camera, itch.io'da 960x540 pencere (1920x1080 tam ekranda 4 kat).
 - **Işık:** Oyuncunun etrafında yumuşak bir URP 2D Point Light, orb ve tüplerde hafif parıltı, sahnede düşük bir Global Light.
 - **Ekran:** Oyun eski tüplü bir televizyonun camının arkasından bakılıyormuş gibi görünür (bkz. 14.7).
@@ -373,7 +416,10 @@ Düşmanlar, orb'lar ve tüp dolgusu **beyaz ya da açık gri** çizilir. Renk U
 | Namlu parlaması | 8x8 | 2 |
 | Kalkan halkası / kırılma | 24x24 / 32x32 | 1 / 4 |
 | Tüp | 16x48 | Boş cam 1, ayrı dolgu şeridi 1 |
-| Boss kapısı | 16x16 | Kapalı 1, açık 1 |
+| Boss kapısı (arka duvar) ve 4 renk ışığı | 32x16 / 4x4 | Kapalı 1, açılma 3, açık 1 / sönük 1, yanık 1 |
+| Final boss | 48x48 | Bekleme 2, saldırı 2, aşama değişimi 3 (beyaz çizilir, renk koddan) |
+| Çıkış masası / arcade masası | 32x24 / 32x24 | 1'er (arcade: kilitli 1, açık ekran 2) |
+| Boss arenası zemini | 16x16 | Oda tileset'i kullanılabilir |
 | Portal | 32x32 | Dönme 4 |
 | Silah standı (raf) / gelişim standı | 32x24 / 32x24 | 1'er |
 | Arayüz | 8x8 / 16x16 | Kalp ikonu, kalp barı parçası dolu/boş, kalkan ikonu, orb ikonu, silah kartları, stand öğesi kilitli/açık, Bekçi can barı |
@@ -427,7 +473,7 @@ Oyun, eski bir televizyonun camının arkasından bakılıyormuş gibi görünü
 Ses en son aşamada eklenir.
 
 - **Efektler:** Her silahın kendi atış sesi, isabet, düşman ölümü, patlama, atılma uyarısı, orb toplama, tüpe orb akışı, tüp dolma, silah açma, portal girişi, oyuncu hasarı, ölüm.
-- **Müzik:** Odada sakin bir döngü, arenada tempolu chiptune ya da synthwave, boss'larda daha sert bir parça.
+- **Müzik:** Odada sakin bir döngü, arenada tempolu chiptune ya da synthwave, boss'ta daha sert bir parça.
 - **Not:** WebGL'de ses ancak oyuncunun ilk tıklamasından sonra başlar. Odadaki ilk etkileşim bunu karşılar.
 
 ---
@@ -435,8 +481,9 @@ Ses en son aşamada eklenir.
 ## 16. Kayıt
 
 - PlayerPrefs içinde tek bir JSON anahtarı: `dorttup_save` (WebGL'de tarayıcının IndexedDB'sine yazılır).
-- Saklananlar: 4 tüpün doluluğu (yüklenen orb), 4 rengin cüzdanı, açılan silahlar, silah geliştirme seviyeleri, gelişim seviyeleri (kalkan dahil), tura götürülen 2 silah, son kullanılan silah, en iyi dalga, CRT efekti açık mı, yenilen boss'lar.
-- Eski (0.5) kayıt açılırsa XP her renge eşit bölünerek cüzdana aktarılır. Tüplerdeki orb'lar yüklenmiş sayılır ve 4000 hedefinde kalır.
+- Saklananlar: 4 tüpün doluluğu (yüklenen orb), 4 rengin cüzdanı, açılan silahlar, silah geliştirme seviyeleri, gelişim seviyeleri (kalkan dahil), tura götürülen 2 silah, son kullanılan silah, en iyi dalga, CRT efekti açık mı, boss yenildi mi, arcade rekoru, toplam oynama süresi (bitiş ekranı için).
+- Eski (0.5) kayıt açılırsa XP her renge eşit bölünerek cüzdana aktarılır. Tüplerdeki orb'lar yüklenmiş sayılır.
+- 0.8 kaydı açılırsa 1500'ü aşan tüp dolu sayılır, fazlası kendi renginde cüzdana geri döner.
 - Ne zaman: Odaya dönüşte, standlarda her satın almadan ya da silah seçiminden sonra ve tüpe yükleme bitince.
 - Duraklatma menüsünde "Oyunu sıfırla" seçeneği.
 
@@ -448,9 +495,9 @@ Ses en son aşamada eklenir.
 
 | Sahne | İçerik |
 |---|---|
-| Hub | Oda, tüpler, silah standı, gelişim standı, portal, boss kapıları |
-| Arena | Arena tilemap'i (düzen açılışta koddan döşenir), oyuncu, raund yöneticisi, HUD |
-| Boss sahneleri | Sonra |
+| Hub | Oda, tüpler, silah standı, gelişim standı, çıkış masası, arcade masası, portal, boss kapısı |
+| Arena | Arena tilemap'i (düzen açılışta koddan döşenir), oyuncu, raund yöneticisi, HUD. Arcade modu da bu sahneyi kullanır |
+| Boss | Küçük boss arenası, final boss, boss HUD'u |
 
 Kalıcı veri bir `GameState` nesnesinde tutulur, sahneler arasında taşınır (DontDestroyOnLoad).
 
@@ -470,7 +517,8 @@ Assets/
     Enemies/     Enemy, EnemyData (ScriptableObject), Runner, Shooter, Exploder, Dasher, Splitter, Swarm,
                  Shielder, Summoner, Chameleon, Orbiter, Prism, ColorWarden, Miner, Blinker
     Arena/       RoundManager, WaveSpawner, ArenaLayout, ArenaFx, Orb, RunTracker, ExitPortal
-    Hub/         Tube, Portal, BossDoor, Interactable, WeaponStand, UpgradeStand
+    Hub/         Tube, Portal, BossDoor, Interactable, WeaponStand, UpgradeStand, ExitDesk, ArcadeTable
+    Boss/        FinalBoss, BossArena
     UI/          HUD, WeaponTreeUI (silah standı ekranı), UpgradeStandUI, PauseMenu, RunSummary
 ```
 
@@ -500,16 +548,20 @@ Assets/
 | 4 | Arayüz ve cila | HUD, tur özeti, duraklatma menüsü, ekran sarsıntısı, vurulma geri bildirimi, patlama partikülleri. |
 | 5 | Ses | Efektler ve müzik. |
 | 6 | Yayın | WebGL build, itch.io sayfası, ekran görüntüleri. |
-| 7 | Boss'lar | Tasarım, sonra 4 boss. |
+| 7 | Final boss ve arcade | Tek boss, bitiş ekranı, arcade modu. |
 
-- **Oynanış süresi:** Bir arena turu 3-10 dakika. Boss'lar hariç ilerleme yaklaşık 60-90 dakika.
+- **Oynanış süresi:** Bir arena turu 3-10 dakika. Boss kapısına kadar yaklaşık 45-60 dakika, sonrası arcade.
 - **0.6-0.7 yeniden tasarımı parça parça yapılır, her parçadan sonra kullanıcı oynar:**
   1. **Renk ekonomisi (yapıldı):** XP'nin kalkması, cüzdan, renkli silahlar ve orb mermisi, Bomba Atar, renk bonusu, silah seçimi, Çekim ve Atılma yükseltmeleri, eski kaydın aktarılması.
   2. **Raund, dalga ve ekonomi (yapıldı):** raund ve dalga yöneticisi, dalga yazıları, dalga sonu kapı (zamanlı kapının yerine), ölünce %30, düşman güçlenmesi, orb değerinin büyümesi ve dalga bonusu, tüplere elle yükleme, tüp 4000, yeni fiyatlar, HUD'da dalga ve raund.
   3. **Oda (yapıldı):** silah standı ve gelişim standı, Kalkan, en iyi dalga.
   4. **İçerik (yapıldı):** 5 arena düzeni, Bekçi, 10 yeni düşman, 8 yeni silah. Şimdilik bütün silahlar açık.
   5. **CRT ekranı (yapıldı).**
-- **Hedef:** itch.io yayın tarihi bu parçalardan sonra yeniden belirlenecek. Boss'lar sonraki güncelleme.
+- **0.9 parçaları (sırayla):**
+  6. **Oda ve tüpler (yapıldı, test bekliyor):** yeni oda düzeni, çıkış masası, tüp hedefi 1500, arka duvardaki boss kapısı ve 4 ışığı, eski kaydın aktarılması.
+  7. **Final boss:** boss arenası, Çekirdek'in 4 aşaması, bitiş ekranı.
+  8. **Arcade:** arcade masası, sınırsız mermili arena, arcade rekoru.
+- **Hedef:** itch.io yayını final boss ve arcade'den sonra.
 
 ---
 
@@ -517,7 +569,8 @@ Assets/
 
 - Arenada seviye atlama ya da yükseltme seçimi (bütün seçimler odada, tur bittikten sonra)
 - Silahın rengini savaşta değiştirmek (renk silaha bağlıdır)
-- Boss'lardan kalıcı güç ya da artı/eksi ödül
+- Boss'tan kalıcı güç ya da artı/eksi ödül
+- Birden fazla boss
 - Yetenek ağacı (sadece iki stand ve sınırlı yükseltmeler)
 - Turda 3'ten fazla silah taşımak, büyü sistemi
 - Tüpten orb geri almak, bir rengin orb'unu başka renk tüpe yüklemek
@@ -532,5 +585,4 @@ Assets/
 - Oynanabilir farklı karakterler
 - Yetenek ağacı
 - Büyüler
-- Dört boss'tan sonra açılan final boss
 - Zorluk seviyeleri

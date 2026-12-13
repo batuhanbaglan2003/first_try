@@ -44,6 +44,13 @@ public class SaveData
 
         tubes = Fit(tubes, 4);
         wallet = Fit(wallet, 4);
+        // Tüp hedefi düşünce (0.9: 4000 -> 1500) hedefi aşan orb kendi renginde cüzdana döner
+        for (int i = 0; i < 4; i++)
+            if (tubes[i] > GameState.TubeTarget)
+            {
+                wallet[i] += tubes[i] - GameState.TubeTarget;
+                tubes[i] = GameState.TubeTarget;
+            }
         unlockedWeapons = Fit(unlockedWeapons, MaxWeapons);
         unlockedWeapons[0] = true;
         damageLevels = Fit(damageLevels, MaxWeapons);

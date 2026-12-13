@@ -3,7 +3,8 @@ using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
 // Odadaki renk tüpü (GDD 10, 12). Doluluğu GameState'ten okur, dolgu şeridini ona göre boyar.
-// Oyuncu önünde E basılı tutunca orb yüklenir (TubeLoader), doluluk sayı sayı artar. Dolan tüp parlar.
+// Oyuncu önünde E basılı tutunca orb yüklenir (TubeLoader), doluluk sayı sayı artar. Dolan tüp parlar
+// ve boss kapısının üstündeki kendi ışığını yakar (BossDoor kendisi bakar).
 public class Tube : MonoBehaviour
 {
     [SerializeField] private EnemyColor color;
@@ -11,7 +12,6 @@ public class Tube : MonoBehaviour
     [SerializeField] private float innerHeight = 2.6f;
     [SerializeField] private RectTransform uiLayer; // doluluk yazısının konduğu arayüz katmanı
     [SerializeField] private Light2D glow;          // hafif parıltı, dolunca güçlenir
-    [SerializeField] private BossDoor door;
 
     public EnemyColor Color => color;
     public Vector3 Mouth => transform.position + Vector3.up * 1.4f; // orb'ların girdiği üst ağız
@@ -52,8 +52,7 @@ public class Tube : MonoBehaviour
         t.localPosition = new Vector3(0, -innerHeight / 2f + innerHeight * ratio / 2f, 0);
         fill.enabled = shown > 0;
 
-        if (label != null) label.text = shown.ToString(); // tüpler yakın: "/4000" sığmaz
-        if (door != null) door.SetOpen(shown >= GameState.TubeTarget);
+        if (label != null) label.text = shown.ToString(); // tüpler yakın: "/1500" sığmaz
     }
 
     private void LateUpdate()

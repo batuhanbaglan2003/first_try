@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 // Odada E ile etkileşilen nesnelerin ortak kısmı (GDD 12):
 // oyuncu nesneye 1 birim yaklaşınca üstünde "E" belirir, E'ye basınca Interact çalışır.
 // E basılı tutulunca WhileHeld her karede, bırakınca HoldEnded bir kez çalışır (tüpe yükleme için).
+// Birden fazla nesne menzildeyse sadece oyuncuya en yakın olan tepki verir (yan yana standlar).
 [RequireComponent(typeof(SpriteRenderer))]
 public abstract class Interactable : MonoBehaviour
 {
@@ -16,6 +17,9 @@ public abstract class Interactable : MonoBehaviour
     private InputAction interactAction;
     private bool playerNear;
     private bool holding;
+    private float distance = float.PositiveInfinity; // menzilde değilse sonsuz
+
+    private static readonly System.Collections.Generic.List<Interactable> all = new System.Collections.Generic.List<Interactable>();
 
     protected Transform Player => player;
 
@@ -25,14 +29,33 @@ public abstract class Interactable : MonoBehaviour
         interactAction = inputActions.FindAction("Player/Interact", throwIfNotFound: true);
     }
 
-    private void OnEnable() => interactAction.Enable();
-    private void OnDisable() => interactAction.Disable();
+    private void OnEnable()
+    {
+        interactAction.Enable();
+        all.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        interactAction.Disable();
+        all.Remove(this);
+        distance = float.PositiveInfinity;
+    }
+
+    // Menzildeki nesnelerin en yakını mı (eşitlikte ikisi de sayılır, aynı yerde iki nesne olmaz)
+    private bool IsNearest()
+    {
+        foreach (var other in all)
+            if (other != this && other.distance < distance) return false;
+        return true;
+    }
 
     private void Update()
     {
         // Bir panel (silah ağacı, duraklatma) açıkken odadaki nesneler tepki vermez.
         if (HubPanels.AnyOpen || GamePause.IsPaused)
         {
+            distance = float.PositiveInfinity;
             SetNear(false);
             EndHold();
             return;
@@ -40,7 +63,9 @@ public abstract class Interactable : MonoBehaviour
 
         // Mesafe nesnenin merkezine değil kenarına göre ölçülür.
         Vector3 closest = sprite.bounds.ClosestPoint(player.position);
-        SetNear(Vector2.Distance(closest, player.position) <= range && CanReach());
+        float d = Vector2.Distance(closest, player.position);
+        distance = d <= range && CanReach() ? d : float.PositiveInfinity;
+        SetNear(!float.IsPositiveInfinity(distance) && IsNearest());
 
         // WasPressedThisFrame, eylemdeki "Hold" ayarına bakmaz: E'ye basınca hemen çalışır.
         if (playerNear && interactAction.WasPressedThisFrame())
