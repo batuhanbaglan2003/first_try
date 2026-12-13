@@ -504,11 +504,11 @@ Assets/
 
 - **Oynanış süresi:** Bir arena turu 3-10 dakika. Boss'lar hariç ilerleme yaklaşık 60-90 dakika.
 - **0.6-0.7 yeniden tasarımı parça parça yapılır, her parçadan sonra kullanıcı oynar:**
-  1. **Renk ekonomisi (yapıldı, test bekliyor):** XP'nin kalkması, cüzdan, renkli silahlar ve orb mermisi, Bomba Atar, renk bonusu, silah seçimi, Çekim ve Atılma yükseltmeleri, eski kaydın aktarılması.
-  2. **Raund, dalga ve ekonomi (yapıldı, test bekliyor):** raund ve dalga yöneticisi, dalga yazıları, dalga sonu kapı (zamanlı kapının yerine), ölünce %30, düşman güçlenmesi, orb değerinin büyümesi ve dalga bonusu, tüplere elle yükleme, tüp 4000, yeni fiyatlar, HUD'da dalga ve raund.
-  3. **Oda (yapıldı, test bekliyor):** silah standı ve gelişim standı, Kalkan, en iyi dalga.
-  4. **İçerik (yapıldı, test bekliyor):** 5 arena düzeni, Bekçi, 10 yeni düşman, 8 yeni silah. Şimdilik bütün silahlar açık.
-  5. **CRT ekranı (yapıldı, test bekliyor).**
+  1. **Renk ekonomisi (yapıldı):** XP'nin kalkması, cüzdan, renkli silahlar ve orb mermisi, Bomba Atar, renk bonusu, silah seçimi, Çekim ve Atılma yükseltmeleri, eski kaydın aktarılması.
+  2. **Raund, dalga ve ekonomi (yapıldı):** raund ve dalga yöneticisi, dalga yazıları, dalga sonu kapı (zamanlı kapının yerine), ölünce %30, düşman güçlenmesi, orb değerinin büyümesi ve dalga bonusu, tüplere elle yükleme, tüp 4000, yeni fiyatlar, HUD'da dalga ve raund.
+  3. **Oda (yapıldı):** silah standı ve gelişim standı, Kalkan, en iyi dalga.
+  4. **İçerik (yapıldı):** 5 arena düzeni, Bekçi, 10 yeni düşman, 8 yeni silah. Şimdilik bütün silahlar açık.
+  5. **CRT ekranı (yapıldı).**
 - **Hedef:** itch.io yayın tarihi bu parçalardan sonra yeniden belirlenecek. Boss'lar sonraki güncelleme.
 
 ---
