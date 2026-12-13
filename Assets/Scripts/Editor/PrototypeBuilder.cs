@@ -1,0 +1,532 @@
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering.Universal;
+
+// Gri kutu prototipinin sahnelerini ve prefab'larını koddan kurar.
+// Menü: Dört Tüp > ...
+// DİKKAT: Tekrar çalıştırınca ilgili sahne ve prefab'ların üzerine yazar.
+public static class PrototypeBuilder
+{
+    // GDD 14.2 paleti
+    static readonly Color Background = Hex("#0B0B12");
+    static readonly Color Floor = Hex("#1C2033");
+    static readonly Color WallTop = Hex("#3A3F5C");
+    static readonly Color White = Hex("#F2F2F2");
+
+    // GDD 17.3 katmanları (6. sıradan itibaren, ilk 6 Unity'nin)
+    static readonly string[] Layers = { "Player", "Enemy", "PlayerBullet", "EnemyBullet", "Orb", "Wall" };
+
+    const string PlaceholderDir = "Assets/Art/Placeholder";
+    const string PrefabDir = "Assets/Prefabs";
+    const string SceneDir = "Assets/Scenes";
+    const string InputAssetPath = "Assets/Settings/InputSystem_Actions.inputactions";
+
+    // Arena: iç alan 36x20, çevresinde 1 tile duvar (GDD 9.1)
+    const float ArenaW = 36f, ArenaH = 20f;
+
+    // Hub: iç alan 16x10 (GDD 12)
+    const float HubW = 16f, HubH = 10f;
+
+    const string DataDir = "Assets/Data/Weapons";
+
+    [MenuItem("Dört Tüp/Hepsini kur", priority = 0)]
+    public static void BuildAll()
+    {
+        BuildArena();
+        BuildHub();
+    }
+
+    [MenuItem("Dört Tüp/Arena'yı kur", priority = 20)]
+    public static void BuildArena()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+        // Önce yeni sahne açılır. Sahne değişimi bellekteki prefab referanslarını
+        // geçersiz bırakabildiği için prefab'lar bundan sonra kurulur.
+        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+        EnsureLayers();
+        ConfigurePhysics();
+        EnsurePlaceholderSprites();
+        WeaponData startWeapon = EnsureStartWeapon();
+        Bullet bulletPrefab = BuildBulletPrefab();
+        GameObject playerPrefab = BuildPlayerPrefab(startWeapon, bulletPrefab);
+        EnemyData runnerData = EnsureEnemyData("Runner", maxHealth: 20, moveSpeed: 2.5f, contactDamage: 1, orbCount: 1);
+        Enemy runnerPrefab = BuildRunnerPrefab(runnerData);
+        SpriteRenderer markerPrefab = BuildSpawnMarkerPrefab();
+        Orb orbPrefab = BuildOrbPrefab();
+
+        CreateCamera(11.25f); // 360 piksel / 2 / 16 PPU: arena tam ekrana sığar
+        CreateGlobalLight();
+        CreateRoom(ArenaW, ArenaH);
+
+        // Oyuncu ortada
+        var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
+        player.transform.position = Vector3.zero;
+
+        // Düşman çıkarıcı
+        var spawnerGo = new GameObject("WaveSpawner");
+        var spawner = spawnerGo.AddComponent<WaveSpawner>();
+        var sso = new SerializedObject(spawner);
+        sso.FindProperty("runnerPrefab").objectReferenceValue = runnerPrefab;
+        sso.FindProperty("markerPrefab").objectReferenceValue = markerPrefab;
+        sso.FindProperty("player").objectReferenceValue = player.transform;
+        sso.FindProperty("arenaHalfSize").vector2Value = new Vector2(ArenaW / 2f, ArenaH / 2f);
+        sso.ApplyModifiedPropertiesWithoutUndo();
+
+        // Tur takibi ve orb düşürme
+        var runGo = new GameObject("Run");
+        var tracker = runGo.AddComponent<RunTracker>();
+        var orbSpawner = runGo.AddComponent<OrbSpawner>();
+        var oso = new SerializedObject(orbSpawner);
+        oso.FindProperty("orbPrefab").objectReferenceValue = orbPrefab;
+        oso.FindProperty("player").objectReferenceValue = player.transform;
+        oso.FindProperty("tracker").objectReferenceValue = tracker;
+        oso.ApplyModifiedPropertiesWithoutUndo();
+        var tso = new SerializedObject(tracker);
+        tso.FindProperty("player").objectReferenceValue = player.GetComponent<PlayerHealth>();
+        tso.ApplyModifiedPropertiesWithoutUndo();
+
+        EnsureFolder(SceneDir);
+        string scenePath = SceneDir + "/Arena.unity";
+        EditorSceneManager.SaveScene(scene, scenePath);
+        AddSceneToBuild(scenePath);
+        AssetDatabase.SaveAssets();
+
+        Debug.Log("[PrototypeBuilder] Arena kuruldu: " + scenePath);
+    }
+
+    [MenuItem("Dört Tüp/Hub'ı kur", priority = 21)]
+    public static void BuildHub()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+        // Hub kendi prefab üretmez, Arena'nın kurduklarını kullanır.
+        var playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "/Player.prefab");
+        if (playerPrefab == null)
+        {
+            Debug.LogError("[PrototypeBuilder] Önce Arena'yı kur: Player prefab'ı yok.");
+            return;
+        }
+
+        // Oda küçük olduğu için kamera yakın. Piksel ölçeği 4. aşamada (Pixel Perfect) netleşecek.
+        CreateCamera(6.75f);
+        CreateGlobalLight();
+        CreateRoom(HubW, HubH);
+
+        // Üst duvar boyunca 4 tüp, altlarında boss kapıları (GDD 12)
+        float tubeY = HubH / 2f - 1.5f;   // 16x48 piksel tüp, üst duvara yaslı
+        float doorY = tubeY - 2f;
+        float[] xs = { -3f, -1f, 1f, 3f };
+        var tubes = new GameObject("Tubes");
+        for (int i = 0; i < 4; i++)
+        {
+            var color = (EnemyColor)i;
+            CreateTube(tubes.transform, color, new Vector2(xs[i], tubeY));
+            CreateBossDoor(tubes.transform, color, new Vector2(xs[i], doorY));
+        }
+
+        // Solda silah ağacı masası (davranışı 3. aşamada), ortada portal (davranışı sonraki adımda)
+        CreateBox("WeaponTable", new Vector2(-6f, 0f), new Vector2(2f, 1f), WallTop, 0);
+        var portal = CreateBox("Portal", new Vector2(0f, -1.5f), new Vector2(2f, 2f), Hex("#8A6BD1"), 0);
+        portal.GetComponent<SpriteRenderer>().sprite = LoadSprite("Circle");
+
+        // Oyuncu portalın önünde. Odada ateş edilmez, can gösterilmez.
+        var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
+        player.transform.position = new Vector3(0f, -3.5f, 0f);
+        player.GetComponent<WeaponController>().enabled = false;
+        player.GetComponent<PlayerHealth>().enabled = false;
+        player.transform.Find("GunPivot").gameObject.SetActive(false);
+
+        // Portal: E ile Arena'ya geçiş
+        var portalComp = portal.AddComponent<Portal>();
+        var pso = new SerializedObject(portalComp);
+        pso.FindProperty("inputActions").objectReferenceValue =
+            AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputAssetPath);
+        pso.FindProperty("player").objectReferenceValue = player.transform;
+        pso.ApplyModifiedPropertiesWithoutUndo();
+
+        new GameObject("HubHud").AddComponent<HubHud>();
+
+        EnsureFolder(SceneDir);
+        string scenePath = SceneDir + "/Hub.unity";
+        EditorSceneManager.SaveScene(scene, scenePath);
+        AddSceneToBuild(scenePath, first: true); // oyun odada açılır (GDD 2)
+        AssetDatabase.SaveAssets();
+
+        Debug.Log("[PrototypeBuilder] Hub kuruldu: " + scenePath);
+    }
+
+    static void CreateTube(Transform parent, EnemyColor color, Vector2 pos)
+    {
+        var root = new GameObject("Tube_" + color);
+        root.transform.SetParent(parent);
+        root.transform.position = pos;
+
+        var glass = CreateBox("Glass", pos, new Vector2(1f, 3f), Hex("#2A2E45"), 0);
+        glass.transform.SetParent(root.transform, true);
+
+        var fill = CreateBox("Fill", pos, new Vector2(0.6f, 0f), Color.white, 1);
+        fill.transform.SetParent(root.transform, true);
+
+        var tube = root.AddComponent<Tube>();
+        var so = new SerializedObject(tube);
+        so.FindProperty("color").enumValueIndex = (int)color;
+        so.FindProperty("fill").objectReferenceValue = fill.GetComponent<SpriteRenderer>();
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    static void CreateBossDoor(Transform parent, EnemyColor color, Vector2 pos)
+    {
+        var door = CreateBox("BossDoor_" + color, pos, Vector2.one, color.ToColor(), 0);
+        door.transform.SetParent(parent, true);
+        var bd = door.AddComponent<BossDoor>();
+        var so = new SerializedObject(bd);
+        so.FindProperty("color").enumValueIndex = (int)color;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // ---------- Prefab'lar ----------
+
+    // Silah değerleri elle ayarlanabilsin diye varlık sadece yoksa oluşturulur.
+    static WeaponData EnsureStartWeapon()
+    {
+        string path = DataDir + "/TekAtis.asset";
+        var data = AssetDatabase.LoadAssetAtPath<WeaponData>(path);
+        if (data != null) return data;
+
+        EnsureFolder(DataDir);
+        data = ScriptableObject.CreateInstance<WeaponData>();
+        data.displayName = "Tek Atış";
+        data.damage = 10f;
+        data.fireInterval = 0.35f;
+        data.bulletSpeed = 14f;
+        AssetDatabase.CreateAsset(data, path);
+        return data;
+    }
+
+    // Değerler elle ayarlanabilsin diye varlık sadece yoksa oluşturulur.
+    static EnemyData EnsureEnemyData(string name, float maxHealth, float moveSpeed, int contactDamage, int orbCount)
+    {
+        const string dir = "Assets/Data/Enemies";
+        string path = $"{dir}/{name}.asset";
+        var data = AssetDatabase.LoadAssetAtPath<EnemyData>(path);
+        if (data != null) return data;
+
+        EnsureFolder(dir);
+        data = ScriptableObject.CreateInstance<EnemyData>();
+        data.maxHealth = maxHealth;
+        data.moveSpeed = moveSpeed;
+        data.contactDamage = contactDamage;
+        data.orbCount = orbCount;
+        AssetDatabase.CreateAsset(data, path);
+        return data;
+    }
+
+    static Enemy BuildRunnerPrefab(EnemyData data)
+    {
+        var go = new GameObject("Runner");
+        go.layer = LayerMask.NameToLayer("Enemy");
+
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = LoadSprite("Circle"); // oyuncu kare, düşmanlar daire
+        sr.sortingOrder = 5;
+
+        var rb = go.AddComponent<Rigidbody2D>();
+        rb.bodyType = RigidbodyType2D.Dynamic;
+        rb.gravityScale = 0f;
+        rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+
+        var col = go.AddComponent<CircleCollider2D>();
+        col.radius = 0.45f;
+
+        var runner = go.AddComponent<Runner>();
+        var so = new SerializedObject(runner);
+        so.FindProperty("data").objectReferenceValue = data;
+        so.ApplyModifiedPropertiesWithoutUndo();
+
+        return SavePrefab(go, "Runner").GetComponent<Enemy>();
+    }
+
+    static SpriteRenderer BuildSpawnMarkerPrefab()
+    {
+        var go = new GameObject("SpawnMarker");
+        go.transform.localScale = new Vector3(0.8f, 0.8f, 1);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = LoadSprite("Circle");
+        sr.sortingOrder = 1;
+        return SavePrefab(go, "SpawnMarker").GetComponent<SpriteRenderer>();
+    }
+
+    static Orb BuildOrbPrefab()
+    {
+        var go = new GameObject("Orb");
+        go.layer = LayerMask.NameToLayer("Orb");
+        go.transform.localScale = new Vector3(0.5f, 0.5f, 1); // 8x8 piksel (GDD 14.5)
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = LoadSprite("Circle");
+        sr.sortingOrder = 4;
+        go.AddComponent<Orb>();
+        return SavePrefab(go, "Orb").GetComponent<Orb>();
+    }
+
+    static Bullet BuildBulletPrefab()
+    {
+        var go = new GameObject("PlayerBullet");
+        go.layer = LayerMask.NameToLayer("PlayerBullet");
+        go.transform.localScale = new Vector3(6f / 16f, 3f / 16f, 1); // 6x3 piksel (GDD 14.5)
+
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = LoadSprite("Square");
+        sr.color = White;
+        sr.sortingOrder = 9;
+
+        var rb = go.AddComponent<Rigidbody2D>();
+        rb.bodyType = RigidbodyType2D.Kinematic;
+        rb.gravityScale = 0f;
+
+        var col = go.AddComponent<BoxCollider2D>();
+        col.isTrigger = true;
+
+        go.AddComponent<Bullet>();
+        return SavePrefab(go, "PlayerBullet").GetComponent<Bullet>();
+    }
+
+    static GameObject BuildPlayerPrefab(WeaponData weapon, Bullet bulletPrefab)
+    {
+        var go = new GameObject("Player");
+        go.layer = LayerMask.NameToLayer("Player");
+
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = LoadSprite("Square");
+        sr.color = White;
+        sr.sortingOrder = 10;
+
+        var rb = go.AddComponent<Rigidbody2D>();
+        rb.bodyType = RigidbodyType2D.Dynamic;
+        rb.gravityScale = 0f;
+        rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+        rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+
+        var col = go.AddComponent<CircleCollider2D>();
+        col.radius = 0.45f;
+
+        var input = AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputAssetPath);
+
+        var pc = go.AddComponent<PlayerController>();
+        var so = new SerializedObject(pc);
+        so.FindProperty("inputActions").objectReferenceValue = input;
+        so.ApplyModifiedPropertiesWithoutUndo();
+
+        // Silah: fareye dönen pivot, altında silah kutusu ve namlu ucu
+        var pivot = new GameObject("GunPivot").transform;
+        pivot.SetParent(go.transform, false);
+
+        var gun = new GameObject("Gun");
+        gun.transform.SetParent(pivot, false);
+        gun.transform.localPosition = new Vector3(0.6f, 0, 0);
+        gun.transform.localScale = new Vector3(12f / 16f, 6f / 16f, 1); // ~12x6 piksel
+        var gunSr = gun.AddComponent<SpriteRenderer>();
+        gunSr.sprite = LoadSprite("Square");
+        gunSr.color = White;
+        gunSr.sortingOrder = 11;
+
+        var muzzle = new GameObject("Muzzle").transform;
+        muzzle.SetParent(pivot, false);
+        muzzle.localPosition = new Vector3(1.0f, 0, 0);
+
+        var wc = go.AddComponent<WeaponController>();
+        so = new SerializedObject(wc);
+        so.FindProperty("inputActions").objectReferenceValue = input;
+        so.FindProperty("weapon").objectReferenceValue = weapon;
+        so.FindProperty("bulletPrefab").objectReferenceValue = bulletPrefab;
+        so.FindProperty("gunPivot").objectReferenceValue = pivot;
+        so.FindProperty("muzzle").objectReferenceValue = muzzle;
+        so.ApplyModifiedPropertiesWithoutUndo();
+
+        go.AddComponent<PlayerHealth>();
+
+        return SavePrefab(go, "Player");
+    }
+
+    static GameObject SavePrefab(GameObject go, string name)
+    {
+        EnsureFolder(PrefabDir);
+        var prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/{name}.prefab");
+        Object.DestroyImmediate(go);
+        return prefab;
+    }
+
+    // ---------- Sahne parçaları ----------
+
+    static void CreateCamera(float orthographicSize)
+    {
+        var go = new GameObject("Main Camera");
+        go.tag = "MainCamera";
+        go.transform.position = new Vector3(0, 0, -10);
+        var cam = go.AddComponent<Camera>();
+        cam.orthographic = true;
+        cam.orthographicSize = orthographicSize;
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = Background;
+        go.AddComponent<UniversalAdditionalCameraData>();
+    }
+
+    static void CreateGlobalLight()
+    {
+        var go = new GameObject("Global Light 2D");
+        var light = go.AddComponent<Light2D>();
+        light.lightType = Light2D.LightType.Global;
+        light.intensity = 1f; // Prototipte tam ışık, loş ışık 4. aşamada
+    }
+
+    static GameObject CreateBox(string name, Vector2 pos, Vector2 size, Color color, int order)
+    {
+        var go = new GameObject(name);
+        go.transform.position = pos;
+        go.transform.localScale = new Vector3(size.x, size.y, 1);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = LoadSprite("Square");
+        sr.color = color;
+        sr.sortingOrder = order;
+        return go;
+    }
+
+    // Zemin ve çevresinde 1 tile kalınlığında duvar
+    static void CreateRoom(float w, float h)
+    {
+        CreateBox("Floor", Vector2.zero, new Vector2(w, h), Floor, -10);
+
+        var walls = new GameObject("Walls");
+        float hx = w / 2f + 0.5f, hy = h / 2f + 0.5f;
+        CreateWall(walls.transform, "Top", new Vector2(0, hy), new Vector2(w + 2, 1));
+        CreateWall(walls.transform, "Bottom", new Vector2(0, -hy), new Vector2(w + 2, 1));
+        CreateWall(walls.transform, "Left", new Vector2(-hx, 0), new Vector2(1, h));
+        CreateWall(walls.transform, "Right", new Vector2(hx, 0), new Vector2(1, h));
+    }
+
+    static void CreateWall(Transform parent, string name, Vector2 pos, Vector2 size)
+    {
+        var go = CreateBox(name, pos, size, WallTop, -5);
+        go.transform.SetParent(parent);
+        go.layer = LayerMask.NameToLayer("Wall");
+        go.AddComponent<BoxCollider2D>();
+    }
+
+    // ---------- Proje ayarları ----------
+
+    static void EnsureLayers()
+    {
+        var tagManager = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
+        var layers = tagManager.FindProperty("layers");
+        for (int i = 0; i < Layers.Length; i++)
+            layers.GetArrayElementAtIndex(6 + i).stringValue = Layers[i];
+        tagManager.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // Hangi katman hangisiyle çarpışır (GDD 17.3). Listede olmayan çiftler çarpışmaz.
+    static readonly (string, string)[] CollidingPairs =
+    {
+        ("Player", "Enemy"), ("Player", "EnemyBullet"), ("Player", "Orb"), ("Player", "Wall"),
+        ("Enemy", "Enemy"), ("Enemy", "PlayerBullet"), ("Enemy", "Wall"),
+        ("PlayerBullet", "Wall"), ("EnemyBullet", "Wall"),
+    };
+
+    static void ConfigurePhysics()
+    {
+        foreach (var a in Layers)
+            foreach (var b in Layers)
+                Physics2D.IgnoreLayerCollision(LayerMask.NameToLayer(a), LayerMask.NameToLayer(b), true);
+
+        foreach (var (a, b) in CollidingPairs)
+            Physics2D.IgnoreLayerCollision(LayerMask.NameToLayer(a), LayerMask.NameToLayer(b), false);
+
+        // Ayarın ProjectSettings'e yazılması için
+        EditorUtility.SetDirty(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/Physics2DSettings.asset")[0]);
+    }
+
+    static void AddSceneToBuild(string path, bool first = false)
+    {
+        // Sahne zaten listedeyse yerini korur (ilk sahne oyunun açıldığı sahnedir).
+        var scenes = new System.Collections.Generic.List<EditorBuildSettingsScene>();
+        bool found = false;
+        foreach (var s in EditorBuildSettings.scenes)
+        {
+            if (s.path.EndsWith("SampleScene.unity")) continue;
+            if (s.path == path) found = true;
+            scenes.Add(s);
+        }
+        if (first)
+        {
+            scenes.RemoveAll(s => s.path == path);
+            scenes.Insert(0, new EditorBuildSettingsScene(path, true));
+        }
+        else if (!found)
+        {
+            scenes.Add(new EditorBuildSettingsScene(path, true));
+        }
+        EditorBuildSettings.scenes = scenes.ToArray();
+    }
+
+    // ---------- Yer tutucu sprite'lar ----------
+
+    // 16x16 beyaz kare ve daire. Renk SpriteRenderer.color ile verilir (GDD 14.3).
+    static void EnsurePlaceholderSprites()
+    {
+        EnsureFolder(PlaceholderDir);
+        MakeSprite("Square", (x, y) => true);
+        MakeSprite("Circle", (x, y) =>
+        {
+            float dx = x - 7.5f, dy = y - 7.5f;
+            return dx * dx + dy * dy <= 8f * 8f;
+        });
+    }
+
+    static void MakeSprite(string name, System.Func<int, int, bool> filled)
+    {
+        string path = $"{PlaceholderDir}/{name}.png";
+        if (File.Exists(path)) return;
+
+        var tex = new Texture2D(16, 16, TextureFormat.RGBA32, false);
+        for (int y = 0; y < 16; y++)
+            for (int x = 0; x < 16; x++)
+                tex.SetPixel(x, y, filled(x, y) ? Color.white : Color.clear);
+        File.WriteAllBytes(path, tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);
+
+        AssetDatabase.ImportAsset(path);
+        var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.spritePixelsPerUnit = 16;
+        importer.filterMode = FilterMode.Point;
+        importer.textureCompression = TextureImporterCompression.Uncompressed;
+        importer.SaveAndReimport();
+    }
+
+    static Sprite LoadSprite(string name) =>
+        AssetDatabase.LoadAssetAtPath<Sprite>($"{PlaceholderDir}/{name}.png");
+
+    // ---------- Yardımcılar ----------
+
+    static void EnsureFolder(string path)
+    {
+        if (AssetDatabase.IsValidFolder(path)) return;
+        string parent = Path.GetDirectoryName(path).Replace('\\', '/');
+        EnsureFolder(parent);
+        AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
+    }
+
+    static Color Hex(string hex)
+    {
+        ColorUtility.TryParseHtmlString(hex, out var c);
+        return c;
+    }
+}
