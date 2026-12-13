@@ -30,14 +30,18 @@ public class AudioManager : MonoBehaviour
         music.loop = true;
         AudioListener.volume = PlayerPrefs.GetFloat(VolumeKey, 0.8f);
 
-        SceneManager.activeSceneChanged += (_, scene) => PlayMusicFor(scene.name);
+        SceneManager.activeSceneChanged += OnSceneChanged;
         PlayMusicFor(SceneManager.GetActiveScene().name);
     }
 
     private void OnDestroy()
     {
-        if (Instance == this) Instance = null;
+        if (Instance != this) return;
+        Instance = null;
+        SceneManager.activeSceneChanged -= OnSceneChanged; // yok olduktan sonra çağrılmasın
     }
+
+    private void OnSceneChanged(Scene _, Scene scene) => PlayMusicFor(scene.name);
 
     public void PlaySfx(AudioClip clip, float volume = 1f)
     {

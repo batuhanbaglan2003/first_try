@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Arena HUD'u (GDD 13): sol üstte kalp barı, sağ üstte bu turun orb'ları,
-// altta geçen süre, sağ altta silah kartları. Parçalar açılışta koddan kurulur.
+// altta geçen süre, sağ altta silah kartları, ekran kenarında ekran dışındaki düşmanların okları. Parçalar açılışta koddan kurulur.
 public class ArenaHud : MonoBehaviour
 {
     [SerializeField] private PlayerHealth player;
@@ -13,6 +13,8 @@ public class ArenaHud : MonoBehaviour
     [SerializeField] private Sprite heartSprite;
     [SerializeField] private Sprite orbSprite;
     [SerializeField] private Sprite cardSprite;
+    [SerializeField] private Sprite arrowSprite;
+    [SerializeField] private Vector2 viewHalfSize = new Vector2(15f, 8.4375f); // ekranda görünen dünya alanının yarısı
 
     // Kalp barı: her kalp bir parça
     const float SegmentW = 12f, SegmentH = 7f, SegmentGap = 2f;
@@ -29,6 +31,8 @@ public class ArenaHud : MonoBehaviour
     private void Start()
     {
         var root = (RectTransform)transform;
+        // Oklar en altta: HUD parçaları üstlerinde kalsın
+        gameObject.AddComponent<OffscreenArrows>().Build(root, arrowSprite, viewHalfSize);
         BuildHeartBar(root);
         BuildOrbCounters(root);
 

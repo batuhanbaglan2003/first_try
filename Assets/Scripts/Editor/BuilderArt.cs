@@ -20,7 +20,7 @@ public static partial class PrototypeBuilder
     class TileSet
     {
         public Tile[] floors;
-        public Tile northWall, sideWall, southWall, cornerTop, cornerBottom;
+        public Tile northWall, northTop, sideWall, southWall, cornerTop, cornerBottom;
     }
 
     // ---------- Tileset ----------
@@ -66,6 +66,7 @@ public static partial class PrototypeBuilder
         {
             floors = new[] { MakeTile("Floor0", false), MakeTile("Floor1", false), MakeTile("Floor2", false) },
             northWall = MakeTile("NorthFace", true),
+            northTop = MakeTile("NorthTop", true),
             sideWall = MakeTile("Side", true),
             southWall = MakeTile("South", true),
             cornerTop = MakeTile("CornerTop", true),
@@ -183,7 +184,7 @@ public static partial class PrototypeBuilder
     }
 
     // Zemin ve çevresinde 1 tile duvar: iki Tilemap (GDD 14.6, 5. adım).
-    static void CreateTileRoom(TileSet tiles, int w, int h)
+    static void CreateTileRoom(TileSet tiles, int w, int h, RectInt[] obstacles = null)
     {
         var grid = new GameObject("Grid").AddComponent<Grid>();
 
@@ -216,6 +217,13 @@ public static partial class PrototypeBuilder
         SetTile(wallMap, new Vector3Int(right, topY, 0), tiles.cornerTop, true);
         SetTile(wallMap, new Vector3Int(left, bottom, 0), tiles.cornerBottom, false);
         SetTile(wallMap, new Vector3Int(right, bottom, 0), tiles.cornerBottom, true);
+
+        // Arena içindeki duvar blokları: alt sıra ön yüz, üst sıralar üst yüz
+        if (obstacles != null)
+            foreach (RectInt b in obstacles)
+                for (int y = b.yMin; y < b.yMax; y++)
+                    for (int x = b.xMin; x < b.xMax; x++)
+                        wallMap.SetTile(new Vector3Int(x, y, 0), y == b.yMin ? tiles.northWall : tiles.northTop);
 
         // Duvar çarpışması: tile çarpıştırıcıları tek bir parçada birleşir
         var rb = wallMap.gameObject.AddComponent<Rigidbody2D>();
@@ -291,6 +299,8 @@ public static partial class PrototypeBuilder
         MakeSprite("Heart", (x, y) => HeartPixels[15 - y][x] == '#');
         MakeSprite("KeyE", (x, y) => KeyEPixels[15 - y][x] == '#');
         MakeCardSprite();
+        // Ekran kenarı oku: sağa bakan üçgen
+        MakeSprite("Arrow", (x, y) => x >= 4 && x <= 13 && Mathf.Abs(y - 7.5f) <= (13 - x) * 0.67f + 0.5f);
     }
 
     // Silah kartı: 1 piksel beyaz çerçeve, koyu iç. 9-slice ile her boyuta uzar.

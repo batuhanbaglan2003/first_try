@@ -38,7 +38,7 @@ public class Exploder : Enemy
             }
             else
             {
-                body.linearVelocity = toPlayer.normalized * data.moveSpeed;
+                body.linearVelocity = Steer(toPlayer.normalized) * data.moveSpeed;
                 return;
             }
         }

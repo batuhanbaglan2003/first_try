@@ -25,7 +25,19 @@ public static partial class PrototypeBuilder
     const string InputAssetPath = "Assets/Settings/InputSystem_Actions.inputactions";
 
     // Arena: iç alan 36x20, çevresinde 1 tile duvar (GDD 9.1)
-    const float ArenaW = 36f, ArenaH = 20f;
+    const float ArenaW = 64f, ArenaH = 40f;
+    // Arenada ekranda görünen alan: 480x270 piksel = 30 x 16,875 birim (GDD 9.1)
+    const int ArenaViewW = 480, ArenaViewH = 270;
+    static readonly Vector2 ArenaViewHalf = new Vector2(ArenaViewW / 32f, ArenaViewH / 32f);
+
+    // Arena içindeki duvar blokları (tile, sol alt köşe + boyut). Orta alan boş: oyuncu orada başlar.
+    static readonly RectInt[] ArenaObstacles =
+    {
+        new RectInt(-10, 4, 2, 2), new RectInt(8, 4, 2, 2), new RectInt(-10, -6, 2, 2), new RectInt(8, -6, 2, 2),
+        new RectInt(-3, 11, 6, 2), new RectInt(-3, -13, 6, 2),
+        new RectInt(-23, 9, 4, 2), new RectInt(19, 9, 4, 2), new RectInt(-23, -11, 4, 2), new RectInt(19, -11, 4, 2),
+        new RectInt(-28, -1, 2, 3), new RectInt(26, -1, 2, 3),
+    };
 
     // Hub: iç alan 16x10 (GDD 12)
     const float HubW = 16f, HubH = 10f;
@@ -92,17 +104,28 @@ public static partial class PrototypeBuilder
         var particles = BuildExplosionParticles();
         SetRefs(exploderPrefab.GetComponent<Exploder>(), ("explosionFxPrefab", fxPrefab), ("particlesPrefab", particles));
         PrefabUtility.SavePrefabAsset(exploderPrefab.gameObject);
-        SpriteRenderer markerPrefab = BuildSpawnMarkerPrefab();
+        SpawnRift riftPrefab = BuildSpawnRiftPrefab();
         Orb orbPrefab = BuildOrbPrefab();
 
-        // Arena 38x22 tile = 640x360 piksel: tam ekrana sığar (GDD 9.1)
-        CreatePixelCamera(640, 360);
+        // Arena 64x40 tile, kamera oyuncuyu takip eder (GDD 9.1)
+        var camGo = CreatePixelCamera(ArenaViewW, ArenaViewH);
         CreateGlobalLight(0.35f);
-        CreateTileRoom(tiles, (int)ArenaW, (int)ArenaH);
+        CreateTileRoom(tiles, (int)ArenaW, (int)ArenaH, ArenaObstacles);
 
         // Oyuncu ortada
         var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
         player.transform.position = Vector3.zero;
+
+        // Kamera takibi: takip eden kök, sarsılan çocuk kamera
+        var rig = new GameObject("CameraRig");
+        rig.transform.position = new Vector3(0, 0, -10);
+        camGo.transform.SetParent(rig.transform, false);
+        camGo.transform.localPosition = Vector3.zero;
+        SetRefs(rig.AddComponent<CameraFollow>(), ("target", player.transform), ("cam", camGo.GetComponent<Camera>()));
+        var fso = new SerializedObject(rig.GetComponent<CameraFollow>());
+        fso.FindProperty("boundsHalfSize").vector2Value = new Vector2(ArenaW / 2f + 1f, ArenaH / 2f + 1f);
+        fso.FindProperty("viewHalfSize").vector2Value = ArenaViewHalf;
+        fso.ApplyModifiedPropertiesWithoutUndo();
 
         // Düşman çıkarıcı
         var spawnerGo = new GameObject("WaveSpawner");
@@ -121,9 +144,10 @@ public static partial class PrototypeBuilder
             e.FindPropertyRelative("prefab").objectReferenceValue = waves[i].prefab;
             e.FindPropertyRelative("startTime").floatValue = waves[i].start;
         }
-        sso.FindProperty("markerPrefab").objectReferenceValue = markerPrefab;
+        sso.FindProperty("riftPrefab").objectReferenceValue = riftPrefab;
         sso.FindProperty("player").objectReferenceValue = player.transform;
         sso.FindProperty("arenaHalfSize").vector2Value = new Vector2(ArenaW / 2f, ArenaH / 2f);
+        sso.FindProperty("viewHalfSize").vector2Value = ArenaViewHalf;
         sso.ApplyModifiedPropertiesWithoutUndo();
 
         // Düşman mermileri havuzu
@@ -150,7 +174,10 @@ public static partial class PrototypeBuilder
         var hud = CreateLayer(canvas, "HUD").gameObject.AddComponent<ArenaHud>();
         SetRefs(hud, ("player", player.GetComponent<PlayerHealth>()), ("tracker", tracker),
             ("weapons", player.GetComponent<WeaponController>()),
-            ("heartSprite", LoadSprite("Heart")), ("orbSprite", LoadSprite("Circle")), ("cardSprite", LoadSprite("Card")));
+            ("heartSprite", LoadSprite("Heart")), ("orbSprite", LoadSprite("Circle")), ("cardSprite", LoadSprite("Card")), ("arrowSprite", LoadSprite("Arrow")));
+        var hso = new SerializedObject(hud);
+        hso.FindProperty("viewHalfSize").vector2Value = ArenaViewHalf;
+        hso.ApplyModifiedPropertiesWithoutUndo();
         CreateLayer(canvas, "Pause").gameObject.AddComponent<PauseMenu>();
         CreateAudioManager();
 
@@ -397,15 +424,43 @@ public static partial class PrototypeBuilder
         return SavePrefab(go, name).GetComponent<Enemy>();
     }
 
-    static SpriteRenderer BuildSpawnMarkerPrefab()
+    // Ekranda çıkan düşmanın yarığı (GDD 9.2): büyüyen halka ve ortaya toplanan parçacıklar
+    static SpawnRift BuildSpawnRiftPrefab()
     {
-        var go = new GameObject("SpawnMarker");
-        go.transform.localScale = new Vector3(0.8f, 0.8f, 1);
-        var sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = LoadSprite("Circle");
+        var go = new GameObject("SpawnRift");
+
+        var ringGo = new GameObject("Ring");
+        ringGo.transform.SetParent(go.transform, false);
+        var sr = ringGo.AddComponent<SpriteRenderer>();
+        sr.sprite = LoadSprite("Ring");
         sr.sortingOrder = 1;
         sr.sharedMaterial = UnlitMaterial;
-        return SavePrefab(go, "SpawnMarker").GetComponent<SpriteRenderer>();
+
+        var psGo = new GameObject("Gather");
+        psGo.transform.SetParent(go.transform, false);
+        var ps = psGo.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = ps.main;
+        main.loop = true;
+        main.playOnAwake = false;
+        main.startLifetime = 0.55f;
+        main.startSpeed = -2.2f;                           // eksi hız: kenardan ortaya doğru
+        main.startSize = new ParticleSystem.MinMaxCurve(2f / 16f, 3f / 16f);
+        main.maxParticles = 60;
+        main.simulationSpace = ParticleSystemSimulationSpace.Local;
+        var emission = ps.emission;
+        emission.rateOverTime = 45f;
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Circle;
+        shape.radius = 1.3f;
+        shape.radiusThickness = 0f;                         // sadece çemberin kenarından çıksın
+        var psr = psGo.GetComponent<ParticleSystemRenderer>();
+        psr.sharedMaterial = UnlitMaterial;
+        psr.sortingOrder = 2;
+
+        var rift = go.AddComponent<SpawnRift>();
+        SetRefs(rift, ("ring", sr), ("gather", ps));
+        return SavePrefab(go, "SpawnRift").GetComponent<SpawnRift>();
     }
 
     static Orb BuildOrbPrefab()

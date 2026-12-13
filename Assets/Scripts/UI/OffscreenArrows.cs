@@ -1,0 +1,73 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+// Ekran dışındaki düşmanlar için ekran kenarında, düşmanın renginde ok (GDD 9.2, 13).
+// En yakın 12 düşman gösterilir. Yakın olanın oku daha belirgindir.
+public class OffscreenArrows : MonoBehaviour
+{
+    const int MaxArrows = 12;
+    const float EdgeInset = 7f;      // ok, ekran kenarından bu kadar içeride durur (arayüz birimi)
+    const float FadeDistance = 20f;  // ekran kenarından bu kadar uzaktaki düşmanın oku en soluk hâlindedir
+
+    private RectTransform root;
+    private readonly Image[] arrows = new Image[MaxArrows];
+    private readonly List<(float dist, Enemy enemy)> offscreen = new List<(float, Enemy)>();
+    private Transform cam;
+    private Vector2 viewHalf;
+
+    public void Build(RectTransform parent, Sprite sprite, Vector2 viewHalfSize)
+    {
+        root = Ui.Stretch(parent, "OffscreenArrows");
+        viewHalf = viewHalfSize;
+        for (int i = 0; i < MaxArrows; i++)
+        {
+            arrows[i] = Ui.Image(Ui.Rect(root, "Arrow" + i, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(8, 8)), sprite, Color.white);
+            arrows[i].enabled = false;
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (root == null) return;
+        if (cam == null && Camera.main != null) cam = Camera.main.transform;
+        if (cam == null) return;
+
+        Vector2 center = cam.position;
+
+        // Ekran dışındakileri topla, yakından uzağa sırala
+        offscreen.Clear();
+        foreach (var e in Enemy.Active)
+        {
+            Vector2 d = (Vector2)e.transform.position - center;
+            float outX = Mathf.Abs(d.x) - viewHalf.x, outY = Mathf.Abs(d.y) - viewHalf.y;
+            if (outX <= 0f && outY <= 0f) continue;
+            offscreen.Add((Mathf.Max(outX, outY), e));
+        }
+        offscreen.Sort((a, b) => a.dist.CompareTo(b.dist));
+
+        Vector2 half = root.rect.size * 0.5f - new Vector2(EdgeInset, EdgeInset);
+        for (int i = 0; i < MaxArrows; i++)
+        {
+            var img = arrows[i];
+            if (i >= offscreen.Count)
+            {
+                img.enabled = false;
+                continue;
+            }
+
+            var (dist, enemy) = offscreen[i];
+            Vector2 d = (Vector2)enemy.transform.position - center;
+            // Düşmana giden çizginin ekran kenarını kestiği nokta
+            float t = Mathf.Min(viewHalf.x / Mathf.Max(Mathf.Abs(d.x), 0.001f), viewHalf.y / Mathf.Max(Mathf.Abs(d.y), 0.001f));
+            Vector2 edge = d * t;
+            img.rectTransform.anchoredPosition = new Vector2(edge.x / viewHalf.x * half.x, edge.y / viewHalf.y * half.y);
+            img.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+
+            Color c = enemy.ColorType.ToColor();
+            c.a = Mathf.Lerp(1f, 0.35f, dist / FadeDistance);
+            img.color = c;
+            img.enabled = true;
+        }
+    }
+}

@@ -1,6 +1,6 @@
 # Dört Tüp — Oyun Tasarım Belgesi (GDD)
 
-> Çalışma adı. Sürüm 0.3, 13 Aralık 2026.
+> Çalışma adı. Sürüm 0.4, 13 Aralık 2026.
 > Bu belge hem tasarım hem uygulama referansıdır. Sayısal değerler başlangıç değerleridir, oynanış testinden sonra ayarlanacaktır.
 
 ---
@@ -142,9 +142,9 @@ Davranış renge bağlı değildir. Her tip dört renkten (kırmızı, mavi, sar
 
 ### 9.1 Arena
 
-- **Tek ekran:** Arena kameraya sığar, kamera sabittir.
-- **Boyut:** İç alan 36 x 20 tile (576 x 320 piksel), çevresinde 1 tile duvar. Toplam 38 x 22 tile, 640 x 360 ekrana sığar.
-- **Engel:** Prototipte yok. İleride 2-4 küçük duvar bloğu eklenebilir.
+- **Boyut:** İç alan 64 x 40 tile, çevresinde 1 tile duvar. Ekranın yaklaşık 2 x 2,5 katı.
+- **Kamera:** Oyuncuyu hafif gecikmeyle takip eder, nişan alınan yöne biraz (en fazla 2,5 birim) kayar. Arenanın kenarında durur, duvarın dışını göstermez. Ekranda 480 x 270 piksel (30 x 17 tile) görünür.
+- **Engeller:** Arenada 12 duvar bloğu (2x2 ile 6x2 tile arası) siper ve kaçış yolu sağlar. Mermiler engellere çarpınca durur. Düşmanlar engellerin etrafından dolaşır. Orta alan boştur, oyuncu orada başlar.
 
 ### 9.2 Dalgalar
 
@@ -156,7 +156,10 @@ Davranış renge bağlı değildir. Her tip dört renkten (kırmızı, mavi, sar
 | 90 sn | Atılan eklenir. |
 | Her 30 sn | Çıkma hızı %20 artar. |
 
-- Düşmanlar arenanın kenarlarından, oyuncudan en az 6 birim uzakta çıkar. Çıkmadan 0,5 sn önce yerde bir işaret belirir.
+- Düşmanlar oyuncunun çevresinde, ekranın 4-6 birim dışında ve arenanın içinde çıkar; oyuncu onların ortaya çıktığını görmez. Oyuncuya en az 6 birim uzaktadır, engelin içinde çıkmaz.
+- Ekranın dışında yer yoksa (oyuncu köşedeyse) düşman oyuncudan 7-12 birim uzakta, ekranın içinde çıkar: yerde 1 sn boyunca kendi renginde bir yarık açılır (büyüyen halka, ortaya toplanan parçacıklar), düşman yarıktan 0,4 sn'de belirerek çıkar. Belirirken hareket etmez, vurulmaz, çarpmaz.
+- Ekran dışındaki düşmanlar için ekran kenarında, düşmanın renginde küçük bir ok görünür (en yakın 12 düşman).
+- Dalga yoğunluğu büyük haritada oynanınca yeniden ayarlanacak.
 - Renk dağılımı eşittir (her renk %25).
 - Aynı anda en fazla 60 düşman bulunur.
 
@@ -194,7 +197,7 @@ Belli olan kurallar:
 
 ## 13. Arayüz
 
-- **Arena HUD:** Sol üstte kalp barı, sağ üstte bu turda toplanan orb'lar (4 renk, sayılarla), altta geçen süre, sağ altta silah kartları.
+- **Arena HUD:** Sol üstte kalp barı, sağ üstte bu turda toplanan orb'lar (4 renk, sayılarla), altta geçen süre, sağ altta silah kartları, ekran kenarında ekran dışındaki düşmanların okları.
 - **Kalp barı:** Sayı yok. Solda bir kalp ikonu, yanında kalp sayısı kadar parçaya bölünmüş bir bar. Her hasarda bir parça söner. Can yükseltmesi barı uzatır.
 - **Silah kartları:** Sağ altta, Color Theory'deki gibi yelpaze şeklinde dizilmiş kartlar. Seçili silah önde ve büyük, diğerleri yanlarda yarı saydam. Kartların üstünde tuş numarası yazar. Sadece açık silahlar görünür.
 - **Oda:** Tüplerin üstünde "doluluk / 150" yazısı, köşede toplam XP.
@@ -210,7 +213,7 @@ Belli olan kurallar:
 
 - Color Theory tarzında: karanlık zemin, tek renkli basit karakterler, ışıkla verilen atmosfer.
 - **Sprite boyutu:** 16x16 (boss'lar 32x32 ya da 48x48).
-- **Çözünürlük:** 640x360 iç çözünürlük, Pixel Perfect Camera, itch.io'da 1280x720 pencere.
+- **Çözünürlük:** Arenada 480x270, odada 384x216 iç çözünürlük, Pixel Perfect Camera, itch.io'da 960x540 pencere (1920x1080 tam ekranda 4 kat).
 - **Işık:** Oyuncunun etrafında yumuşak bir URP 2D Point Light, orb ve tüplerde hafif parıltı, sahnede düşük bir Global Light.
 
 ### 14.2 Palet
@@ -245,7 +248,7 @@ Düşmanlar, orb'lar ve tüp dolgusu **beyaz ya da açık gri** çizilir. Renk U
 | Patlama | 32x32 | 4-5 |
 | Mermiler (oyuncu / sniper / düşman) | 6x3 / 12x2 / 6x6 | 1'er |
 | Orb | 8x8 | Parıltı 2 |
-| Çıkış işareti (düşman doğmadan önce) | 16x16 | 2 |
+| Doğma yarığı (ekranda doğan düşman) | 32x32 | 4 |
 | Tüp | 16x48 | Boş cam 1, ayrı dolgu şeridi 1 |
 | Boss kapısı | 16x16 | Kapalı 1, açık 1 |
 | Portal | 32x32 | Dönme 4 |
@@ -338,7 +341,7 @@ Assets/
 ### 17.4 WebGL ve itch.io
 
 - Compression Format: Gzip, Decompression Fallback açık.
-- Çözünürlük: 1280x720, itch.io'da "Embed in page", tam ekran düğmesi açık.
+- Çözünürlük: 960x540, itch.io'da "Embed in page", tam ekran düğmesi açık.
 - Build boyutu hedefi: 30 MB altı.
 
 ---
