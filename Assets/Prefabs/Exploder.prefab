@@ -61,7 +61,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -172,3 +172,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Exploder
   data: {fileID: 11400000, guid: 2dbf3f25fdc19b54693e0e7dfaf0d28e, type: 2}
   explosionFxPrefab: {fileID: 187267801332471002, guid: 3c688c3edde09d943b24c129fc89fe06, type: 3}
+  particlesPrefab: {fileID: 5789553230077666512, guid: 242fd8a98e815854db6e664b8f37cac3, type: 3}

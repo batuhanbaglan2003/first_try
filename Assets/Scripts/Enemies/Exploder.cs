@@ -7,6 +7,7 @@ public class Exploder : Enemy
     const float BlinkInterval = 0.08f;
 
     [SerializeField] private SpriteRenderer explosionFxPrefab; // kısa süre görünen patlama dairesi
+    [SerializeField] private ParticleSystem particlesPrefab;    // patlama partikülleri
 
     private ExploderData Stats => (ExploderData)data;
     private float fuseTimer;
@@ -75,6 +76,16 @@ public class Exploder : Enemy
             fx.color = c;
             Destroy(fx.gameObject, 0.15f);
         }
+
+        if (particlesPrefab != null)
+        {
+            var ps = Instantiate(particlesPrefab, center, Quaternion.identity);
+            var main = ps.main;
+            main.startColor = ColorType.ToColor();
+            ps.Play();
+        }
+        Sfx.Play(Sfx.Lib?.explosion);
+        CameraShake.Shake(0.3f, 0.25f);
 
         transform.localScale = Vector3.one;
         Die();

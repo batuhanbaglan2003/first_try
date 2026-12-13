@@ -66,6 +66,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         knockbackTimer = KnockbackTime;
 
         if (health <= 0f) Die();
+        else Sfx.Play(Sfx.Lib?.hit, 0.5f);
     }
 
     private void Update()
@@ -97,6 +98,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     protected void Die()
     {
         alive = false;
+        Sfx.Play(Sfx.Lib?.enemyDeath, 0.7f);
         Died?.Invoke(this);
         release(this);
     }

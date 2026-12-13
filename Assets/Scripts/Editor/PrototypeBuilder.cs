@@ -5,10 +5,10 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
 
-// Gri kutu prototipinin sahnelerini ve prefab'larını koddan kurar.
+// Oyunun sahnelerini ve prefab'larını koddan kurar. Görsel kısım BuilderArt.cs, arayüz BuilderUi.cs.
 // Menü: Dört Tüp > ...
 // DİKKAT: Tekrar çalıştırınca ilgili sahne ve prefab'ların üzerine yazar.
-public static class PrototypeBuilder
+public static partial class PrototypeBuilder
 {
     // GDD 14.2 paleti
     static readonly Color Background = Hex("#0B0B12");
@@ -51,6 +51,8 @@ public static class PrototypeBuilder
         EnsureLayers();
         ConfigurePhysics();
         EnsurePlaceholderSprites();
+        EnsureUiSprites();
+        TileSet tiles = EnsureTiles();
         WeaponData[] weapons = EnsureWeapons();
         UpgradeData upgrades = EnsureUpgrades(weapons);
         Bullet bulletPrefab = BuildBulletPrefab();
@@ -84,17 +86,18 @@ public static class PrototypeBuilder
         var fxSr = fxGo.AddComponent<SpriteRenderer>();
         fxSr.sprite = LoadSprite("Circle");
         fxSr.sortingOrder = 12;
+        fxSr.sharedMaterial = UnlitMaterial;
         var fxPrefab = SavePrefab(fxGo, "ExplosionFx").GetComponent<SpriteRenderer>();
-        var exSo = new SerializedObject(exploderPrefab.GetComponent<Exploder>());
-        exSo.FindProperty("explosionFxPrefab").objectReferenceValue = fxPrefab;
-        exSo.ApplyModifiedPropertiesWithoutUndo();
+        var particles = BuildExplosionParticles();
+        SetRefs(exploderPrefab.GetComponent<Exploder>(), ("explosionFxPrefab", fxPrefab), ("particlesPrefab", particles));
         PrefabUtility.SavePrefabAsset(exploderPrefab.gameObject);
         SpriteRenderer markerPrefab = BuildSpawnMarkerPrefab();
         Orb orbPrefab = BuildOrbPrefab();
 
-        CreateCamera(11.25f); // 360 piksel / 2 / 16 PPU: arena tam ekrana sığar
-        CreateGlobalLight();
-        CreateRoom(ArenaW, ArenaH);
+        // Arena 38x22 tile = 640x360 piksel: tam ekrana sığar (GDD 9.1)
+        CreatePixelCamera(640, 360);
+        CreateGlobalLight(0.35f);
+        CreateTileRoom(tiles, (int)ArenaW, (int)ArenaH);
 
         // Oyuncu ortada
         var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
@@ -141,6 +144,15 @@ public static class PrototypeBuilder
         tso.FindProperty("player").objectReferenceValue = player.GetComponent<PlayerHealth>();
         tso.ApplyModifiedPropertiesWithoutUndo();
 
+        // Arayüz: HUD ve duraklatma menüsü (GDD 13)
+        var canvas = CreateCanvas();
+        var hud = CreateLayer(canvas, "HUD").gameObject.AddComponent<ArenaHud>();
+        SetRefs(hud, ("player", player.GetComponent<PlayerHealth>()), ("tracker", tracker),
+            ("weapons", player.GetComponent<WeaponController>()),
+            ("heartSprite", LoadSprite("Heart")), ("orbSprite", LoadSprite("Circle")), ("cardSprite", LoadSprite("Card")));
+        CreateLayer(canvas, "Pause").gameObject.AddComponent<PauseMenu>();
+        CreateAudioManager();
+
         EnsureFolder(SceneDir);
         string scenePath = SceneDir + "/Arena.unity";
         EditorSceneManager.SaveScene(scene, scenePath);
@@ -165,27 +177,34 @@ public static class PrototypeBuilder
             return;
         }
 
-        // Oda küçük olduğu için kamera yakın. Piksel ölçeği 4. aşamada (Pixel Perfect) netleşecek.
-        CreateCamera(6.75f);
-        CreateGlobalLight();
-        CreateRoom(HubW, HubH);
+        // Oda küçük: 384x216 referansla yakın kamera (1920x1080'de tam 5 kat)
+        TileSet tiles = EnsureTiles();
+        CreatePixelCamera(384, 216);
+        CreateGlobalLight(0.45f);
+        CreateTileRoom(tiles, (int)HubW, (int)HubH);
 
         // Üst duvar boyunca 4 tüp, altlarında boss kapıları (GDD 12)
         float tubeY = HubH / 2f - 1.5f;   // 16x48 piksel tüp, üst duvara yaslı
         float doorY = tubeY - 2f;
         float[] xs = { -3f, -1f, 1f, 3f };
+        // Arayüz önce kurulur: tüp yazıları onun bir katmanına konur
+        var canvas = CreateCanvas();
+        var worldLabels = CreateLayer(canvas, "WorldLabels");
+
         var tubes = new GameObject("Tubes");
+        var tubeComps = new Tube[4];
         for (int i = 0; i < 4; i++)
         {
             var color = (EnemyColor)i;
-            CreateTube(tubes.transform, color, new Vector2(xs[i], tubeY));
-            CreateBossDoor(tubes.transform, color, new Vector2(xs[i], doorY));
+            var door = CreateBossDoor(tubes.transform, color, new Vector2(xs[i], doorY));
+            tubeComps[i] = CreateTube(tubes.transform, color, new Vector2(xs[i], tubeY), door, worldLabels);
         }
 
         // Solda silah ağacı masası, ortada portal
         var table = CreateBox("WeaponTable", new Vector2(-6f, 0f), new Vector2(2f, 1f), WallTop, 0);
         var portal = CreateBox("Portal", new Vector2(0f, -1.5f), new Vector2(2f, 2f), Hex("#8A6BD1"), 0);
         portal.GetComponent<SpriteRenderer>().sprite = LoadSprite("Circle");
+        AddPointLight(portal, Hex("#8A6BD1"), 2.5f, 1.2f); // ışık çocuk nesnede, ölçek 2: yarıçap 5 birim değil
 
         // Oyuncu portalın önünde. Odada ateş edilmez, can gösterilmez.
         var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
@@ -194,30 +213,44 @@ public static class PrototypeBuilder
         player.GetComponent<PlayerHealth>().enabled = false;
         player.transform.Find("GunPivot").gameObject.SetActive(false);
 
+        var input = AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputAssetPath);
+
         // Portal: E ile Arena'ya geçiş
         var portalComp = portal.AddComponent<Portal>();
-        var pso = new SerializedObject(portalComp);
-        pso.FindProperty("inputActions").objectReferenceValue =
-            AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputAssetPath);
-        pso.FindProperty("player").objectReferenceValue = player.transform;
-        pso.ApplyModifiedPropertiesWithoutUndo();
+        SetRefs(portalComp, ("inputActions", input), ("player", player.transform), ("prompt", CreatePrompt(portal, 1.6f)));
 
-        // Silah ağacı ekranı ve masası (E ile açılır)
-        var input = AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputAssetPath);
-        var treeUI = new GameObject("WeaponTreeUI").AddComponent<WeaponTreeUI>();
-        var uso = new SerializedObject(treeUI);
-        uso.FindProperty("upgrades").objectReferenceValue = AssetDatabase.LoadAssetAtPath<UpgradeData>("Assets/Data/Upgrades.asset");
-        uso.FindProperty("player").objectReferenceValue = player.GetComponent<PlayerController>();
-        uso.ApplyModifiedPropertiesWithoutUndo();
+        // Arayüz: XP ve tur özeti yazısı, silah ağacı ekranı, duraklatma menüsü
+        var hubHud = CreateLayer(canvas, "HUD").gameObject.AddComponent<HubHud>();
+        var treeUI = CreateLayer(canvas, "WeaponTree").gameObject.AddComponent<WeaponTreeUI>();
+        SetRefs(treeUI, ("upgrades", AssetDatabase.LoadAssetAtPath<UpgradeData>("Assets/Data/Upgrades.asset")),
+            ("player", player.GetComponent<PlayerController>()));
+        var pause = CreateLayer(canvas, "Pause").gameObject.AddComponent<PauseMenu>();
+        SetRefs(pause, ("treeUI", treeUI));
 
+        // Silah ağacı masası (E ile açılır)
         var tableComp = table.AddComponent<WeaponTable>();
-        var wso = new SerializedObject(tableComp);
-        wso.FindProperty("inputActions").objectReferenceValue = input;
-        wso.FindProperty("player").objectReferenceValue = player.transform;
-        wso.FindProperty("treeUI").objectReferenceValue = treeUI;
-        wso.ApplyModifiedPropertiesWithoutUndo();
+        SetRefs(tableComp, ("inputActions", input), ("player", player.transform), ("treeUI", treeUI),
+            ("prompt", CreatePrompt(table, 1.1f)));
 
-        new GameObject("HubHud").AddComponent<HubHud>();
+        // Tur özeti: orb'lar portaldan tüplere akar (GDD 10)
+        var summaryOrb = new GameObject("SummaryOrb");
+        summaryOrb.transform.localScale = new Vector3(0.5f, 0.5f, 1);
+        var soSr = summaryOrb.AddComponent<SpriteRenderer>();
+        soSr.sprite = LoadSprite("Circle");
+        soSr.sortingOrder = 25;
+        soSr.sharedMaterial = UnlitMaterial;
+        var summaryOrbPrefab = SavePrefab(summaryOrb, "SummaryOrb").GetComponent<SpriteRenderer>();
+        var summary = new GameObject("RunSummary").AddComponent<RunSummary>();
+        var sumSo = new SerializedObject(summary);
+        var tubesProp = sumSo.FindProperty("tubes");
+        tubesProp.arraySize = 4;
+        for (int i = 0; i < 4; i++) tubesProp.GetArrayElementAtIndex(i).objectReferenceValue = tubeComps[i];
+        sumSo.FindProperty("source").objectReferenceValue = portal.transform;
+        sumSo.FindProperty("orbPrefab").objectReferenceValue = summaryOrbPrefab;
+        sumSo.FindProperty("hud").objectReferenceValue = hubHud;
+        sumSo.ApplyModifiedPropertiesWithoutUndo();
+
+        CreateAudioManager();
 
         EnsureFolder(SceneDir);
         string scenePath = SceneDir + "/Hub.unity";
@@ -228,7 +261,7 @@ public static class PrototypeBuilder
         Debug.Log("[PrototypeBuilder] Hub kuruldu: " + scenePath);
     }
 
-    static void CreateTube(Transform parent, EnemyColor color, Vector2 pos)
+    static Tube CreateTube(Transform parent, EnemyColor color, Vector2 pos, BossDoor door, RectTransform uiLayer)
     {
         var root = new GameObject("Tube_" + color);
         root.transform.SetParent(parent);
@@ -240,14 +273,20 @@ public static class PrototypeBuilder
         var fill = CreateBox("Fill", pos, new Vector2(0.6f, 0f), Color.white, 1);
         fill.transform.SetParent(root.transform, true);
 
+        var glow = AddPointLight(root, color.ToColor(), 2.2f, 0.5f, 0.5f);
+
         var tube = root.AddComponent<Tube>();
         var so = new SerializedObject(tube);
         so.FindProperty("color").enumValueIndex = (int)color;
         so.FindProperty("fill").objectReferenceValue = fill.GetComponent<SpriteRenderer>();
+        so.FindProperty("glow").objectReferenceValue = glow;
+        so.FindProperty("door").objectReferenceValue = door;
+        so.FindProperty("uiLayer").objectReferenceValue = uiLayer;
         so.ApplyModifiedPropertiesWithoutUndo();
+        return tube;
     }
 
-    static void CreateBossDoor(Transform parent, EnemyColor color, Vector2 pos)
+    static BossDoor CreateBossDoor(Transform parent, EnemyColor color, Vector2 pos)
     {
         var door = CreateBox("BossDoor_" + color, pos, Vector2.one, color.ToColor(), 0);
         door.transform.SetParent(parent, true);
@@ -255,6 +294,7 @@ public static class PrototypeBuilder
         var so = new SerializedObject(bd);
         so.FindProperty("color").enumValueIndex = (int)color;
         so.ApplyModifiedPropertiesWithoutUndo();
+        return bd;
     }
 
     // ---------- Prefab'lar ----------
@@ -337,6 +377,7 @@ public static class PrototypeBuilder
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = LoadSprite(spriteName);
         sr.sortingOrder = 5;
+        sr.sharedMaterial = UnlitMaterial;
 
         var rb = go.AddComponent<Rigidbody2D>();
         rb.bodyType = RigidbodyType2D.Dynamic;
@@ -362,6 +403,7 @@ public static class PrototypeBuilder
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = LoadSprite("Circle");
         sr.sortingOrder = 1;
+        sr.sharedMaterial = UnlitMaterial;
         return SavePrefab(go, "SpawnMarker").GetComponent<SpriteRenderer>();
     }
 
@@ -373,6 +415,8 @@ public static class PrototypeBuilder
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = LoadSprite("Circle");
         sr.sortingOrder = 4;
+        sr.sharedMaterial = UnlitMaterial;
+        AddPointLight(go, Color.white, 2f, 0.6f); // hafif parıltı (GDD 14.1), rengi Orb verir. Ölçek 0,5: gerçek yarıçap 1
         go.AddComponent<Orb>();
         return SavePrefab(go, "Orb").GetComponent<Orb>();
     }
@@ -387,6 +431,7 @@ public static class PrototypeBuilder
         sr.sprite = LoadSprite("Square");
         sr.color = White;
         sr.sortingOrder = 9;
+        sr.sharedMaterial = UnlitMaterial;
 
         var rb = go.AddComponent<Rigidbody2D>();
         rb.bodyType = RigidbodyType2D.Kinematic;
@@ -409,6 +454,7 @@ public static class PrototypeBuilder
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = LoadSprite("Circle");
         sr.sortingOrder = 8;
+        sr.sharedMaterial = UnlitMaterial;
 
         var rb = go.AddComponent<Rigidbody2D>();
         rb.bodyType = RigidbodyType2D.Kinematic;
@@ -479,6 +525,9 @@ public static class PrototypeBuilder
 
         go.AddComponent<PlayerHealth>();
 
+        // Oyuncunun etrafında yumuşak ışık (GDD 14.1)
+        AddPointLight(go, Hex("#FFF4E0"), 7f, 1f, 1.5f);
+
         // Kayıttaki can, hız ve silah seviyelerini uygular
         var loadout = go.AddComponent<PlayerLoadout>();
         so = new SerializedObject(loadout);
@@ -498,27 +547,6 @@ public static class PrototypeBuilder
 
     // ---------- Sahne parçaları ----------
 
-    static void CreateCamera(float orthographicSize)
-    {
-        var go = new GameObject("Main Camera");
-        go.tag = "MainCamera";
-        go.transform.position = new Vector3(0, 0, -10);
-        var cam = go.AddComponent<Camera>();
-        cam.orthographic = true;
-        cam.orthographicSize = orthographicSize;
-        cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = Background;
-        go.AddComponent<UniversalAdditionalCameraData>();
-    }
-
-    static void CreateGlobalLight()
-    {
-        var go = new GameObject("Global Light 2D");
-        var light = go.AddComponent<Light2D>();
-        light.lightType = Light2D.LightType.Global;
-        light.intensity = 1f; // Prototipte tam ışık, loş ışık 4. aşamada
-    }
-
     static GameObject CreateBox(string name, Vector2 pos, Vector2 size, Color color, int order)
     {
         var go = new GameObject(name);
@@ -529,27 +557,6 @@ public static class PrototypeBuilder
         sr.color = color;
         sr.sortingOrder = order;
         return go;
-    }
-
-    // Zemin ve çevresinde 1 tile kalınlığında duvar
-    static void CreateRoom(float w, float h)
-    {
-        CreateBox("Floor", Vector2.zero, new Vector2(w, h), Floor, -10);
-
-        var walls = new GameObject("Walls");
-        float hx = w / 2f + 0.5f, hy = h / 2f + 0.5f;
-        CreateWall(walls.transform, "Top", new Vector2(0, hy), new Vector2(w + 2, 1));
-        CreateWall(walls.transform, "Bottom", new Vector2(0, -hy), new Vector2(w + 2, 1));
-        CreateWall(walls.transform, "Left", new Vector2(-hx, 0), new Vector2(1, h));
-        CreateWall(walls.transform, "Right", new Vector2(hx, 0), new Vector2(1, h));
-    }
-
-    static void CreateWall(Transform parent, string name, Vector2 pos, Vector2 size)
-    {
-        var go = CreateBox(name, pos, size, WallTop, -5);
-        go.transform.SetParent(parent);
-        go.layer = LayerMask.NameToLayer("Wall");
-        go.AddComponent<BoxCollider2D>();
     }
 
     // ---------- Proje ayarları ----------

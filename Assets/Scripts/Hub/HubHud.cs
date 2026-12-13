@@ -1,35 +1,51 @@
+using TMPro;
 using UnityEngine;
 
-// GEÇİCİ: odadaki yazılar. Köşede toplam XP, turdan dönünce kısa bir tur özeti.
-// Gerçek arayüz ve tüp dolma animasyonu sonraki aşamalarda.
+// Odanın yazıları (GDD 13): köşede toplam XP, turdan dönünce ortada "+X XP".
 public class HubHud : MonoBehaviour
 {
-    [SerializeField] private float summaryTime = 4f;
+    private TextMeshProUGUI xpText;
+    private TextMeshProUGUI gainText;
+    private float gainTimer;
+    private int shownXp = -1;
 
-    private float summaryTimer;
-
-    private void Start()
+    private void Awake()
     {
-        if (GameState.Instance.HasRunResult) summaryTimer = summaryTime;
+        var root = (RectTransform)transform;
+        xpText = Ui.Text(Ui.Rect(root, "Xp", new Vector2(0, 1), new Vector2(10, -8), new Vector2(160, 18)),
+            "", 13, TMPro.TextAlignmentOptions.Left);
+        xpText.fontStyle = FontStyles.Bold;
+        gainText = Ui.Text(Ui.Rect(root, "Gain", new Vector2(0.5f, 0.5f), new Vector2(0, -40), new Vector2(200, 24)),
+            "", 18, TMPro.TextAlignmentOptions.Center);
+        gainText.fontStyle = FontStyles.Bold;
+    }
+
+    // Tur özeti çağırır (RunSummary).
+    public void ShowGain(int xp, float duration)
+    {
+        gainText.text = "+" + xp + " XP";
+        gainTimer = duration;
     }
 
     private void Update()
     {
-        if (summaryTimer > 0f) summaryTimer -= Time.deltaTime;
-    }
+        bool hidden = WeaponTreeUI.IsOpen; // ağaç ekranı kendi XP'sini gösterir
+        xpText.enabled = !hidden;
 
-    private void OnGUI()
-    {
-        if (WeaponTreeUI.IsOpen) return; // ağaç ekranı kendi XP'sini gösterir
-        var state = GameState.Instance;
-        var style = new GUIStyle(GUI.skin.label) { fontSize = 28 };
-        style.normal.textColor = Color.white;
-        GUI.Label(new Rect(20, 12, 300, 40), "XP: " + state.Xp, style);
-
-        if (summaryTimer > 0f)
+        int xp = GameState.Instance.Xp;
+        if (xp != shownXp)
         {
-            style.alignment = TextAnchor.MiddleCenter;
-            GUI.Label(new Rect(0, Screen.height * 0.62f, Screen.width, 40), "+" + state.LastRunXp + " XP", style);
+            shownXp = xp;
+            xpText.text = "XP: " + xp;
         }
+
+        if (gainTimer > 0f)
+        {
+            gainTimer -= Time.deltaTime;
+            Color c = gainText.color;
+            c.a = Mathf.Clamp01(gainTimer); // son saniyede söner
+            gainText.color = c;
+        }
+        gainText.enabled = gainTimer > 0f && !hidden;
     }
 }

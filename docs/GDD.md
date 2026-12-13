@@ -1,6 +1,6 @@
 # Dört Tüp — Oyun Tasarım Belgesi (GDD)
 
-> Çalışma adı. Sürüm 0.2, 13 Aralık 2026.
+> Çalışma adı. Sürüm 0.3, 13 Aralık 2026.
 > Bu belge hem tasarım hem uygulama referansıdır. Sayısal değerler başlangıç değerleridir, oynanış testinden sonra ayarlanacaktır.
 
 ---
@@ -20,8 +20,8 @@
 
 ## 2. Ana döngü
 
-1. **Oda (hub):** Oyun doğrudan odada açılır, ayrı bir giriş menüsü yoktur. Oyuncu tüplerin doluluğunu görür, silah ağacından XP harcar, silahını seçer ve portala girer.
-2. **Arena:** Dört tip düşman, dört renkten herhangi birinde, gittikçe yoğunlaşan dalgalar halinde gelir. Oyuncu çatışır ve renkli orb toplar. **Arenada hiçbir seçim yapılmaz.**
+1. **Oda (hub):** Oyun doğrudan odada açılır, ayrı bir giriş menüsü yoktur. Oyuncu tüplerin doluluğunu görür, silah ağacından XP harcar ve portala girer.
+2. **Arena:** Dört tip düşman, dört renkten herhangi birinde, gittikçe yoğunlaşan dalgalar halinde gelir. Oyuncu çatışır, açtığı silahlar arasında geçiş yapar ve renkli orb toplar. **Arenada yükseltme seçimi yapılmaz.**
 3. **Ölüm:** Oyuncu odaya döner. Turda toplanan orb'lar hem renklerine göre tüplere dolar hem de XP olarak hesaba eklenir. Kısa bir tur özeti gösterilir.
 4. **Gelişim:** XP silah ağacında harcanır. Dolan tüp o rengin boss kapısını açar.
 
@@ -36,8 +36,9 @@
 | W A S D | Hareket |
 | Fare | Nişan alma (silah imlece döner) |
 | Sol tık (basılı tut) | Ateş |
+| 1 2 3 4 / fare tekerleği | Açık silahlar arasında geçiş |
 | E | Portal, boss kapısı veya silah ağacı masasıyla etkileşim |
-| Fare (ağaç ekranında) | Silah ve yükseltme açma, silah seçme |
+| Fare (ağaç ekranında) | Silah ve yükseltme açma |
 | Esc | Duraklatma / açık paneli kapatma |
 
 Unity'nin yeni Input System paketi kullanılır.
@@ -67,7 +68,7 @@ Unity'nin yeni Input System paketi kullanılır.
 
 ## 6. Silahlar
 
-Oyuncu arenaya tek bir silahla girer. Silah odada, silah ağacı masasından seçilir. Başlangıçta sadece Tek Atış açıktır.
+Oyuncu arenaya açtığı bütün silahlarla girer ve tur içinde aralarında istediği an geçiş yapar (1-4 tuşları ya da fare tekerleği). Silahlar odada, silah ağacı masasından açılır. Başlangıçta sadece Tek Atış açıktır. Son kullanılan silah bir sonraki turda elde olur.
 
 | Silah | Hasar | Atış aralığı | Mermi hızı | Özellik |
 |---|---|---|---|---|
@@ -193,9 +194,11 @@ Belli olan kurallar:
 
 ## 13. Arayüz
 
-- **Arena HUD:** Sol üstte kalpler, sağ üstte bu turda toplanan orb'lar (4 renk, sayılarla), altta geçen süre.
+- **Arena HUD:** Sol üstte kalp barı, sağ üstte bu turda toplanan orb'lar (4 renk, sayılarla), altta geçen süre, sağ altta silah kartları.
+- **Kalp barı:** Sayı yok. Solda bir kalp ikonu, yanında kalp sayısı kadar parçaya bölünmüş bir bar. Her hasarda bir parça söner. Can yükseltmesi barı uzatır.
+- **Silah kartları:** Sağ altta, Color Theory'deki gibi yelpaze şeklinde dizilmiş kartlar. Seçili silah önde ve büyük, diğerleri yanlarda yarı saydam. Kartların üstünde tuş numarası yazar. Sadece açık silahlar görünür.
 - **Oda:** Tüplerin üstünde "doluluk / 150" yazısı, köşede toplam XP.
-- **Ağaç ekranı:** Düğümler kilitli (gri), açılabilir (beyaz çerçeve), açık (dolu) olarak gösterilir. Seçili silah işaretlidir. Üzerine gelince maliyet ve etki yazar.
+- **Ağaç ekranı:** Düğümler kilitli (gri), açılabilir (beyaz çerçeve), açık (dolu) olarak gösterilir. Üzerine gelince maliyet ve etki yazar.
 - **Duraklatma:** Devam et, ses seviyesi, oyunu sıfırla (onay ister).
 - **Font:** Hazır, ücretsiz bir piksel font (ör. m5x7).
 
@@ -247,7 +250,7 @@ Düşmanlar, orb'lar ve tüp dolgusu **beyaz ya da açık gri** çizilir. Renk U
 | Boss kapısı | 16x16 | Kapalı 1, açık 1 |
 | Portal | 32x32 | Dönme 4 |
 | Silah ağacı masası | 32x16 | 1 |
-| Arayüz | 8x8 / 16x16 | Kalp dolu/boş, XP ikonu, 4 silah ikonu, ağaç düğümü kilitli/açık |
+| Arayüz | 8x8 / 16x16 | Kalp ikonu, kalp barı parçası dolu/boş, XP ikonu, 4 silah kartı, ağaç düğümü kilitli/açık |
 
 ### 14.6 Zemin ve duvar tileset'i (kod tarafı üretir)
 
@@ -287,7 +290,7 @@ Ses en son aşamada eklenir.
 ## 16. Kayıt
 
 - PlayerPrefs içinde tek bir JSON anahtarı: `dorttup_save` (WebGL'de tarayıcının IndexedDB'sine yazılır).
-- Saklananlar: XP, 4 tüpün doluluğu, açılan silahlar, silah geliştirme seviyeleri, can ve hız seviyeleri, seçili silah, yenilen boss'lar.
+- Saklananlar: XP, 4 tüpün doluluğu, açılan silahlar, silah geliştirme seviyeleri, can ve hız seviyeleri, son kullanılan silah, yenilen boss'lar.
 - Ne zaman: Odaya dönüşte ve ağaçta her satın almadan sonra.
 - Duraklatma menüsünde "Oyunu sıfırla" seçeneği.
 

@@ -21,4 +21,9 @@ public class WeaponData : ScriptableObject
     public int maxHits = 1;
     [Tooltip("Mermi boyutu (piksel)")]
     public Vector2 bulletSize = new Vector2(6f, 3f);
+
+    [Header("Görünüm ve ses")]
+    [Tooltip("Silah kartındaki ikon. Boşsa yer tutucu çizilir.")]
+    public Sprite icon;
+    public AudioClip fireSound; // GDD 15: her silahın kendi atış sesi
 }

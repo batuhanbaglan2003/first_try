@@ -12,4 +12,17 @@ public static class DevTools
         else SaveSystem.Delete();
         Debug.Log("[DevTools] Kayıt silindi.");
     }
+
+    // WebGL ve itch.io ayarları (GDD 17.4): Gzip, sıkıştırma çözülemezse yedek, 1280x720 pencere.
+    [MenuItem("Dört Tüp/WebGL ayarlarını uygula", priority = 41)]
+    public static void ApplyWebGLSettings()
+    {
+        PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+        PlayerSettings.WebGL.decompressionFallback = true;
+        PlayerSettings.defaultWebScreenWidth = 1280;
+        PlayerSettings.defaultWebScreenHeight = 720;
+        PlayerSettings.runInBackground = true;
+        AssetDatabase.SaveAssets();
+        Debug.Log("[DevTools] WebGL ayarları uygulandı.");
+    }
 }

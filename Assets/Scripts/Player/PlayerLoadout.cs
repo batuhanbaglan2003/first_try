@@ -27,12 +27,22 @@ public class PlayerLoadout : MonoBehaviour
         if (TryGetComponent(out PlayerController controller))
             controller.SpeedMultiplier = upgrades.SpeedMultiplier(s.speedLevel);
 
+        // Açık bütün silahlar ele alınır (GDD 6), son kullanılan seçili gelir.
         if (TryGetComponent(out WeaponController weapon))
         {
-            int w = Mathf.Clamp(s.selectedWeapon, 0, upgrades.weapons.Length - 1);
-            weapon.SetWeapon(upgrades.weapons[w].weapon,
-                upgrades.DamageMultiplier(s.damageLevels[w]),
-                upgrades.IntervalMultiplier(s.rateLevels[w]));
+            var slots = new System.Collections.Generic.List<WeaponController.Slot>();
+            for (int i = 0; i < upgrades.weapons.Length; i++)
+            {
+                if (!s.unlockedWeapons[i]) continue;
+                slots.Add(new WeaponController.Slot
+                {
+                    treeIndex = i,
+                    weapon = upgrades.weapons[i].weapon,
+                    damageMultiplier = upgrades.DamageMultiplier(s.damageLevels[i]),
+                    intervalMultiplier = upgrades.IntervalMultiplier(s.rateLevels[i]),
+                });
+            }
+            weapon.SetSlots(slots, s.selectedWeapon);
         }
     }
 }

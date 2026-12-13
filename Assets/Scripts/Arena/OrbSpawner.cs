@@ -38,6 +38,7 @@ public class OrbSpawner : MonoBehaviour
     private void Collect(Orb orb)
     {
         tracker.Add(orb.ColorType);
+        Sfx.Play(Sfx.Lib?.orbPickup, 0.4f);
         pool.Release(orb);
     }
 }

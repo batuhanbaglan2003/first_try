@@ -29,7 +29,11 @@ public class Dasher : Enemy
         {
             case State.Wait:
                 body.linearVelocity = Vector2.zero;
-                if (timer <= 0f) Enter(State.Warn, Stats.warnTime);
+                if (timer <= 0f)
+                {
+                    Enter(State.Warn, Stats.warnTime);
+                    Sfx.Play(Sfx.Lib?.dashWarning, 0.6f);
+                }
                 break;
 
             case State.Warn:

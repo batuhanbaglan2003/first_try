@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 // Düşmanın düşürdüğü renkli orb (GDD 10).
 // Oyuncu çekim yarıçapına girince ona doğru hızlanarak uçar ve toplanır.
@@ -15,6 +16,7 @@ public class Orb : MonoBehaviour
     public EnemyColor ColorType { get; private set; }
 
     private SpriteRenderer sprite;
+    private Light2D glow; // hafif parıltı (GDD 14.1), varsa
     private Transform player;
     private Action<Orb> onCollect;
     private bool attracted;
@@ -25,6 +27,7 @@ public class Orb : MonoBehaviour
     private void Awake()
     {
         sprite = GetComponent<SpriteRenderer>();
+        glow = GetComponentInChildren<Light2D>();
     }
 
     // scatter: düşerken etrafa saçılma hızı (birden çok orb üst üste binmesin diye)
@@ -33,6 +36,7 @@ public class Orb : MonoBehaviour
         transform.position = position;
         ColorType = color;
         sprite.color = color.ToColor();
+        if (glow != null) glow.color = color.ToColor();
         player = target;
         onCollect = collect;
         attracted = false;

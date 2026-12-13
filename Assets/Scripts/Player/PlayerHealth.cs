@@ -9,6 +9,10 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     [SerializeField] private float blinkInterval = 0.1f;
 
     public int Hearts { get; private set; }
+    public int MaxHearts => maxHearts;
+
+    // Kalp sayısı ya da en fazla kalp değişince (kalp barı için).
+    public event Action HealthChanged;
     public bool IsDead => dead;
 
     // Can sıfırlanınca bir kez haber verir. Turu RunTracker bitirir.
@@ -52,6 +56,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     {
         maxHearts = hearts;
         Hearts = hearts;
+        HealthChanged?.Invoke();
     }
 
     public void TakeDamage(float amount, Vector2 hitDirection)
@@ -59,12 +64,15 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         if (dead || invulnerableTimer > 0f) return;
 
         Hearts = Mathf.Max(0, Hearts - Mathf.CeilToInt(amount));
+        HealthChanged?.Invoke();
+        CameraShake.Shake(0.25f, 0.2f);
         if (Hearts == 0)
         {
             Die();
             return;
         }
         invulnerableTimer = invulnerableTime;
+        Sfx.Play(Sfx.Lib?.playerHurt);
     }
 
     private void Die()
@@ -73,19 +81,13 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         foreach (var c in controls) c.enabled = false;
         body.linearVelocity = Vector2.zero;
         SetVisible(false);
+        Sfx.Play(Sfx.Lib?.playerDeath);
+        CameraShake.Shake(0.4f, 0.35f);
         Died?.Invoke();
     }
 
     private void SetVisible(bool visible)
     {
         foreach (var s in sprites) s.enabled = visible;
-    }
-
-    // GEÇİCİ: gerçek HUD (kalp ikonları) gelene kadar canı yazıyla gösterir.
-    private void OnGUI()
-    {
-        var style = new GUIStyle(GUI.skin.label) { fontSize = 28 };
-        style.normal.textColor = Color.white;
-        GUI.Label(new Rect(20, 12, 300, 40), "Can: " + Hearts, style);
     }
 }

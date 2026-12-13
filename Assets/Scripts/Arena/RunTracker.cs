@@ -11,6 +11,14 @@ public class RunTracker : MonoBehaviour
     private readonly int[] counts = new int[4];
     private bool ended;
 
+    // Turun geçen süresi (HUD'da altta gösterilir). Ölünce durur.
+    public float Elapsed { get; private set; }
+
+    private void Update()
+    {
+        if (!ended) Elapsed += Time.deltaTime;
+    }
+
     private void OnEnable() => player.Died += EndRun;
     private void OnDisable() => player.Died -= EndRun;
 
@@ -44,19 +52,5 @@ public class RunTracker : MonoBehaviour
     {
         if (ended) return; // öldükten sonra toplanan orb sayılmaz
         counts[(int)color]++;
-    }
-
-    // GEÇİCİ: gerçek HUD gelene kadar sağ üstte renkli sayılar.
-    private void OnGUI()
-    {
-        var style = new GUIStyle(GUI.skin.label) { fontSize = 28, alignment = TextAnchor.UpperRight };
-        const float w = 90f;
-        for (int i = 0; i < 4; i++)
-        {
-            var color = (EnemyColor)i;
-            style.normal.textColor = color.ToColor();
-            float x = Screen.width - 20 - (4 - i) * w;
-            GUI.Label(new Rect(x, 12, w, 40), "● " + counts[i], style);
-        }
     }
 }

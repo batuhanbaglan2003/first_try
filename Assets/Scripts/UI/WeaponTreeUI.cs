@@ -1,8 +1,11 @@
+using System;
+using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
-// Silah ağacı ekranı (GDD 7, 13): silah açma, silah seçme, silah geliştirmeleri, can ve hız.
-// GEÇİCİ: IMGUI ile çiziliyor. Gerçek arayüz "Arayüz ve cila" aşamasında yapılacak.
+// Silah ağacı ekranı (GDD 7, 13): silah açma, silah geliştirmeleri, can ve hız.
+// Düğümler kilitli (gri), açılabilir (beyaz çerçeve), açık (dolu). Üzerine gelince alt satırda etki ve maliyet yazar.
+// Esc ile kapatma PauseMenu'de (Esc'nin tek sahibi orası).
 public class WeaponTreeUI : MonoBehaviour
 {
     [SerializeField] private UpgradeData upgrades;
@@ -10,131 +13,131 @@ public class WeaponTreeUI : MonoBehaviour
 
     public static bool IsOpen { get; private set; }
 
-    // Ekran 1280x720 varsayılarak çizilir, gerçek boyuta ölçeklenir.
-    const float RefW = 1280f, RefH = 720f;
+    static readonly Color LockedFill = new Color32(0x10, 0x11, 0x18, 0xFF);
+    static readonly Color AvailableFill = new Color32(0x1C, 0x20, 0x33, 0xFF);
+    static readonly Color OwnedFill = new Color32(0x34, 0x3A, 0x58, 0xFF);
+    static readonly Color LockedText = new Color(0.45f, 0.45f, 0.5f);
 
-    // Düğüm durumları (GDD 13): kilitli gri, açılabilir beyaz çerçeve, açık dolu.
-    static readonly Color LockedFill = new Color(0.07f, 0.07f, 0.09f);
-    static readonly Color AvailableFill = new Color(0.12f, 0.13f, 0.19f);
-    static readonly Color OwnedFill = new Color(0.22f, 0.25f, 0.36f);
+    private RectTransform root;
+    private RectTransform content;
+    private TextMeshProUGUI xpText;
+    private TextMeshProUGUI tooltip;
 
-    private GUIStyle title, label, small, button;
-    private Texture2D dim, panel, white;
+    private void Start()
+    {
+        root = Ui.Stretch(transform, "WeaponTree");
+        Ui.Image(root, null, Ui.Dim, raycast: true);
+
+        var panel = Ui.Rect(root, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(560, 320));
+        Ui.Image(panel, null, Ui.Panel);
+        Ui.Border(panel.GetComponent<Image>(), Ui.Mid);
+
+        Ui.Text(Ui.Rect(panel, "Title", new Vector2(0, 1), new Vector2(14, -10), new Vector2(250, 24)),
+            "Silah Ağacı", 17, TextAlignmentOptions.Left).fontStyle = FontStyles.Bold;
+        xpText = Ui.Text(Ui.Rect(panel, "Xp", new Vector2(1, 1), new Vector2(-14, -10), new Vector2(200, 24)),
+            "", 17, TextAlignmentOptions.Right);
+        xpText.fontStyle = FontStyles.Bold;
+
+        tooltip = Ui.Text(Ui.Rect(panel, "Tooltip", new Vector2(0, 0), new Vector2(14, 10), new Vector2(420, 16)),
+            "", 10, TextAlignmentOptions.Left, new Color(0.8f, 0.82f, 0.9f));
+        Ui.Button(panel, "Close", new Vector2(1, 0), new Vector2(-14, 8), new Vector2(90, 20), "Kapat (Esc)", 10, Close);
+
+        content = Ui.Stretch(panel, "Content");
+        root.gameObject.SetActive(false);
+        GameState.Instance.Changed += Refresh;
+    }
+
+    private void OnDestroy()
+    {
+        IsOpen = false;
+        if (GameState.HasInstance) GameState.Instance.Changed -= Refresh;
+    }
 
     public void Open()
     {
         IsOpen = true;
         if (player != null) player.enabled = false;
+        root.gameObject.SetActive(true);
+        Refresh();
     }
 
     public void Close()
     {
         IsOpen = false;
         if (player != null) player.enabled = true;
+        root.gameObject.SetActive(false);
     }
 
-    private void OnDestroy() => IsOpen = false;
-
-    private void Update()
-    {
-        if (IsOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-            Close();
-    }
-
-    private void OnGUI()
+    // İçerik her değişiklikte baştan kurulur: az sayıda düğüm var, basit kalsın.
+    private void Refresh()
     {
         if (!IsOpen) return;
-        EnsureStyles();
-        GUI.depth = -100; // odadaki diğer yazıların önünde çizilsin
+        foreach (Transform child in content) Destroy(child.gameObject);
+        SetTooltip("");
 
-        GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), dim);
+        SaveData s = GameState.Instance.Data;
+        xpText.text = "XP: " + s.xp;
 
-        float scale = Screen.height / RefH;
-        float offsetX = (Screen.width / scale - RefW) / 2f;
-        GUI.matrix = Matrix4x4.TRS(new Vector3(offsetX * scale, 0, 0), Quaternion.identity, new Vector3(scale, scale, 1));
-
-        var state = GameState.Instance;
-        SaveData s = state.Data;
-
-        GUI.DrawTexture(new Rect(100, 50, 1080, 620), panel);
-        GUI.Label(new Rect(130, 65, 600, 50), "Silah Ağacı", title);
-        GUI.Label(new Rect(730, 65, 420, 50), "XP: " + s.xp, new GUIStyle(title) { alignment = TextAnchor.UpperRight });
-
-        // Silahlar soldan sağa, her biri bir öncekini gerektirir.
         for (int i = 0; i < upgrades.weapons.Length; i++)
         {
-            float x = 130 + i * 260;
-            DrawWeaponNode(state, s, i, new Rect(x, 130, 230, 360));
-            if (i > 0) GUI.Label(new Rect(x - 30, 280, 30, 40), "→", title);
+            float x = 14 + i * 136;
+            BuildNode(s, i, Ui.Rect(content, "Node" + i, new Vector2(0, 1), new Vector2(x, -42), new Vector2(122, 180)));
+            if (i > 0)
+                Ui.Text(Ui.Rect(content, "Arrow" + i, new Vector2(0, 1), new Vector2(x - 14, -120), new Vector2(14, 20)),
+                    "→", 14, TextAlignmentOptions.Center);
         }
 
-        // Ek yükseltmeler
-        DrawLevelRow(state, new Rect(130, 510, 500, 40),
-            $"Can: {upgrades.baseHearts + s.heartLevel} kalp", s.heartLevel, upgrades.heartCosts, "Can", "Seviye başına +1 kalp",
-            d => d.heartLevel++);
-        DrawLevelRow(state, new Rect(130, 560, 500, 40),
-            $"Hız: +%{Mathf.RoundToInt(upgrades.speedPerLevel * s.speedLevel * 100)}", s.speedLevel, upgrades.speedCosts, "Hız", "Seviye başına +%10 hareket hızı",
-            d => d.speedLevel++);
-
-        // Üzerine gelinen düğmenin etkisi ve maliyeti (GDD 13)
-        if (!string.IsNullOrEmpty(GUI.tooltip))
-            GUI.Label(new Rect(130, 620, 850, 40), GUI.tooltip, small);
-
-        if (GUI.Button(new Rect(1000, 600, 150, 45), "Kapat (Esc)", button)) Close();
-        GUI.matrix = Matrix4x4.identity;
+        BuildLevelRow(content, -236, $"Can: {upgrades.baseHearts + s.heartLevel} kalp", "Can", "Seviye başına +1 kalp",
+            s.heartLevel, upgrades.heartCosts, d => d.heartLevel++);
+        BuildLevelRow(content, -262, $"Hız: +%{Mathf.RoundToInt(upgrades.speedPerLevel * s.speedLevel * 100)}", "Hız",
+            "Seviye başına +%10 hareket hızı", s.speedLevel, upgrades.speedCosts, d => d.speedLevel++);
     }
 
-    private void DrawWeaponNode(GameState state, SaveData s, int i, Rect r)
+    private void BuildNode(SaveData s, int i, RectTransform node)
     {
-        var nodeData = upgrades.weapons[i];
-        WeaponData w = nodeData.weapon;
+        var data = upgrades.weapons[i];
+        WeaponData w = data.weapon;
         bool owned = s.unlockedWeapons[i];
         bool canUnlock = !owned && (i == 0 || s.unlockedWeapons[i - 1]);
+        Color text = owned || canUnlock ? Ui.White : LockedText;
 
-        GUI.DrawTexture(r, white, ScaleMode.StretchToFill, false, 0, owned ? OwnedFill : canUnlock ? AvailableFill : LockedFill, 0, 0);
-        if (canUnlock) GUI.DrawTexture(r, white, ScaleMode.StretchToFill, false, 0, Color.white, 3, 0); // beyaz çerçeve
-        if (s.selectedWeapon == i) GUI.DrawTexture(r, white, ScaleMode.StretchToFill, false, 0, new Color(0.55f, 0.9f, 0.6f), 3, 0);
-        Color oldContent = GUI.contentColor;
-        if (!owned && !canUnlock) GUI.contentColor = new Color(0.5f, 0.5f, 0.55f);
+        var bg = Ui.Image(node, null, owned ? OwnedFill : canUnlock ? AvailableFill : LockedFill);
+        if (canUnlock) Ui.Border(bg, Ui.White);
 
-        float y = r.y + 10;
-        GUI.Label(new Rect(r.x + 10, y, r.width - 20, 34), w.displayName, label);
-        y += 38;
-        GUI.Label(new Rect(r.x + 10, y, r.width - 20, 70), WeaponStats(w, s, i), small);
-        y += 80;
+        Ui.Text(Ui.Rect(node, "Name", new Vector2(0, 1), new Vector2(8, -6), new Vector2(110, 18)),
+            w.displayName, 12, TextAlignmentOptions.Left, text).fontStyle = FontStyles.Bold;
+        Ui.Text(Ui.Rect(node, "Stats", new Vector2(0, 1), new Vector2(8, -26), new Vector2(110, 40)),
+            WeaponStats(w, s, i), 9, TextAlignmentOptions.TopLeft, text);
 
         if (!owned)
         {
             if (canUnlock)
             {
-                GUI.enabled = s.xp >= nodeData.unlockCost;
-                if (GUI.Button(new Rect(r.x + 10, y, r.width - 20, 44),
-                        new GUIContent($"Aç ({nodeData.unlockCost} XP)", $"{w.displayName} silahını açar: {nodeData.unlockCost} XP"), button))
-                    state.TryPurchase(nodeData.unlockCost, d => d.unlockedWeapons[i] = true);
-                GUI.enabled = true;
+                var b = Ui.Button(node, "Unlock", new Vector2(0.5f, 1), new Vector2(0, -74), new Vector2(106, 22),
+                    $"Aç ({data.unlockCost} XP)", 10, () =>
+                    {
+                        if (GameState.Instance.TryPurchase(data.unlockCost, d => d.unlockedWeapons[i] = true))
+                            Sfx.Play(Sfx.Lib?.weaponUnlock);
+                    },
+                    $"{w.displayName} silahını açar: {data.unlockCost} XP", SetTooltip);
+                b.interactable = s.xp >= data.unlockCost;
             }
             else
             {
-                GUI.Label(new Rect(r.x + 10, y, r.width - 20, 60),
-                    $"Kilitli\nÖnce {upgrades.weapons[i - 1].weapon.displayName} ({nodeData.unlockCost} XP)", small);
+                Ui.Text(Ui.Rect(node, "Locked", new Vector2(0, 1), new Vector2(8, -74), new Vector2(110, 30)),
+                    $"Kilitli\nÖnce {upgrades.weapons[i - 1].weapon.displayName} ({data.unlockCost} XP)", 9,
+                    TextAlignmentOptions.TopLeft, LockedText);
             }
-            GUI.contentColor = oldContent;
             return;
         }
 
-        // Açık silah: seç ve geliştir
-        if (s.selectedWeapon == i)
-            GUI.Label(new Rect(r.x + 10, y, r.width - 20, 44), "✔ SEÇİLİ", new GUIStyle(label) { alignment = TextAnchor.MiddleCenter });
-        else if (GUI.Button(new Rect(r.x + 10, y, r.width - 20, 44),
-                     new GUIContent("Seç", "Arenaya bu silahla girersin"), button))
-            state.SelectWeapon(i);
-        y += 60;
+        Ui.Text(Ui.Rect(node, "Owned", new Vector2(0.5f, 1), new Vector2(0, -74), new Vector2(106, 22)),
+            $"Açık  ·  tuş {i + 1}", 10, TextAlignmentOptions.Center, new Color32(0x9F, 0xE8, 0xAE, 0xFF));
 
-        DrawUpgradeButton(state, new Rect(r.x + 10, y, r.width - 20, 44),
-            "Hasar", "Seviye başına +%25 hasar", s.damageLevels[i], upgrades.damageCosts, d => d.damageLevels[i]++);
-        y += 54;
-        DrawUpgradeButton(state, new Rect(r.x + 10, y, r.width - 20, 44),
-            "Atış hızı", "Seviye başına atış aralığı -%15", s.rateLevels[i], upgrades.rateCosts, d => d.rateLevels[i]++);
+        UpgradeButton(node, new Vector2(0, -104), "Hasar", "Seviye başına +%25 hasar",
+            s.damageLevels[i], upgrades.damageCosts, d => d.damageLevels[i]++);
+        UpgradeButton(node, new Vector2(0, -132), "Atış hızı", "Seviye başına atış aralığı -%15",
+            s.rateLevels[i], upgrades.rateCosts, d => d.rateLevels[i]++);
     }
 
     private string WeaponStats(WeaponData w, SaveData s, int i)
@@ -146,42 +149,30 @@ public class WeaponTreeUI : MonoBehaviour
         return $"Hasar {shots}{dmg:0.#}\nAralık {interval:0.##} sn{pierce}";
     }
 
-    private void DrawUpgradeButton(GameState state, Rect r, string name, string effect, int level, int[] costs, System.Action<SaveData> apply)
+    private void UpgradeButton(RectTransform parent, Vector2 pos, string name, string effect, int level, int[] costs, Action<SaveData> apply)
     {
         int cost = UpgradeData.NextCost(costs, level);
-        string text = cost < 0 ? $"{name} {level}/{costs.Length} (tam)" : $"{name} {level}/{costs.Length} · {cost} XP";
+        string label = cost < 0 ? $"{name} {level}/{costs.Length} (tam)" : $"{name} {level}/{costs.Length} · {cost} XP";
         string tip = cost < 0 ? $"{effect}. Son seviyede." : $"{effect}. Sonraki seviye: {cost} XP";
-        GUI.enabled = cost >= 0 && state.Xp >= cost;
-        if (GUI.Button(r, new GUIContent(text, tip), button)) state.TryPurchase(cost, apply);
-        GUI.enabled = true;
+        var b = Ui.Button(parent, name, new Vector2(0.5f, 1), pos, new Vector2(106, 22), label, 9,
+            () => GameState.Instance.TryPurchase(cost, apply), tip, SetTooltip);
+        b.interactable = cost >= 0 && GameState.Instance.Xp >= cost;
     }
 
-    private void DrawLevelRow(GameState state, Rect r, string current, int level, int[] costs, string name, string effect, System.Action<SaveData> apply)
+    private void BuildLevelRow(RectTransform parent, float y, string current, string name, string effect, int level, int[] costs, Action<SaveData> apply)
     {
-        GUI.Label(new Rect(r.x, r.y, 220, r.height), current, label);
-        DrawUpgradeButton(state, new Rect(r.x + 230, r.y, 330, r.height), name, effect, level, costs, apply);
+        Ui.Text(Ui.Rect(parent, name + "Label", new Vector2(0, 1), new Vector2(14, y), new Vector2(110, 22)),
+            current, 12, TextAlignmentOptions.Left).fontStyle = FontStyles.Bold;
+        int cost = UpgradeData.NextCost(costs, level);
+        string label = cost < 0 ? $"{name} {level}/{costs.Length} (tam)" : $"{name} {level}/{costs.Length} · {cost} XP";
+        string tip = cost < 0 ? $"{effect}. Son seviyede." : $"{effect}. Sonraki seviye: {cost} XP";
+        var b = Ui.Button(parent, name + "Buy", new Vector2(0, 1), new Vector2(128, y), new Vector2(160, 22), label, 10,
+            () => GameState.Instance.TryPurchase(cost, apply), tip, SetTooltip);
+        b.interactable = cost >= 0 && GameState.Instance.Xp >= cost;
     }
 
-    private void EnsureStyles()
+    private void SetTooltip(string text)
     {
-        if (title != null) return;
-        title = new GUIStyle(GUI.skin.label) { fontSize = 34, fontStyle = FontStyle.Bold };
-        title.normal.textColor = Color.white;
-        label = new GUIStyle(GUI.skin.label) { fontSize = 24, fontStyle = FontStyle.Bold };
-        label.normal.textColor = Color.white;
-        small = new GUIStyle(GUI.skin.label) { fontSize = 19, wordWrap = true };
-        small.normal.textColor = new Color(0.85f, 0.85f, 0.9f);
-        button = new GUIStyle(GUI.skin.button) { fontSize = 17 };
-        dim = SolidTexture(new Color(0f, 0f, 0f, 0.6f));
-        panel = SolidTexture(new Color(0.09f, 0.10f, 0.15f, 1f));
-        white = Texture2D.whiteTexture;
-    }
-
-    static Texture2D SolidTexture(Color c)
-    {
-        var t = new Texture2D(1, 1);
-        t.SetPixel(0, 0, c);
-        t.Apply();
-        return t;
+        if (tooltip != null) tooltip.text = text;
     }
 }

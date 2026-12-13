@@ -32,6 +32,7 @@ public class GameState : MonoBehaviour
 
     private SaveData data;
     private readonly int[] lastRunOrbs = new int[4];
+    private readonly int[] lastRunAdded = new int[4]; // tüpe gerçekten eklenen (dolu tüpe giden sayılmaz)
 
     public SaveData Data => data; // okumak için. Değiştirmek için aşağıdaki metotlar.
 
@@ -42,6 +43,10 @@ public class GameState : MonoBehaviour
     public int GetTube(EnemyColor color) => data.tubes[(int)color];
     public bool IsTubeFull(EnemyColor color) => data.tubes[(int)color] >= TubeTarget;
     public int GetLastRunOrbs(EnemyColor color) => lastRunOrbs[(int)color];
+    public int GetLastRunAdded(EnemyColor color) => lastRunAdded[(int)color];
+
+    // Tur özeti bir kez gösterildikten sonra çağrılır.
+    public void ConsumeRunResult() => HasRunResult = false;
 
     // Ölünce çağrılır: her orb kendi tüpüne ve 1 XP olarak hesaba eklenir.
     // Dolu tüpe giden fazla orb sadece XP sayılır.
@@ -52,7 +57,9 @@ public class GameState : MonoBehaviour
         {
             int orbs = run.Get((EnemyColor)i);
             lastRunOrbs[i] = orbs;
-            data.tubes[i] = Mathf.Min(TubeTarget, data.tubes[i] + orbs);
+            int before = data.tubes[i];
+            data.tubes[i] = Mathf.Min(TubeTarget, before + orbs);
+            lastRunAdded[i] = data.tubes[i] - before;
             LastRunXp += orbs;
         }
         data.xp += LastRunXp;
@@ -70,11 +77,12 @@ public class GameState : MonoBehaviour
         return true;
     }
 
-    public void SelectWeapon(int index)
+    // Arenada silah değişince son kullanılanı hatırlar. Tur sonunda kayda yazılır.
+    // Changed çağrılmaz: oyuncunun silahları yeniden kurulmasın.
+    public void RememberWeapon(int index)
     {
         if (index < 0 || index >= data.unlockedWeapons.Length || !data.unlockedWeapons[index]) return;
         data.selectedWeapon = index;
-        Commit();
     }
 
     // Kaydı siler ve sıfırdan başlar (duraklatma menüsü gelene kadar Editor menüsünden).
