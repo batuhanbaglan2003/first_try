@@ -35,6 +35,7 @@ public static partial class PrototypeBuilder
     [MenuItem("Dört Tüp/Hepsini kur", priority = 0)]
     public static void BuildAll()
     {
+        EnsurePixelFont();
         BuildArena();
         BuildHub();
     }

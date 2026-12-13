@@ -54,7 +54,7 @@ public class Tube : MonoBehaviour
         t.localPosition = new Vector3(0, -innerHeight / 2f + innerHeight * ratio / 2f, 0);
         fill.enabled = shown > 0;
 
-        if (label != null) label.text = shown + " / " + GameState.TubeTarget;
+        if (label != null) label.text = shown + "/" + GameState.TubeTarget;
         if (door != null) door.SetOpen(shown >= GameState.TubeTarget);
     }
 

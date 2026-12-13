@@ -46,11 +46,14 @@ public static class Ui
         return img;
     }
 
+    // m5x7 piksel fontu 16'nın katlarında keskin durur: küçük yazılar 16, başlıklar 32
+    public static float PixelSize(float size) => size < 15f ? 16f : 32f;
+
     public static TextMeshProUGUI Text(RectTransform rt, string text, float size, TextAlignmentOptions align, Color? color = null)
     {
         var t = rt.gameObject.AddComponent<TextMeshProUGUI>();
         t.text = text;
-        t.fontSize = size;
+        t.fontSize = PixelSize(size);
         t.alignment = align;
         t.color = color ?? White;
         t.raycastTarget = false;
