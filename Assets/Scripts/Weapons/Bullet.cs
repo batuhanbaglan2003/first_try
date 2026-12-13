@@ -255,6 +255,9 @@ public class Bullet : MonoBehaviour
         Despawn();
     }
 
+    // Ömrü değiştirir (final boss'un mermileri bütün arenayı geçsin). Launch'tan sonra çağrılır.
+    public void SetLifetime(float seconds) => timer = life = seconds;
+
     // Mayın sınırı aşılınca en eskisi sessizce kalkar
     public void Remove() => Despawn();
 

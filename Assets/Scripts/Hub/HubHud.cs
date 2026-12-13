@@ -53,6 +53,17 @@ public class HubHud : MonoBehaviour
         hintOwner = null;
     }
 
+    // Boss'tan dönünce ortada bir not (örn. "Çekirdek kazandı..."). Tur özeti yoksa gösterilir.
+    private void Start()
+    {
+        var state = GameState.Instance;
+        if (string.IsNullOrEmpty(state.HubNote)) return;
+        gainText.text = "";
+        noteText.text = state.HubNote;
+        gainTimer = 4f;
+        state.HubNote = "";
+    }
+
     // En iyi rekor: ulaşılan en yüksek raund ve dalgası
     private static string BestText()
     {

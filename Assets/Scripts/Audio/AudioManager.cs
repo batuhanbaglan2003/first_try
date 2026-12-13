@@ -59,7 +59,8 @@ public class AudioManager : MonoBehaviour
     private void PlayMusicFor(string sceneName)
     {
         if (library == null) return;
-        AudioClip clip = sceneName == SceneLoader.Arena ? library.arenaMusic : library.hubMusic;
+        AudioClip clip = sceneName == SceneLoader.Arena ? library.arenaMusic
+                       : sceneName == SceneLoader.Boss ? library.bossMusic : library.hubMusic;
         if (music.clip == clip && music.isPlaying) return;
         music.clip = clip;
         if (clip != null) music.Play(); else music.Stop();

@@ -25,7 +25,9 @@ public class SaveData
     public int[] loadout = { -1, -1 }; // tura götürülen 2 renkli silah (-1: boş)
     public int selectedWeapon;
     public int bestRound;
-    public bool[] bossesDefeated = new bool[4];
+    public bool[] bossesDefeated = new bool[4]; // eski (0.8) dört boss, kullanılmıyor
+    public bool bossDefeated;  // final boss yenildi mi (GDD 11.2): arcade masası açılır
+    public float playTime;     // toplam oynama süresi, saniye (bitiş ekranı için)
 
     // Sadece eski (sürüm 1) kayıttan aktarmak için. Yeni kayıtta hep 0.
     public int xp;

@@ -559,7 +559,7 @@ Assets/
   5. **CRT ekranı (yapıldı).**
 - **0.9 parçaları (sırayla):**
   6. **Oda ve tüpler (yapıldı, test bekliyor):** yeni oda düzeni, çıkış masası, tüp hedefi 1500, arka duvardaki boss kapısı ve 4 ışığı, eski kaydın aktarılması.
-  7. **Final boss:** boss arenası, Çekirdek'in 4 aşaması, bitiş ekranı.
+  7. **Final boss (yapıldı, test bekliyor):** boss arenası, Çekirdek'in 4 aşaması, bitiş ekranı.
   8. **Arcade:** arcade masası, sınırsız mermili arena, arcade rekoru.
 - **Hedef:** itch.io yayını final boss ve arcade'den sonra.
 

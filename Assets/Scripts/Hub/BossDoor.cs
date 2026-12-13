@@ -51,7 +51,7 @@ public class BossDoor : Interactable
     protected override void Interact()
     {
         if (!open) return;
-        // Boss arenası 5b'nin 7. parçasında gelecek
-        HubHud.SetHint(this, "Boss arenası henüz yok (sonraki parça)");
+        Sfx.Play(Sfx.Lib?.portalEnter);
+        SceneLoader.LoadBoss();
     }
 }

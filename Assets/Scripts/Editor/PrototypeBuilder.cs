@@ -43,6 +43,7 @@ public static partial class PrototypeBuilder
         EnsurePixelFont();
         BuildArena();
         BuildHub();
+        BuildBoss();
     }
 
     [MenuItem("Dört Tüp/Arena'yı kur", priority = 20)]

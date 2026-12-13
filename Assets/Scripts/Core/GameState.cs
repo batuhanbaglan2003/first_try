@@ -38,6 +38,9 @@ public class GameState : MonoBehaviour
 
     public SaveData Data => data; // okumak için. Değiştirmek için aşağıdaki metotlar.
 
+    // Odaya dönünce ortada bir kez gösterilecek not (örn. boss'a yenilince). HubHud okur ve siler.
+    public string HubNote { get; set; } = "";
+
     public bool HasRunResult { get; private set; }
     public bool LastRunEscaped { get; private set; }
     public int LastRunWavesCleared { get; private set; }
@@ -93,6 +96,19 @@ public class GameState : MonoBehaviour
     }
 
     public void SaveLoad() => Commit();
+
+    // Toplam oynama süresi (GDD 16): duraklatma menüsü açıkken saymaz. Her kayıtta yazılır.
+    private void Update()
+    {
+        if (!GamePause.IsPaused) data.playTime += Time.unscaledDeltaTime;
+    }
+
+    // Final boss yenilince (GDD 11.2). Kalıcı güç vermez, sadece arcade masasını açar.
+    public void DefeatBoss()
+    {
+        data.bossDefeated = true;
+        Commit();
+    }
 
     public bool CanAfford(Price price)
     {

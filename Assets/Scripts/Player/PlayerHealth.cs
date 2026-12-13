@@ -25,6 +25,9 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     // Çıkış kapısına çekilirken hasar almaz, kontrol edilemez.
     public bool IsEscaping { get; private set; }
 
+    // Final boss yenildikten sonra ortalıkta kalan mermi ya da mayın vurmasın.
+    public bool Invulnerable { get; set; }
+
     // Can sıfırlanınca bir kez haber verir. Turu RunTracker bitirir.
     public event Action Died;
 
@@ -69,7 +72,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     {
         shieldLevel = level;
         shieldRegenTime = regenTime;
-        if (RoundManager.Current != null) RefillShields();
+        // Arenada ve boss savaşında kalkan dolu başlar, odada gösterilmez
+        if (RoundManager.Current != null || BossArena.Current != null) RefillShields();
         else SetShields(0);
     }
 
@@ -156,7 +160,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     public void TakeDamage(float amount, Vector2 hitDirection)
     {
-        if (dead || IsEscaping || invulnerableTimer > 0f) return;
+        if (dead || IsEscaping || Invulnerable || invulnerableTimer > 0f) return;
         if (mover != null && mover.IsDashing) return; // atılırken hasar alınmaz (GDD 5)
 
         // Kalkan vuruşu emer ve kırılır, dokunulmazlık başlar

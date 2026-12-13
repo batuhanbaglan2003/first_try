@@ -32,6 +32,7 @@ public class PauseMenu : MonoBehaviour
         if (kb == null || !kb.escapeKey.wasPressedThisFrame) return;
         // Çıkış ekranı Esc'yi kendisi karşılar (kapanır), duraklatma açılmasın
         if (ExitScreen.IsOpen || ExitScreen.ClosedFrame == Time.frameCount) return;
+        if (EndScreen.IsOpen) return; // bitiş ekranında duraklatma yok
 
         if (treeUI != null && WeaponTreeUI.IsOpen) treeUI.Close();
         else if (upgradeUI != null && UpgradeStandUI.IsOpen) upgradeUI.Close();

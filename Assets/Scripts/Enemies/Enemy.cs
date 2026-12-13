@@ -134,6 +134,15 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         ApplyEmerge();
     }
 
+    // Geri itilir mi (Bekçi ve final boss itilmez)
+    protected virtual bool CanBeKnockedBack => !IsGuardian;
+
+    // Can sıfırlanınca ölmeden önce sorulur. true dönerse ölmez (final boss'un aşama değişimi).
+    protected virtual bool SurviveLethalHit() => false;
+
+    // Canı yeniden doldurur (final boss'un yeni aşaması)
+    protected void RestoreHealth() => health = maxHealth;
+
     // Tipe özel başlangıç ayarları (örn. Nişancının atış sayacı).
     protected virtual void OnSpawn() { }
 
@@ -172,14 +181,14 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         Damaged?.Invoke(this, amount, colorBonus);
         flashTimer = FlashTime;
         sprite.color = Color.white;
-        // Bekçi geri itilmez
-        if (!IsGuardian)
+        // Bekçi ve final boss geri itilmez
+        if (CanBeKnockedBack)
         {
             knockbackVelocity = hitDirection.normalized * KnockbackSpeed;
             knockbackTimer = KnockbackTime;
         }
 
-        if (health <= 0f) Die();
+        if (health <= 0f && !SurviveLethalHit()) Die();
         else Sfx.Play(Sfx.Lib?.hit, 0.5f);
     }
 

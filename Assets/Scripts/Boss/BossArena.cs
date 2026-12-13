@@ -1,0 +1,126 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+// Boss arenasının akışı (GDD 11.1, 11.2): açılış yazısı, Çekirdek'in aşama duyuruları,
+// yeşil aşamanın çağırdığı Koşucular, yenilince beyaz patlama ve bitiş ekranı, oyuncu ölünce odaya dönüş.
+// Burada tur (RunTracker) yoktur: renkli silahların mermisi sınırsızdır ve orb düşmez.
+public class BossArena : MonoBehaviour
+{
+    [SerializeField] private FinalBoss boss;
+    [SerializeField] private PlayerHealth player;
+    [SerializeField] private Enemy runnerPrefab;   // yeşil aşamada çağrılan Koşucu
+    [SerializeField] private ArenaHud hud;
+    [SerializeField] private EndScreen endScreen;
+    [SerializeField] private Vector2 arenaHalfSize = new Vector2(13f, 7f); // 26x14 tile (GDD 11.1)
+    [SerializeField] private Vector2 bossStart = new Vector2(0f, 1f);
+    [SerializeField] private float introTime = 2f;
+    [SerializeField] private int maxMinions = 8;
+
+    public static BossArena Current { get; private set; }
+
+    private readonly List<Enemy> minions = new List<Enemy>();
+    private bool over;
+
+    private void Awake() => Current = this;
+
+    private void OnDestroy()
+    {
+        if (Current == this) Current = null;
+    }
+
+    private void OnEnable() => player.Died += OnPlayerDied;
+    private void OnDisable() => player.Died -= OnPlayerDied;
+
+    private IEnumerator Start()
+    {
+        boss.PhaseStarted += OnPhaseStarted;
+        boss.Spawn(bossStart, EnemyColor.Red, player.transform, _ => OnBossDefeated());
+        yield return null; // HUD kendini Start'ta kurar
+        hud.Announce("ÇEKİRDEK", "Dört rengini de kır");
+        yield return new WaitForSeconds(introTime);
+        if (!over) boss.Begin(arenaHalfSize);
+    }
+
+    // Her aşamada ortada rengin adı yazar (GDD 11.2)
+    private void OnPhaseStarted(EnemyColor color)
+    {
+        string hex = ColorUtility.ToHtmlStringRGB(color.ToColor());
+        string sub = boss.Phase == 0 ? "Kendi rengindeki silah 1,5 kat vurur" : $"{boss.Phase + 1}. aşama";
+        hud.Announce($"<color=#{hex}>{ColorName(color)}</color>", sub);
+    }
+
+    private static string ColorName(EnemyColor c) => c switch
+    {
+        EnemyColor.Red => "KIRMIZI",
+        EnemyColor.Blue => "MAVİ",
+        EnemyColor.Yellow => "SARI",
+        _ => "YEŞİL",
+    };
+
+    // Yeşil aşama: boss'un yanına Koşucu çıkar (en fazla maxMinions tane)
+    public void SpawnMinion(Vector2 position, EnemyColor color)
+    {
+        if (over || runnerPrefab == null) return;
+        minions.RemoveAll(m => m == null);
+        if (minions.Count >= maxMinions) return;
+        Enemy e = Instantiate(runnerPrefab);
+        minions.Add(e);
+        e.Spawn(position, color, player.transform, m =>
+        {
+            minions.Remove(m);
+            Destroy(m.gameObject);
+        }, emerge: true);
+    }
+
+    // Yenilirse (GDD 11.2): odaya dönülür, tüpler dolu ve kapı açık kalır
+    private void OnPlayerDied()
+    {
+        if (over) return;
+        over = true;
+        boss.Halt();
+        StartCoroutine(ReturnAfterDeath());
+    }
+
+    private IEnumerator ReturnAfterDeath()
+    {
+        yield return new WaitForSeconds(1.5f);
+        GameState.Instance.HubNote = "Çekirdek kazandı.\nKapı açık: güçlenip tekrar dene.";
+        SceneLoader.LoadHub();
+    }
+
+    // Yenilince (GDD 11.2): beyaz bir patlama, bitiş ekranı, sonra odaya dönüş
+    private void OnBossDefeated()
+    {
+        if (over) return;
+        over = true;
+        player.Invulnerable = true; // ortalıkta kalan mermi ve mayınlar vurmasın
+        StartCoroutine(Victory());
+    }
+
+    private IEnumerator Victory()
+    {
+        Vector2 center = boss.transform.position;
+        boss.gameObject.SetActive(false);
+
+        foreach (var m in minions)
+            if (m != null) Destroy(m.gameObject);
+        minions.Clear();
+
+        // Gövde etrafında küçük patlamalar, ardından büyük beyaz patlama
+        var fx = ArenaFx.Instance;
+        for (int i = 0; i < 5; i++)
+        {
+            Vector2 p = center + Random.insideUnitCircle * 1.5f;
+            fx?.Explosion(p, 1f, ((EnemyColor)(i % 4)).ToColor(), 0.2f);
+            yield return new WaitForSeconds(0.12f);
+        }
+        fx?.Explosion(center, 5f, Color.white, 0f);
+        CameraShake.Shake(0.6f, 0.6f);
+        endScreen.Flash();
+
+        GameState.Instance.DefeatBoss();
+        yield return new WaitForSeconds(2.5f);
+        endScreen.Open();
+    }
+}

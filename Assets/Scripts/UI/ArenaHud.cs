@@ -8,6 +8,7 @@ using UnityEngine.UI;
 // ortada dalga başı ve sonu büyük yazıları, altta geçen süre, sağ altta silah kartları,
 // ekran kenarında ekran dışındaki düşmanların ve kapının okları, düşmanların üstünde hasar sayıları.
 // Parçalar açılışta koddan kurulur.
+// Boss sahnesinde de kullanılır: orada tur (tracker), raund ve çıkarıcı yoktur, orb sayaçları gösterilmez.
 public class ArenaHud : MonoBehaviour
 {
     [SerializeField] private PlayerHealth player;
@@ -72,7 +73,7 @@ public class ArenaHud : MonoBehaviour
         shieldRoot = Ui.Rect(root, "Shields", new Vector2(0, 1), new Vector2(62, -24), new Vector2(60, 8));
         player.ShieldsChanged += RefreshShields;
         RefreshShields();
-        BuildOrbCounters(root);
+        if (tracker != null) BuildOrbCounters(root);
 
         BuildRoundCounter(root);
         exitText = Ui.Text(Ui.Rect(root, "Exit", new Vector2(0.5f, 1f), new Vector2(0, -48), new Vector2(200, 16)),
@@ -116,7 +117,7 @@ public class ArenaHud : MonoBehaviour
 
     private void Update()
     {
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < 4 && tracker != null; i++)
         {
             int n = tracker.Get((EnemyColor)i);
             if (n != shownOrbs[i])
@@ -138,7 +139,7 @@ public class ArenaHud : MonoBehaviour
         RefreshAnnounce();
         RefreshGuardian();
 
-        int seconds = Mathf.FloorToInt(tracker.Elapsed);
+        int seconds = Mathf.FloorToInt(tracker != null ? tracker.Elapsed : Time.timeSinceLevelLoad);
         if (seconds != shownSeconds)
         {
             shownSeconds = seconds;
@@ -205,7 +206,7 @@ public class ArenaHud : MonoBehaviour
     private void RefreshExit()
     {
         var portal = ExitPortal.Current;
-        if (portal == null || tracker.Ended)
+        if (portal == null || tracker == null || tracker.Ended)
         {
             exitText.enabled = false;
             shownExitSeconds = -1;
@@ -282,7 +283,8 @@ public class ArenaHud : MonoBehaviour
         guardianFillImage.color = g.ColorType.ToColor();
     }
 
-    private void Announce(string title, string subtitle)
+    // Ortada büyük duyuru (dalga yazıları, boss'un aşama rengi)
+    public void Announce(string title, string subtitle)
     {
         announceTitle.text = title;
         announceSub.text = subtitle;
