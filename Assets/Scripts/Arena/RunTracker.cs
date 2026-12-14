@@ -49,12 +49,14 @@ public class RunTracker : MonoBehaviour
         StartCoroutine(ReturnToHub(returnDelay));
     }
 
-    // Duraklatma menüsünden "Odaya dön" (sadece arcade'de, GDD 11.3)
-    public void QuitArcade()
+    // Duraklatma menüsünden "Odaya dön" (GDD 13): arcade'de rekor yazılır;
+    // normal turda ölüm sayılır (eldeki orb'ların %30'u eve gider)
+    public void QuitToHub()
     {
-        if (!Arcade || Ended) return;
+        if (Ended) return;
         Ended = true;
-        GameState.Instance.EndArcade(RoundReached);
+        if (Arcade) GameState.Instance.EndArcade(RoundReached);
+        else GameState.Instance.AddRunResult(this, escaped: false, RoundReached, WavesCleared);
         SceneLoader.LoadHub();
     }
 

@@ -5,6 +5,8 @@
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
+> 0.25: Duraklatma menüsünde arenada ve boss savaşında "Odaya dön".
+> 0.24: Renk boss'una temel silah ve o rengin açık bütün silahlarıyla girilir (tuşlar 1-4). Spor sadeleşti: 2 havuz, mayın ve Koşucu yok.
 > 0.23: Oyun bitince beş boss da her zaman açık.
 > 0.22: Boss yapay zekası: engelin etrafından dolaşma, mesafe tutma, görüş kontrolü, duruma göre saldırı seçimi; Koç tahminli hücum ve sersemleme, Gözcü görüşlü ışınlanma, Kovan çevrede dönme ve önüne dron, Spor kaçış yollarına havuz.
 > 0.21: Dolu tüplerin boss'larına ve açılmış Çekirdek'e istenince tekrar girilebilir.
@@ -345,13 +347,14 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 ### 11.4 Renk boss'ları (0.20)
 
 - Her renk boss'u tek aşamalıdır, 48x48 kendi çizimi vardır, 9000 can. Bütün savaş boyunca kendi rengindedir; can barı tek parça ve üstünde boss'un adı yazar. Açılışta ortada adı ve kuralı yazar ("KIRMIZI silah ve Tek Atış vurur").
-- **Hasar:** Çekirdek'le aynı kural: kendi rengindeki silah (1,5 kat) ve temel silah vurur, diğer renkler engellenir; turda o renkte silah yoksa her şey %50 vurur.
+- **Silahlar (0.24):** Renk boss'una tura götürme seçimiyle değil, **temel silah ve o rengin açık bütün silahlarıyla** girilir (3'ü de açıksa 3'ü, 2'si açıksa 2'si). Tuşları sırayla 1 (temel silah), 2, 3, 4.
+- **Hasar:** Kendi rengindeki silah (1,5 kat) ve temel silah vurur. O renkte açık silah yoksa sadece Tek Atış'la savaşılır (açılış yazısı bunu söyler).
 - **Öfke:** Canı yarıya inince bir kez beyaz patlar ve öfkelenir: saldırıları %35 sıklaşır ve çoğalır.
 - **Yenilince:** Patlama, o rengin tüpü mühürlenir (zaten mühürlüyse bir şey değişmez), odaya dönülür. **Yenilirse:** odaya dönülür, boss açık kalır.
 - **Koç (kırmızı, ağır saldırgan):** Uzaktaysan hücum eder: uyarı çizgisiyle **gideceğin yere** (kaçış yönünü tahmin ederek) duvara ya da sütuna kadar koşar (3 kez, öfkede 4); çarptığı yerden odaya doğru 13 mermilik yelpaze şok dalgası yayılır. Hücumdan önce seni göremiyorsa sütunun etrafından açı alır. **Son hücumda duvara çarparsa 1,1 sn sersemler** (öfkede 0,75): sönük renkte titrer, vurma fırsatıdır. Yakındaysan (4,5 birim) yere vurur: arka arkaya iki 18'li halka, ikincisi ilkinin aralıklarına denk gelir.
 - **Gözcü (mavi, hassas):** Sütunların kenarına, odanın üst/alt ortasına ya da rastgele boş bir yere ışınlanır (gideceği yer önceden yanıp söner). **Seni görebildiği**, 6-13 birim uzaktaki yerleri seçer. Nişan alırken 0,7 sn sütun arkasına saklanırsan atışı bırakıp yandan sana döner. 4,5 birimden yakına gelirsen hızla kaçar ve 12'li halka atar. Oyuncuyu gecikmeyle izleyen ince nişan çizgisi çizer, son 0,25 sn kilitlenip yanıp söner ve kalın ışın atar (40 can). Işın duvarda ve sütunda durur: sütunlar siperdir. Her ışınlanmada 2 atış (öfkede 3 atış ve 3'lü ışın yelpazesi), iki turda bir etrafına 12'li yavaş halka.
 - **Kovan (sarı, seri):** 6,5 birim mesafede çevrende döner, saldırırken de hareket eder. Saldırısını duruma göre seçer: ortada 2'den az dron varsa **dron sürüsü** (3 Sürü, öfkede 5; gittiğin yönün önünde, yerleri yanıp söndükten sonra çıkar), yakındaysan **sarmal** (3 kol, öfkede 4), uzaktaysan **salvo** (gideceğin yere dağınık 5'li salvolar, 6 salvo, öfkede 9).
-- **Spor (yeşil, alan):** Mayınla açılır, seni 4 birim mesafede yavaşça takip eder (havuzları ona zarar vermez). Asit havuzu fırlatır (3, öfkede 5): hareket ediyorsan varacağın yere, önüne ve iki yanına (kaçış yolları); duruyorsan üstüne ve etrafına halka olarak. yer 0,8 sn yanıp söner, sonra 1,7 birimlik havuz 7 sn kalır ve içindeki oyuncuya yarım saniyede bir 12 hasar verir. Her turda yavaş 12'li halka, iki turda bir 2 Koşucu, üç turda bir mayın.
+- **Spor (yeşil, alan, 0.24'te sadeleşti):** Seni 4 birim mesafede yavaşça takip eder (havuzları ona zarar vermez). Asit havuzu fırlatır (2, öfkede 3): hareket ediyorsan varacağın yere ve önüne; duruyorsan üstüne ve yanına. Yer 0,8 sn yanıp söner, sonra 1,5 birimlik havuz 5 sn kalır ve içindeki oyuncuya yarım saniyede bir 12 hasar verir. İki turda bir yavaş 10'lu halka. Mayın ve Koşucu yok.
 
 ### 11.5 Boss hareketi (0.22)
 
@@ -364,7 +367,7 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 - E ile girilir. Silah standındaki tura götürme seçimiyle normal arenaya girilir: rastgele düzen, raundlar, dalgalar, Bekçi.
 - Renkli silahların mermisi sınırsızdır. Orb düşmez, cüzdana bir şey gitmez, dalga bonusu ve çıkış kapısı yoktur. Dalga bitince 4 sn ara, sonra yeni harita ve sonraki dalga. HUD'da orb sayaçlarının yerinde "ARCADE · En iyi: ..." yazar.
 - Standlardan alınan bütün yükseltmeler arcade'de de geçerlidir.
-- Tur ölünce ya da duraklatma menüsünden "Odaya dön" ile biter (bu düğme sadece arcade'de görünür). Odaya dönünce ortada ulaşılan raund yazar. Normal modun en iyi rekoru arcade'den etkilenmez.
+- Tur ölünce ya da duraklatma menüsünden "Odaya dön" ile biter. Odaya dönünce ortada ulaşılan raund yazar. Normal modun en iyi rekoru arcade'den etkilenmez.
 - **Arcade rekoru:** Ulaşılan en yüksek raund kayda yazılır ama şimdilik hiçbir yerde gösterilmez (rekor ve istatistiklerin yeri henüz belli değil). Masanın ipucu sadece "E: Arcade".
 
 ---
@@ -563,6 +566,7 @@ Ses en son aşamada eklenir.
 - 0.8 kaydı açılırsa 1500'ü aşan tüp dolu sayılır, fazlası kendi renginde cüzdana geri döner.
 - Ne zaman: Odaya dönüşte, standlarda her satın almadan ya da silah seçiminden sonra ve tüpe yükleme bitince.
 - Duraklatma menüsünde "Oyunu sıfırla" seçeneği.
+- **Savaştan çıkış (0.25):** Arenada ve boss savaşında duraklatma menüsünün altında "Odaya dön" düğmesi var. Boss savaşında cezasızdır (boss açık kalır). Normal turda **ölüm sayılır** (eldeki orb'ların %30'u eve gider), düğmede "Odaya dön (ölüm sayılır)" yazar. Arcade'de rekor yazılır.
 
 ---
 

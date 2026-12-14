@@ -21,6 +21,7 @@ public class WeaponController : MonoBehaviour
         public float intervalMultiplier = 1f;
         public int shotsPerOrb = 1;    // verim geliştirmesi dahil
         public int pendingShots;       // harcanan son orb'dan kalan atış
+        public int key;                // seçme tuşu (0: renge göre)
     }
 
     [SerializeField] private InputActionAsset inputActions;
@@ -178,7 +179,8 @@ public class WeaponController : MonoBehaviour
     }
 
     // Silahın tuşu: temel silah 1, renkli silahlar renklerine göre 2-5
-    public static int KeyOf(Slot s) => s.weapon.colored ? (int)s.weapon.color + 2 : 1;
+    // Renk boss'unda silahlar sırayla 1, 2, 3... (Slot.key)
+    public static int KeyOf(Slot s) => s.key > 0 ? s.key : s.weapon.colored ? (int)s.weapon.color + 2 : 1;
 
     // PlayerLoadout temel silahı ve tura götürülen renkli silahları verir.
     public void SetSlots(List<Slot> newSlots, int selectedWeaponIndex)

@@ -41,10 +41,29 @@ public class PlayerLoadout : MonoBehaviour
         if (TryGetComponent(out WeaponController weapon))
         {
             var slots = new List<WeaponController.Slot> { MakeSlot(s, 0) };
-            foreach (int i in s.loadout)
-                if (i > 0 && i < upgrades.weapons.Length && s.unlockedWeapons[i]) slots.Add(MakeSlot(s, i));
+            int bossColor = ColorBossFight();
+            if (bossColor >= 0)
+            {
+                // Renk boss'u (GDD 11.4): temel silah ve o rengin açık bütün silahları, tuşları sırayla 1, 2, 3...
+                for (int i = 1; i < upgrades.weapons.Length && i < s.unlockedWeapons.Length; i++)
+                    if (s.unlockedWeapons[i] && (int)SaveData.ColorOf(i) == bossColor) slots.Add(MakeSlot(s, i));
+                for (int k = 0; k < slots.Count; k++) slots[k].key = k + 1;
+            }
+            else
+            {
+                foreach (int i in s.loadout)
+                    if (i > 0 && i < upgrades.weapons.Length && s.unlockedWeapons[i]) slots.Add(MakeSlot(s, i));
+            }
             weapon.SetSlots(slots, s.selectedWeapon);
         }
+    }
+
+    // Renk boss'u savaşındaysa boss'un rengi (0-3), değilse -1
+    private static int ColorBossFight()
+    {
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != SceneLoader.Boss) return -1;
+        int b = GameState.Instance.PendingBoss;
+        return b >= 0 && b < GameState.CoreBoss ? b : -1;
     }
 
     private WeaponController.Slot MakeSlot(SaveData s, int i)

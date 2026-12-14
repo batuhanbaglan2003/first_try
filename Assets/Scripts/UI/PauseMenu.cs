@@ -3,7 +3,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Duraklatma menüsü (GDD 13): devam et, ses seviyesi, ekran efekti (CRT), oyunu sıfırla (onay ister).
+// Duraklatma menüsü (GDD 13): devam et, ses seviyesi, ekran efekti (CRT), oyunu sıfırla (onay ister),
+// arenada ve boss savaşında odaya dön.
 // Esc'nin tek sahibi burası: açık bir panel (silah ağacı) varsa önce onu kapatır.
 public class PauseMenu : MonoBehaviour
 {
@@ -92,13 +93,22 @@ public class PauseMenu : MonoBehaviour
         Ui.Button(mainPanel, "Reset", new Vector2(0.5f, 1f), new Vector2(0, -190), new Vector2(160, 24),
             Loc.T("Oyunu sıfırla", "Reset game"), 11, () => ShowConfirm(true));
 
-        // Arcade turu buradan bitirilebilir (GDD 11.3): rekor yazılır, odaya dönülür
+        // Savaştan çıkış (GDD 13): boss'ta cezasız; normal turda ölüm sayılır; arcade'de rekor yazılır
         var run = RunTracker.Current;
-        if (run != null && run.Arcade)
+        var bossArena = BossArena.Current;
+        if (run != null || bossArena != null)
         {
             mainPanel.sizeDelta += new Vector2(0, 34);
+            string label = run != null && !run.Arcade
+                ? Loc.T("Odaya dön (ölüm sayılır)", "Leave (counts as death)")
+                : Loc.T("Odaya dön", "Back to room");
             Ui.Button(mainPanel, "Quit", new Vector2(0.5f, 1f), new Vector2(0, -224), new Vector2(160, 24),
-                Loc.T("Odaya dön", "Back to room"), 11, () => { SetPaused(false); run.QuitArcade(); });
+                label, 11, () =>
+                {
+                    SetPaused(false);
+                    if (run != null) run.QuitToHub();
+                    else bossArena.QuitToHub();
+                });
         }
 
         // Onay paneli

@@ -61,7 +61,10 @@ public class BossArena : MonoBehaviour
         if (boss.Solo)
         {
             string hex = ColorUtility.ToHtmlStringRGB(boss.StartColor.ToColor());
-            hud.Announce($"<color=#{hex}>{boss.DisplayName}</color>", RuleText(boss.StartColor));
+            string rule = FinalBoss.PlayerHasColor(boss.StartColor)
+                ? RuleText(boss.StartColor)
+                : Loc.T("Bu renkte silahın yok: Tek Atış vurur", "No weapon of this color: Single Shot hurts it");
+            hud.Announce($"<color=#{hex}>{boss.DisplayName}</color>", rule);
         }
         else hud.Announce(boss.DisplayName, Loc.T("Dört rengini de kır", "Break all four of its colors"));
         yield return new WaitForSeconds(introTime);
@@ -104,6 +107,15 @@ public class BossArena : MonoBehaviour
             minions.Remove(m);
             Destroy(m.gameObject);
         }, emerge: true);
+    }
+
+    // Duraklatma menüsünden "Odaya dön" (GDD 13): ceza yok, boss açık kalır
+    public void QuitToHub()
+    {
+        if (over) return;
+        over = true;
+        boss.Halt();
+        SceneLoader.LoadHub();
     }
 
     // Yenilirse (GDD 11.2): odaya dönülür, tüpler dolu ve kapı açık kalır

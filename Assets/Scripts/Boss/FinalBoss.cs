@@ -24,9 +24,9 @@ public class FinalBoss : Enemy
     const float SnipeAim = 1.0f, SnipeLock = 0.25f, SnipeFire = 0.35f, SnipeWidth = 0.55f;
     // Kovan: mermi yağmuru, dron sürüsü, sarmal
     const int HiveVolleys = 6, HiveDrones = 3;
-    // Spor: asit havuzları ve mayınlarla alanı böler
-    const int SporePools = 3;
-    const float PoolRadius = 1.7f, PoolTime = 7f, PoolDelay = 0.8f;
+    // Spor: asit havuzlarıyla alanı böler (sade tutuldu: mayın ve Koşucu yok)
+    const int SporePools = 2;
+    const float PoolRadius = 1.5f, PoolTime = 5f, PoolDelay = 0.8f;
 
     const float TransitionTime = 1.5f;
     const float OffColorMultiplier = 0.5f; // GDD 11.2: kendi renginden başka her şey %50
@@ -627,7 +627,6 @@ public class FinalBoss : Enemy
     private IEnumerator SoloLoop()
     {
         yield return Drift(1f, 1.2f);
-        if (ColorType == EnemyColor.Green) ScatterMines(5); // Spor mayınla açılır
         int cycle = 0;
         while (true)
         {
@@ -1000,14 +999,14 @@ public class FinalBoss : Enemy
 
     // ----- Spor -----
     // Yavaşça takip eder (havuzlarının içinden geçer, ona zarar vermez). Havuzları gittiğin yere ve kaçış yollarına atar;
-    // durursan etrafını havuzla çevirir. Arada yavaş halka ve Koşucu, üç turda bir mayın.
+    // durursan etrafını havuzla çevirir. Arada yavaş halka. Ekran karışmasın diye sadece bunlar.
     private IEnumerator SporeCycle(int cycle)
     {
-        yield return Hover(1.2f * Pace, 1.3f, 4f, 0.5f);
+        yield return Hover(1.8f * Pace, 1.3f, 4f, 0.5f);
         yield return Warn(0.5f);
         var fx = ArenaFx.Instance;
         Color c = ColorType.ToColor();
-        foreach (var p in SporeTargets(Rage ? SporePools + 2 : SporePools))
+        foreach (var p in SporeTargets(Rage ? SporePools + 1 : SporePools))
         {
             fx?.Flash(body.position, p, Color.Lerp(c, Color.white, 0.3f), 0.08f, 0.12f);
             fx?.AcidPool(p, PoolRadius, PoolDelay, PoolTime, c, playerHealth);
@@ -1015,16 +1014,11 @@ public class FinalBoss : Enemy
         Sfx.Play(Sfx.Lib?.dashWarning, 0.5f);
         yield return Hover(0.6f, 1.1f, 4f, 0.5f);
 
-        float off = UnityEngine.Random.Range(0f, 360f);
-        for (int k = 0; k < 12; k++) Shoot(off + k * 30f, 3.5f);
-
-        if (cycle % 2 == 1 && BossArena.Current != null)
+        if (cycle % 2 == 1)
         {
-            Vector2 side = Vector2.Perpendicular(ToPlayer.normalized) * (BodyRadius + 0.6f);
-            BossArena.Current.SpawnMinion(body.position + side, ColorType);
-            BossArena.Current.SpawnMinion(body.position - side, ColorType);
+            float off = UnityEngine.Random.Range(0f, 360f);
+            for (int k = 0; k < 10; k++) Shoot(off + k * 36f, 3.5f);
         }
-        if (cycle % 3 == 2) ScatterMines(Rage ? 8 : 5);
     }
 
     // Hareket ediyorsan: varacağın yer, önün ve iki yanın. Duruyorsan: üstün ve etrafında halka.
