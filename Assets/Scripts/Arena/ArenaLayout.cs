@@ -1,19 +1,25 @@
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-// Arena düzenleri (GDD 9.1): tura girişte ve her dalga sonunda biri rastgele seçilir, bloklar rastgele aynalanır.
+// Arena düzenleri (GDD 9.1): tura girişte ve her dalga sonunda biri seçilir, bloklar rastgele aynalanır.
+// Düzenler karışık bir sırayla gelir: 10'unun hepsi gelmeden aynısı tekrar gelmez (sıra turlar arasında da sürer).
+// Duvarlar her dalgada dört renkten birine bürünür (yine karışık sıra), değişirken parlar.
 // Engeller duvar tilemap'ine yazılır. Orta 10 x 8 tile her düzende boştur.
 public class ArenaLayout : MonoBehaviour
 {
-    public enum Kind { OpenField, Pillars, Cover, Corridors, Ring }
+    public enum Kind { OpenField, Pillars, Cover, Corridors, Ring, Cross, FourRooms, Islands, Hourglass, Fort }
 
     [SerializeField] private Tilemap walls;
     [SerializeField] private TileBase frontTile; // bloğun alt sırası (ön yüz)
     [SerializeField] private TileBase topTile;   // üst sıralar (üst yüz)
     [SerializeField] private Transform player;   // düzen değişince yeni bloğun içinde kalırsa ortaya alınır
+    [SerializeField] private Sprite edgeSprite;     // duvar kenarlarındaki ince renkli çizgi
+    [SerializeField] private Material edgeMaterial; // ışıksız: karanlıkta da parlar
+    [SerializeField] private Vector2Int arenaMin = new Vector2Int(-32, -20); // iç alan (çevre duvarın kenar çizgisi için)
+    [SerializeField] private Vector2Int arenaSize = new Vector2Int(64, 40);
 
     [Header("Test (sadece Editor'de)")]
-    [Tooltip("-1: rastgele. 0-4: Açık alan, Sütunlar, Siperler, Koridorlar, Halka")]
+    [Tooltip("-1: rastgele. 0-9: Açık alan, Sütunlar, Siperler, Koridorlar, Halka, Çarpı, Dört oda, Adalar, Kum saati, Kale")]
     [SerializeField] private int editorLayout = -1;
 
     public Kind Current { get; private set; }
@@ -21,8 +27,34 @@ public class ArenaLayout : MonoBehaviour
 
     // Son kurulan düzenin hücreleri: değişince bunlar silinir, çevre duvarlar kalır
     private readonly System.Collections.Generic.List<Vector3Int> placed = new System.Collections.Generic.List<Vector3Int>();
+    private readonly System.Collections.Generic.List<SpriteRenderer> edges = new System.Collections.Generic.List<SpriteRenderer>();
+    private readonly System.Collections.Generic.List<SpriteRenderer> outerEdges = new System.Collections.Generic.List<SpriteRenderer>();
+    const float EdgeWidth = 1f / 16f, EdgeFlashWidth = 3f / 16f;
 
-    public static readonly string[] Names = { "Açık alan", "Sütunlar", "Siperler", "Koridorlar", "Halka" };
+    public static readonly string[] Names = { "Açık alan", "Sütunlar", "Siperler", "Koridorlar", "Halka", "Çarpı", "Dört oda", "Adalar", "Kum saati", "Kale" };
+
+    // Karışık sıralar: düzenler ve duvar renkleri. Statik: oyun açık kaldıkça turlar arasında sürer.
+    static readonly System.Collections.Generic.List<int> layoutBag = new System.Collections.Generic.List<int>();
+    static readonly System.Collections.Generic.List<int> colorBag = new System.Collections.Generic.List<int>();
+
+    static int Draw(System.Collections.Generic.List<int> bag, int count, int avoid)
+    {
+        if (bag.Count == 0)
+        {
+            for (int i = 0; i < count; i++) bag.Add(i);
+            for (int i = bag.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); (bag[i], bag[j]) = (bag[j], bag[i]); }
+            // Yeni sıranın ilki bir öncekinin aynısı olmasın
+            if (bag.Count > 1 && bag[bag.Count - 1] == avoid) (bag[0], bag[bag.Count - 1]) = (bag[bag.Count - 1], bag[0]);
+        }
+        int v = bag[bag.Count - 1];
+        bag.RemoveAt(bag.Count - 1);
+        return v;
+    }
+
+    public EnemyColor WallColor { get; private set; }
+    private float wallFlash;
+    const float WallTint = 0.6f;    // duvar gövdesi rengin ne kadarına bürünür (düşmanlar duvarda kaybolmasın)
+    const float WallFlashTime = 0.7f;
 
     // Tile koordinatları: sol alt köşe + boyut. Arena iç alanı x -32..31, y -20..19.
     static readonly RectInt[] OpenField =
@@ -61,13 +93,57 @@ public class ArenaLayout : MonoBehaviour
         new RectInt(-25, 12, 2, 2), new RectInt(23, 12, 2, 2), new RectInt(-25, -14, 2, 2), new RectInt(23, -14, 2, 2),
     };
 
+    // Köşelerden ortaya doğru basamaklı dört çapraz kol
+    static readonly RectInt[] Cross =
+    {
+        new RectInt(-24, 13, 3, 2), new RectInt(-21, 11, 3, 2), new RectInt(-18, 9, 3, 2), new RectInt(-15, 7, 3, 2), new RectInt(-12, 5, 3, 2),
+        new RectInt(21, 13, 3, 2), new RectInt(18, 11, 3, 2), new RectInt(15, 9, 3, 2), new RectInt(12, 7, 3, 2), new RectInt(9, 5, 3, 2),
+        new RectInt(-24, -15, 3, 2), new RectInt(-21, -13, 3, 2), new RectInt(-18, -11, 3, 2), new RectInt(-15, -9, 3, 2), new RectInt(-12, -7, 3, 2),
+        new RectInt(21, -15, 3, 2), new RectInt(18, -13, 3, 2), new RectInt(15, -11, 3, 2), new RectInt(12, -9, 3, 2), new RectInt(9, -7, 3, 2),
+    };
+
+    // Arena dört odaya bölünür, her duvarda bir kapı; ortada geniş meydan
+    static readonly RectInt[] FourRooms =
+    {
+        new RectInt(-1, 8, 2, 5), new RectInt(-1, 16, 2, 4), new RectInt(-1, -20, 2, 4), new RectInt(-1, -13, 2, 5),
+        new RectInt(-32, -1, 10, 2), new RectInt(-18, -1, 9, 2), new RectInt(9, -1, 9, 2), new RectInt(22, -1, 10, 2),
+    };
+
+    // Dağınık orta boy bloklar
+    static readonly RectInt[] Islands =
+    {
+        new RectInt(-25, 11, 4, 3), new RectInt(-15, 14, 3, 3), new RectInt(-3, 11, 5, 3), new RectInt(10, 13, 4, 3), new RectInt(21, 9, 3, 4),
+        new RectInt(-20, 2, 3, 3), new RectInt(13, 1, 4, 3), new RectInt(-27, -6, 4, 3), new RectInt(-13, -10, 4, 3), new RectInt(0, -13, 3, 3),
+        new RectInt(9, -8, 3, 3), new RectInt(20, -14, 4, 3), new RectInt(-6, -18, 4, 2), new RectInt(24, -3, 3, 3),
+    };
+
+    // Sol ve sağ kenardan ortaya uzanan kalın dilimler: arena ortada daralır, geçiş üstten ve alttan
+    static readonly RectInt[] Hourglass =
+    {
+        new RectInt(-32, -3, 12, 6), new RectInt(-20, -2, 6, 4), new RectInt(20, -3, 12, 6), new RectInt(14, -2, 6, 4),
+        new RectInt(-24, 12, 2, 2), new RectInt(22, 12, 2, 2), new RectInt(-24, -14, 2, 2), new RectInt(22, -14, 2, 2),
+    };
+
+    // Ortada dört kapılı kare sur, köşelerde kuleler
+    static readonly RectInt[] Fort =
+    {
+        new RectInt(-10, 7, 7, 2), new RectInt(3, 7, 7, 2), new RectInt(-10, -9, 7, 2), new RectInt(3, -9, 7, 2),
+        new RectInt(-10, -7, 2, 4), new RectInt(-10, 3, 2, 4), new RectInt(8, -7, 2, 4), new RectInt(8, 3, 2, 4),
+        new RectInt(-22, 12, 3, 3), new RectInt(19, 12, 3, 3), new RectInt(-22, -15, 3, 3), new RectInt(19, -15, 3, 3),
+    };
+
     static RectInt[] Blocks(Kind k) => k switch
     {
         Kind.OpenField => OpenField,
         Kind.Pillars => Pillars,
         Kind.Cover => Cover,
         Kind.Corridors => Corridors,
-        _ => Ring,
+        Kind.Ring => Ring,
+        Kind.Cross => Cross,
+        Kind.FourRooms => FourRooms,
+        Kind.Islands => Islands,
+        Kind.Hourglass => Hourglass,
+        _ => Fort,
     };
 
     private void OnDestroy()
@@ -78,21 +154,96 @@ public class ArenaLayout : MonoBehaviour
     private void Awake()
     {
         Instance = this;
-        int pick = Random.Range(0, Names.Length);
+        int pick = Draw(layoutBag, Names.Length, -1);
 #if UNITY_EDITOR
         if (editorLayout >= 0 && editorLayout < Names.Length) pick = editorLayout;
 #endif
         Build((Kind)pick, Random.value < 0.5f, Random.value < 0.5f);
+        SetWallColor((EnemyColor)Draw(colorBag, 4, -1), flash: false);
+    }
+
+    // Duvarlar yeni rengine bürünür; flash ise önce parlak yanıp yavaşça oturur
+    private void SetWallColor(EnemyColor c, bool flash)
+    {
+        WallColor = c;
+        wallFlash = flash ? WallFlashTime : 0f;
+        ApplyWallColor();
+    }
+
+    private void ApplyWallColor()
+    {
+        Color tint = Color.Lerp(Color.white, WallColor.ToColor(), WallTint);
+        if (wallFlash > 0f)
+        {
+            float k = wallFlash / WallFlashTime; // 1 -> 0
+            Color bright = Color.Lerp(Color.white, WallColor.ToColor(), 0.6f) * 3f;
+            bright.a = 1f;
+            tint = Color.Lerp(tint, bright, k * k);
+        }
+        walls.color = tint;
+
+        // Kenar çizgileri: rengin parlak hâli; geçişte kalın ve beyaza yakın
+        float f = wallFlash > 0f ? wallFlash / WallFlashTime : 0f;
+        Color edge = Color.Lerp(WallColor.ToColor(), Color.white, 0.2f + 0.6f * f);
+        edge.a = Mathf.Lerp(0.55f, 1f, f);
+        float w = Mathf.Lerp(EdgeWidth, EdgeFlashWidth, f);
+        if (outerEdges.Count == 0 && edgeSprite != null) AddRectEdges(new RectInt(arenaMin.x, arenaMin.y, arenaSize.x, arenaSize.y), outerEdges);
+        foreach (var e in edges) SetEdge(e, edge, w);
+        foreach (var e in outerEdges) SetEdge(e, edge, w);
+    }
+
+    private static void SetEdge(SpriteRenderer e, Color c, float w)
+    {
+        if (e == null) return;
+        e.color = c;
+        var s = e.transform.localScale;
+        e.transform.localScale = s.x > s.y ? new Vector3(s.x, w, 1f) : new Vector3(w, s.y, 1f);
+    }
+
+    // Bir dikdörtgenin dört kenarına ince çizgi (tile koordinatı = dünya birimi)
+    private void AddRectEdges(RectInt r, System.Collections.Generic.List<SpriteRenderer> list)
+    {
+        if (edgeSprite == null) return;
+        void Line(Vector2 center, Vector2 size)
+        {
+            var go = new GameObject("WallEdge");
+            go.transform.SetParent(transform, false);
+            go.transform.position = center;
+            go.transform.localScale = new Vector3(size.x, size.y, 1f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = edgeSprite;
+            if (edgeMaterial != null) sr.sharedMaterial = edgeMaterial;
+            sr.sortingOrder = 3;
+            list.Add(sr);
+        }
+        float x0 = r.xMin, x1 = r.xMax, y0 = r.yMin, y1 = r.yMax;
+        float sx = r.width + EdgeWidth, sy = r.height + EdgeWidth;
+        Line(new Vector2((x0 + x1) / 2f, y1), new Vector2(sx, EdgeWidth));
+        Line(new Vector2((x0 + x1) / 2f, y0), new Vector2(sx, EdgeWidth));
+        Line(new Vector2(x0, (y0 + y1) / 2f), new Vector2(EdgeWidth, sy));
+        Line(new Vector2(x1, (y0 + y1) / 2f), new Vector2(EdgeWidth, sy));
+    }
+
+    private void Update()
+    {
+        if (wallFlash <= 0f) return;
+        wallFlash -= Time.deltaTime;
+        ApplyWallColor();
     }
 
     // Dalga sonu (GDD 9.1): bir öncekinden farklı bir düzen kurar. Arenada düşman yokken çağrılır.
     public void Change()
     {
-        int pick = (int)Current;
-        while (pick == (int)Current) pick = Random.Range(0, Names.Length);
+        int pick = Draw(layoutBag, Names.Length, (int)Current);
+        if (pick == (int)Current) pick = Draw(layoutBag, Names.Length, (int)Current);
         foreach (var cell in placed) walls.SetTile(cell, null);
         placed.Clear();
+        foreach (var e in edges) if (e != null) Destroy(e.gameObject);
+        edges.Clear();
         Build((Kind)pick, Random.value < 0.5f, Random.value < 0.5f);
+        int color = Draw(colorBag, 4, (int)WallColor);
+        if (color == (int)WallColor) color = Draw(colorBag, 4, (int)WallColor);
+        SetWallColor((EnemyColor)color, flash: true);
 
         // Oyuncu yeni bir bloğun içinde kaldıysa her düzende boş olan ortaya alınır
         if (player != null && Physics2D.OverlapCircle(player.position, 0.5f, LayerMask.GetMask("Wall")) != null)
@@ -112,6 +263,7 @@ public class ArenaLayout : MonoBehaviour
             RectInt b = r;
             if (mirrorX) b.x = -(r.x + r.width);
             if (mirrorY) b.y = -(r.y + r.height);
+            AddRectEdges(b, edges);
             for (int y = b.yMin; y < b.yMax; y++)
                 for (int x = b.xMin; x < b.xMax; x++)
                 {

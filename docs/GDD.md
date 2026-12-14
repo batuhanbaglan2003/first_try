@@ -5,6 +5,7 @@
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
+> 0.11: 10 arena düzeni (karışık sıra), dalgaya göre değişen duvar rengi. Kalkanlı'nın kalkanı kırılabilir, Buz Tüfeği buz birikintisi bırakır. Pompalı daha çok hissettirir, Bumerang ve Alev'in menzili uzadı. Oda menüleri ve arena HUD'u yeniden düzenlendi, atılma dairesi ve silah ikonları eklendi.
 > 0.10: Arena düzeni her dalga sonunda değişir. Kalkanlı'nın kalkanı yavaş döner. Tura her renkten bir silah götürülür (2 yerine 4 renkli silah, tuşlar 1-5). Oyun başında sadece Tek Atış açıktır.
 > 0.8: Üçlü Atış güçlendi. Mermi kuralı değişti: bir orb her dalgada aynı sayıda atış verir. Nişancı ve Atılan daha tehlikeli. 0.7'nin bütün parçaları kodlandı.
 
@@ -220,6 +221,14 @@ Davranış renge bağlı değildir (renk kullanan düşmanlar hariç). Her tip d
 | Siperler | 12 blok, 2x2 ile 6x2 arası, dağınık (şu anki düzen) |
 | Koridorlar | Arenayı üçe bölen iki uzun yatay duvar, her birinde 3 geçit |
 | Halka | Ortayı çevreleyen kırık bir halka (4 parça), dışında birkaç küçük blok |
+| Çarpı | Köşelerden ortaya doğru uzanan, basamaklı dört çapraz kol |
+| Dört oda | Arena artı şeklinde iki duvarla dört odaya bölünür, her duvar parçasında bir kapı; ortada geniş meydan |
+| Adalar | 14 dağınık orta boy blok (3x3 ile 5x3 arası) |
+| Kum saati | Sol ve sağ kenardan ortaya uzanan kalın dilimler: arena ortada daralır, geçiş üstten ve alttan; köşelerde 4 küçük blok |
+| Kale | Ortada dört kapılı kare sur, köşelerde 4 kule |
+
+- **Sıra:** Düzenler karışık bir sırayla gelir: 10'unun hepsi gelmeden aynısı tekrar gelmez (sıra, oyun açık kaldıkça turlar arasında da sürer). Yeni sıranın ilki bir öncekinin aynısı olmaz. Bloklar her seferinde rastgele aynalanır (10 düzen x 4 = 40 görünüm).
+- **Duvar rengi:** Duvarlar her dalgada dört renkten birine bürünür, renkler de aynı şekilde karışık sırayla gelir (4'ü bitmeden tekrar yok). Duvar gövdesi rengin %60'ına bürünür; kenarlarında ışıksız, ince, parlak renkli bir çizgi vardır, karanlıkta da seçilir. Renk değişirken kenar çizgileri 0,7 sn kalınlaşıp beyaza yakın parlar, gövde de parlak yanıp yavaşça yeni rengine oturur. Renk şimdilik sadece görüntüdür, oynanışa etkisi yoktur.
 
 ### 9.2 Raundlar ve dalgalar
 

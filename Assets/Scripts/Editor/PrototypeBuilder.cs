@@ -132,7 +132,8 @@ public static partial class PrototypeBuilder
         // Engeller tur başında rastgele düzenden yazılır (GDD 9.1)
         var arenaWalls = CreateTileRoom(tiles, (int)ArenaW, (int)ArenaH);
         SetRefs(arenaWalls.transform.parent.gameObject.AddComponent<ArenaLayout>(),
-            ("walls", arenaWalls), ("frontTile", tiles.northWall), ("topTile", tiles.northTop));
+            ("walls", arenaWalls), ("frontTile", tiles.northWall), ("topTile", tiles.northTop),
+            ("edgeSprite", LoadSprite("Square")), ("edgeMaterial", UnlitMaterial));
 
         // Oyuncu ortada
         var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
