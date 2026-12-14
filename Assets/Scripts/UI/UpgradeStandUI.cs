@@ -10,6 +10,7 @@ public class UpgradeStandUI : MonoBehaviour
     [SerializeField] private UpgradeData upgrades;
     [SerializeField] private PlayerController player;
     [SerializeField] private Sprite orbIcon;
+    [SerializeField] private Sprite[] rowIcons; // Can, Hız, Çekim, Atılma, Kalkan
 
     public static bool IsOpen { get; private set; }
 
@@ -106,12 +107,15 @@ public class UpgradeStandUI : MonoBehaviour
         var r = Ui.Rect(content, name, new Vector2(0, 1), new Vector2(12, -40 - row * (RowH + 6)), new Vector2(w, RowH));
         var img = Ui.Box(r, accent, raycast: true);
 
-        Ui.Text(Ui.Rect(r, "Name", new Vector2(0, 0.5f), new Vector2(12, 1), new Vector2(90, 16)),
+        // Solda gelişimin ikonu (2 kat, kendi renginde), yanında adı
+        if (rowIcons != null && row < rowIcons.Length && rowIcons[row] != null)
+            Ui.Image(Ui.Rect(r, "Icon", new Vector2(0, 0.5f), new Vector2(12, 1), new Vector2(20, 20)), rowIcons[row], accent).preserveAspect = true;
+        Ui.Text(Ui.Rect(r, "Name", new Vector2(0, 0.5f), new Vector2(40, 1), new Vector2(80, 16)),
             name, 12, TextAlignmentOptions.Left, accent).fontStyle = FontStyles.Bold;
 
         // Büyük değer ve (varsa) bir sonraki seviyedeki değer
         bool maxed = level >= max;
-        Ui.Text(Ui.Rect(r, "Value", new Vector2(0, 0.5f), new Vector2(110, 1), new Vector2(240, 20)),
+        Ui.Text(Ui.Rect(r, "Value", new Vector2(0, 0.5f), new Vector2(132, 1), new Vector2(220, 20)),
             maxed ? value : $"{value}  <color=#8C90A8>→ {next}</color>", 15, TextAlignmentOptions.Left, Ui.White).textWrappingMode = TextWrappingModes.NoWrap;
 
         // Seviye: satırın altında ince dolum çizgisi

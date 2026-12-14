@@ -10,7 +10,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     [SerializeField] private int maxHealth = 100;
 
     // Hasar değerleri (can puanı). IDamageable ile gelen hasar (mermiler) "birim" sayılır: 1 birim = BulletHp.
-    public const int ContactHp = 10, SmallContactHp = 5, BulletHp = 8, MineHp = 15, ExplosionHp = 20, BossContactHp = 15;
+    public const int ContactHp = 12, SmallContactHp = 6, BulletHp = 8, MineHp = 18, ExplosionHp = 24, BossContactHp = 20;
     public const float WaveHeal = 0.2f;
     const float ContactPush = 7f;
     [SerializeField] private float invulnerableTime = 0.8f;
@@ -74,8 +74,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     {
         if (RoundManager.Current != null)
         {
-            RoundManager.Current.RoundStarted += RefillShields;
-            RoundManager.Current.WaveCleared += OnWaveCleared;
+            RoundManager.Current.WaveCleared += OnWaveCleared; // kalkan sadece dalga sonunda dolar (her raundda değil)
         }
     }
 
@@ -83,7 +82,6 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     {
         if (RoundManager.Current != null)
         {
-            RoundManager.Current.RoundStarted -= RefillShields;
             RoundManager.Current.WaveCleared -= OnWaveCleared;
         }
     }

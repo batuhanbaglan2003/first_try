@@ -5,6 +5,7 @@
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
+> 0.14: Boss'un her rengine sadece o rengin silahı vurur; boss saldırıları zorlaştı, sarı sarmal kolaylaştı. Oyuncu daha az dayanıklı (en fazla 150 can, kalkan sadece dalga sonunda dolar, temas ve patlama hasarı arttı). Gelişim standında ikonlar, silah standında sadece renk adları.
 > 0.13: Boss arenası 36x22 ve kamera takipli, duvarları faz rengine göre değişir. Neon mermiler, daha canlı duvarlar ve can barı, raund ilerleme çizgisi, büyük atılma göstergesi, Pompalı ~9,5 birim. Odada rekor yazısı yok.
 > 0.12: Oyun dili İngilizce (Türkçe seçilebilir). Can sistemi: 100 can ve tek bar, türe göre hasar, temasta geri itilme, dalga sonu %20 can, can ve kalkan paketleri. Normal düşmanların canı %25 düştü, Atılan 11 birim atılır. Pompalı menzili ~8 birim ve daha sert, Buz birikintisi 1,8 birim. İsabet kıvılcımı, ölüm parçaları, değişken ses perdesi. Menüler duvar stilinde, atılma göstergesi yenilendi, tüp sayıları sadece yaklaşınca.
 > 0.11: 10 arena düzeni (karışık sıra), dalgaya göre değişen duvar rengi. Kalkanlı'nın kalkanı kırılabilir, Buz Tüfeği buz birikintisi bırakır. Pompalı daha çok hissettirir, Bumerang ve Alev'in menzili uzadı. Oda menüleri ve arena HUD'u yeniden düzenlendi, atılma dairesi ve silah ikonları eklendi.
@@ -71,7 +72,7 @@ Unity'nin yeni Input System paketi kullanılır.
 | Özellik | Başlangıç değeri |
 |---|---|
 | Hareket hızı | 5 birim/sn |
-| Can | 100 (Can gelişimi seviye başına +20, en fazla 200) |
+| Can | 100 (Can gelişimi seviye başına +10, en fazla 150) |
 | Hasar sonrası dokunulmazlık | 0,8 sn (sprite yanıp söner) |
 | Orb çekim yarıçapı | 1,5 birim |
 | Atılma | 3,5 birim, 0,15 sn, bekleme 0,9 sn |
@@ -81,15 +82,15 @@ Unity'nin yeni Input System paketi kullanılır.
 
 **Atılma (dash):** Hareket yönüne, tuşa basılmıyorsa nişan yönüne atılır. Atılırken hasar almaz, düşmanların ve mermilerin içinden geçer, duvardan geçmez. Atılırken ateş edebilir. Arkasında kısa süren soluk izler bırakır. Bekleme süresi HUD'da sol alttaki atılma dairesinde gösterilir.
 
-**Hasar:** Hasar türe göre değişir: küçük düşman (Sürü, yavru) teması 5, düşman teması 10, mermi 8, mayın 15, patlama 20, boss teması 15. Hasar alınca 0,8 sn dokunulmazlık başlar, yani bir düşman en fazla 0,8 sn'de bir vurabilir. Düşmana değince oyuncu geri itilir, düşmanın içinde kalıp art arda hasar yemez.
+**Hasar:** Hasar türe göre değişir: küçük düşman (Sürü, yavru) teması 6, düşman teması 12, mermi 8, mayın 18, patlama 24, boss mermisi 12, boss teması ve ışını 20. Hasar alınca 0,8 sn dokunulmazlık başlar, yani bir düşman en fazla 0,8 sn'de bir vurabilir. Düşmana değince oyuncu geri itilir, düşmanın içinde kalıp art arda hasar yemez.
 
 **İyileşme:**
-- Her dalga sonunda canın %20'si dolar, kalkan da yenilenir (dalga yazısının altında "Can +%20").
+- Her dalga sonunda canın %20'si dolar, kalkan da yenilenir (kalkan artık her raund başında dolmaz, sadece dalga sonunda ve boss savaşı başında) (dalga yazısının altında "Can +%20").
 - Normal düşmanlar ölünce %3 ihtimalle can paketi düşer (+15 can): beyaz zemin üstünde kırmızı artı.
 - Bekçi ölünce her zaman bir can paketi ve bir kalkan paketi (+1 kalkan, mavi halka) düşer.
 - Paketler hafifçe zıplar, oyuncu 2,5 birim yaklaşınca ona çekilir, değince alınır. 12 sn sonra (son 3 sn yanıp sönerek) kaybolur.
 
-**Kalkan:** Oyuncunun etrafında ince, yarı saydam bir halka. Bir vuruşu tamamen emer ve kırılır (kısa bir kırılma efekti, dokunulmazlık süresi başlar). Her raund başında yenilenir. Seviyeleri 7.3'te.
+**Kalkan:** Oyuncunun etrafında ince, yarı saydam bir halka. Bir vuruşu tamamen emer ve kırılır (kısa bir kırılma efekti, dokunulmazlık süresi başlar). Dalga sonunda ve boss savaşı başında yenilenir. Seviyeleri 7.3'te.
 
 ---
 
@@ -166,7 +167,7 @@ Tek Atış'ın geliştirmeleri her renkten eşit ödenir: seviye 1 her renkten 1
 
 | Yükseltme | Renk | Seviyeler | Maliyetler | Etki |
 |---|---|---|---|---|
-| Can | Kırmızı | 5 | 80 / 200 / 400 / 800 / 1500 | Seviye başına +20 can (en fazla 200) |
+| Can | Kırmızı | 5 | 80 / 200 / 400 / 800 / 1500 | Seviye başına +10 can (en fazla 150) |
 | Hız | Yeşil | 3 | 100 / 300 / 700 | Seviye başına +%10 hareket hızı |
 | Çekim | Sarı | 3 | 60 / 200 / 500 | Seviye başına orb çekim yarıçapı +0,5 birim |
 | Atılma | Mavi | 2 | 150 / 500 | Seviye başına atılma beklemesi -0,15 sn |
@@ -308,13 +309,13 @@ Oyunda tek bir boss vardır. Sayılar taslaktır, oynanış testinden sonra ayar
 ### 11.2 Final boss (çalışma adı: Çekirdek)
 
 - 48x48, arenanın ortasında. Dört aşaması vardır, her aşamada bir renge bürünür: kırmızı, mavi, sarı, yeşil. Her aşama 1500 can.
-- **Hasar:** O anki rengindeki renkli silah 1,5 kat vurur, diğer her şey (temel silah dahil) %50.
+- **Hasar:** Her aşamada sadece o rengin silahı vurur (1,5 kat); diğer her şey (temel silah dahil) engellenir. Turda o renkte silah yoksa savaş kilitlenmesin diye diğer her şey %50 vurur. Aşama başındaki yazı bunu söyler ("Sadece KIRMIZI silah vurur"). Boss mermisi 12 can, ışın 20 can.
 - **Aşama değişimi:** 1,5 sn beyaz parlar ve dokunulmaz olur, sonra yeni rengine geçer. Ekranın ortasında aşamanın rengi yazar.
 - **Saldırılar** (hepsi uyarılı, bkz. 8):
-  - **Kırmızı:** Uyarı çizgisiyle oyuncuya 3 kez hücum eder, ardından etrafına 8 mermilik halka atar.
-  - **Mavi:** 3 ince ışının yerini 0,8 sn çizgiyle gösterir, sonra ışınları ateşler. Işınlar yavaşça döner.
-  - **Sarı:** Etrafına dönen mermi sarmalı yağdırır, aralarında geçilecek boşluklar bırakır.
-  - **Yeşil:** Arenaya 6 mayın saçar ve 4 sn'de bir 2 Koşucu çağırır.
+  - **Kırmızı:** Uyarı çizgisiyle (0,5 sn) oyuncuya 3 kez hücum eder, her hücumun sonunda oyuncuya 5'li yelpaze atar; ardından etrafına 14 mermilik halka.
+  - **Mavi:** 3 ince ışının yerini 0,8 sn çizgiyle gösterir, sonra ışınları 3,5 sn ateşler, ışınlar döner. Bu sırada 0,7 sn'de bir oyuncuya tek mermi atar.
+  - **Sarı:** 3 kollu, seyrek, dönen mermi sarmalı (kollar arasında geniş boşluk).
+  - **Yeşil:** 6 sn'de bir arenaya 9 mayın saçar; 3,5 sn'de bir 3 Koşucu çağırır ve etrafına yavaş 10'lu halka atar.
 - Üstte boss'un can barı, aşama renklerine bölünmüş.
 - **Yenilince:** Beyaz bir patlama, bitiş ekranı ("Dört Tüp tamamlandı", toplam oynama süresi), ardından odaya dönüş. Arcade masası açılır.
 - **Yenilirse:** Odaya dönülür, tüpler dolu ve kapı açık kalır.
@@ -386,7 +387,7 @@ Oyunda tek bir boss vardır. Sayılar taslaktır, oynanış testinden sonra ayar
 - **Hasar sayıları:** Vurulan düşmanın üstünden hasar yazan küçük bir sayı yükselip söner. Renk bonusuyla vurulanın sayısı onun renginde ve kalın yazar.
 - **Duraklama (hit stop):** Düşman ölünce 0,045 sn, oyuncu hasar alınca 0,08 sn. En fazla 0,15 sn'de bir.
 - **Namlu parlaması:** Her atışta namlu ucunda 0,05 sn silahın renginde parlama, silah hafifçe geri teper.
-- **Neon mermiler:** Her merminin (oyuncu ve düşman) arkasında kendi renginin doygun hâlinde, ışıksız, iri ve soluk bir hale vardır; karanlıkta mermiler seçilir.
+- **Neon mermiler:** Her merminin (oyuncu ve düşman) arkasında kendi renginin doygun hâlinde, ışıksız, merminin 1,6 katı, çok soluk bir hale vardır; karanlıkta mermiler seçilir.
 - **Kıvılcım:** Her isabette vurulan düşmandan 4 küçük kare fırlar (renk bonusuyla vurulduysa düşmanın renginde). Düşman ölünce kendi renginde 10 parça ve 4 beyaz parça dağılır (Bekçide 24).
 - **Ses perdesi:** İsabet ve ölüm sesleri her seferinde biraz farklı perdede çalar (%88–%114).
 - **Büyük orb:** 3. dalgadan sonraki orb'lar toplanınca küçük bir ışık patlaması ve daha tok bir ses.

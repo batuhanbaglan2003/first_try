@@ -37,6 +37,7 @@ public class BossArena : MonoBehaviour
         boss.PhaseStarted += OnPhaseStarted;
         boss.Spawn(bossStart, EnemyColor.Red, player.transform, _ => OnBossDefeated());
         yield return null; // HUD kendini Start'ta kurar
+        player.RefillShields(); // kalkanlar dolu başlar (yükleme sırası yüzünden boş kalıyordu)
         hud.Announce(Loc.T("ÇEKİRDEK", "THE CORE"), Loc.T("Dört rengini de kır", "Break all four of its colors"));
         yield return new WaitForSeconds(introTime);
         if (!over) boss.Begin(arenaHalfSize);
@@ -47,7 +48,10 @@ public class BossArena : MonoBehaviour
     {
         WallNeon.Instance?.SetColor(color, withFlash: true); // duvarlar Çekirdek'in rengine döner
         string hex = ColorUtility.ToHtmlStringRGB(color.ToColor());
-        string sub = boss.Phase == 0 ? Loc.T("Kendi rengindeki silah 1,5 kat vurur", "Weapons of its color deal 1.5x damage") : (Loc.En ? $"Phase {boss.Phase + 1}" : $"{boss.Phase + 1}. aşama");
+        // Sadece bu renkteki silah vurur (turda o renkte silah yoksa her şey %50)
+        string sub = FinalBoss.PlayerHasColor(color)
+            ? (Loc.En ? $"Only {ColorName(color)} weapons can hurt it" : $"Sadece {ColorName(color)} silah vurur")
+            : Loc.T("Bu renkte silahın yok: her şey %50 vurur", "No weapon of this color: everything deals 50%");
         hud.Announce($"<color=#{hex}>{ColorName(color)}</color>", sub);
     }
 

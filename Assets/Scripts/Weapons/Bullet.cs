@@ -105,7 +105,7 @@ public class Bullet : MonoBehaviour
     // Neon hale (GDD 14): merminin arkasında ışıksız, rengiyle aynı, soluk ve iri bir daire. Karanlıkta mermiler seçilsin.
     public static Sprite GlowSprite;
     public static Material GlowMaterial;
-    const float GlowSize = 2.4f, GlowAlpha = 0.38f;
+    const float GlowSize = 1.6f, GlowAlpha = 0.22f;
     private SpriteRenderer glow;
 
     private void SyncGlow()

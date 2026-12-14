@@ -304,6 +304,7 @@ public static partial class PrototypeBuilder
         var upgradeUI = CreateLayer(canvas, "UpgradeStand").gameObject.AddComponent<UpgradeStandUI>();
         SetRefs(upgradeUI, ("upgrades", AssetDatabase.LoadAssetAtPath<UpgradeData>("Assets/Data/Upgrades.asset")),
             ("player", player.GetComponent<PlayerController>()), ("orbIcon", GameSprite("IconOrb")));
+        SetSprites(upgradeUI, "rowIcons", new[] { LoadSprite("Heart"), GameSprite("IconSpeed"), GameSprite("IconMagnet"), GameSprite("IconDash"), GameSprite("IconShield") });
         var pause = CreateLayer(canvas, "Pause").gameObject.AddComponent<PauseMenu>();
         SetRefs(pause, ("treeUI", treeUI), ("upgradeUI", upgradeUI));
         var exitScreen = CreateLayer(canvas, "Exit").gameObject.AddComponent<ExitScreen>();

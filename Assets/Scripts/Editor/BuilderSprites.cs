@@ -327,6 +327,16 @@ public static partial class PrototypeBuilder
 
     // ---------- Arayüz ikonları ----------
 
+    static void Pattern(string name, string[] rows)
+    {
+        int h = rows.Length, w = rows[0].Length;
+        var q = new Px(w, h);
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                if (rows[h - 1 - y][x] == '#') q.Set(x, y, 1f);
+        q.Save(name);
+    }
+
     static void GenerateIcons()
     {
         // Kalkan 8x8: üstü düz, altı sivri
@@ -339,6 +349,34 @@ public static partial class PrototypeBuilder
         p.Outline(0.6f);
         p.Set(3, 5, 1f); p.Set(4, 5, 1f); p.Set(3, 4, 1f);
         p.Save("IconShield");
+
+        // Gelişim standı ikonları 10x10 (üstten alta satırlar): hız (çizgili ok) ve mıknatıs (U)
+        Pattern("IconSpeed", new[]
+        {
+            "..........",
+            "......#...",
+            "......##..",
+            "##.######.",
+            "..........",
+            "#########.",
+            "..........",
+            "##.######.",
+            "......##..",
+            "......#...",
+        });
+        Pattern("IconMagnet", new[]
+        {
+            "..........",
+            ".###..###.",
+            ".###..###.",
+            ".#.#..#.#.",
+            ".#.#..#.#.",
+            ".#.####.#.",
+            ".#......#.",
+            "..#....#..",
+            "...####...",
+            "..........",
+        });
 
         // Orb ikonu 8x8: küçük orb'un aynısı
         p = new Px(8, 8);

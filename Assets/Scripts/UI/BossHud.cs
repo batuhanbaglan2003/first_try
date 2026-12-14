@@ -6,7 +6,7 @@ using UnityEngine.UI;
 // Biten aşamalar boş, sıradakiler dolu, o anki aşama kalan canı kadar. Aşama değişirken parça beyaz yanıp söner.
 public class BossHud : MonoBehaviour
 {
-    const float SegmentW = 60f, SegmentH = 5f, Gap = 2f;
+    const float SegmentW = 48f, SegmentH = 4f, Gap = 2f;
 
     private readonly RectTransform[] fills = new RectTransform[4];
     private readonly Image[] fillImages = new Image[4];
@@ -16,8 +16,9 @@ public class BossHud : MonoBehaviour
     {
         int n = FinalBoss.PhaseCount;
         float width = n * SegmentW + (n - 1) * Gap;
-        root = Ui.Rect(transform, "BossBar", new Vector2(0.5f, 1f), new Vector2(0, -8), new Vector2(width + 4, 22));
-        Ui.Text(Ui.Rect(root, "Name", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(200, 12)),
+        // Üst şeridin içinde: ad üstte, 4 parçalı bar altta (şeridin çizgisine binmez)
+        root = Ui.Rect(transform, "BossBar", new Vector2(0.5f, 1f), new Vector2(0, -3), new Vector2(width + 4, 23));
+        Ui.Text(Ui.Rect(root, "Name", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(200, 14)),
             Loc.T("ÇEKİRDEK", "THE CORE"), 12, TextAlignmentOptions.Center).fontStyle = FontStyles.Bold;
 
         var frame = Ui.Rect(root, "Frame", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(width + 4, SegmentH + 4));

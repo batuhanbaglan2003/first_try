@@ -6,7 +6,8 @@ using UnityEngine.Rendering.Universal;
 
 // Final boss, çalışma adı Çekirdek (GDD 11.2). Arenanın ortasında 48x48.
 // Dört aşaması var, her aşamada bir renge bürünür: kırmızı, mavi, sarı, yeşil. Her aşama 1500 can.
-// Hasar: o anki rengindeki renkli silah 1,5 kat (Bullet.ApplyHit verir), diğer her şey %50.
+// Hasar: sadece o anki rengindeki renkli silah vurur (1,5 kat, Bullet.ApplyHit verir); diğer her şey engellenir.
+// Turda o renkte silah yoksa diğer her şey %50 vurur (savaş kilitlenmesin).
 // Aşama değişimi: 1,5 sn beyaz parlar ve dokunulmaz olur, sonra yeni rengine geçer.
 // Saldırıların hepsi uyarılıdır (GDD 8: uyarısız hasar yok).
 public class FinalBoss : Enemy
@@ -20,17 +21,20 @@ public class FinalBoss : Enemy
     const float BulletLife = 5f;           // boss mermileri bütün arenayı geçsin
 
     // Kırmızı: 3 hücum, sonra 8'li halka
-    const float ChargeWarn = 0.6f, ChargeSpeed = 15f, ChargeRest = 0.35f;
-    const int RingBullets = 8;
+    const float ChargeWarn = 0.5f, ChargeSpeed = 16f, ChargeRest = 0.3f;
+    const int RingBullets = 14, ChargeBurst = 5;
     const float RingSpeed = 6f;
     // Mavi: 3 ışın, 0,8 sn uyarı, sonra dönerek ateş
-    const float BeamWarn = 0.8f, BeamTime = 3f, BeamSpin = 28f, BeamWidth = 0.45f;
+    const float BeamWarn = 0.8f, BeamTime = 3.5f, BeamSpin = 38f, BeamWidth = 0.45f, BeamShotEvery = 0.7f;
     // Sarı: 4 kollu dönen sarmal
-    const int SpiralArms = 4;
-    const float SpiralTime = 4f, SpiralGap = 0.09f, SpiralStep = 9f, SpiralSpeed = 5f;
+    // Kollar arasında geçilecek geniş boşluk kalsın: 3 kol, seyrek atış
+    const int SpiralArms = 3;
+    const float SpiralTime = 4f, SpiralGap = 0.16f, SpiralStep = 11f, SpiralSpeed = 4.5f;
     // Yeşil: 6 mayın, 4 sn'de bir 2 Koşucu
-    const int MineCount = 6;
-    const float MineEvery = 8f, MineArm = 2.5f, SummonEvery = 4f, SummonWarn = 0.5f;
+    // Yeşil: 9 mayın 6 sn'de bir, 3,5 sn'de bir 3 Koşucu ve yavaş 10'lu halka
+    const int MineCount = 9, GreenRing = 10;
+    const float MineEvery = 6f, MineArm = 2.2f, SummonEvery = 3.5f, SummonWarn = 0.5f;
+    const float BossBulletDamage = 1.5f; // mermi başına 1,5 birim (12 can)
 
     [SerializeField] private SpriteRenderer ring;  // gövdenin etrafında dönen halka
     [SerializeField] private Transform core;       // içte dönen baklava
@@ -105,7 +109,18 @@ public class FinalBoss : Enemy
     protected override float ModifyDamage(float amount, Vector2 hitDirection, bool colorBonus)
     {
         if (!Started || Transitioning) return 0f;
-        return colorBonus ? amount : amount * OffColorMultiplier;
+        if (colorBonus) return amount;
+        return PlayerHasColor(ColorType) ? 0f : amount * OffColorMultiplier;
+    }
+
+    // Oyuncunun turda bu renkte silahı var mı (yoksa diğer silahlar %50 vurur)
+    public static bool PlayerHasColor(EnemyColor c)
+    {
+        var w = UnityEngine.Object.FindAnyObjectByType<WeaponController>();
+        if (w == null) return false;
+        foreach (var s in w.Slots)
+            if (s.weapon != null && s.weapon.colored && s.weapon.color == c) return true;
+        return false;
     }
 
     // Son aşama değilse ölmez: yeni renge geçer
@@ -263,6 +278,9 @@ public class FinalBoss : Enemy
             }
             moveVelocity = Vector2.zero;
             CameraShake.Shake(0.15f, 0.15f);
+            // Durunca oyuncuya doğru 5'li yelpaze
+            float aim = Mathf.Atan2(ToPlayer.y, ToPlayer.x) * Mathf.Rad2Deg;
+            for (int k = 0; k < ChargeBurst; k++) Shoot(aim + (k - (ChargeBurst - 1) / 2f) * 12f, 7f);
             yield return new WaitForSeconds(ChargeRest);
         }
 
@@ -303,8 +321,15 @@ public class FinalBoss : Enemy
 
         Sfx.Play(Sfx.Lib?.explosion, 0.5f);
         CameraShake.Shake(0.15f, 0.2f);
+        float beamShot = BeamShotEvery;
         for (float t = 0f; t < BeamTime; t += Time.deltaTime)
         {
+            beamShot -= Time.deltaTime;
+            if (beamShot <= 0f)
+            {
+                beamShot = BeamShotEvery;
+                Shoot(Mathf.Atan2(ToPlayer.y, ToPlayer.x) * Mathf.Rad2Deg, 8f); // ışınlar dönerken oyuncuya tek mermi
+            }
             angle += BeamSpin * spinDir * Time.deltaTime;
             // Ateşlenince kalınlaşarak açılır
             float w = BeamWidth * Mathf.Clamp01(t / 0.1f);
@@ -388,6 +413,9 @@ public class FinalBoss : Enemy
             Vector2 side = Vector2.Perpendicular(ToPlayer.normalized) * (BodyRadius + 0.6f);
             arena.SpawnMinion(body.position + side, ColorType);
             arena.SpawnMinion(body.position - side, ColorType);
+            arena.SpawnMinion(body.position - ToPlayer.normalized * (BodyRadius + 0.6f), ColorType);
+            float off = UnityEngine.Random.Range(0f, 360f);
+            for (int k = 0; k < GreenRing; k++) Shoot(off + k * 360f / GreenRing, 3.5f);
             Sfx.Play(Sfx.Lib?.dashWarning, 0.4f);
         }
     }
@@ -430,7 +458,7 @@ public class FinalBoss : Enemy
         if (pool == null) return;
         float a = angleDeg * Mathf.Deg2Rad;
         Vector2 dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-        Bullet b = pool.Fire(body.position + dir * BodyRadius, dir, speed, 1, ColorType.ToColor());
+        Bullet b = pool.Fire(body.position + dir * BodyRadius, dir, speed, BossBulletDamage, ColorType.ToColor());
         b.SetLifetime(BulletLife);
     }
 

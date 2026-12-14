@@ -116,10 +116,10 @@ public class WeaponTreeUI : MonoBehaviour
 
     private static string ColorName(EnemyColor c) => c switch
     {
-        EnemyColor.Red => Loc.T("Kırmızı · yakın", "Red · close"),
-        EnemyColor.Blue => Loc.T("Mavi · hassas", "Blue · precise"),
-        EnemyColor.Yellow => Loc.T("Sarı · seri", "Yellow · rapid"),
-        _ => Loc.T("Yeşil · alan", "Green · area"),
+        EnemyColor.Red => Loc.T("Kırmızı", "Red"),
+        EnemyColor.Blue => Loc.T("Mavi", "Blue"),
+        EnemyColor.Yellow => Loc.T("Sarı", "Yellow"),
+        _ => Loc.T("Yeşil", "Green"),
     };
 
 
@@ -181,9 +181,6 @@ public class WeaponTreeUI : MonoBehaviour
         Ui.Image(Ui.Rect(area, "Line", new Vector2(0, 1), new Vector2(10, -74), new Vector2(DetailW - 20, 1)), null, Ui.Mid);
         Ui.Text(Ui.Rect(area, "Stats", new Vector2(0, 1), new Vector2(10, -82), new Vector2(DetailW - 20, 30)),
             WeaponStats(w, s, i), 9, TextAlignmentOptions.TopLeft, owned ? Ui.White : LockedText);
-        Ui.Text(Ui.Rect(area, "Key", new Vector2(0, 0), new Vector2(10, 8), new Vector2(DetailW - 20, 12)),
-            w.colored ? Loc.T("Arenada tuş ", "In the arena: key ") + ((int)w.color + 2) + Loc.T(" ile seçilir", "") : Loc.T("Arenada tuş 1 ile seçilir", "In the arena: key 1"),
-            9, TextAlignmentOptions.BottomLeft, LockedText);
 
         float y = -126;
         var middle = new Vector2(0, y);
