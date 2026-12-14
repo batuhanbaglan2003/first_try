@@ -219,6 +219,56 @@ public class ArenaFx : MonoBehaviour
         Destroy(go);
     }
 
+    // Spor'un asit havuzu (GDD 11.4): önce düşeceği yerde yanıp sönen halka, sonra içinde duran oyuncuya
+    // yarım saniyede bir hasar veren yeşil havuz
+    public void AcidPool(Vector2 position, float radius, float delay, float duration, Color color, PlayerHealth player)
+    {
+        StartCoroutine(AcidPoolRoutine(position, radius, delay, duration, color, player));
+    }
+
+    private IEnumerator AcidPoolRoutine(Vector2 position, float radius, float delay, float duration, Color color, PlayerHealth player)
+    {
+        var go = new GameObject("AcidPool");
+        go.transform.position = position;
+        go.transform.localScale = Vector3.one * radius * 2f;
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = circleSprite;
+        if (material != null) sr.sharedMaterial = material;
+        sr.sortingOrder = 1;
+        var edge = new GameObject("Edge").AddComponent<SpriteRenderer>();
+        edge.transform.SetParent(go.transform, false);
+        edge.sprite = ringSprite;
+        if (material != null) edge.sharedMaterial = material;
+        edge.sortingOrder = 1;
+
+        for (float t = 0f; t < delay; t += Time.deltaTime)
+        {
+            sr.color = new Color(color.r, color.g, color.b, 0.08f);
+            edge.color = new Color(color.r, color.g, color.b, Mathf.FloorToInt(t * 14f) % 2 == 0 ? 0.9f : 0.3f);
+            yield return null;
+        }
+        float tick = 0f;
+        for (float t = 0f; t < duration; t += Time.deltaTime)
+        {
+            float fade = Mathf.Clamp01((duration - t) / 0.5f);
+            float bubble = 0.05f * Mathf.Sin(t * 6f);
+            sr.color = new Color(color.r, color.g, color.b, (0.16f + bubble * 0.6f) * fade);
+            edge.color = new Color(color.r, color.g, color.b, 0.75f * fade);
+            tick -= Time.deltaTime;
+            if (tick <= 0f && player != null && fade > 0.5f)
+            {
+                Vector2 d = (Vector2)player.transform.position - position;
+                if (d.magnitude < radius)
+                {
+                    tick = 0.5f;
+                    player.TakeHit(PlayerHealth.AcidHp, d);
+                }
+            }
+            yield return null;
+        }
+        Destroy(go);
+    }
+
     // Yerde yanıp sönen halka (Işınlanan'ın varacağı yer)
     public void Mark(Vector2 position, Color color, float duration, float size = 1.2f)
     {

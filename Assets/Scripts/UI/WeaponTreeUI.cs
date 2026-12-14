@@ -26,7 +26,7 @@ public class WeaponTreeUI : MonoBehaviour
     const float TileW = 76f, TileGap = 4f, GridX = 12f, GridY = -44f;
     const float CardW = 98f, CardH = 136f, CardGap = 8f;      // sekmedeki büyük silah kartları
     const float SmallCardW = 44f, SmallCardH = 48f, SmallGap = 8f; // üstteki tura götürülenler (arena kartı gibi)
-    const float TabsY = GridY - SmallCardH - 10f, CardsY = TabsY - 28f;
+    const float TabsY = GridY, CardsY = TabsY - 28f, LoadoutY = CardsY - CardH - 16f;
     const float DetailX = 344f, DetailW = 244f, DetailH = 262f;
 
     // Izgaradaki yerler: [sıra, renk sütunu] -> silah sırası (SaveData ile aynı)
@@ -101,8 +101,8 @@ public class WeaponTreeUI : MonoBehaviour
         int count = Mathf.Min(upgrades.weapons.Length, SaveData.MaxWeapons);
         if (selected < 0 || selected >= count) selected = 0;
 
-        // Üstte tura götürülenler: temel silah + 4 renk, arenadaki gibi 1-5 numaralı kartlar
-        BuildLoadoutStrip(s, GridY);
+        // Altta tura götürülenler: temel silah + 4 renk, arenadaki gibi 1-5 numaralı kartlar
+        BuildLoadoutStrip(s, LoadoutY);
 
         // Renk sekmeleri
         for (int c = 0; c < 4; c++) BuildTab(c, new Vector2(GridX + c * (TileW + TileGap), TabsY));
@@ -304,7 +304,7 @@ public class WeaponTreeUI : MonoBehaviour
                 s.efficiencyLevels[i], upgrades.efficiencyCosts, i, d => d.efficiencyLevels[i]++);
     }
 
-    // Üstte: tura götürülenler. 1: temel silah, 2-5: renkler. Arenadaki kartlar gibi: koyu gövde, renkli kenar, ikon,
+    // Altta: tura götürülenler. 1: temel silah, 2-5: renkler. Arenadaki kartlar gibi: koyu gövde, renkli kenar, ikon,
     // köşede tuş numarası. Tıklayınca o silah seçilir (renkliyse sekmesi açılır).
     private void BuildLoadoutStrip(SaveData s, float y)
     {

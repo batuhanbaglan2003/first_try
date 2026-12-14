@@ -262,7 +262,12 @@ public class Bullet : MonoBehaviour
         if (colored && target is Enemy enemy && enemy.ColorType == color)
             enemy.TakeDamage(damage * Enemy.ColorBonus, direction, true);
         else
+        {
+            // Boss'lar temel silahtan tam hasar alır (GDD 11): kim vurduğunu bilsinler
+            Enemy.BaseWeaponHit = !colored;
             target.TakeDamage(damage, direction);
+            Enemy.BaseWeaponHit = false;
+        }
     }
 
     // Şimşek: isabetten sonra en yakın düşmanlara sırayla sıçrar

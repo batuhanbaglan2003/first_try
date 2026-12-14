@@ -33,6 +33,9 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     // Bir düşman öldüğünde haber verir (orb düşürme için kullanılacak).
     public static event Action<Enemy> Died;
 
+    // Şu anki vuruş temel silahtan mı (Bullet.ApplyHit ayarlar; boss'lar temel silahtan tam hasar alır)
+    public static bool BaseWeaponHit;
+
     // Renkli silah kendi rengindeki düşmana bu kadar fazla vurur (GDD 6.1).
     public const float ColorBonus = 1.5f;
 

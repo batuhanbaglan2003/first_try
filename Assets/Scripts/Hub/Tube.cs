@@ -71,9 +71,13 @@ public class Tube : MonoBehaviour
     {
         if (glow == null) return;
         bool full = shown >= GameState.TubeTarget;
-        // Doluluğa göre hafif ışık, dolunca nabız gibi atan güçlü ışık.
-        glow.intensity = full ? 1.2f + 0.4f * Mathf.Sin(Time.time * 4f)
+        bool sealedTube = full && GameState.Instance.IsSealed(color);
+        // Doluluğa göre hafif ışık, dolunca nabız gibi atan güçlü ışık (boss'u bekliyor).
+        // Boss'u yenilip mühürlenince sabit, parlak yanar.
+        glow.intensity = sealedTube ? 1.5f
+                       : full ? 1.2f + 0.4f * Mathf.Sin(Time.time * 4f)
                               : 0.15f + 0.6f * shown / GameState.TubeTarget;
+        fill.color = sealedTube ? UnityEngine.Color.Lerp(color.ToColor(), UnityEngine.Color.white, 0.3f) : color.ToColor();
         glow.enabled = shown > 0;
     }
 }

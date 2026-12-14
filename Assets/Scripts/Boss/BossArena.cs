@@ -2,12 +2,16 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Boss arenasının akışı (GDD 11.1, 11.2): açılış yazısı, Çekirdek'in aşama duyuruları,
+// Boss arenasının akışı (GDD 11.1, 11.2, 11.4). Sahnede beş boss durur (4 renk boss'u + Çekirdek);
+// kapıda seçilen (GameState.PendingBoss) açılır, diğerleri kapanır. Duvarlar boss'un rengine döner.
+// Renk boss'u yenilince o rengin tüpü mühürlenir ve odaya dönülür.
+// Açılış yazısı, Çekirdek'in aşama duyuruları,
 // yeşil aşamanın çağırdığı Koşucular, yenilince beyaz patlama ve bitiş ekranı, oyuncu ölünce odaya dönüş.
 // Burada tur (RunTracker) yoktur: renkli silahların mermisi sınırsızdır ve orb düşmez.
 public class BossArena : MonoBehaviour
 {
-    [SerializeField] private FinalBoss boss;
+    [SerializeField] private FinalBoss[] bosses = new FinalBoss[5]; // kırmızı, mavi, sarı, yeşil, Çekirdek
+    [SerializeField] private Enemy dronePrefab;    // Kovan'ın dronları (Sürü)
     [SerializeField] private PlayerHealth player;
     [SerializeField] private Enemy runnerPrefab;   // yeşil aşamada çağrılan Koşucu
     [SerializeField] private ArenaHud hud;
@@ -19,6 +23,7 @@ public class BossArena : MonoBehaviour
 
     public static BossArena Current { get; private set; }
 
+    private FinalBoss boss;
     private readonly List<Enemy> minions = new List<Enemy>();
     private bool over;
 
@@ -34,11 +39,21 @@ public class BossArena : MonoBehaviour
 
     private IEnumerator Start()
     {
+        int pick = Mathf.Clamp(GameState.Instance.PendingBoss, 0, bosses.Length - 1);
+        for (int i = 0; i < bosses.Length; i++)
+            if (bosses[i] != null) bosses[i].gameObject.SetActive(i == pick);
+        boss = bosses[pick];
         boss.PhaseStarted += OnPhaseStarted;
-        boss.Spawn(bossStart, EnemyColor.Red, player.transform, _ => OnBossDefeated());
+        boss.Spawn(bossStart, boss.StartColor, player.transform, _ => OnBossDefeated());
+        WallNeon.Instance?.SetColor(boss.StartColor, withFlash: false); // duvarlar baştan boss'un renginde
         yield return null; // HUD kendini Start'ta kurar
         player.RefillShields(); // kalkanlar dolu başlar (yükleme sırası yüzünden boş kalıyordu)
-        hud.Announce(Loc.T("ÇEKİRDEK", "THE CORE"), Loc.T("Dört rengini de kır", "Break all four of its colors"));
+        if (boss.Solo)
+        {
+            string hex = ColorUtility.ToHtmlStringRGB(boss.StartColor.ToColor());
+            hud.Announce($"<color=#{hex}>{boss.DisplayName}</color>", RuleText(boss.StartColor));
+        }
+        else hud.Announce(boss.DisplayName, Loc.T("Dört rengini de kır", "Break all four of its colors"));
         yield return new WaitForSeconds(introTime);
         if (!over) boss.Begin(arenaHalfSize);
     }
@@ -46,14 +61,16 @@ public class BossArena : MonoBehaviour
     // Her aşamada ortada rengin adı yazar (GDD 11.2)
     private void OnPhaseStarted(EnemyColor color)
     {
-        WallNeon.Instance?.SetColor(color, withFlash: true); // duvarlar Çekirdek'in rengine döner
+        WallNeon.Instance?.SetColor(color, withFlash: true); // duvarlar boss'un rengine döner
+        if (boss.Solo) return; // renk boss'unun adı açılışta yazdı
         string hex = ColorUtility.ToHtmlStringRGB(color.ToColor());
-        // Sadece bu renkteki silah vurur (turda o renkte silah yoksa her şey %50)
-        string sub = FinalBoss.PlayerHasColor(color)
-            ? (Loc.En ? $"Only {ColorName(color)} weapons can hurt it" : $"Sadece {ColorName(color)} silah vurur")
-            : Loc.T("Bu renkte silahın yok: her şey %50 vurur", "No weapon of this color: everything deals 50%");
-        hud.Announce($"<color=#{hex}>{ColorName(color)}</color>", sub);
+        hud.Announce($"<color=#{hex}>{ColorName(color)}</color>", RuleText(color));
     }
+
+    // Bu renkteki silah ve temel silah vurur (turda o renkte silah yoksa diğerleri %50)
+    private static string RuleText(EnemyColor color) => FinalBoss.PlayerHasColor(color)
+        ? (Loc.En ? $"{ColorName(color)} weapons and Single Shot hurt it" : $"{ColorName(color)} silah ve Tek Atış vurur")
+        : Loc.T("Bu renkte silahın yok: her şey %50 vurur", "No weapon of this color: everything deals 50%");
 
     private static string ColorName(EnemyColor c) => c switch
     {
@@ -64,12 +81,13 @@ public class BossArena : MonoBehaviour
     };
 
     // Yeşil aşama: boss'un yanına Koşucu çıkar (en fazla maxMinions tane)
-    public void SpawnMinion(Vector2 position, EnemyColor color)
+    public void SpawnMinion(Vector2 position, EnemyColor color, bool drone = false)
     {
-        if (over || runnerPrefab == null) return;
+        Enemy prefab = drone && dronePrefab != null ? dronePrefab : runnerPrefab;
+        if (over || prefab == null) return;
         minions.RemoveAll(m => m == null);
         if (minions.Count >= maxMinions) return;
-        Enemy e = Instantiate(runnerPrefab);
+        Enemy e = Instantiate(prefab);
         minions.Add(e);
         e.Spawn(position, color, player.transform, m =>
         {
@@ -90,7 +108,9 @@ public class BossArena : MonoBehaviour
     private IEnumerator ReturnAfterDeath()
     {
         yield return new WaitForSeconds(1.5f);
-        GameState.Instance.HubNote = Loc.T("Çekirdek kazandı.\nKapı açık: güçlenip tekrar dene.", "The Core won.\nThe door stays open: get stronger and try again.");
+        GameState.Instance.HubNote = boss.Solo
+            ? (Loc.En ? $"{boss.DisplayName} won." : $"{boss.DisplayName} kazandı.")
+            : Loc.T("Çekirdek kazandı.\nKapı açık: güçlenip tekrar dene.", "The Core won.\nThe door stays open: get stronger and try again.");
         SceneLoader.LoadHub();
     }
 
@@ -117,12 +137,21 @@ public class BossArena : MonoBehaviour
         for (int i = 0; i < 5; i++)
         {
             Vector2 p = center + Random.insideUnitCircle * 1.5f;
-            fx?.Explosion(p, 1f, ((EnemyColor)(i % 4)).ToColor(), 0.2f);
+            fx?.Explosion(p, 1f, (boss.Solo ? boss.StartColor : (EnemyColor)(i % 4)).ToColor(), 0.2f);
             yield return new WaitForSeconds(0.12f);
         }
         fx?.Explosion(center, 5f, Color.white, 0f);
         CameraShake.Shake(0.6f, 0.6f);
         endScreen.Flash();
+
+        // Renk boss'u: tüp mühürlenir, odaya dönülür (bitiş ekranı sadece Çekirdek'te)
+        if (boss.Solo)
+        {
+            GameState.Instance.SealTube(boss.StartColor);
+            yield return new WaitForSeconds(2.5f);
+            SceneLoader.LoadHub();
+            yield break;
+        }
 
         GameState.Instance.DefeatBoss();
         yield return new WaitForSeconds(2.5f);

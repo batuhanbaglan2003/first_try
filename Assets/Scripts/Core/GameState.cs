@@ -52,15 +52,29 @@ public class GameState : MonoBehaviour
     public int GetWallet(EnemyColor color) => data.wallet[(int)color];
     public bool IsTubeFull(EnemyColor color) => data.tubes[(int)color] >= TubeTarget;
 
-    // Dört tüp de dolunca arka duvardaki boss kapısı açılır (GDD 11.1)
-    public bool AllTubesFull
+    // Boss kapısı (GDD 11.1): tüp dolunca o rengin boss'u açılır, yenilince tüp mühürlenir.
+    // Dört tüp de mühürlenince Çekirdek açılır.
+    public const int CoreBoss = 4;
+    public bool IsSealed(EnemyColor color) => data.sealedTubes[(int)color];
+    public bool AllSealed
     {
         get
         {
             for (int i = 0; i < 4; i++)
-                if (!IsTubeFull((EnemyColor)i)) return false;
+                if (!IsSealed((EnemyColor)i)) return false;
             return true;
         }
+    }
+    // 0-3: o rengin boss'u, 4: Çekirdek
+    public bool IsBossOpen(int boss) => boss == CoreBoss ? AllSealed : IsTubeFull((EnemyColor)boss) && !IsSealed((EnemyColor)boss);
+
+    // Kapıdan girilecek boss (BossArena okur)
+    public int PendingBoss { get; set; } = CoreBoss;
+
+    public void SealTube(EnemyColor color)
+    {
+        data.sealedTubes[(int)color] = true;
+        Commit();
     }
     public int GetLastRunKept(EnemyColor color) => lastRunKept[(int)color];
 

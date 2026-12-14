@@ -10,7 +10,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     [SerializeField] private int maxHealth = 100;
 
     // Hasar değerleri (can puanı). IDamageable ile gelen hasar (mermiler) "birim" sayılır: 1 birim = BulletHp.
-    public const int ContactHp = 15, SmallContactHp = 8, BulletHp = 10, MineHp = 18, ExplosionHp = 24, BossContactHp = 40; // boss ışını
+    public const int ContactHp = 15, SmallContactHp = 8, BulletHp = 10, MineHp = 18, ExplosionHp = 24, BossContactHp = 40, AcidHp = 12; // boss ışını
     public const float WaveHeal = 0.2f;
     const float ContactPush = 7f;
     [SerializeField] private float invulnerableTime = 0.8f;

@@ -26,6 +26,7 @@ public class SaveData
     public int selectedWeapon;
     public int bestRound;
     public bool[] bossesDefeated = new bool[4]; // eski (0.8) dört boss, kullanılmıyor
+    public bool[] sealedTubes = new bool[4]; // renk boss'u yenilen tüp mühürlenir (GDD 11.1)
     public bool bossDefeated;  // final boss yenildi mi (GDD 11.2): arcade masası açılır
     public float playTime;     // toplam oynama süresi, saniye (bitiş ekranı için)
     public int arcadeBestRound; // arcade rekoru: ulaşılan en yüksek raund (GDD 11.3)
@@ -65,6 +66,7 @@ public class SaveData
             tubes[c] = GameState.TubeTarget;
             wallet[c] = Mathf.Max(wallet[c], 9999);
             if (loadout[c] < 0) loadout[c] = c + 1;
+            sealedTubes[c] = true;
         }
         bossDefeated = true;
     }
@@ -91,6 +93,7 @@ public class SaveData
         rateLevels = Fit(rateLevels, MaxWeapons);
         efficiencyLevels = Fit(efficiencyLevels, MaxWeapons);
         bossesDefeated = Fit(bossesDefeated, 4);
+        sealedTubes = Fit(sealedTubes, 4);
         loadout = Fit(loadout ?? new[] { -1, -1, -1, -1 }, 4);
         for (int c = 0; c < 4; c++)
         {

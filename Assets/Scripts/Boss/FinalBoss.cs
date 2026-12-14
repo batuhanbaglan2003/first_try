@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
+// Renk boss'ları da (GDD 11.4) bu sınıftır: soloColor verilince tek aşamalı, tek renkli olur ve kendi saldırılarını yapar
+// (Koç, Gözcü, Kovan, Spor). Temel silah her boss'a tam vurur.
 // Final boss, çalışma adı Çekirdek (GDD 11.2). Arenanın ortasında 48x48.
 // Dört aşaması var, her aşamada bir renge bürünür: kırmızı, mavi, sarı, yeşil. Her aşama 6000 can: gelişmiş silahla ~40 sn, gelişmemişle birkaç dakika (oyuncu önce arenada güçlenmeli).
 // Hasar: sadece o anki rengindeki renkli silah vurur (1,5 kat, Bullet.ApplyHit verir); diğer her şey engellenir.
@@ -13,7 +15,18 @@ using UnityEngine.Rendering.Universal;
 public class FinalBoss : Enemy
 {
     static readonly EnemyColor[] Phases = { EnemyColor.Red, EnemyColor.Blue, EnemyColor.Yellow, EnemyColor.Green };
-    public static int PhaseCount => Phases.Length;
+
+    // Renk boss'ları (GDD 11.4)
+    // Koç: duvara çarpana kadar hücum, çarptığı yerden şok dalgası; sonra iki halkalı yere vurma
+    const float RamChargeSpeed = 18f;
+    const int RamWave = 13, RamStompRing = 18;
+    // Gözcü: sütunların yanına ışınlanır, oyuncuyu izleyen nişan çizgisinden sonra kalın ışın atar
+    const float SnipeAim = 1.0f, SnipeLock = 0.25f, SnipeFire = 0.35f, SnipeWidth = 0.55f;
+    // Kovan: mermi yağmuru, dron sürüsü, sarmal
+    const int HiveVolleys = 6, HiveDrones = 3;
+    // Spor: asit havuzları ve mayınlarla alanı böler
+    const int SporePools = 3;
+    const float PoolRadius = 1.7f, PoolTime = 7f, PoolDelay = 0.8f;
 
     const float TransitionTime = 1.5f;
     const float OffColorMultiplier = 0.5f; // GDD 11.2: kendi renginden başka her şey %50
@@ -39,6 +52,24 @@ public class FinalBoss : Enemy
     [SerializeField] private SpriteRenderer ring;  // gövdenin etrafında dönen halka
     [SerializeField] private Transform core;       // içte dönen baklava
     [SerializeField] private Light2D glow;
+    [SerializeField] private int soloColor = -1;     // 0-3: tek renkli renk boss'u, -1: Çekirdek
+    [SerializeField] private Vector2[] perches;      // Gözcü'nün ışınlandığı yerler (sütun kenarları)
+
+    public bool Solo => soloColor >= 0;
+    public int PhaseTotal => Solo ? 1 : Phases.Length;
+    public EnemyColor PhaseColor(int i) => Solo ? (EnemyColor)soloColor : Phases[i];
+    public EnemyColor StartColor => PhaseColor(0);
+    public string DisplayName => !Solo ? Loc.T("ÇEKİRDEK", "THE CORE") : soloColor switch
+    {
+        0 => Loc.T("KOÇ", "THE RAM"),
+        1 => Loc.T("GÖZCÜ", "THE WATCHER"),
+        2 => Loc.T("KOVAN", "THE HIVE"),
+        _ => Loc.T("SPOR", "THE SPORE"),
+    };
+    // Renk boss'u canı yarıya inince öfkelenir: saldırılar sıklaşır ve çoğalır
+    public bool Rage => Solo && HealthRatio < 0.5f;
+    private float Pace => Rage ? 0.65f : 1f;
+    private bool raged;
 
     // Sahnedeki boss (can barı için)
     public static FinalBoss Current { get; private set; }
@@ -48,7 +79,7 @@ public class FinalBoss : Enemy
     public bool Started { get; private set; }
 
     // Bütün savaşın kalan canı (0-1): biten aşamalar boş, sonrakiler dolu
-    public float TotalHealthRatio => (PhaseCount - 1 - Phase + HealthRatio) / PhaseCount;
+    public float TotalHealthRatio => (PhaseTotal - 1 - Phase + HealthRatio) / PhaseTotal;
 
     // Yeni aşama başlayınca (ilki dahil): BossArena ortada rengini yazar
     public event Action<EnemyColor> PhaseStarted;
@@ -80,6 +111,7 @@ public class FinalBoss : Enemy
         Started = false;
         Transitioning = false;
         halted = false;
+        raged = false;
         moveVelocity = Vector2.zero;
         playerHealth = target != null ? target.GetComponent<PlayerHealth>() : null;
     }
@@ -109,7 +141,7 @@ public class FinalBoss : Enemy
     protected override float ModifyDamage(float amount, Vector2 hitDirection, bool colorBonus)
     {
         if (!Started || Transitioning) return 0f;
-        if (colorBonus) return amount;
+        if (colorBonus || Enemy.BaseWeaponHit) return amount; // temel silah her boss'a tam vurur
         return PlayerHasColor(ColorType) ? 0f : amount * OffColorMultiplier;
     }
 
@@ -126,7 +158,7 @@ public class FinalBoss : Enemy
     // Son aşama değilse ölmez: yeni renge geçer
     protected override bool SurviveLethalHit()
     {
-        if (Phase >= PhaseCount - 1) return false;
+        if (Phase >= PhaseTotal - 1) return false;
         StopAllCoroutines();
         ClearLines();
         moveVelocity = Vector2.zero;
@@ -140,7 +172,7 @@ public class FinalBoss : Enemy
         CameraShake.Shake(0.3f, 0.25f);
         HitStop.Freeze(0.1f, ignoreGap: true);
         Sfx.Play(Sfx.Lib?.enemyDeath);
-        EnemyColor next = Phases[Phase + 1];
+        EnemyColor next = PhaseColor(Phase + 1);
         for (float t = 0f; t < TransitionTime; t += Time.deltaTime)
         {
             float k = t / TransitionTime;
@@ -184,6 +216,13 @@ public class FinalBoss : Enemy
         }
         if (core != null) core.Rotate(0f, 0f, -120f * Time.deltaTime);
         if (glow != null) glow.color = Transitioning ? Color.white : ColorType.ToColor();
+        if (Rage && !raged && Started)
+        {
+            raged = true;
+            CameraShake.Shake(0.4f, 0.35f);
+            Sfx.Play(Sfx.Lib?.enemyDeath);
+            ArenaFx.Instance?.Explosion(body.position, 2.5f, Color.white, 0f);
+        }
     }
 
     private Vector2 ToPlayer => target != null ? (Vector2)target.position - body.position : Vector2.down;
@@ -218,6 +257,11 @@ public class FinalBoss : Enemy
 
     private IEnumerator PhaseLoop()
     {
+        if (Solo)
+        {
+            yield return SoloLoop();
+            yield break;
+        }
         yield return Drift(1f, 1.2f);
         if (ColorType == EnemyColor.Green) ScatterMines(); // yeşil aşama mayınla açılır
         float mineTimer = MineEvery;
@@ -421,12 +465,12 @@ public class FinalBoss : Enemy
     }
 
     // Arenaya 6 mayın saçar: her biri yanıp sönerek uyarır, sonra patlar (ArenaFx)
-    private void ScatterMines()
+    private void ScatterMines(int count = MineCount)
     {
         var fx = ArenaFx.Instance;
         if (fx == null) return;
         Color c = ColorType.ToColor();
-        for (int i = 0; i < MineCount; i++)
+        for (int i = 0; i < count; i++)
         {
             Vector2 pos = FreeSpot();
             fx.Flash(body.position, pos, Color.Lerp(c, Color.white, 0.3f), 0.08f, 0.12f);
@@ -450,15 +494,297 @@ public class FinalBoss : Enemy
         return p;
     }
 
+    // ---------- Renk boss'ları (GDD 11.4) ----------
+
+    private float AngleToPlayer => Mathf.Atan2(ToPlayer.y, ToPlayer.x) * Mathf.Rad2Deg;
+
+    private IEnumerator SoloLoop()
+    {
+        yield return Drift(1f, 1.2f);
+        if (ColorType == EnemyColor.Green) ScatterMines(5); // Spor mayınla açılır
+        int cycle = 0;
+        while (true)
+        {
+            switch (ColorType)
+            {
+                case EnemyColor.Red: yield return RamCycle(); break;
+                case EnemyColor.Blue: yield return WatcherCycle(cycle); break;
+                case EnemyColor.Yellow: yield return HiveCycle(cycle); break;
+                default: yield return SporeCycle(cycle); break;
+            }
+            cycle++;
+        }
+    }
+
+    // Koç: duvara kadar hücum eder, çarptığı yerden odaya yelpaze şok dalgası yayılır.
+    // Hücumlardan sonra yere vurur: arka arkaya iki halka, ikincisi ilkinin aralıklarına denk gelir.
+    private IEnumerator RamCycle()
+    {
+        int charges = Rage ? 4 : 3;
+        for (int i = 0; i < charges; i++)
+        {
+            moveVelocity = Vector2.zero;
+            Vector2 dir = ToPlayer.normalized;
+            float length = WallDistance(dir);
+            var line = AddLine(ColorType.ToColor(), 0.2f);
+            float warn = ChargeWarn * (Rage ? 0.8f : 1f) + 0.1f;
+            for (float t = 0f; t < warn; t += Time.deltaTime)
+            {
+                if (t < warn - 0.2f)
+                {
+                    dir = ToPlayer.normalized;
+                    length = WallDistance(dir);
+                }
+                if (line != null)
+                {
+                    ArenaFx.PlaceLine(line, body.position, body.position + dir * length, 0.2f);
+                    Color lc = ColorType.ToColor();
+                    lc.a = Mathf.FloorToInt(t * 14f) % 2 == 0 ? 0.9f : 0.35f;
+                    line.color = lc;
+                }
+                sprite.color = Mathf.FloorToInt(t * 16f) % 2 == 0 ? Color.white : ColorType.ToColor();
+                yield return null;
+            }
+            RemoveLine(line);
+            sprite.color = ColorType.ToColor();
+
+            Sfx.Play(Sfx.Lib?.dash, 0.9f);
+            Vector2 start = body.position;
+            float maxTime = length / RamChargeSpeed + 0.25f;
+            for (float t = 0f; t < maxTime && Vector2.Distance(start, body.position) < length; t += Time.deltaTime)
+            {
+                moveVelocity = dir * RamChargeSpeed;
+                yield return null;
+            }
+            moveVelocity = Vector2.zero;
+
+            Vector2 hitPoint = body.position + dir * BodyRadius;
+            CameraShake.Shake(0.25f, 0.35f);
+            ArenaFx.Instance?.Explosion(hitPoint, 1.6f, ColorType.ToColor(), 0f);
+            float away = Mathf.Atan2(-dir.y, -dir.x) * Mathf.Rad2Deg;
+            for (int k = 0; k < RamWave; k++)
+                ShootFrom(hitPoint - dir * 0.4f, away - 80f + k * 160f / (RamWave - 1), 5.5f);
+            yield return new WaitForSeconds(0.45f * Pace);
+        }
+
+        yield return Warn(0.6f * Pace + 0.1f);
+        float off = UnityEngine.Random.Range(0f, 360f);
+        for (int r = 0; r < 2; r++)
+        {
+            for (int k = 0; k < RamStompRing; k++) Shoot(off + (k + r * 0.5f) * 360f / RamStompRing, 5f);
+            CameraShake.Shake(0.2f, 0.25f);
+            Sfx.Play(Sfx.Lib?.explosion, 0.5f);
+            yield return new WaitForSeconds(0.35f);
+        }
+        yield return Drift(1.1f * Pace, 2f);
+    }
+
+    // Gövdenin sığdığı en uzak nokta (duvar ya da sütun)
+    private float WallDistance(Vector2 dir)
+    {
+        RaycastHit2D hit = Physics2D.CircleCast(body.position, BodyRadius * 0.9f, dir, 40f, wallMask);
+        return hit ? Mathf.Max(0f, hit.distance - 0.05f) : 20f;
+    }
+
+    // Gözcü: bir sütunun yanına ışınlanır, nişan alıp kalın ışın atar. Sütunlar siper olur.
+    private IEnumerator WatcherCycle(int cycle)
+    {
+        yield return Teleport();
+        int shots = Rage ? 3 : 2;
+        for (int i = 0; i < shots; i++)
+        {
+            yield return Snipe(Rage ? 3 : 1);
+            yield return new WaitForSeconds(0.35f * Pace);
+        }
+        if (cycle % 2 == 1)
+        {
+            yield return Warn(0.4f);
+            float off = UnityEngine.Random.Range(0f, 360f);
+            for (int k = 0; k < 12; k++) Shoot(off + k * 30f, 4.5f);
+        }
+        yield return new WaitForSeconds(0.4f * Pace);
+    }
+
+    private IEnumerator Teleport()
+    {
+        moveVelocity = Vector2.zero;
+        Vector2 dest = PickPerch();
+        Color c = ColorType.ToColor();
+        ArenaFx.Instance?.Mark(dest, c, 0.6f, 3f);
+        Sfx.Play(Sfx.Lib?.dashWarning, 0.5f);
+        for (float t = 0f; t < 0.6f; t += Time.deltaTime)
+        {
+            float k = t / 0.6f;
+            c.a = 1f - k;
+            sprite.color = c;
+            transform.localScale = BaseSize * (1f - 0.5f * k);
+            yield return null;
+        }
+        body.position = dest;
+        transform.position = dest;
+        for (float t = 0f; t < 0.25f; t += Time.deltaTime)
+        {
+            float k = t / 0.25f;
+            c.a = k;
+            sprite.color = c;
+            transform.localScale = BaseSize * (0.5f + 0.5f * k);
+            yield return null;
+        }
+        c.a = 1f;
+        sprite.color = c;
+        transform.localScale = BaseSize;
+    }
+
+    // Oyuncudan uzak, bulunduğu yerden farklı bir sütun kenarı
+    private Vector2 PickPerch()
+    {
+        if (perches == null || perches.Length == 0) return FreeSpot();
+        Vector2 player = target != null ? (Vector2)target.position : Vector2.zero;
+        var options = new List<Vector2>();
+        Vector2 farthest = perches[0];
+        foreach (var p in perches)
+        {
+            if (Vector2.Distance(p, player) > Vector2.Distance(farthest, player)) farthest = p;
+            if (Vector2.Distance(p, player) > 7f && Vector2.Distance(p, body.position) > 3f) options.Add(p);
+        }
+        return options.Count > 0 ? options[UnityEngine.Random.Range(0, options.Count)] : farthest;
+    }
+
+    // Nişan çizgisi oyuncuyu gecikmeyle izler, son anda kilitlenir ve kalın ışına döner
+    private IEnumerator Snipe(int count)
+    {
+        moveVelocity = Vector2.zero;
+        var beams = new SpriteRenderer[count];
+        for (int i = 0; i < count; i++) beams[i] = AddLine(ColorType.ToColor(), 0.05f);
+        float aim = AngleToPlayer;
+        float aimTime = SnipeAim * Pace + 0.25f;
+        Sfx.Play(Sfx.Lib?.dashWarning, 0.6f);
+        for (float t = 0f; t < aimTime; t += Time.deltaTime)
+        {
+            bool locked = t >= aimTime - SnipeLock;
+            if (!locked) aim = Mathf.MoveTowardsAngle(aim, AngleToPlayer, 110f * Time.deltaTime);
+            Color c = Color.Lerp(ColorType.ToColor(), Color.white, 0.3f);
+            c.a = locked ? (Mathf.FloorToInt(t * 20f) % 2 == 0 ? 1f : 0.4f) : 0.55f;
+            PlaceFan(beams, aim, 0.05f, c);
+            sprite.color = locked && Mathf.FloorToInt(t * 16f) % 2 == 0 ? Color.white : ColorType.ToColor();
+            yield return null;
+        }
+        sprite.color = ColorType.ToColor();
+        Sfx.Play(Sfx.Lib?.explosion, 0.5f);
+        CameraShake.Shake(0.12f, 0.2f);
+        for (float t = 0f; t < SnipeFire; t += Time.deltaTime)
+        {
+            float w = SnipeWidth * (1f - 0.6f * t / SnipeFire);
+            PlaceFan(beams, aim, w, Color.Lerp(ColorType.ToColor(), Color.white, 0.4f));
+            HurtPlayerOnBeams(beams, w);
+            yield return null;
+        }
+        foreach (var b in beams) RemoveLine(b);
+    }
+
+    // Işın yelpazesi: ortadaki nişana, diğerleri 14'er derece yana. Duvar ve sütunda durur.
+    private void PlaceFan(SpriteRenderer[] beams, float angle, float width, Color color)
+    {
+        for (int i = 0; i < beams.Length; i++)
+        {
+            if (beams[i] == null) continue;
+            float a = (angle + (i - (beams.Length - 1) / 2f) * 14f) * Mathf.Deg2Rad;
+            Vector2 dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            RaycastHit2D hit = Physics2D.Raycast(body.position, dir, 40f, wallMask);
+            ArenaFx.PlaceLine(beams[i], body.position, body.position + dir * (hit ? hit.distance : 40f), width);
+            beams[i].color = color;
+        }
+    }
+
+    // Kovan: oyuncuya dağınık mermi salvoları, her iki turda bir dron sürüsü, sonra sarmal
+    private IEnumerator HiveCycle(int cycle)
+    {
+        yield return Warn(0.5f);
+        int volleys = Rage ? HiveVolleys + 3 : HiveVolleys;
+        for (int v = 0; v < volleys; v++)
+        {
+            float aim = AngleToPlayer;
+            for (int k = 0; k < 5; k++) Shoot(aim + UnityEngine.Random.Range(-28f, 28f), UnityEngine.Random.Range(5.5f, 8f));
+            yield return new WaitForSeconds(0.22f * Pace + 0.04f);
+        }
+        yield return Drift(0.8f, 1.5f);
+
+        if (cycle % 2 == 0 && BossArena.Current != null)
+        {
+            yield return Warn(0.4f);
+            int n = Rage ? HiveDrones + 2 : HiveDrones;
+            for (int k = 0; k < n; k++)
+            {
+                float a = (k * 360f / n + UnityEngine.Random.Range(0f, 40f)) * Mathf.Deg2Rad;
+                BossArena.Current.SpawnMinion(body.position + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (BodyRadius + 0.7f), ColorType, drone: true);
+            }
+            Sfx.Play(Sfx.Lib?.dashWarning, 0.4f);
+        }
+
+        yield return Warn(0.4f);
+        spinDir = -spinDir;
+        int arms = Rage ? 4 : 3;
+        float angle = UnityEngine.Random.Range(0f, 360f), shotTimer = 0f;
+        for (float t = 0f; t < 3f; t += Time.deltaTime)
+        {
+            shotTimer -= Time.deltaTime;
+            if (shotTimer <= 0f)
+            {
+                shotTimer += SpiralGap;
+                for (int k = 0; k < arms; k++) Shoot(angle + k * 360f / arms, SpiralSpeed);
+                angle += SpiralStep * spinDir;
+            }
+            yield return null;
+        }
+        yield return Drift(1.2f * Pace, 1.6f);
+    }
+
+    // Spor: oyuncunun olduğu yere ve çevresine asit havuzu fırlatır, alanı mayın ve havuzlarla böler
+    private IEnumerator SporeCycle(int cycle)
+    {
+        yield return Drift(1.2f * Pace, 1.1f);
+        yield return Warn(0.5f);
+        var fx = ArenaFx.Instance;
+        Color c = ColorType.ToColor();
+        int n = Rage ? SporePools + 2 : SporePools;
+        for (int i = 0; i < n && target != null; i++)
+        {
+            Vector2 p = (Vector2)target.position + (i == 0 ? Vector2.zero : UnityEngine.Random.insideUnitCircle * 5f);
+            p.x = Mathf.Clamp(p.x, -arenaHalf.x + 1.5f, arenaHalf.x - 1.5f);
+            p.y = Mathf.Clamp(p.y, -arenaHalf.y + 1.5f, arenaHalf.y - 1.5f);
+            fx?.Flash(body.position, p, Color.Lerp(c, Color.white, 0.3f), 0.08f, 0.12f);
+            fx?.AcidPool(p, PoolRadius, PoolDelay, PoolTime, c, playerHealth);
+        }
+        Sfx.Play(Sfx.Lib?.dashWarning, 0.5f);
+        yield return new WaitForSeconds(0.6f);
+
+        float off = UnityEngine.Random.Range(0f, 360f);
+        for (int k = 0; k < 12; k++) Shoot(off + k * 30f, 3.5f);
+
+        if (cycle % 2 == 1 && BossArena.Current != null)
+        {
+            Vector2 side = Vector2.Perpendicular(ToPlayer.normalized) * (BodyRadius + 0.6f);
+            BossArena.Current.SpawnMinion(body.position + side, ColorType);
+            BossArena.Current.SpawnMinion(body.position - side, ColorType);
+        }
+        if (cycle % 3 == 2) ScatterMines(Rage ? 8 : 5);
+    }
+
     // ---------- Yardımcılar ----------
 
     private void Shoot(float angleDeg, float speed)
+    {
+        float a = angleDeg * Mathf.Deg2Rad;
+        ShootFrom(body.position + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * BodyRadius, angleDeg, speed);
+    }
+
+    private void ShootFrom(Vector2 origin, float angleDeg, float speed)
     {
         var pool = EnemyBulletPool.Instance;
         if (pool == null) return;
         float a = angleDeg * Mathf.Deg2Rad;
         Vector2 dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-        Bullet b = pool.Fire(body.position + dir * BodyRadius, dir, speed, BossBulletDamage, ColorType.ToColor());
+        Bullet b = pool.Fire(origin, dir, speed, BossBulletDamage, ColorType.ToColor());
         b.SetLifetime(BulletLife);
     }
 

@@ -1,3 +1,4 @@
+using System;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -18,6 +19,8 @@ public static partial class PrototypeBuilder
 
         var playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "/Player.prefab");
         var runnerPrefab = AssetDatabase.LoadAssetAtPath<Enemy>(PrefabDir + "/Runner.prefab");
+        var swarmPrefab = AssetDatabase.LoadAssetAtPath<Enemy>(PrefabDir + "/Swarm.prefab");
+        GenerateBossArt();
         var enemyBullet = AssetDatabase.LoadAssetAtPath<Bullet>(PrefabDir + "/EnemyBullet.prefab");
         var explosion = AssetDatabase.LoadAssetAtPath<SpriteRenderer>(PrefabDir + "/ExplosionFx.prefab");
         var particles = AssetDatabase.LoadAssetAtPath<ParticleSystem>(PrefabDir + "/ExplosionParticles.prefab");
@@ -68,7 +71,22 @@ public static partial class PrototypeBuilder
         fso.FindProperty("viewHalfSize").vector2Value = ArenaViewHalf;
         fso.ApplyModifiedPropertiesWithoutUndo();
 
-        FinalBoss boss = CreateFinalBoss();
+        // Beş boss da sahnede kapalı durur, BossArena kapıda seçileni açar (GDD 11.4)
+        var perches = new Vector2[]
+        {
+            new Vector2(-8.5f, 5f), new Vector2(8.5f, 5f), new Vector2(-8.5f, -5f), new Vector2(8.5f, -5f),
+            new Vector2(0f, 6.5f), new Vector2(0f, -6.5f),
+        };
+        var colorData = EnsureEnemyData<EnemyData>("ColorBoss", d => { Stats(d, 0, 1.5f, 3, 0); d.maxHealth = 9000f; }); // tek aşama 9000 can
+        var bosses = new FinalBoss[]
+        {
+            CreateColorBoss("Koc", "BossRam", 0, colorData, perches),
+            CreateColorBoss("Gozcu", "BossWatcher", 1, colorData, perches),
+            CreateColorBoss("Kovan", "BossHive", 2, colorData, perches),
+            CreateColorBoss("Spor", "BossSpore", 3, colorData, perches),
+            CreateFinalBoss(),
+        };
+        foreach (var b in bosses) b.gameObject.SetActive(false);
 
         // Arayüz: oyuncu HUD'u (orb sayaçları yok), boss can barı, duraklatma, bitiş ekranı
         var canvas = CreateCanvas();
@@ -85,9 +103,12 @@ public static partial class PrototypeBuilder
         SetRefs(end, ("player", player.GetComponent<PlayerController>()), ("weapons", player.GetComponent<WeaponController>()));
 
         var arena = new GameObject("BossArena").AddComponent<BossArena>();
-        SetRefs(arena, ("boss", boss), ("player", player.GetComponent<PlayerHealth>()), ("runnerPrefab", runnerPrefab),
+        SetRefs(arena, ("player", player.GetComponent<PlayerHealth>()), ("runnerPrefab", runnerPrefab), ("dronePrefab", swarmPrefab),
             ("hud", hud), ("endScreen", end));
         var aso = new SerializedObject(arena);
+        var bossList = aso.FindProperty("bosses");
+        bossList.arraySize = bosses.Length;
+        for (int i = 0; i < bosses.Length; i++) bossList.GetArrayElementAtIndex(i).objectReferenceValue = bosses[i];
         aso.FindProperty("arenaHalfSize").vector2Value = new Vector2(BossW / 2f, BossH / 2f);
         aso.ApplyModifiedPropertiesWithoutUndo();
 
@@ -100,6 +121,112 @@ public static partial class PrototypeBuilder
         AssetDatabase.SaveAssets();
 
         Debug.Log("[PrototypeBuilder] Boss kuruldu: " + scenePath);
+    }
+
+    // Renk boss'u (GDD 11.4): 48x48 kendi çizimi, Çekirdek'in sınıfı tek renkli modda
+    static FinalBoss CreateColorBoss(string name, string sprite, int color, EnemyData data, Vector2[] perches)
+    {
+        var go = new GameObject(name);
+        go.layer = LayerMask.NameToLayer("Enemy");
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = GameSprite(sprite);
+        sr.sortingOrder = 5;
+        sr.sharedMaterial = UnlitMaterial;
+
+        var rb = go.AddComponent<Rigidbody2D>();
+        rb.bodyType = RigidbodyType2D.Dynamic;
+        rb.gravityScale = 0f;
+        rb.mass = 1000f;
+        rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+        rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        go.AddComponent<CircleCollider2D>().radius = 1.35f;
+
+        var glow = AddPointLight(go, Color.white, 7.5f, 1.2f, 0.4f);
+        var boss = go.AddComponent<FinalBoss>();
+        SetRefs(boss, ("data", data), ("glow", glow));
+        var so = new SerializedObject(boss);
+        so.FindProperty("soloColor").intValue = color;
+        var pp = so.FindProperty("perches");
+        pp.arraySize = perches.Length;
+        for (int i = 0; i < perches.Length; i++) pp.GetArrayElementAtIndex(i).vector2Value = perches[i];
+        so.ApplyModifiedPropertiesWithoutUndo();
+        return boss;
+    }
+
+    // Renk boss'larının 48x48 gri tonlu çizimleri (oyunda boss'un rengine boyanır)
+    static void GenerateBossArt()
+    {
+        const float C = 24f;
+        void Shape(Px p, Func<float, float, bool> inside, float v)
+        {
+            for (int y = 0; y < p.H; y++)
+                for (int x = 0; x < p.W; x++)
+                    if (inside(x + 0.5f - C, y + 0.5f - C)) p.Set(x, y, v);
+        }
+        bool Hex(float dx, float dy, float r) => Mathf.Abs(dx) <= r * 0.866f && Mathf.Abs(dy) + Mathf.Abs(dx) * 0.577f <= r;
+
+        // Koç: zırhlı sekizgen gövde, köşelerde dört diken, ortada parlak göz yarığı
+        var p = new Px(48, 48);
+        for (int k = 0; k < 4; k++)
+        {
+            float a = (45f + k * 90f) * Mathf.Deg2Rad;
+            Vector2 d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            for (float t = 0f; t < 1f; t += 0.02f)
+                p.Disc(C + d.x * (14f + 9f * t), C + d.y * (14f + 9f * t), 4.5f * (1f - t) + 0.6f, 0.6f);
+        }
+        Shape(p, (x, y) => Mathf.Abs(x) <= 16f && Mathf.Abs(y) <= 16f && Mathf.Abs(x) + Mathf.Abs(y) <= 24f, 0.8f);
+        Shape(p, (x, y) => Mathf.Abs(x) <= 12f && Mathf.Abs(y) <= 12f && Mathf.Abs(x) + Mathf.Abs(y) <= 18f, 0.62f);
+        Shape(p, (x, y) => Mathf.Abs(x) <= 9f && Mathf.Abs(y) <= 1.5f, 1f);
+        p.Outline(0.3f);
+        p.Save("BossRam");
+
+        // Gözcü: dış halka, badem göz, koyu iris, parlak bebek
+        p = new Px(48, 48);
+        p.Ring(C, C, 23f, 3f, 0.7f);
+        for (int k = 0; k < 4; k++)
+        {
+            float a = k * 90f * Mathf.Deg2Rad;
+            p.Disc(C + Mathf.Cos(a) * 21.5f, C + Mathf.Sin(a) * 21.5f, 2.5f, 0.9f);
+        }
+        Shape(p, (x, y) => (x / 18f) * (x / 18f) + (y / 10.5f) * (y / 10.5f) <= 1f, 0.9f);
+        p.Disc(C, C, 8f, 0.45f);
+        p.Disc(C, C, 4f, 1f);
+        p.Outline(0.3f);
+        p.Save("BossWatcher");
+
+        // Kovan: altıgen gövde, içinde yedi petek gözü
+        p = new Px(48, 48);
+        Shape(p, (x, y) => Hex(x, y, 23f), 0.75f);
+        for (int k = -1; k < 6; k++)
+        {
+            float cx = 0f, cy = 0f;
+            if (k >= 0)
+            {
+                float a = (30f + k * 60f) * Mathf.Deg2Rad;
+                cx = Mathf.Cos(a) * 11f;
+                cy = Mathf.Sin(a) * 11f;
+            }
+            Shape(p, (x, y) => Hex(x - cx, y - cy, 5f), 0.4f);
+            p.Set(Mathf.FloorToInt(C + cx), Mathf.FloorToInt(C + cy), 1f);
+        }
+        p.Outline(0.3f);
+        p.Save("BossHive");
+
+        // Spor: tümsekli yumru, koyu benekler ve parlak tepecikler
+        p = new Px(48, 48);
+        p.Disc(C, C, 16f, 0.7f);
+        for (int k = 0; k < 6; k++)
+        {
+            float a = (k * 60f + 15f) * Mathf.Deg2Rad;
+            p.Disc(C + Mathf.Cos(a) * 15f, C + Mathf.Sin(a) * 15f, 7f + (k % 2), 0.7f);
+        }
+        float[,] spots = { { -6, 5, 3.5f }, { 7, 8, 2.5f }, { 4, -7, 3f }, { -9, -6, 2f }, { 13, -2, 2f }, { -2, -1, 2.5f } };
+        for (int i = 0; i < spots.GetLength(0); i++) p.Disc(C + spots[i, 0], C + spots[i, 1], spots[i, 2], 0.42f);
+        p.Disc(C - 3f, C + 11f, 1.6f, 1f);
+        p.Disc(C + 10f, C + 4f, 1.4f, 1f);
+        p.Outline(0.3f);
+        p.Save("BossSpore");
     }
 
     // Çekirdek: 48x48 (3 tile) daire, içinde dönen baklava, etrafında dönen halka, renkli ışık.

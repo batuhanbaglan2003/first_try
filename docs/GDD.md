@@ -5,6 +5,7 @@
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
+> 0.20: Dört renk boss'u (Koç, Gözcü, Kovan, Spor): tüp dolunca açılır, yenilince tüp mühürlenir; dördü de mühürlenince Çekirdek açılır. Kapıda Q ile boss seçilir. Boss arenasının duvarları boss'un renginde. Temel silah her boss'a tam vurur. Silah standında sekmeler üstte, tura götürülenler altta.
 > 0.19: Oda 26x16'ya büyüdü, kamera takip ediyor. Tezgâh, arcade dolabı, güç paneli, portal platformu çizimleri. Tüplerden boss kapısına doldukça yanan kablolar.
 > 0.18: Silah standı renk sekmeleri ve ikon kartlarıyla yeniden düzenlendi, tura götürülenler üstte. Boss barı sağdan sola azalır. Alev Püskürtücü ikonu yukarı yanan alev.
 > 0.17: Düşman yapay zekası (kuşatma, saldırı sırası, vur-kaç, mermiden kaçma, nişancı yer değiştirir), 2-3 yönden paket hâlinde doğma, daha çok geri tepme ve %20 daha çok can. Oyuncu hasar alınca karakter titrer, ekranda CRT bozulması.
@@ -313,20 +314,20 @@ Daha uzun kalanın daha çok kazanması için düşen orb'ların değeri dalgala
 
 ---
 
-## 11. Final boss ve arcade
+## 11. Boss'lar ve arcade
 
-Oyunda tek bir boss vardır. Sayılar taslaktır, oynanış testinden sonra ayarlanır.
+Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, oynanış testinden sonra ayarlanır.
 
 ### 11.1 Boss kapısı ve arena
 
-- Boss kapısı odanın arka (alt) duvarının ortasındadır. Üstünde 4 renk ışığı vardır, her tüp dolunca kendi rengindeki ışık yanar. Dört ışık da yanınca kapı açılır, E ile girilir.
-- **Boss arenası:** 36 x 22 tile (kaçacak yer olsun diye ekrandan biraz büyük), kamera oyuncuyu takip eder. Köşelere yakın dört küçük sütun (2x2) siper olur. Duvarlar normal arenadaki gibi neondur ve Çekirdek her renge geçtiğinde o renge dönüp kısa bir an parlar.
+- Boss kapısı odanın arka (alt) duvarının ortasındadır. Üstünde 4 renk ışığı vardır. **Bir tüp dolunca o rengin boss'u açılır** (ışığı yanıp söner); boss yenilince o tüp **mühürlenir** (ışığı sabit yanar, tüp nabız atmak yerine sabit ve parlak yanar). Açık boss varsa kapı açıktır: ipucu girilecek boss'un adını kendi renginde yazar ("E: GÖZCÜ"), birden fazla açık boss varsa "Q: değiştir" ile seçilir. Boss'ların sırasını oyuncu seçer. **Dört tüp de mühürlenince Çekirdek açılır** (açıksa kapı önce onu seçer).
+- **Boss arenası:** 36 x 22 tile (kaçacak yer olsun diye ekrandan biraz büyük), kamera oyuncuyu takip eder. Köşelere yakın dört küçük sütun (2x2) siper olur. Duvarlar normal arenadaki gibi neondur ve **boss'un renginde yanar**; Çekirdek her renge geçtiğinde o renge dönüp kısa bir an parlar.
 - Boss'a tura götürülen silahlarla girilir. **Boss savaşında renkli silahların mermisi sınırsızdır** (güç tüplerden gelir). Orb düşmez.
 
 ### 11.2 Final boss (çalışma adı: Çekirdek)
 
 - 48x48, arenanın ortasında. Dört aşaması vardır, her aşamada bir renge bürünür: kırmızı, mavi, sarı, yeşil. Her aşama 6000 can (toplam 24.000). Boss bir duvardır: tam gelişmiş bir silahla bir aşama ~40 sn, gelişmemiş silahla birkaç dakika sürer, bu sürede boss'un ağır hasarı gelişmemiş oyuncuyu öldürür. Boss'u geçmek için önce arenada orb kasıp silahları ve canı geliştirmek gerekir.
-- **Hasar:** Her aşamada sadece o rengin silahı vurur (1,5 kat); diğer her şey (temel silah dahil) engellenir. Turda o renkte silah yoksa savaş kilitlenmesin diye diğer her şey %50 vurur. Aşama başındaki yazı bunu söyler ("Sadece KIRMIZI silah vurur"). Boss mermisi 24 can, teması ve mayını 36, ışını 40.
+- **Hasar:** Her aşamada o rengin silahı (1,5 kat) ve **temel silah (Tek Atış, tam hasar)** vurur; diğer renkli silahlar engellenir. Turda o renkte silah yoksa savaş kilitlenmesin diye diğer her şey %50 vurur. Aşama başındaki yazı bunu söyler ("Sadece KIRMIZI silah vurur"). Boss mermisi 24 can, teması ve mayını 36, ışını 40.
 - **Aşama değişimi:** 1,5 sn beyaz parlar ve dokunulmaz olur, sonra yeni rengine geçer. Ekranın ortasında aşamanın rengi yazar.
 - **Saldırılar** (hepsi uyarılı, bkz. 8):
   - **Kırmızı:** Uyarı çizgisiyle (0,5 sn) oyuncuya 3 kez hücum eder, her hücumun sonunda oyuncuya 5'li yelpaze atar; ardından etrafına 14 mermilik halka.
@@ -337,6 +338,17 @@ Oyunda tek bir boss vardır. Sayılar taslaktır, oynanış testinden sonra ayar
 - **Yenilince:** Beyaz bir patlama, bitiş ekranı ("Dört Tüp tamamlandı", toplam oynama süresi), ardından odaya dönüş. Arcade masası açılır.
 - **Yenilirse:** Odaya dönülür, tüpler dolu ve kapı açık kalır.
 - Boss'u yenmek kalıcı bir güç vermez.
+
+### 11.4 Renk boss'ları (0.20)
+
+- Her renk boss'u tek aşamalıdır, 48x48 kendi çizimi vardır, 9000 can. Bütün savaş boyunca kendi rengindedir; can barı tek parça ve üstünde boss'un adı yazar. Açılışta ortada adı ve kuralı yazar ("KIRMIZI silah ve Tek Atış vurur").
+- **Hasar:** Çekirdek'le aynı kural: kendi rengindeki silah (1,5 kat) ve temel silah vurur, diğer renkler engellenir; turda o renkte silah yoksa her şey %50 vurur.
+- **Öfke:** Canı yarıya inince bir kez beyaz patlar ve öfkelenir: saldırıları %35 sıklaşır ve çoğalır.
+- **Yenilince:** Patlama, o rengin tüpü mühürlenir, odaya dönülür. **Yenilirse:** odaya dönülür, boss açık kalır.
+- **Koç (kırmızı, ağır saldırgan):** Uyarı çizgisiyle oyuncuya doğru duvara ya da sütuna kadar hücum eder (3 kez, öfkede 4); çarptığı yerden odaya doğru 13 mermilik yelpaze şok dalgası yayılır. Sonra yere vurur: arka arkaya iki 18'li halka, ikincisi ilkinin aralıklarına denk gelir.
+- **Gözcü (mavi, hassas):** Sütunların kenarına ya da odanın üst/alt ortasına ışınlanır (gideceği yer önceden yanıp söner, oyuncudan uzak bir yer seçer). Oyuncuyu gecikmeyle izleyen ince nişan çizgisi çizer, son 0,25 sn kilitlenip yanıp söner ve kalın ışın atar (40 can). Işın duvarda ve sütunda durur: sütunlar siperdir. Her ışınlanmada 2 atış (öfkede 3 atış ve 3'lü ışın yelpazesi), iki turda bir etrafına 12'li yavaş halka.
+- **Kovan (sarı, seri):** Oyuncuya dağınık 5'li mermi salvoları yağdırır (6 salvo, öfkede 9). İki turda bir etrafına dron sürüsü çıkarır (3 Sürü, öfkede 5). Ardından 3 kollu dönen sarmal (öfkede 4 kol).
+- **Spor (yeşil, alan):** Mayınla açılır. Oyuncunun olduğu yere ve çevresine asit havuzu fırlatır (3, öfkede 5): yer 0,8 sn yanıp söner, sonra 1,7 birimlik havuz 7 sn kalır ve içindeki oyuncuya yarım saniyede bir 12 hasar verir. Her turda yavaş 12'li halka, iki turda bir 2 Koşucu, üç turda bir mayın.
 
 ### 11.3 Arcade modu
 
@@ -395,7 +407,7 @@ Oyunda tek bir boss vardır. Sayılar taslaktır, oynanış testinden sonra ayar
 - **Can barı:** Tek parça bar, yanında can sayısı. Hasar alınca azalan kısım açık renkli bir iz olarak kısa süre kalır, sonra yavaşça erir. İyileşince bar kısa bir an yeşil parlar. Can %25'in altındayken bar kırmızı-beyaz yanıp söner.
 - **Silah kartları:** Sağ altta yelpaze şeklinde 3 kart. Seçili silah önde ve büyük. Kartın üstünde tuş numarası, kenarı silahın renginde, altında o rengin eldeki değeri. Orb'u biten kart grileşir.
 - **Oda:** Tüplerin doluluk sayısı sadece oyuncu o tüpün önündeyken görünür (dolgu zaten anlatıyor). Üst şeritte solda kutusuz cüzdan (her rengin önünde küçük orb ikonu, sabit aralıklı), sağı şimdilik boş (ileride ses ve müzik düğmeleri). Odada rekor yazmaz; arcade rekoru masaya yaklaşınca ipucunda yazar.
-- **Silah standı ekranı (0.18):** Sol üstte başlık, sağ üstte ikonlu cüzdan. Solda en üstte tura götürülenler: arenadaki gibi 1-5 numaralı ikonlu kartlar (1 temel silah, 2-5 renkler; tıklayınca o silah seçilir). Altında 4 renk sekmesi (Red / Blue / Yellow / Green; tıklanır ya da Q / E ile değişir, tuş yazmaz). Seçili sekmede sadece o rengin 3 silahı büyük ikon kartları olarak durur: koyu gövde, silahın renginde ince kenar, ortada ikon, altında ad ve durum (Unlocked / EQUIPPED / fiyat); seçili kart beyaz kalın kenarlı, turadaki kartın üstünde renkli çizgi. Sağda seçili silahın ayrıntısı: ad, açıklama, değerler, açma ya da tura götürme, geliştirmeler. Kapat düğmesi ayrıntı panelinin altında ortada.
+- **Silah standı ekranı (0.18):** Sol üstte başlık, sağ üstte ikonlu cüzdan. Solda, silah kartlarının altında tura götürülenler: arenadaki gibi 1-5 numaralı ikonlu kartlar (1 temel silah, 2-5 renkler; tıklayınca o silah seçilir). En üstte 4 renk sekmesi (Red / Blue / Yellow / Green; tıklanır ya da Q / E ile değişir, tuş yazmaz); 0.20'den beri sekmeler üstte, tura götürülenler altta. Seçili sekmede sadece o rengin 3 silahı büyük ikon kartları olarak durur: koyu gövde, silahın renginde ince kenar, ortada ikon, altında ad ve durum (Unlocked / EQUIPPED / fiyat); seçili kart beyaz kalın kenarlı, turadaki kartın üstünde renkli çizgi. Sağda seçili silahın ayrıntısı: ad, açıklama, değerler, açma ya da tura götürme, geliştirmeler. Kapat düğmesi ayrıntı panelinin altında ortada.
 - **Menü stili:** Arenadaki duvarlar gibi: koyu gövde, ince renkli kenar. Düğmeler de bu stilde.
 - **Gelişim standı ekranı:** Her gelişim, kenarı kendi renginde ince çizgili koyu bir satır (Can kırmızı, Hız yeşil, Çekim sarı, Atılma mavi, Kalkan beyaz). Solda renkli ad, ortada büyük değer ve soluk "→ sonraki değer", sağda fiyat ya da "TAM", satırın altında seviyeyi gösteren ince dolum çizgisi. Satırın kendisine tıklanınca satın alınır. Ne işe yaradığı, satırın üstüne gelince altta tek satır yazar.
 - **Stand ekranları:** Silah standında silah kartları (açma, tura götürme, geliştirmeler), gelişim standında yükseltme satırları. Her öğe kilitli (gri), alınabilir (beyaz çerçeve), alındı (dolu). Fiyat, ödenecek rengin renginde yazar. Üzerine gelince etki yazar.
