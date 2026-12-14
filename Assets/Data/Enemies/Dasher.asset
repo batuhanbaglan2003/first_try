@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fd8ddd0ddfdf6f4480b1ac44003ed94, type: 3}
   m_Name: Dasher
   m_EditorClassIdentifier: Assembly-CSharp::DasherData
-  maxHealth: 30
+  maxHealth: 36
   moveSpeed: 2.2
   contactDamage: 1
   orbCount: 2

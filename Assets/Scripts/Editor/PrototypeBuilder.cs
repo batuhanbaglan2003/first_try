@@ -33,7 +33,7 @@ public static partial class PrototypeBuilder
     // Arena içindeki duvar blokları (tile, sol alt köşe + boyut). Orta alan boş: oyuncu orada başlar.
 
     // Hub: iç alan 16x10 (GDD 12)
-    const float HubW = 16f, HubH = 10f;
+    const float HubW = 26f, HubH = 16f; // GDD 12: oda ekrandan büyük, kamera oyuncuyu izler
 
     const string DataDir = "Assets/Data/Weapons";
 
@@ -248,15 +248,16 @@ public static partial class PrototypeBuilder
             return;
         }
 
-        // Oda küçük: 384x216 referansla yakın kamera (1920x1080'de tam 5 kat)
+        // 384x216 referansla yakın kamera (1920x1080'de tam 5 kat); oda bundan büyük, kamera oyuncuyu izler
         TileSet tiles = EnsureTiles();
-        CreatePixelCamera(384, 216);
+        GenerateHubArt();
+        var camGo = CreatePixelCamera(384, 216);
         CreateGlobalLight(0.45f);
         CreateTileRoom(tiles, (int)HubW, (int)HubH);
 
         // Üst duvar boyunca 4 tüp (GDD 12)
         float tubeY = HubH / 2f - 1.5f;   // 16x48 piksel tüp, üst duvara yaslı
-        float[] xs = { -3f, -1f, 1f, 3f };
+        float[] xs = { -4.5f, -1.5f, 1.5f, 4.5f };
         // Arayüz önce kurulur: tüp yazıları onun bir katmanına konur
         var canvas = CreateCanvas();
         var worldLabels = CreateLayer(canvas, "WorldLabels");
@@ -267,24 +268,45 @@ public static partial class PrototypeBuilder
         {
             var color = (EnemyColor)i;
             tubeComps[i] = CreateTube(tubes.transform, color, new Vector2(xs[i], tubeY), worldLabels);
+            CreateArt("PowerPanel_" + color, "HubPowerPanel", new Vector2(xs[i], tubeY + 0.25f), -1).transform.SetParent(tubes.transform, true);
         }
 
-        // Solda silah standı ve gelişim standı; sağda arcade masası ve altında çıkış masası; ortada portal (GDD 12)
-        var table = CreateBox("WeaponStand", new Vector2(-6f, 1.2f), new Vector2(2f, 1f), WallTop, 0);
-        var upgradeStand = CreateBox("UpgradeStand", new Vector2(-6f, -1.2f), new Vector2(2f, 1f), Hex("#4A5070"), 0);
-        var exitDesk = CreateBox("ExitDesk", new Vector2(6f, -1.2f), new Vector2(2f, 1f), Hex("#5A3A48"), 0);
-        // Arcade masası: final boss yenilene kadar kilitli (GDD 11.3)
-        Vector2 arcadePos = new Vector2(6f, 1.2f);
-        var arcade = CreateBox("ArcadeTable", arcadePos, new Vector2(2f, 1f), Hex("#34384F"), 0);
+        // Kablolar: her tüpten boss kapısının kendi ışığına; portal platformunun etrafından dolaşır
+        float bottom = tubeY - 1.5f, doorTop = -HubH / 2f + 0.3f;
+        CreateCable(tubeComps[0], new[] { new Vector2(-4.5f, bottom), new Vector2(-4.5f, -6.4f), new Vector2(-0.9f, -6.4f), new Vector2(-0.9f, doorTop) });
+        CreateCable(tubeComps[1], new[] { new Vector2(-1.5f, bottom), new Vector2(-1.5f, 3.4f), new Vector2(-3.9f, 3.4f), new Vector2(-3.9f, -5.8f), new Vector2(-0.3f, -5.8f), new Vector2(-0.3f, doorTop) });
+        CreateCable(tubeComps[2], new[] { new Vector2(1.5f, bottom), new Vector2(1.5f, 3.4f), new Vector2(3.9f, 3.4f), new Vector2(3.9f, -5.8f), new Vector2(0.3f, -5.8f), new Vector2(0.3f, doorTop) });
+        CreateCable(tubeComps[3], new[] { new Vector2(4.5f, bottom), new Vector2(4.5f, -6.4f), new Vector2(0.9f, -6.4f), new Vector2(0.9f, doorTop) });
+
+        // Solda atölye: silah ve gelişim tezgâhı; sağda arcade dolabı ve altında çıkış masası;
+        // ortada platformun üstünde portal (GDD 12)
+        var table = CreateArt("WeaponStand", "HubWeaponBench", new Vector2(-9f, 2.5f), 0);
+        var upgradeStand = CreateArt("UpgradeStand", "HubUpgradeBench", new Vector2(-9f, -1.5f), 0);
+        var exitDesk = CreateArt("ExitDesk", "HubExitDesk", new Vector2(9f, -2.5f), 0);
+        // Arcade dolabı: final boss yenilene kadar kilitli (GDD 11.3)
+        Vector2 arcadePos = new Vector2(9f, 2.2f);
+        var arcade = CreateArt("ArcadeTable", "HubArcade", arcadePos, 0);
         // Arka (alt) duvarın ortasında boss kapısı ve 4 renk ışığı (GDD 11.1)
         var bossDoor = CreateBossDoor(new Vector2(0f, -HubH / 2f - 0.5f));
-        var portal = CreateBox("Portal", new Vector2(0f, -1.5f), new Vector2(2f, 2f), Hex("#8A6BD1"), 0);
+        CreateArt("PortalPad", "HubPortalPad", new Vector2(0f, -0.35f), -2);
+        var portal = CreateBox("Portal", new Vector2(0f, -0.2f), new Vector2(2f, 2f), Hex("#8A6BD1"), 0);
         portal.GetComponent<SpriteRenderer>().sprite = LoadSprite("Circle");
         AddPointLight(portal, Hex("#8A6BD1"), 2.5f, 1.2f); // ışık çocuk nesnede, ölçek 2: yarıçap 5 birim değil
 
         // Oyuncu portalın önünde. Odada ateş edilmez, can gösterilmez.
         var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
-        player.transform.position = new Vector3(0f, -3.5f, 0f);
+        player.transform.position = new Vector3(0f, -4.6f, 0f);
+
+        var rig = new GameObject("CameraRig");
+        rig.transform.position = new Vector3(0, 0, -10);
+        camGo.transform.SetParent(rig.transform, false);
+        camGo.transform.localPosition = Vector3.zero;
+        SetRefs(rig.AddComponent<CameraFollow>(), ("target", player.transform), ("cam", camGo.GetComponent<Camera>()));
+        var fso = new SerializedObject(rig.GetComponent<CameraFollow>());
+        fso.FindProperty("boundsHalfSize").vector2Value = new Vector2(HubW / 2f + 1f, HubH / 2f + 1f);
+        fso.FindProperty("viewHalfSize").vector2Value = new Vector2(384f / 32f, 216f / 32f);
+        fso.FindProperty("lookAhead").floatValue = 0f; // odada fareye kayma yok
+        fso.ApplyModifiedPropertiesWithoutUndo();
         player.GetComponent<WeaponController>().enabled = false;
         player.GetComponent<PlayerHealth>().enabled = false;
         player.transform.Find("GunPivot").gameObject.SetActive(false);
@@ -300,7 +322,7 @@ public static partial class PrototypeBuilder
         SetRefs(hubHud, ("orbIcon", GameSprite("IconOrb")), ("portal", portal.transform));
         var treeUI = CreateLayer(canvas, "WeaponTree").gameObject.AddComponent<WeaponTreeUI>();
         SetRefs(treeUI, ("upgrades", AssetDatabase.LoadAssetAtPath<UpgradeData>("Assets/Data/Upgrades.asset")),
-            ("player", player.GetComponent<PlayerController>()), ("orbIcon", GameSprite("IconOrb")));
+            ("player", player.GetComponent<PlayerController>()), ("orbIcon", GameSprite("IconOrb")), ("cardSprite", LoadSprite("Card")));
         var upgradeUI = CreateLayer(canvas, "UpgradeStand").gameObject.AddComponent<UpgradeStandUI>();
         SetRefs(upgradeUI, ("upgrades", AssetDatabase.LoadAssetAtPath<UpgradeData>("Assets/Data/Upgrades.asset")),
             ("player", player.GetComponent<PlayerController>()), ("orbIcon", GameSprite("IconOrb")));
@@ -311,14 +333,14 @@ public static partial class PrototypeBuilder
         SetRefs(exitScreen, ("player", player.GetComponent<PlayerController>()));
 
         // Çıkış masası (E: kaydet ve çık) ve boss kapısı
-        // Masanın ekranı ve kilit: dünya ölçeğiyle konur (masa 2x1 ölçekli)
-        var arcadeScreen = CreateBox("ArcadeScreen", arcadePos + new Vector2(0f, 0.1f), new Vector2(1.25f, 0.5f), Hex("#2A2E40"), 1);
-        var arcadeLock = CreateBox("ArcadeLock", arcadePos + new Vector2(0f, 0.1f), new Vector2(0.375f, 0.375f), Hex("#B5B9CC"), 2);
+        // Dolabın ekranı ve kilit: sprite'taki ekran çerçevesinin içine
+        var arcadeScreen = CreateBox("ArcadeScreen", arcadePos + new Vector2(0f, 0.1875f), new Vector2(0.75f, 0.625f), Hex("#2A2E40"), 1);
+        var arcadeLock = CreateBox("ArcadeLock", arcadePos + new Vector2(0f, 0.1875f), new Vector2(0.375f, 0.375f), Hex("#B5B9CC"), 2);
         arcadeLock.GetComponent<SpriteRenderer>().sprite = LoadSprite("Diamond");
         arcadeScreen.transform.SetParent(arcade.transform, true);
         arcadeLock.transform.SetParent(arcade.transform, true);
         SetRefs(arcade.AddComponent<ArcadeTable>(), ("inputActions", input), ("player", player.transform),
-            ("prompt", CreatePrompt(arcade, 1.1f)), ("uiLayer", worldLabels), ("screen", arcadeScreen.GetComponent<SpriteRenderer>()),
+            ("prompt", CreatePrompt(arcade, 1.6f)), ("uiLayer", worldLabels), ("screen", arcadeScreen.GetComponent<SpriteRenderer>()),
             ("lockIcon", arcadeLock));
         SetRefs(exitDesk.AddComponent<ExitDesk>(), ("inputActions", input), ("player", player.transform), ("screen", exitScreen),
             ("prompt", CreatePrompt(exitDesk, 1.1f)));
@@ -326,7 +348,7 @@ public static partial class PrototypeBuilder
 
         // Gelişim standı (E ile açılır): Can, Hız, Çekim, Atılma, Kalkan
         SetRefs(upgradeStand.AddComponent<UpgradeStand>(), ("inputActions", input), ("player", player.transform), ("ui", upgradeUI),
-            ("prompt", CreatePrompt(upgradeStand, 1.1f)));
+            ("prompt", CreatePrompt(upgradeStand, 1.3f)));
 
         // Silah ağacı masası (E ile açılır)
         var tableComp = table.AddComponent<WeaponTable>();
@@ -607,7 +629,7 @@ public static partial class PrototypeBuilder
     }
 
     // Normal düşmanların canı (GDD 8): "süngere sıkma" hissi olmasın diye %25 düşük (Bekçi ve boss hariç)
-    const float EnemyHealthScale = 1f;   // GDD 0.16: daha az ama daha sağlam düşman
+    const float EnemyHealthScale = 1.2f; // GDD 0.17: daha az ama daha sağlam düşman
     const float EnemySpeedScale = 1.1f;
 
     static void Stats(EnemyData d, float hp, float speed, int contact, int orbs)

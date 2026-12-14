@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57ad33f28e2173e4fb7971f3a8a86dff, type: 3}
   m_Name: Shooter
   m_EditorClassIdentifier: Assembly-CSharp::ShooterData
-  maxHealth: 25
+  maxHealth: 30
   moveSpeed: 1.6500001
   contactDamage: 0
   orbCount: 2

@@ -427,10 +427,30 @@ public static partial class PrototypeBuilder
         int[,] beads = { { 2, 4 }, { 5, 6 }, { 5, 2 }, { 7, 4 }, { 4, 4 }, { 8, 7 }, { 8, 1 } };
         for (int i = 0; i < beads.GetLength(0); i++) { p.Disc(beads[i, 0] + 0.5f, beads[i, 1] + 0.5f, 1.2f, 0.9f); p.Set(beads[i, 0], beads[i, 1], 1f); }
         p.Save("WIcon_Shotgun");
-        // Alev Püskürtücü: sağa yalayan alev
-        p = new Px(10, 10);
-        p.Disc(3.5f, 5f, 3.2f, 0.7f); p.Disc(6f, 5.5f, 2.6f, 0.85f); p.Disc(8f, 6.5f, 1.6f, 0.85f); p.Disc(4.5f, 5f, 1.6f, 1f);
-        p.Save("WIcon_Flame");
+        // Alev Püskürtücü: klasik yukarı yanan alev, içinde parlak çekirdek (# dış, o iç)
+        {
+            string[] rows =
+            {
+                "....#.....",
+                "....##....",
+                "...###..#.",
+                "..####.##.",
+                "..#######.",
+                ".####o###.",
+                ".###ooo##.",
+                ".##ooooo#.",
+                ".##ooooo#.",
+                "..#ooo##..",
+            };
+            p = new Px(10, 10);
+            for (int y = 0; y < 10; y++)
+                for (int x = 0; x < 10; x++)
+                {
+                    char ch = rows[9 - y][x];
+                    if (ch == '#') p.Set(x, y, 0.7f); else if (ch == 'o') p.Set(x, y, 1f);
+                }
+            p.Save("WIcon_Flame");
+        }
         // Sniper: nişangâh
         p = new Px(10, 10);
         p.Ring(5f, 5f, 4.6f, 1.1f, 0.85f);

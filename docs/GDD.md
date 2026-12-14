@@ -5,6 +5,7 @@
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
+> 0.19: Oda 26x16'ya büyüdü, kamera takip ediyor. Tezgâh, arcade dolabı, güç paneli, portal platformu çizimleri. Tüplerden boss kapısına doldukça yanan kablolar.
 > 0.18: Silah standı renk sekmeleri ve ikon kartlarıyla yeniden düzenlendi, tura götürülenler üstte. Boss barı sağdan sola azalır. Alev Püskürtücü ikonu yukarı yanan alev.
 > 0.17: Düşman yapay zekası (kuşatma, saldırı sırası, vur-kaç, mermiden kaçma, nişancı yer değiştirir), 2-3 yönden paket hâlinde doğma, daha çok geri tepme ve %20 daha çok can. Oyuncu hasar alınca karakter titrer, ekranda CRT bozulması.
 > 0.16: Daha az düşman (6 + 3 x (r-1)) ama tam can, %10 daha hızlı ve daha çok hasar (temas 15, mermi 10). Düşmanlar vurulunca daha çok savrulur. Düşmanlar duvara takılmaz (yol haritası). Standlarda ipucu ("E: Weapons", "E: Upgrades"), rekor yazıları kaldırıldı.
@@ -350,22 +351,26 @@ Oyunda tek bir boss vardır. Sayılar taslaktır, oynanış testinden sonra ayar
 
 ## 12. Oda (hub)
 
-- **Boyut:** 16 x 10 tile, tek ekran, kamera sabit.
-- **Yerleşim:**
-  - Üst duvar boyunca 4 tüp (soldan sağa kırmızı, mavi, sarı, yeşil).
-  - Solda yukarıdan aşağı: silah standı (silahların asılı durduğu bir raf), gelişim standı.
-  - Sağda yukarıdan aşağı: arcade masası, çıkış masası.
-  - Ortada portal, oyuncu portalın önünde başlar.
-  - Arka (alt) duvarın ortasında boss kapısı.
+- **Boyut:** 26 x 16 tile, ekrandan büyük; kamera oyuncuyu takip eder (odada fareye kayma yok).
+- **Yerleşim (0.19):**
+  - **Üst:** tüp duvarı. 4 tüp (soldan sağa kırmızı, mavi, sarı, yeşil), her birinin arkasında ızgaralı bir güç paneli.
+  - **Sol, atölye:** silah tezgâhı (üstünde iki silah), altında gelişim tezgâhı (üstünde dört renk çubuklu monitör).
+  - **Sağ:** arcade dolabı (mor başlık, ekran, kol ve düğmeler), altında çıkış masası (üstünde disket).
+  - **Orta:** portal, kenarında dört renk ışığı olan yuvarlak bir platformun üstünde. Oyuncu portalın önünde başlar.
+  - **Alt:** arka duvarın ortasında boss kapısı.
+- **Kablolar:** Her tüpten boss kapısının kendi renk ışığına yerde bir kablo uzanır, portal platformunun etrafından dolaşır. Kablo sönükken rengin koyusudur; tüp doldukça kendi renginde kapıya doğru yanar (yükleme sırasında akarak ilerler), yanan kısmın üstünden kapıya doğru parlak atımlar akar. Dört kablo da kapıya ulaşınca kapı açıktır.
+- **Çizimler:** Tezgâhlar, dolap, paneller ve platform koddan üretilen sade piksel çizimlerdir (sabit oda paleti); aynı adla Aseprite'ta yeniden çizilebilir.
 
 ```
-        [ tüp ][ tüp ][ tüp ][ tüp ]
-
- [silah standı]                  [arcade masası]
-                     (portal)
- [gelişim standı]                [çıkış masası]
-                     oyuncu
- ════════════════[ boss kapısı ]════════════════
+     [panel+tüp][panel+tüp][panel+tüp][panel+tüp]
+        |   ┌──┘          └──┐   |
+ [silah     |   |                |   |     [arcade
+  tezgâhı]  |   |   ( portal )   |   |      dolabı]
+            |   |                |   |
+ [gelişim   |   |     oyuncu     |   |     [çıkış
+  tezgâhı]  |   └──┐          ┌──┘   |      masası]
+            └────┐ |          | ┌────┘
+ ═══════════════[ boss kapısı ]═══════════════
 ```
 
 - **Çıkış masası:** E ile oyun kaydedilir, ekran kararır ve "Kaydedildi. Sekmeyi kapatabilirsin." yazar. Bir tuşa basınca odaya geri dönülür. Tarayıcı oyunu kendini kapatamaz; bilgisayara indirilen sürümde oyun gerçekten kapanır.

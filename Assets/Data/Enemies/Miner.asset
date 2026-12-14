@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3776b71d0efca194193d83576b7c0389, type: 3}
   m_Name: Miner
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
-  maxHealth: 30
+  maxHealth: 36
   moveSpeed: 2.2
   contactDamage: 1
   orbCount: 2

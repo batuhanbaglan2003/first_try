@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3776b71d0efca194193d83576b7c0389, type: 3}
   m_Name: Swarm
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
-  maxHealth: 5
+  maxHealth: 6
   moveSpeed: 4.4
   contactDamage: 1
   orbCount: 1

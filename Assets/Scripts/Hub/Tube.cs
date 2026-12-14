@@ -17,6 +17,7 @@ public class Tube : MonoBehaviour
     public Vector3 Mouth => transform.position + Vector3.up * 1.4f; // orb'ların girdiği üst ağız
 
     private int shown;
+    public float ShownRatio => Mathf.Clamp01((float)shown / GameState.TubeTarget); // kablo bunu izler
     // Sayı sadece oyuncu tüpün önündeyken görünür (TubeLoader açar), dolgu zaten anlatıyor
     public bool ShowCount { get; set; }
     private TextMeshProUGUI label;

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e4119c8f4a0a324d8f6e34ddf55bcaa, type: 3}
   m_Name: Exploder
   m_EditorClassIdentifier: Assembly-CSharp::ExploderData
-  maxHealth: 15
+  maxHealth: 18
   moveSpeed: 3.3000002
   contactDamage: 0
   orbCount: 1
