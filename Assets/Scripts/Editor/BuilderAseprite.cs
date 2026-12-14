@@ -80,4 +80,21 @@ public static partial class PrototypeBuilder
         so.FindProperty("actionCount").intValue = actionCount;
         so.ApplyModifiedPropertiesWithoutUndo();
     }
+
+    // Boss çizimi (GDD 14.5, aşama 4): dosya varsa sprite'ı ve BossSprite oynatıcısını ekler, döner.
+    // Kare sırası bekleme, saldırı, özel. ppu: Çekirdek 3 kat boyla kurulur, çizimi 48 PPU'yla dünya pikseline denk gelir.
+    static bool AddBossArt(GameObject go, string file, int idle, int attack, int special, float ppu = 16f)
+    {
+        var frames = AsepriteLayer(file, "Body", idle + attack + special, new Vector2(0.5f, 0.5f), ppu);
+        if (frames == null) return false;
+        go.GetComponent<SpriteRenderer>().sprite = frames[0];
+        var player = go.AddComponent<BossSprite>();
+        SetSprites(player, "frames", frames);
+        var so = new SerializedObject(player);
+        so.FindProperty("idleCount").intValue = idle;
+        so.FindProperty("attackCount").intValue = attack;
+        so.FindProperty("specialCount").intValue = special;
+        so.ApplyModifiedPropertiesWithoutUndo();
+        return true;
+    }
 }

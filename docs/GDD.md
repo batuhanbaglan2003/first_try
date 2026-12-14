@@ -5,6 +5,7 @@
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
+> 0.30: Beş boss'un Aseprite taslakları oyunda (48x48): Koç (bekleme, hücum, sersemleme), Gözcü (bekleme, nişan), Kovan (bekleme, kapaklar açık), Spor (bekleme, püskürtme), Çekirdek (bekleme, saldırı, aşama değişiminde bozulma). Boss saldırırken saldırı çizimine geçer. Çekirdek'in etrafındaki dönen halka kalır, içteki baklava kalktı.
 > 0.29: Kamera 1,5 kat yakın: arenada, boss'ta ve odada 320 x 180 piksel (karakterler daha büyük görünür). Güdümlü Roket'in çizimi omuzda uzun tüp oldu, silahlara küçük detaylar eklendi. Kalan 10 düşmanın Aseprite taslakları oyunda (Bölünen, Sürü, Kalkanlı, Çağıran, Bukalemun, Yörüngeci, Prizma, Renk Kalkancısı, Mayıncı, Işınlanan). Editörde Play hep odadan başlar.
 > 0.28: Test notlarından: ESC menüsünde CRT ayarı ve oyunu sıfırlama kalktı (CRT hep açık), ses ayarı menünün altında ayrı bölümde. Odada cüzdan üst ortada. Boss arenasında sütun yok. Alev Püskürtücü güçlendi (hasar 4, menzil ~7,5 birim, itmez, 1 orb = 25 atış). Orb değerleri yarıya indi (1/2/5/12). İlk dalgalar zorlaştı (raund 1'de 10 düşman, 0,9 sn aralık, 3. raunddan sonra güçlenme). Çağıran 6 sn'de bir çağırır, aynı anda en fazla 3 küçük koşucusu olur. Küçük koşucu artık Koşucu'nun çiziminde (orb'la karışmaz). 13 silahın ve ilk 4 düşmanın (Koşucu, Nişancı, Patlayan, Atılan) Aseprite taslakları oyunda. Taslak üreticileri `Tools/aseprite/` altında.
 > 0.27: Hikâye eklendi (bkz. 1.1): konsolun içine düşen çocuk eve dönmeye çalışır. Bakış açısı hafif önden, oyuncu 16x24 (bkz. 14.1). Oyun içi karakter atkılı, iri kafalı bir figür; atkı elindeki silahın rengini alır. Çizim planı: Claude Code taslak çizer, kullanıcı Aseprite'ta düzeltir; glitch yaratığı teması, 7 aşamalı çizim listesi (bkz. 14.4-14.5). Oyuncunun ilk taslağı (`Assets/Art/Aseprite/Player.aseprite`) oyunda.
@@ -514,7 +515,7 @@ Düşmanlar, orb'lar ve tüp dolgusu **beyaz ya da açık gri** çizilir. Renk U
 
 **Aşama 2: İlk düşmanlar** ve **Aşama 3: Kalan düşmanlar** (16x16, aksi yazmıyorsa)
 
-Durum (0.29): Aşama 1, 2 ve 3'ün taslakları oyunda (oyuncu, 13 silah, 14 düşman). Kalkanlı'nın kalkanı, Mayıncı'nın mayını kodda kalır; Bölünen'in ikiye ayrılınca çıkan parçaları küçük koşucudur (ayrı jöle çizilmedi).
+Durum (0.30): Aşama 1-4'ün taslakları oyunda (oyuncu, 13 silah, 14 düşman, 5 boss). Kalkanlı'nın kalkanı, Mayıncı'nın mayını kodda kalır; Bölünen'in ikiye ayrılınca çıkan parçaları küçük koşucudur (ayrı jöle çizilmedi).
 
 | Tip | Aşama | Kareler | Fikir |
 |---|---|---|---|

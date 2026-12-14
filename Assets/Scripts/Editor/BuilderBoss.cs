@@ -141,6 +141,8 @@ public static partial class PrototypeBuilder
         var glow = AddPointLight(go, Color.white, 7.5f, 1.2f, 0.4f);
         var boss = go.AddComponent<FinalBoss>();
         SetRefs(boss, ("data", data), ("glow", glow));
+        // Aseprite çizimi varsa o (Koç: bekleme 2, hücum, sersemleme; diğerleri bekleme 2 ve saldırı)
+        AddBossArt(go, "Boss" + name, 2, 1, color == 0 ? 1 : 0);
         var so = new SerializedObject(boss);
         so.FindProperty("soloColor").intValue = color;
         var pp = so.FindProperty("perches");
@@ -272,6 +274,8 @@ public static partial class PrototypeBuilder
 
         var boss = go.AddComponent<FinalBoss>();
         SetRefs(boss, ("data", data), ("ring", rsr), ("core", core.transform), ("glow", glow));
+        // Aseprite çizimi (işlemci çipi, yüzü var): içteki baklava gizlenir, halka kalır
+        if (AddBossArt(go, "BossCekirdek", 2, 2, 3, 48f)) csr.enabled = false;
         return boss;
     }
 }

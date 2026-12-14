@@ -84,6 +84,14 @@ public class FinalBoss : Enemy
     // Yeni aşama başlayınca (ilki dahil): BossArena ortada rengini yazar
     public event Action<EnemyColor> PhaseStarted;
 
+    // Çizim için (BossSprite, GDD 14.5): 0 bekleme, 1 saldırı, 2 özel (sersemleme ya da aşama değişimi)
+    public int Pose => Transitioning || stunned ? 2 : Time.time < attackPoseUntil ? 1 : 0;
+    // Özel hareketin ilerlemesi 0-1 (aşama değişiminin kareleri için)
+    public float PoseProgress { get; private set; }
+    private float attackPoseUntil;
+    private bool stunned;
+    private void AttackPose(float time) => attackPoseUntil = Mathf.Max(attackPoseUntil, Time.time + time);
+
     private Vector2 moveVelocity;
     private readonly List<SpriteRenderer> lines = new List<SpriteRenderer>();
     private PlayerHealth playerHealth;
@@ -112,6 +120,8 @@ public class FinalBoss : Enemy
         Transitioning = false;
         halted = false;
         raged = false;
+        stunned = false;
+        attackPoseUntil = 0f;
         moveVelocity = Vector2.zero;
         playerHealth = target != null ? target.GetComponent<PlayerHealth>() : null;
         targetBody = target != null ? target.GetComponent<Rigidbody2D>() : null;
@@ -178,6 +188,7 @@ public class FinalBoss : Enemy
         for (float t = 0f; t < TransitionTime; t += Time.deltaTime)
         {
             float k = t / TransitionTime;
+            PoseProgress = k;
             // Beyaz parlar, sona doğru yeni rengi yanıp sönmeye başlar
             bool hint = k > 0.6f && Mathf.FloorToInt(t * 14f) % 2 == 0;
             sprite.color = hint ? next.ToColor() : Color.white;
@@ -366,6 +377,7 @@ public class FinalBoss : Enemy
     private IEnumerator Warn(float time)
     {
         moveVelocity = Vector2.zero;
+        AttackPose(time + 0.6f); // uyarı ve ardından gelen saldırı boyunca saldırı çizimi
         for (float t = 0f; t < time; t += Time.deltaTime)
         {
             sprite.color = Mathf.FloorToInt(t * 16f) % 2 == 0 ? Color.white : ColorType.ToColor();
@@ -671,6 +683,7 @@ public class FinalBoss : Enemy
             float length = WallDistance(dir);
             var line = AddLine(ColorType.ToColor(), 0.2f);
             float warn = ChargeWarn * (Rage ? 0.8f : 1f) + 0.1f;
+            AttackPose(warn + length / RamChargeSpeed + 0.3f); // hücum çizimi
             for (float t = 0f; t < warn; t += Time.deltaTime)
             {
                 if (t < warn - 0.2f)
@@ -726,6 +739,7 @@ public class FinalBoss : Enemy
     private IEnumerator Stunned(float time)
     {
         moveVelocity = Vector2.zero;
+        stunned = true;
         Color dim = Color.Lerp(ColorType.ToColor(), Color.gray, 0.5f);
         for (float t = 0f; t < time; t += Time.deltaTime)
         {
@@ -733,6 +747,7 @@ public class FinalBoss : Enemy
             transform.localScale = BaseSize * (1f + 0.04f * Mathf.Sin(t * 30f));
             yield return null;
         }
+        stunned = false;
         sprite.color = ColorType.ToColor();
         transform.localScale = BaseSize;
     }
@@ -857,6 +872,7 @@ public class FinalBoss : Enemy
         for (int i = 0; i < count; i++) beams[i] = AddLine(ColorType.ToColor(), 0.05f);
         float aim = AngleToPlayer;
         float aimTime = SnipeAim * Pace + 0.25f;
+        AttackPose(aimTime + SnipeFire); // nişan çizimi
         float hidden = 0f;
         Sfx.Play(Sfx.Lib?.dashWarning, 0.6f);
         for (float t = 0f; t < aimTime; t += Time.deltaTime)
