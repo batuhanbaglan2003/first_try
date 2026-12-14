@@ -65,6 +65,9 @@ public class WaveSpawner : MonoBehaviour
     private float interval;
     private float healthMultiplier = 1f, speedMultiplier = 1f;
     private float spawnTimer;
+    // Bu raundun düşmanları 2-3 yönden küçük gruplar hâlinde gelir (GDD 9.2)
+    private readonly List<float> spawnSides = new List<float>();
+    private float sideTimer;
     private int pending; // yarığı açık ama henüz çıkmamış düşmanlar
     private Camera cam;
     private int wallMask;
@@ -143,6 +146,7 @@ public class WaveSpawner : MonoBehaviour
         healthMultiplier = 1f + healthPerRound * steps;
         speedMultiplier = 1f + speedPerRound * steps;
         spawnTimer = 0.5f; // raund başında kısa bir nefes
+        PickSpawnSides();
     }
 
     // Tur bitince (kaçış ya da ölüm) yeni düşman çıkmaz.
@@ -158,17 +162,29 @@ public class WaveSpawner : MonoBehaviour
         spawnTimer = interval;
         if (ActiveCount() + pending >= maxEnemies) return;
 
+        sideTimer -= interval;
+        if (sideTimer <= 0f) PickSpawnSides();
+
         int type = PickType();
         EnemyColor color = EnemyColorExtensions.Random();
         if (TryPickHiddenPoint(out Vector2 point))
         {
-            // Grup (Sürü): aynı yerde 6-8 tane, hepsi raundun sayısından düşer
+            // Grup (Sürü): aynı yerde 6-8 tane, hepsi raundun sayısından düşer.
+            // Diğer tipler 2-3'lük paketler hâlinde çıkar, aradaki süre paket kadar uzar (toplam hız aynı)
             int group = Mathf.Min(toSpawn, Random.Range(enemies[type].groupMin, enemies[type].groupMax + 1));
+            if (enemies[type].groupMax <= 1)
+            {
+                group = Mathf.Min(toSpawn, Random.Range(2, 4));
+                spawnTimer = interval * group;
+            }
             for (int i = 0; i < Mathf.Max(1, group); i++)
             {
                 toSpawn--;
-                Vector2 p = i == 0 ? point : ClampToArena(point + Random.insideUnitCircle * 1.2f);
-                SpawnNow(type, p, color, false);            // kimse görmüyor: hemen çıkar
+                // Paket üyeleri birbirinden en az ~1,3 birim uzakta, 2,5 birimlik alana dağılır (dip dibe çıkmasınlar)
+                Vector2 p = i == 0 ? point : ClampToArena(point + Random.insideUnitCircle.normalized * Random.Range(1.3f, 2.5f));
+                if (i > 0 && Physics2D.OverlapCircle(p, 0.5f, wallMask) != null) p = point;
+                int t = i == 0 || enemies[type].groupMax > 1 ? type : PickType(); // paket karışık tiplerden olabilir
+                SpawnNow(t, p, color, false);            // kimse görmüyor: hemen çıkar
             }
         }
         else if (TryPickRiftPoint(out point))
@@ -262,8 +278,27 @@ public class WaveSpawner : MonoBehaviour
         return Mathf.Abs(d.x) < viewHalfSize.x + hiddenMargin && Mathf.Abs(d.y) < viewHalfSize.y + hiddenMargin;
     }
 
+    private void PickSpawnSides()
+    {
+        spawnSides.Clear();
+        int n = Random.Range(2, 4);
+        float start = Random.Range(0f, 360f);
+        for (int i = 0; i < n; i++) spawnSides.Add(start + i * 360f / n + Random.Range(-30f, 30f));
+        sideTimer = Random.Range(6f, 9f); // bir süre sonra yönler değişir
+    }
+
     private Vector2 RandomOffscreenOffset()
     {
+        float m0 = Random.Range(offscreenMin, offscreenMax);
+        if (spawnSides.Count > 0 && Random.value < 0.85f)
+        {
+            // Seçili yönlerden biri (±20°): ekran dikdörtgeninin dışına izdüşür
+            float a = (spawnSides[Random.Range(0, spawnSides.Count)] + Random.Range(-20f, 20f)) * Mathf.Deg2Rad;
+            Vector2 d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            float kx = (viewHalfSize.x + m0) / Mathf.Max(Mathf.Abs(d.x), 0.001f);
+            float ky = (viewHalfSize.y + m0) / Mathf.Max(Mathf.Abs(d.y), 0.001f);
+            return d * Mathf.Min(kx, ky);
+        }
         float m = Random.Range(offscreenMin, offscreenMax);
         float hx = viewHalfSize.x + m, hy = viewHalfSize.y + m;
         // Kenarlar uzunluklarıyla orantılı seçilir: uzun kenardan daha sık çıkar

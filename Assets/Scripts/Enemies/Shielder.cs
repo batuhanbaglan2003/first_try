@@ -41,7 +41,7 @@ public class Shielder : Enemy
         Vector2 toPlayer = (Vector2)target.position - body.position;
         if (toPlayer.sqrMagnitude > 0.001f)
             facing = Vector3.RotateTowards(facing, toPlayer.normalized, TurnSpeed * Mathf.Deg2Rad * Time.fixedDeltaTime, 0f);
-        body.linearVelocity = Steer(toPlayer.normalized) * data.moveSpeed * SpeedMultiplier;
+        body.linearVelocity = ChaseVelocity(data.moveSpeed * SpeedMultiplier);
     }
 
     protected override void OnUpdate()

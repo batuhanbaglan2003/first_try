@@ -12,8 +12,18 @@ public abstract class Enemy : MonoBehaviour, IDamageable
 
     // GDD 8: vurulan düşman 0,05 sn beyaz yanar ve hafifçe geri itilir.
     const float FlashTime = 0.05f;
-    const float KnockbackTime = 0.1f;
-    const float KnockbackSpeed = 10f; // vuruş hissi: düşman belirgin geri savrulur
+    const float KnockbackTime = 0.12f;
+    const float KnockbackSpeed = 15f; // vuruş hissi: düşman belirgin geri savrulur
+
+    // Yapay zeka (GDD 8.2): kuşatma, saldırı sırası, vur-kaç, mermiden kaçma
+    const int MaxAttackers = 3;          // aynı anda saldırıya geçen yakın dövüşçü
+    const float RingRadius = 3.5f;       // bekleyenler oyuncunun bu kadar uzağında dolanır
+    const float AttackTime = 1.6f, RetreatTime = 0.55f;
+    const float FarDistance = 10f;       // bundan uzaktaysa doğrudan gelir
+    const float SeparationRadius = 1.5f;
+    const float DodgeChance = 0.5f, DodgeTime = 0.22f, DodgeCooldown = 1.3f, DodgeSpeed = 2.2f;
+    static int attackers;
+    enum Tactic { Approach, Circle, Attack, Retreat }
     const float StuckTime = 0.2f, FlowTime = 0.8f;
     // Yarıktan çıkan düşman bu sürede belirir: hareket etmez, vurulmaz, çarpmaz.
     const float EmergeTime = 0.4f;
@@ -61,6 +71,10 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     // Takılma: istenen hızın çok altında kalırsa bir süre yol haritasıyla (FlowField) yürür
     private Vector2 lastPos, lastCommand;
     private float stuckTimer, flowTimer;
+    private Tactic tactic;
+    private float tacticTimer, slotAngle, circleDir, dodgeTimer, dodgeCooldown, dodgeCheck;
+    private bool hasToken;
+    private Vector2 dodgeDir;
     private Vector2 knockbackVelocity;
     private bool alive;
 
@@ -84,7 +98,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     }
 
     private void OnEnable() => Active.Add(this);
-    private void OnDisable() => Active.Remove(this);
+    private void OnDisable() { Active.Remove(this); ReleaseToken(); }
 
     // Raundlarla güçlenme (GDD 9.2) ve yavaşlatma: hareket ve atılma hızı bununla çarpılır.
     private float roundSpeed = 1f;
@@ -140,6 +154,14 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         flashTimer = 0f;
         knockbackTimer = 0f;
         alive = true;
+        ReleaseToken();
+        tactic = Tactic.Approach;
+        tacticTimer = 0f;
+        dodgeTimer = dodgeCooldown = 0f;
+        circleDir = UnityEngine.Random.value < 0.5f ? 1f : -1f;
+        // Kuşatma: geldiği yönün 40-80° yanındaki bir noktayı hedefler, böylece oyuncunun etrafına dağılırlar
+        Vector2 fromPlayer = position - (chaseTarget != null ? (Vector2)chaseTarget.position : position);
+        slotAngle = Mathf.Atan2(fromPlayer.y, fromPlayer.x) + UnityEngine.Random.Range(40f, 80f) * Mathf.Deg2Rad * (UnityEngine.Random.value < 0.5f ? 1f : -1f);
         transform.localScale = BaseSize;
         SetShield(0);
         RefreshGuardianRing();
@@ -364,10 +386,152 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     // Hitbox'ı aç/kapa (Işınlanan kaybolurken vurulmaz)
     protected void SetVulnerable(bool on) => hitbox.enabled = on;
 
+    private void ReleaseToken()
+    {
+        if (!hasToken) return;
+        hasToken = false;
+        attackers = Mathf.Max(0, attackers - 1);
+    }
+
+    // Oyuncuya değip hasar verdi: üstünde sürtünmez, geri çekilir (vur-kaç)
+    public void OnHitPlayer()
+    {
+        if (tactic == Tactic.Attack || tactic == Tactic.Circle) StartRetreat();
+    }
+
+    private void StartRetreat()
+    {
+        ReleaseToken();
+        tactic = Tactic.Retreat;
+        tacticTimer = RetreatTime;
+    }
+
+    // Mermiden kaçabilen hızlı tipler (Koşucu, Bukalemun)
+    protected virtual bool CanDodge => false;
+
+    // Yakın dövüşçülerin hareketi: uzaktan doğrudan gelir, yakında kuşatır,
+    // sırası gelince saldırır, değince ya da süre bitince geri çekilip yeniden dolanır.
+    protected Vector2 ChaseVelocity(float speed)
+    {
+        Vector2 to = (Vector2)target.position - body.position;
+        float d = to.magnitude;
+        Vector2 dir = to / Mathf.Max(d, 0.001f);
+        float dt = Time.fixedDeltaTime;
+
+        if (CanDodge && TryDodge(dt)) return dodgeDir * speed * DodgeSpeed;
+
+        Vector2 v;
+        if (IsGuardian) v = Steer(dir) * speed;
+        else if (d > FarDistance)
+        {
+            tactic = Tactic.Approach;
+            ReleaseToken();
+            v = Steer(SlotDirection(d)) * speed;
+        }
+        else
+        {
+            tacticTimer -= dt;
+            switch (tactic)
+            {
+                case Tactic.Attack:
+                    v = Steer(dir) * speed * 1.15f;
+                    if (tacticTimer <= 0f) StartRetreat();
+                    break;
+                case Tactic.Retreat:
+                    // Geri ve biraz yana çekilir
+                    v = Steer((-dir + Vector2.Perpendicular(dir) * circleDir * 0.6f).normalized) * speed * 0.9f;
+                    if (tacticTimer <= 0f)
+                    {
+                        tactic = Tactic.Circle;
+                        tacticTimer = UnityEngine.Random.Range(0.6f, 1.6f);
+                        slotAngle = Mathf.Atan2(-dir.y, -dir.x);
+                    }
+                    break;
+                default:
+                    if (tactic == Tactic.Approach && d < RingRadius + 1.5f)
+                    {
+                        tactic = Tactic.Circle;
+                        tacticTimer = UnityEngine.Random.Range(0.3f, 1f);
+                    }
+                    if (tactic == Tactic.Circle) slotAngle += circleDir * speed * 0.45f / RingRadius * dt;
+                    Vector2 goal = (Vector2)target.position + new Vector2(Mathf.Cos(slotAngle), Mathf.Sin(slotAngle)) * RingRadius;
+                    Vector2 toGoal = goal - body.position;
+                    v = toGoal.magnitude > 0.3f ? Steer(toGoal.normalized) * speed * (tactic == Tactic.Circle ? 0.75f : 1f) : Vector2.zero;
+                    // Sırası geldiyse saldırır; oyuncu dibine girdiyse sıra beklemez
+                    bool turn = tactic == Tactic.Circle && tacticTimer <= 0f && attackers < MaxAttackers;
+                    if (turn || d < 1.6f)
+                    {
+                        if (turn) { hasToken = true; attackers++; }
+                        tactic = Tactic.Attack;
+                        tacticTimer = turn ? AttackTime : 0.8f;
+                    }
+                    break;
+            }
+        }
+        return Separate(v, speed);
+    }
+
+    // Uzaktayken kuşatma noktasına doğru (oyuncuya yaklaştıkça doğrudan oyuncuya döner)
+    private Vector2 SlotDirection(float distance)
+    {
+        Vector2 goal = (Vector2)target.position + new Vector2(Mathf.Cos(slotAngle), Mathf.Sin(slotAngle)) * RingRadius;
+        Vector2 a = (goal - body.position).normalized;
+        Vector2 b = ((Vector2)target.position - body.position).normalized;
+        return Vector2.Lerp(a, b, Mathf.Clamp01((distance - FarDistance) / 12f)).normalized;
+    }
+
+    // Yakındaki düşmanlardan uzaklaşma: üst üste yığılmasınlar
+    protected Vector2 Separate(Vector2 v, float speed)
+    {
+        Vector2 push = Vector2.zero;
+        foreach (var e in Active)
+        {
+            if (e == this) continue;
+            Vector2 away = body.position - (Vector2)e.transform.position;
+            float m = away.magnitude;
+            if (m < 0.001f || m > SeparationRadius) continue;
+            push += away / m * (1f - m / SeparationRadius);
+        }
+        v += push * speed * 1.3f;
+        float max = speed * 1.25f;
+        return v.sqrMagnitude > max * max ? v.normalized * max : v;
+    }
+
+    // Üstüne gelen oyuncu mermisini görünce bazen yana adım atar
+    private bool TryDodge(float dt)
+    {
+        if (dodgeTimer > 0f) { dodgeTimer -= dt; return true; }
+        dodgeCooldown -= dt;
+        dodgeCheck -= dt;
+        if (dodgeCooldown > 0f || dodgeCheck > 0f) return false;
+        dodgeCheck = 0.1f;
+        foreach (var b in Bullet.LivePlayer)
+        {
+            Vector2 vel = b.Velocity;
+            if (vel.sqrMagnitude < 1f) continue;
+            Vector2 rel = body.position - (Vector2)b.transform.position;
+            Vector2 vdir = vel.normalized;
+            float along = Vector2.Dot(rel, vdir);
+            if (along < 0.3f || along > 3.5f) continue;
+            float lateral = vdir.x * rel.y - vdir.y * rel.x;
+            if (Mathf.Abs(lateral) > 0.7f) continue;
+            dodgeCooldown = DodgeCooldown;
+            if (UnityEngine.Random.value > DodgeChance) return false;
+            // Mermi çizgisinin dışına doğru yana atlar
+            Vector2 side = Vector2.Perpendicular(vdir) * (lateral >= 0f ? 1f : -1f);
+            if (Physics2D.CircleCast(body.position, 0.35f, side, 1.2f, wallMask)) side = -side;
+            dodgeDir = side;
+            dodgeTimer = DodgeTime;
+            return true;
+        }
+        return false;
+    }
+
     protected void Die()
     {
         if (!alive) return;
         alive = false;
+        ReleaseToken();
         Sfx.PlayVaried(Sfx.Lib?.enemyDeath, IsGuardian ? 1f : 0.75f);
         HitStop.Freeze(IsGuardian ? 0.12f : 0.045f, ignoreGap: IsGuardian);
         if (IsGuardian) CameraShake.Shake(0.35f, 0.3f);

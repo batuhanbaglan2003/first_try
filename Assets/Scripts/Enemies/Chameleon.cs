@@ -15,10 +15,11 @@ public class Chameleon : Enemy
         next = ColorType;
     }
 
+    protected override bool CanDodge => !IsGuardian;
+
     protected override void Move()
     {
-        Vector2 dir = ((Vector2)target.position - body.position).normalized;
-        body.linearVelocity = Steer(dir) * data.moveSpeed * SpeedMultiplier;
+        body.linearVelocity = ChaseVelocity(data.moveSpeed * SpeedMultiplier);
 
         timer -= Time.fixedDeltaTime;
         if (timer < Warn && timer > 0f)

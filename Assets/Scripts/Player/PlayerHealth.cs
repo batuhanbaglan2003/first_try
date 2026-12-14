@@ -58,12 +58,18 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     private float shieldRegenTime = 15f;
     private float regenTimer;
     private SpriteRenderer shieldRing;
+    // Hasar tepkisi (GDD 13.1): gövde beyaz-kırmızı yanar, esner ve titrer; ekran bozulur
+    const float HitFxTime = 0.16f;
+    private SpriteRenderer bodySprite, hitVisual;
+    private float hitFxTimer, hitFxStrength;
+    private Vector2 hitFxDir;
     private float breakTimer; // kırılma efekti
 
     private void Awake()
     {
         Health = maxHealth;
         sprites = GetComponentsInChildren<SpriteRenderer>();
+        bodySprite = GetComponent<SpriteRenderer>();
         controls = new Behaviour[] { GetComponent<PlayerController>(), GetComponent<WeaponController>() };
         body = GetComponent<Rigidbody2D>();
         mover = GetComponent<PlayerController>();
@@ -194,6 +200,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         bool small = enemy.transform.localScale.x < 0.75f;
         Vector2 away = (Vector2)transform.position - (Vector2)collision.transform.position;
         TakeHit(enemy.Data.contactDamage * (small ? SmallContactHp : ContactHp), away);
+        enemy.OnHitPlayer(); // vur-kaç: değen düşman geri çekilir
     }
 
     // Can yükseltmesi (GDD 7.3). Tur başında çağrılır, can doldurulur.
@@ -223,6 +230,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
             invulnerableTimer = invulnerableTime;
             CameraShake.Shake(0.15f, 0.12f);
             Sfx.Play(Sfx.Lib?.hit, 0.8f);
+            StartHitFx(0.3f, hitDirection);
             return;
         }
 
@@ -230,7 +238,9 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         HealthChanged?.Invoke();
         if (mover != null && hitDirection.sqrMagnitude > 0.0001f) mover.Recoil(hitDirection.normalized * ContactPush);
         Hurt?.Invoke();
-        CameraShake.Shake(0.25f, 0.2f);
+        float strength = Mathf.Clamp01(hp / 30f) * 0.7f + 0.3f; // 8 can ~0,4; 24+ can ~1
+        StartHitFx(strength, hitDirection);
+        CameraShake.Shake(Mathf.Lerp(0.2f, 0.4f, strength), Mathf.Lerp(0.15f, 0.3f, strength));
         HitStop.Freeze(0.08f, ignoreGap: true);
         if (Health == 0)
         {
@@ -261,6 +271,53 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         Sfx.Play(Sfx.Lib?.playerDeath);
         CameraShake.Shake(0.4f, 0.35f);
         Died?.Invoke();
+    }
+
+    private void StartHitFx(float strength, Vector2 dir)
+    {
+        hitFxTimer = HitFxTime;
+        hitFxStrength = strength;
+        hitFxDir = dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector2.up;
+        CrtEffect.Glitch(strength);
+        if (hitVisual == null && bodySprite != null)
+        {
+            // Fiziği etkilememek için gövdenin bir kopyası titrer (asıl sprite o sırada gizlenir)
+            var go = new GameObject("HitVisual");
+            go.transform.SetParent(transform, false);
+            hitVisual = go.AddComponent<SpriteRenderer>();
+            hitVisual.sharedMaterial = bodySprite.sharedMaterial;
+            hitVisual.sortingLayerID = bodySprite.sortingLayerID;
+            hitVisual.sortingOrder = bodySprite.sortingOrder;
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (hitVisual == null) return;
+        if (hitFxTimer <= 0f)
+        {
+            if (hitVisual.enabled)
+            {
+                hitVisual.enabled = false;
+                if (!dead) bodySprite.enabled = true;
+            }
+            return;
+        }
+        hitFxTimer -= Time.unscaledDeltaTime;
+        float t = 1f - Mathf.Clamp01(hitFxTimer / HitFxTime);
+        bool visible = bodySprite.enabled; // Update yanıp sönmeyi bu karede ayarladı
+        hitVisual.sprite = bodySprite.sprite;
+        hitVisual.flipX = bodySprite.flipX;
+        hitVisual.enabled = !dead && visible;
+        bodySprite.enabled = false;
+        // İlk yarı beyaz, sonra kırmızı, sonra normale döner
+        hitVisual.color = t < 0.35f ? Color.white : Color.Lerp(new Color(1f, 0.25f, 0.3f), bodySprite.color, (t - 0.35f) / 0.65f);
+        // Vuruş yönünde basılıp geri esner, birkaç piksel titrer
+        float squash = Mathf.Sin(t * Mathf.PI) * 0.35f * hitFxStrength;
+        bool horizontal = Mathf.Abs(hitFxDir.x) > Mathf.Abs(hitFxDir.y);
+        hitVisual.transform.localScale = horizontal ? new Vector3(1f - squash, 1f + squash * 0.6f, 1f) : new Vector3(1f + squash * 0.6f, 1f - squash, 1f);
+        float jitter = (1f - t) * 0.12f * hitFxStrength;
+        hitVisual.transform.localPosition = new Vector3(UnityEngine.Random.Range(-jitter, jitter), UnityEngine.Random.Range(-jitter, jitter), 0f);
     }
 
     private void SetVisible(bool visible)

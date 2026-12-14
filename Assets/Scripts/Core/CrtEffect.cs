@@ -19,6 +19,26 @@ public class CrtEffect : MonoBehaviour
     private RawImage scanlines;
     private Image flicker;
 
+    // Hasar bozulması (GDD 13.1): renk kanalları kayar, yatay satırlar yırtılır, parazit, kırmızı parlama
+    const float BaseCa = 0.3f, BaseLens = 0.12f;
+    private ChromaticAberration ca;
+    private LensDistortion lens;
+    private RectTransform tearRoot;
+    private readonly RawImage[] tears = new RawImage[7];
+    private Image hurtTint;
+    private float glitchTimer, glitchTime, glitchStrength, tearTimer;
+
+    // strength 0-1: mermi ~0,4, temas ~0,6, patlama ve boss ~1
+    public static void Glitch(float strength)
+    {
+        var c = Instance;
+        if (c == null) return;
+        strength = Mathf.Clamp01(strength);
+        c.glitchStrength = Mathf.Max(c.glitchTimer > 0f ? c.glitchStrength : 0f, strength);
+        c.glitchTime = c.glitchTimer = Mathf.Lerp(0.15f, 0.28f, strength);
+        c.tearTimer = 0f;
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Create()
     {
@@ -69,12 +89,12 @@ public class CrtEffect : MonoBehaviour
         volume.priority = 10;
         var profile = ScriptableObject.CreateInstance<VolumeProfile>();
 
-        var lens = profile.Add<LensDistortion>(true);
-        lens.intensity.Override(0.12f);  // hafif dışa bombe (tüp camı)
+        lens = profile.Add<LensDistortion>(true);
+        lens.intensity.Override(BaseLens); // hafif dışa bombe (tüp camı)
         lens.scale.Override(1f);
 
-        var ca = profile.Add<ChromaticAberration>(true);
-        ca.intensity.Override(0.3f);     // kenarlarda kırmızı-mavi kayması, ortada yok
+        ca = profile.Add<ChromaticAberration>(true);
+        ca.intensity.Override(BaseCa);   // kenarlarda kırmızı-mavi kayması, ortada yok
 
         var vig = profile.Add<Vignette>(true);
         vig.intensity.Override(0.35f);
@@ -125,10 +145,91 @@ public class CrtEffect : MonoBehaviour
         flicker = Stretch(cgo.transform, "Flicker").gameObject.AddComponent<Image>();
         flicker.color = new Color(0, 0, 0, 0);
         flicker.raycastTarget = false;
+
+        BuildGlitch();
+    }
+
+    // Bozulma katmanı CRT kapalıyken de çalışır (kendi tuvali)
+    private void BuildGlitch()
+    {
+        var gcanvas = new GameObject("GlitchOverlay").AddComponent<Canvas>();
+        gcanvas.transform.SetParent(transform, false);
+        gcanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        gcanvas.sortingOrder = 999;
+        tearRoot = Stretch(gcanvas.transform, "Tears");
+
+        hurtTint = Stretch(tearRoot, "HurtTint").gameObject.AddComponent<Image>();
+        hurtTint.color = new Color(1f, 0f, 0.1f, 0f);
+        hurtTint.raycastTarget = false;
+
+        // Parazit dokusu: renkli kumlanma, piksel piksel
+        var noise = new Texture2D(64, 8, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
+        var px = new Color[64 * 8];
+        for (int i = 0; i < px.Length; i++)
+        {
+            float r = Random.value;
+            px[i] = r < 0.33f ? new Color(1f, 0.2f, 0.3f, Random.Range(0.3f, 0.9f))
+                  : r < 0.66f ? new Color(0.2f, 0.9f, 1f, Random.Range(0.3f, 0.9f))
+                  : new Color(1f, 1f, 1f, Random.Range(0f, 0.7f));
+        }
+        noise.SetPixels(px);
+        noise.Apply();
+        for (int i = 0; i < tears.Length; i++)
+        {
+            var rt = new GameObject("Tear" + i, typeof(RectTransform)).GetComponent<RectTransform>();
+            rt.SetParent(tearRoot, false);
+            rt.anchorMin = new Vector2(0f, 0f);
+            rt.anchorMax = new Vector2(1f, 0f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            tears[i] = rt.gameObject.AddComponent<RawImage>();
+            tears[i].texture = noise;
+            tears[i].raycastTarget = false;
+            tears[i].enabled = false;
+        }
+    }
+
+    private void UpdateGlitch()
+    {
+        if (glitchTimer <= 0f) return;
+        glitchTimer -= Time.unscaledDeltaTime; // hitstop sırasında da oynasın
+        float k = Mathf.Clamp01(glitchTimer / Mathf.Max(glitchTime, 0.001f)) * glitchStrength;
+        bool on = glitchTimer > 0f;
+
+        if (ca != null) ca.intensity.value = Mathf.Lerp(BaseCa, 1f, k);
+        if (lens != null) lens.intensity.value = BaseLens + (on ? Random.Range(-0.12f, 0.12f) * k : 0f);
+        hurtTint.color = new Color(1f, 0f, 0.1f, 0.16f * k);
+
+        // Yırtık satırlar: her 0,03 sn'de yeni yer, boy ve kayma
+        tearTimer -= Time.unscaledDeltaTime;
+        if (tearTimer <= 0f || !on)
+        {
+            tearTimer = 0.03f;
+            float h = Screen.height;
+            int count = on ? Mathf.CeilToInt(tears.Length * k) : 0;
+            for (int i = 0; i < tears.Length; i++)
+            {
+                bool show = i < count;
+                tears[i].enabled = show;
+                if (!show) continue;
+                var rt = tears[i].rectTransform;
+                float bandH = Random.Range(2f, 14f) * h / 360f;
+                rt.sizeDelta = new Vector2(0f, bandH);
+                rt.anchoredPosition = new Vector2(Random.Range(-40f, 40f) * k, Random.Range(0f, h));
+                tears[i].uvRect = new Rect(Random.value, Random.value, Screen.width / 6f / 64f, 1f);
+                tears[i].color = new Color(1f, 1f, 1f, Random.Range(0.25f, 0.6f) * k);
+            }
+        }
+        if (!on)
+        {
+            if (ca != null) ca.intensity.value = BaseCa;
+            if (lens != null) lens.intensity.value = BaseLens;
+            hurtTint.color = new Color(1f, 0f, 0.1f, 0f);
+        }
     }
 
     private void Update()
     {
+        UpdateGlitch();
         if (!canvas.enabled) return;
         // Her tarama çizgisi 2 ekran pikseli koyu, 2 pikseli açık (1080p'de 270 çizgi: arena pikseli başına bir)
         scanlines.uvRect = new Rect(0, 0, 1, Screen.height / 4f);

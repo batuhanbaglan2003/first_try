@@ -13,6 +13,8 @@ public class Shooter : Enemy
     private int burstLeft;
     private float burstTimer;
     private Rigidbody2D targetBody;
+    private float strafeSide = 1f, strafeTimer;
+    private static int wallMaskS;
 
     protected override void OnSpawn()
     {
@@ -28,9 +30,23 @@ public class Shooter : Enemy
         Vector2 dir = toPlayer / Mathf.Max(distance, 0.001f);
         float speed = data.moveSpeed * SpeedMultiplier;
 
-        if (distance > Stats.keepDistance + DistanceBand) body.linearVelocity = Steer(dir) * speed;
-        else if (distance < Stats.keepDistance - DistanceBand) body.linearVelocity = Steer(-dir) * speed;
-        else body.linearVelocity = Vector2.zero;
+        if (wallMaskS == 0) wallMaskS = LayerMask.GetMask("Wall");
+        // Görüş hattı duvarla kapalıysa oyuncuyu görebileceği yere yürür, o sırada ateş etmez
+        bool blocked = Physics2D.Linecast(body.position, target.position, wallMaskS).collider != null;
+        strafeTimer -= Time.fixedDeltaTime;
+        if (strafeTimer <= 0f)
+        {
+            strafeTimer = Random.Range(1.2f, 2.4f);
+            if (Random.value < 0.6f) strafeSide = -strafeSide;
+        }
+        Vector2 strafe = Vector2.Perpendicular(dir) * strafeSide;
+        Vector2 v;
+        if (blocked) v = Steer(dir) * speed;
+        else if (distance > Stats.keepDistance + DistanceBand) v = Steer((dir + strafe * 0.3f).normalized) * speed;
+        else if (distance < Stats.keepDistance - DistanceBand) v = Steer((-dir + strafe * 0.4f).normalized) * speed * 1.1f; // geri çekilir
+        else v = Steer(strafe) * speed * 0.55f; // mesafedeyken yan yan kayar, sabit hedef olmaz
+        body.linearVelocity = Separate(v, speed);
+        if (blocked && burstLeft == 0 && fireTimer < Stats.warnTime + 0.1f) fireTimer = Stats.warnTime + 0.1f;
 
         if (burstLeft > 0)
         {

@@ -39,6 +39,8 @@ public class Runner : Enemy
                 return;
             }
         }
-        body.linearVelocity = Steer(dir) * speed;
+        body.linearVelocity = ChaseVelocity(speed);
     }
+
+    protected override bool CanDodge => !IsGuardian;
 }

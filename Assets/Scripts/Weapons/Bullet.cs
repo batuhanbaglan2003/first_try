@@ -42,6 +42,9 @@ public class Bullet : MonoBehaviour
     private Transform homingTarget;
 
     public float Damage { get; private set; }
+    // Uçmakta olan oyuncu mermileri (düşmanların mermiden kaçması için)
+    public static readonly List<Bullet> LivePlayer = new List<Bullet>();
+    public Vector2 Velocity => body.linearVelocity;
     public int Serial { get; private set; } // havuzdan her çıkışta artar (mayın sınırı için)
     public bool IsActive => active;
 
@@ -68,6 +71,7 @@ public class Bullet : MonoBehaviour
         hitsLeft = Mathf.Max(1, maxHits);
         active = true;
         Serial++;
+        if (targetLayerName == "Enemy" && !LivePlayer.Contains(this)) LivePlayer.Add(this);
         origin = position;
         baseScale = transform.localScale;
 
@@ -314,6 +318,7 @@ public class Bullet : MonoBehaviour
         // Aynı karede iki kez havuza dönmesin.
         if (!active) return;
         active = false;
+        LivePlayer.Remove(this);
         transform.localScale = baseScale;
         if (sprite != null) { Color c = sprite.color; c.a = 1f; sprite.color = c; }
         release(this);

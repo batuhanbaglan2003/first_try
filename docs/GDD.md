@@ -5,6 +5,7 @@
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
+> 0.17: Düşman yapay zekası (kuşatma, saldırı sırası, vur-kaç, mermiden kaçma, nişancı yer değiştirir), 2-3 yönden paket hâlinde doğma, daha çok geri tepme ve %20 daha çok can. Oyuncu hasar alınca karakter titrer, ekranda CRT bozulması.
 > 0.16: Daha az düşman (6 + 3 x (r-1)) ama tam can, %10 daha hızlı ve daha çok hasar (temas 15, mermi 10). Düşmanlar vurulunca daha çok savrulur. Düşmanlar duvara takılmaz (yol haritası). Standlarda ipucu ("E: Weapons", "E: Upgrades"), rekor yazıları kaldırıldı.
 > 0.15: Boss çok daha güçlü: aşama başına 6000 can, mermisi 24, teması ve mayını 36, ışını 40 can. Önce arenada kasılmak gerekir.
 > 0.14: Boss'un her rengine sadece o rengin silahı vurur; boss saldırıları zorlaştı, sarı sarmal kolaylaştı. Oyuncu daha az dayanıklı (en fazla 150 can, kalkan sadece dalga sonunda dolar, temas ve patlama hasarı arttı). Gelişim standında ikonlar, silah standında sadece renk adları.
@@ -204,13 +205,22 @@ Davranış renge bağlı değildir (renk kullanan düşmanlar hariç). Her tip d
 | Mayıncı | 22 | 2 | Dolaşıp yere mayın bırakır, mayın 2 sn sonra 1,5 birimde patlar. Mayın yanıp sönerek uyarır. | 2 | 16 |
 | Işınlanan | 19 | — | 3 sn'de bir oyuncunun 4 birim yakınına ışınlanır. Önce yerde 0,6 sn işaret belirir. | 2 | 17 |
 
-Tablodaki can ve hız değerleri temel değerlerdir. 0.16'dan beri düşman sayısı azaldı, buna karşılık can tablodaki gibi tamdır (0.12'deki %25 indirim geri alındı) ve bütün düşmanlar tablodakinden %10 hızlıdır. Bekçi ve final boss bundan etkilenmez.
+Tablodaki can ve hız değerleri temel değerlerdir. 0.16'dan beri düşman sayısı azaldı, buna karşılık düşmanların canı tablodakinin %120'si (0.17) ve hızları %110'udur. Bekçi ve final boss bundan etkilenmez.
 
 **Yol bulma:** Düşmanlar oyuncuya düz gider; önleri duvarla kapanırsa ya da bir yere takılırsa (0,2 sn istediği hızın çok altında kalırsa) arenanın yol haritasıyla (duvar hücrelerinden oyuncuya en kısa yol, köşeleri sıyırmadan) duvarın etrafından dolaşır.
 
 **Uyarı kuralı:** Ani saldırısı olan her düşman saldırıdan önce görünür bir uyarı verir. Uyarısız hasar yoktur.
 
-**Vurulma geri bildirimi:** Vurulan düşman 0,05 sn beyaz yanar ve belirgin şekilde geri savrulur (0,1 sn, 10 hız; boss ve Bekçi savrulmaz).
+**Vurulma geri bildirimi:** Vurulan düşman 0,05 sn beyaz yanar ve belirgin şekilde geri savrulur (0,12 sn, 15 hız; boss ve Bekçi savrulmaz).
+
+**Yapay zeka (0.17):** Düşmanlar oyuncunun üstüne tek yığın hâlinde koşmaz.
+- **Kuşatma:** Yakın dövüşçüler (Koşucu, Bölünen, Bukalemun, Prizma, Kalkanlı, yavrular) geldikleri yönün 40-80° yanındaki bir noktayı hedefler; oyuncunun etrafına farklı yönlerden dağılırlar. 10 birimden uzaktayken doğrudan gelirler.
+- **Saldırı sırası:** Yakına gelen düşman oyuncunun 3,5 birim uzağında yan yan dolanır. Aynı anda en fazla 3 düşman saldırıya geçer (1,6 sn oyuncuya dalar); saldıran ölünce ya da geri çekilince sıradaki dalar. Oyuncu bekleyen bir düşmanın 1,6 birim dibine girerse o sıra beklemeden saldırır.
+- **Vur-kaç:** Oyuncuya değip hasar veren düşman üstünde sürtünmez, 0,55 sn geri ve yana çekilir, sonra yeniden dolanır.
+- **Mermiden kaçma:** Koşucu ve Bukalemun, 3,5 birim içinde üstüne gelen oyuncu mermisini görünce %50 ihtimalle yana atlar (0,22 sn). Bekleme süresi 1,3 sn.
+- **Ayrışma:** Düşmanlar birbirinin üstüne yığılmaz, 1,1 birim içindekilerden hafifçe uzaklaşır.
+- **Nişancı:** Oyuncunun gideceği yere nişan alır. Mesafedeyken yan yan kayar, oyuncu yaklaşınca geri çekilir. Arada duvar varsa oyuncuyu görebileceği yere yürür ve o sırada ateş etmez.
+- Bekçiler bu kurallara uymaz, doğrudan gelir.
 
 ### 8.1 Bekçi (dalga sonu ara boss)
 
@@ -275,6 +285,7 @@ Daha uzun kalanın daha çok kazanması için düşen orb'ların değeri dalgala
 ### 9.4 Doğma kuralları
 
 - Düşmanlar ekranın 4-6 birim dışında, arenanın içinde çıkar; oyuncu ortaya çıktıklarını görmez. Oyuncuya en az 6 birim uzak, engelin içinde değil.
+- **Yönler ve paketler (0.17):** Raundun düşmanları 2-3 yönden gelir (yönler 6-9 sn'de bir değişir, çıkışların %85'i bu yönlerden). Tek tek değil 2-3'lük paketler hâlinde çıkarlar; paketler arasındaki süre paket kadar uzar, toplam çıkış hızı aynıdır.
 - Ekranın dışında yer yoksa 7-12 birim uzakta, yerde 1 sn kendi renginde bir yarık açılır, düşman 0,4 sn'de belirerek çıkar (bu sürede hareket etmez, vurulmaz, çarpmaz).
 - Ekran dışındaki düşmanlar için ekran kenarında düşmanın renginde küçük bir ok görünür (en yakın 12 düşman).
 
@@ -390,6 +401,7 @@ Oyunda tek bir boss vardır. Sayılar taslaktır, oynanış testinden sonra ayar
 
 - **Hasar sayıları:** Vurulan düşmanın üstünden hasar yazan küçük bir sayı yükselip söner. Renk bonusuyla vurulanın sayısı onun renginde ve kalın yazar.
 - **Duraklama (hit stop):** Düşman ölünce 0,045 sn, oyuncu hasar alınca 0,08 sn. En fazla 0,15 sn'de bir.
+- **Oyuncu hasar alınca (0.17):** Karakter 0,16 sn önce beyaz, sonra kırmızı yanar; vuruş yönünde basılıp geri esner ve birkaç piksel titrer. Ekran hasara göre sarsılır. Aynı anda 0,15-0,28 sn CRT bozulması: renk kanalları kayar, tüp camı titrer, birkaç yatay satır renkli parazitle yırtılır ve ekran hafifçe kırmızıya çalar. Şiddet hasara göre (mermi hafif, patlama ve boss ışını sert); kalkan kırılınca hafif sürümü. Bozulma CRT efekti kapalıyken de görünür.
 - **Namlu parlaması:** Her atışta namlu ucunda 0,05 sn silahın renginde parlama, silah hafifçe geri teper.
 - **Neon mermiler:** Her merminin (oyuncu ve düşman) arkasında kendi renginin doygun hâlinde, ışıksız, merminin 1,6 katı, çok soluk bir hale vardır; karanlıkta mermiler seçilir.
 - **Kıvılcım:** Her isabette vurulan düşmandan 4 küçük kare fırlar (renk bonusuyla vurulduysa düşmanın renginde). Düşman ölünce kendi renginde 10 parça ve 4 beyaz parça dağılır (Bekçide 24).

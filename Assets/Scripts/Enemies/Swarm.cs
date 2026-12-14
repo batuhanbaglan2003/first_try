@@ -41,6 +41,6 @@ public class Swarm : Enemy
         // Dolanma: teğet yönde, mesafeyi 3 birime çeken bir bileşenle
         Vector2 tangent = Vector2.Perpendicular(dir) * side;
         Vector2 radial = dir * Mathf.Clamp(distance - CircleRadius, -1f, 1f);
-        body.linearVelocity = Steer((tangent + radial).normalized) * speed;
+        body.linearVelocity = Separate(Steer((tangent + radial).normalized) * speed, speed);
     }
 }
