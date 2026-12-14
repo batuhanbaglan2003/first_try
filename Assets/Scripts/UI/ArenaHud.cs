@@ -27,7 +27,7 @@ public class ArenaHud : MonoBehaviour
     [SerializeField] private Vector2 viewHalfSize = new Vector2(15f, 8.4375f); // ekranda görünen dünya alanının yarısı
 
     // Kalp barı: her kalp bir parça
-    const float HealthBarW = 110f;
+    const float HealthBarW = 84f;
     private Image healthFill, healthLag;
     private TMPro.TextMeshProUGUI healthText;
     private float lagRatio = 1f, lagHold, healFlash;
@@ -56,10 +56,8 @@ public class ArenaHud : MonoBehaviour
     private Image guardianFillImage;
     const float GuardianBarW = 160f;
     private TextMeshProUGUI roundText;
-    private TextMeshProUGUI remainingText;
     private float roundFlash;
     private string shownRound = "";
-    private int shownRemaining = -1;
     private CanvasGroup announceGroup;
     private TextMeshProUGUI announceTitle;
     private TextMeshProUGUI announceSub;
@@ -84,8 +82,8 @@ public class ArenaHud : MonoBehaviour
         RefreshShields();
         if (tracker != null && !tracker.Arcade) BuildOrbCounters(root);
         else if (tracker != null) // arcade: orb sayaçlarının yerinde rekor
-            Ui.Text(Ui.Rect(root, "Arcade", new Vector2(1, 1), new Vector2(-8, -8), new Vector2(160, 14)),
-                "ARCADE · " + GameState.Instance.ArcadeRecordText(), 10, TextAlignmentOptions.TopRight, SoftText);
+            Ui.Text(Ui.Rect(root, "Arcade", new Vector2(1, 1), new Vector2(-10, -7), new Vector2(300, 16)),
+                "ARCADE · " + GameState.Instance.ArcadeRecordText(), 10, TextAlignmentOptions.Right, SoftText).textWrappingMode = TMPro.TextWrappingModes.NoWrap;
 
         BuildRoundCounter(root);
         exitText = Ui.Text(Ui.Rect(root, "Exit", new Vector2(0.5f, 1f), new Vector2(0, -48), new Vector2(200, 16)),
@@ -267,11 +265,11 @@ public class ArenaHud : MonoBehaviour
     // Üst ortada küçük "DALGA 2 · RAUND 3/5", altında kalan düşman. Ortada büyük duyuru yazısı (GDD 13).
     private void BuildRoundCounter(RectTransform root)
     {
-        roundText = Ui.Text(Ui.Rect(root, "Round", new Vector2(0.5f, 1f), new Vector2(0, -2), new Vector2(220, 14)),
-            "", 12, TextAlignmentOptions.Center);
+        // Dalga/raund ve kalan düşman tek satırda, şeridin dikey ortasında
+        roundText = Ui.Text(Ui.Rect(root, "Round", new Vector2(0.5f, 1f), new Vector2(22, -7), new Vector2(360, 16)),
+            "", 11, TextAlignmentOptions.Center);
         roundText.fontStyle = FontStyles.Bold;
-        remainingText = Ui.Text(Ui.Rect(root, "Remaining", new Vector2(0.5f, 1f), new Vector2(0, -19), new Vector2(220, 12)),
-            "", 9, TextAlignmentOptions.Center, SoftText);
+        roundText.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
 
         var group = Ui.Rect(root, "Announce", new Vector2(0.5f, 0.5f), new Vector2(0, 50), new Vector2(500, 60));
         announceGroup = group.gameObject.AddComponent<CanvasGroup>();
@@ -310,7 +308,7 @@ public class ArenaHud : MonoBehaviour
         if (guardianRoot == null)
         {
             var root = (RectTransform)transform;
-            guardianRoot = Ui.Rect(root, "GuardianBar", new Vector2(0.5f, 1f), new Vector2(0, -38), new Vector2(GuardianBarW + 2, 12));
+            guardianRoot = Ui.Rect(root, "GuardianBar", new Vector2(0.5f, 1f), new Vector2(0, -36), new Vector2(GuardianBarW + 2, 12));
             Ui.Text(Ui.Rect(guardianRoot, "Label", new Vector2(0.5f, 1f), new Vector2(0, 2), new Vector2(120, 10)),
                 Loc.T("BEKÇİ", "WARDEN"), 9, TextAlignmentOptions.Center);
             var frame = Ui.Rect(guardianRoot, "Frame", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(GuardianBarW + 2, 5));
@@ -335,18 +333,14 @@ public class ArenaHud : MonoBehaviour
     private void RefreshRound()
     {
         if (rounds == null || rounds.Round <= 0) return;
+        int left = rounds.InBreak || spawner == null ? -2 : spawner.Remaining;
         string r = Loc.T("DALGA", "WAVE") + $" {rounds.Wave} · " + Loc.T("RAUND", "ROUND") + $" {rounds.RoundInWave}/{RoundManager.RoundsPerWave}";
+        if (left >= 0) r += $"  <color=#8C90A8>· {left} " + Loc.T("düşman", left == 1 ? "enemy" : "enemies") + "</color>";
         if (r != shownRound) { shownRound = r; roundText.text = r; }
 
         if (roundFlash > 0f) roundFlash -= Time.deltaTime;
         roundText.color = roundFlash > 0f ? ExitColor : Ui.White;
 
-        int left = rounds.InBreak || spawner == null ? -2 : spawner.Remaining;
-        if (left != shownRemaining)
-        {
-            shownRemaining = left;
-            remainingText.text = left < 0 ? "" : $"{left} " + Loc.T("düşman", left == 1 ? "enemy" : "enemies");
-        }
     }
 
     // Belirir, 2 sn durur, son yarım saniyede söner. Hafifçe büyüyerek gelir.
@@ -367,6 +361,6 @@ public class ArenaHud : MonoBehaviour
     private void BuildOrbCounters(RectTransform root)
     {
         // İkon ile sayı arasında boşluk, renkler sabit aralıklı: sayı büyüse de yerler kaymaz
-        orbs = new WalletView(root, orbSprite, new Vector2(1, 1), new Vector2(-8, -7), 48f, 11f);
+        orbs = new WalletView(root, orbSprite, new Vector2(1, 1), new Vector2(-8, -7), 40f, 11f);
     }
 }

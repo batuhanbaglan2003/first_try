@@ -29,7 +29,7 @@ public class ArenaLayout : MonoBehaviour
     private readonly System.Collections.Generic.List<Vector3Int> placed = new System.Collections.Generic.List<Vector3Int>();
     private readonly System.Collections.Generic.List<SpriteRenderer> edges = new System.Collections.Generic.List<SpriteRenderer>();
     private readonly System.Collections.Generic.List<SpriteRenderer> outerEdges = new System.Collections.Generic.List<SpriteRenderer>();
-    const float EdgeWidth = 1f / 16f, EdgeFlashWidth = 3f / 16f;
+    const float EdgeWidth = 1.5f / 16f, EdgeFlashWidth = 3f / 16f, GlowScale = 4f;
 
     public static readonly string[] Names = { "Açık alan", "Sütunlar", "Siperler", "Koridorlar", "Halka", "Çarpı", "Dört oda", "Adalar", "Kum saati", "Kale" };
     public static readonly string[] NamesEn = { "Open field", "Pillars", "Cover", "Corridors", "Ring", "Cross", "Four rooms", "Islands", "Hourglass", "Fort" };
@@ -55,7 +55,7 @@ public class ArenaLayout : MonoBehaviour
 
     public EnemyColor WallColor { get; private set; }
     private float wallFlash;
-    const float WallTint = 0.6f;    // duvar gövdesi rengin ne kadarına bürünür (düşmanlar duvarda kaybolmasın)
+    const float WallTint = 0.75f;   // duvar gövdesi rengin ne kadarına bürünür (düşmanlar duvarda kaybolmasın)
     const float WallFlashTime = 0.7f;
 
     // Tile koordinatları: sol alt köşe + boyut. Arena iç alanı x -32..31, y -20..19.
@@ -174,7 +174,7 @@ public class ArenaLayout : MonoBehaviour
 
     private void ApplyWallColor()
     {
-        Color tint = Color.Lerp(Color.white, WallColor.ToColor(), WallTint);
+        Color tint = Color.Lerp(Color.white, Neon(WallColor), WallTint);
         if (wallFlash > 0f)
         {
             float k = wallFlash / WallFlashTime; // 1 -> 0
@@ -184,41 +184,67 @@ public class ArenaLayout : MonoBehaviour
         }
         walls.color = tint;
 
-        // Kenar çizgileri: rengin parlak hâli; geçişte kalın ve beyaza yakın
+        // Neon kenarlar (GDD 9.1): ışıksız, parlak çekirdek çizgi + geniş soluk hale; iç bloklarda hafif renkli dolgu.
+        // Karanlıkta da (çevre duvarlar dahil) seçilir. Geçişte çizgiler kalınlaşıp beyaza yaklaşır.
         float f = wallFlash > 0f ? wallFlash / WallFlashTime : 0f;
-        Color edge = Color.Lerp(WallColor.ToColor(), Color.white, 0.2f + 0.6f * f);
-        edge.a = Mathf.Lerp(0.55f, 1f, f);
+        Color neon = Neon(WallColor);
+        Color core = Color.Lerp(neon, Color.white, 0.25f + 0.6f * f);
         float w = Mathf.Lerp(EdgeWidth, EdgeFlashWidth, f);
-        if (outerEdges.Count == 0 && edgeSprite != null) AddRectEdges(new RectInt(arenaMin.x, arenaMin.y, arenaSize.x, arenaSize.y), outerEdges);
-        foreach (var e in edges) SetEdge(e, edge, w);
-        foreach (var e in outerEdges) SetEdge(e, edge, w);
+        Color glow = neon; glow.a = Mathf.Lerp(0.28f, 0.7f, f);
+        Color fill = neon; fill.a = Mathf.Lerp(0.07f, 0.35f, f);
+        if (outerEdges.Count == 0 && edgeSprite != null) AddRectEdges(new RectInt(arenaMin.x, arenaMin.y, arenaSize.x, arenaSize.y), outerEdges, false);
+        foreach (var e in edges) Paint(e, core, glow, fill, w);
+        foreach (var e in outerEdges) Paint(e, core, glow, fill, w);
+    }
+
+    // Duvar rengi düşman renginin daha doygun, daha parlak (neon) hâli
+    public static Color Neon(EnemyColor c)
+    {
+        Color.RGBToHSV(c.ToColor(), out float h, out _, out _);
+        return Color.HSVToRGB(h, 0.78f, 1f);
+    }
+
+    private static void Paint(SpriteRenderer e, Color core, Color glow, Color fill, float w)
+    {
+        if (e == null) return;
+        switch (e.name)
+        {
+            case "WallFill": e.color = fill; return;
+            case "WallGlow": SetEdge(e, glow, w * GlowScale); return;
+            default: SetEdge(e, core, w); return;
+        }
     }
 
     private static void SetEdge(SpriteRenderer e, Color c, float w)
     {
-        if (e == null) return;
         e.color = c;
         var s = e.transform.localScale;
         e.transform.localScale = s.x > s.y ? new Vector3(s.x, w, 1f) : new Vector3(w, s.y, 1f);
     }
 
-    // Bir dikdörtgenin dört kenarına ince çizgi (tile koordinatı = dünya birimi)
-    private void AddRectEdges(RectInt r, System.Collections.Generic.List<SpriteRenderer> list)
+    // Bir dikdörtgenin dört kenarına çekirdek çizgi ve hale, istenirse içine soluk dolgu (tile koordinatı = dünya birimi)
+    private void AddRectEdges(RectInt r, System.Collections.Generic.List<SpriteRenderer> list, bool fill = true)
     {
         if (edgeSprite == null) return;
-        void Line(Vector2 center, Vector2 size)
+        void Quad(string name, Vector2 center, Vector2 size, int order)
         {
-            var go = new GameObject("WallEdge");
+            var go = new GameObject(name);
             go.transform.SetParent(transform, false);
             go.transform.position = center;
             go.transform.localScale = new Vector3(size.x, size.y, 1f);
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = edgeSprite;
             if (edgeMaterial != null) sr.sharedMaterial = edgeMaterial;
-            sr.sortingOrder = 3;
+            sr.sortingOrder = order;
             list.Add(sr);
         }
+        void Line(Vector2 center, Vector2 size)
+        {
+            Quad("WallGlow", center, size, 3);
+            Quad("WallEdge", center, size, 4);
+        }
         float x0 = r.xMin, x1 = r.xMax, y0 = r.yMin, y1 = r.yMax;
+        if (fill) Quad("WallFill", new Vector2((x0 + x1) / 2f, (y0 + y1) / 2f), new Vector2(r.width, r.height), 2);
         float sx = r.width + EdgeWidth, sy = r.height + EdgeWidth;
         Line(new Vector2((x0 + x1) / 2f, y1), new Vector2(sx, EdgeWidth));
         Line(new Vector2((x0 + x1) / 2f, y0), new Vector2(sx, EdgeWidth));

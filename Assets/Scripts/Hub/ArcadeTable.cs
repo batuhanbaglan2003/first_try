@@ -32,7 +32,7 @@ public class ArcadeTable : Interactable
     private void Refresh()
     {
         bool open = Unlocked;
-        if (label != null) label.text = open ? "ARCADE\n" + GameState.Instance.ArcadeRecordText() : "ARCADE";
+        if (label != null) label.text = ""; // yazı yok (GDD 12): rekor üst şeritte
         if (screen != null) screen.color = open ? new Color32(0x8A, 0xE6, 0xFF, 0xFF) : new Color32(0x2A, 0x2E, 0x40, 0xFF);
         if (lockIcon != null) lockIcon.SetActive(!open);
     }
@@ -55,7 +55,7 @@ public class ArcadeTable : Interactable
 
     protected override void NearChanged(bool near)
     {
-        if (near) HubHud.SetHint(this, Unlocked ? Loc.T("E: arcade (sınırsız mermi)", "E: arcade (unlimited ammo)") : Loc.T("Kilitli: önce Çekirdek'i yen", "Locked: defeat the Core first"));
+        if (near) HubHud.SetHint(this, Unlocked ? Loc.T("E: arcade (sınırsız mermi)", "E: arcade (unlimited ammo)") + " · " + GameState.Instance.ArcadeRecordText() : Loc.T("Kilitli: önce Çekirdek'i yen", "Locked: defeat the Core first"));
         else HubHud.ClearHint(this);
     }
 }

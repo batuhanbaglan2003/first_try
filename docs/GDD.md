@@ -239,7 +239,7 @@ Normal düşmanların canı 0.12'de %25 düşürüldü ("süngere sıkıyormuş"
 | Kale | Ortada dört kapılı kare sur, köşelerde 4 kule |
 
 - **Sıra:** Düzenler karışık bir sırayla gelir: 10'unun hepsi gelmeden aynısı tekrar gelmez (sıra, oyun açık kaldıkça turlar arasında da sürer). Yeni sıranın ilki bir öncekinin aynısı olmaz. Bloklar her seferinde rastgele aynalanır (10 düzen x 4 = 40 görünüm).
-- **Duvar rengi:** Duvarlar her dalgada dört renkten birine bürünür, renkler de aynı şekilde karışık sırayla gelir (4'ü bitmeden tekrar yok). Duvar gövdesi rengin %60'ına bürünür; kenarlarında ışıksız, ince, parlak renkli bir çizgi vardır, karanlıkta da seçilir. Renk değişirken kenar çizgileri 0,7 sn kalınlaşıp beyaza yakın parlar, gövde de parlak yanıp yavaşça yeni rengine oturur. Renk şimdilik sadece görüntüdür, oynanışa etkisi yoktur.
+- **Duvar rengi:** Duvarlar her dalgada dört renkten birine bürünür, renkler de aynı şekilde karışık sırayla gelir (4'ü bitmeden tekrar yok). Neon görünüm: duvar rengi düşman renginin daha doygun ve parlak hâlidir. Gövde bu rengin %75'ine bürünür; iç blokların üstünde soluk renkli ışıksız bir dolgu, bütün duvarların (çevre duvarlar dahil) kenarında ışıksız parlak bir çekirdek çizgi ve onun etrafında geniş soluk bir hale vardır, karanlıkta da seçilir. Renk değişirken çizgiler 0,7 sn kalınlaşıp beyaza yakın parlar, hale ve dolgu güçlenir, gövde parlak yanıp yavaşça yeni rengine oturur. Renk şimdilik sadece görüntüdür, oynanışa etkisi yoktur.
 
 ### 9.2 Raundlar ve dalgalar
 
@@ -362,7 +362,7 @@ Oyunda tek bir boss vardır. Sayılar taslaktır, oynanış testinden sonra ayar
   - Sol üstte kalp ikonu, tek parça can barı ve sayısı; hemen sağında aynı satırda kalkan simgeleri.
   - Sol altta, köşeden biraz içeride atılma göstergesi: duvar stili koyu daire, ince halka ve beyaz ikon. Space'e basınca halka boşalır, saat yönünde dolar, dolunca kısa bir an parlayıp büyür.
   - Sağ üstte eldeki orb değeri (4 renk, her birinin önünde ikon, sabit aralıklı). Ateş edilen rengin sayısı harcanınca kısa bir an parlar.
-  - Üst ortada küçük "DALGA 2 · RAUND 3/5" ve biraz altında, daha küçük ve soluk, kalan düşman sayısı. Bekçi varken şeridin altında onun can barı.
+  - Üst ortada tek satırda "DALGA 2 · RAUND 3/5 · 6 düşman" (kalan düşman soluk renkte). Bekçi varken şeridin altında onun can barı. Arcade'de orb sayaçlarının yerinde, tek satırda "ARCADE · En iyi: ...".
   - Ekran dışı düşman okları üst şeridin, silah kartlarının ve atılma dairesinin üstüne binmez.
   - Altta geçen süre.
   - Sağ altta silah kartları (5 kart). Her silahın koddan çizilmiş 10x10 ikonu kartta 2 kat büyür (saçma öbeği, nişangâh, kar tanesi, şimşek, bumerang, roket...).
@@ -371,10 +371,10 @@ Oyunda tek bir boss vardır. Sayılar taslaktır, oynanış testinden sonra ayar
 - **Kombo:** Düşmanları 2 sn'den kısa aralıklarla öldürünce sayaç artar, 3 ve üstünde üst ortada "x5 KOMBO" gibi görünür. 2 sn öldürmeyince ya da hasar alınca sıfırlanır. Sadece görseldir.
 - **Can barı:** Tek parça bar, yanında can sayısı. Hasar alınca azalan kısım açık renkli bir iz olarak kısa süre kalır, sonra yavaşça erir. İyileşince bar kısa bir an yeşil parlar. Can %25'in altındayken bar kırmızı-beyaz yanıp söner.
 - **Silah kartları:** Sağ altta yelpaze şeklinde 3 kart. Seçili silah önde ve büyük. Kartın üstünde tuş numarası, kenarı silahın renginde, altında o rengin eldeki değeri. Orb'u biten kart grileşir.
-- **Oda:** Tüplerin doluluk sayısı sadece oyuncu o tüpün önündeyken görünür (dolgu zaten anlatıyor). Üst şeritte kutusuz cüzdan: her rengin önünde küçük orb ikonu, sabit aralıklı. En iyi rekor portalın üstünde küçük ve soluk yazar.
+- **Oda:** Tüplerin doluluk sayısı sadece oyuncu o tüpün önündeyken görünür (dolgu zaten anlatıyor). Üst şeritte solda kutusuz cüzdan (her rengin önünde küçük orb ikonu, sabit aralıklı), sağda küçük ve soluk rekorlar ("En iyi: ...", boss yenildiyse "· Arcade: ..."). Odanın ortasında, portalın ve arcade masasının üstünde yazı yoktur; arcade rekoru masaya yaklaşınca ipucunda da yazar.
 - **Silah standı ekranı:** Sol üstte başlık, sağ üstte ikonlu cüzdan. Solda temel silah satırı, renk başlıkları ve 3x4 silah ızgarası; altında "Tura götürdüklerin" şeridi (4 renkli kart, tıklayınca o silah seçilir). Sağda seçili silahın ayrıntısı: ad, açıklama, çizgi, sayılar, tura götürme ve geliştirme düğmeleri, altta hangi tuşla seçildiği.
 - **Menü stili:** Arenadaki duvarlar gibi: koyu gövde, ince renkli kenar. Düğmeler de bu stilde.
-- **Gelişim standı ekranı:** Her gelişim, kenarı kendi renginde ince çizgili koyu bir satır (Can kırmızı, Hız yeşil, Çekim sarı, Atılma mavi, Kalkan beyaz). Solda renkli ad, ortada büyük değer ve soluk "→ sonraki değer", sağda fiyat ya da "TAM", satırın altında seviyeyi gösteren ince dolum çizgisi. Satırın kendisine tıklanınca satın alınır. Ne işe yaradığı, satırın üstüne gelince altta tek satır yazar. Boss yenildikten sonra arcade masasının üstünde arcade rekoru.
+- **Gelişim standı ekranı:** Her gelişim, kenarı kendi renginde ince çizgili koyu bir satır (Can kırmızı, Hız yeşil, Çekim sarı, Atılma mavi, Kalkan beyaz). Solda renkli ad, ortada büyük değer ve soluk "→ sonraki değer", sağda fiyat ya da "TAM", satırın altında seviyeyi gösteren ince dolum çizgisi. Satırın kendisine tıklanınca satın alınır. Ne işe yaradığı, satırın üstüne gelince altta tek satır yazar.
 - **Stand ekranları:** Silah standında silah kartları (açma, tura götürme, geliştirmeler), gelişim standında yükseltme satırları. Her öğe kilitli (gri), alınabilir (beyaz çerçeve), alındı (dolu). Fiyat, ödenecek rengin renginde yazar. Üzerine gelince etki yazar.
 - **Duraklatma:** Devam et, ses seviyesi, ekran efekti (CRT) aç/kapa, dil, oyunu sıfırla (onay ister).
 - **Dil:** Oyun İngilizce ve Türkçe. Varsayılan İngilizce; duraklatma menüsünden değişir ("Language: English" / "Dil: Türkçe") ve kaydedilir. Odada değiştirince oda yeni dilde yeniden kurulur; arenada menü hemen, geri kalan yazılar sonraki sahnede değişir. Yazılar kodda iki dilde yan yana durur (Loc.T). Silah adları ve açıklamalarının İngilizcesi silah verisinde. Belgeler (GDD, PLAN) Türkçe kalır.

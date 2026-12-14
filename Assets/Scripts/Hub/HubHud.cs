@@ -31,9 +31,10 @@ public class HubHud : MonoBehaviour
         // Üst şeritte, kutusuz, ikonlu cüzdan (GDD 13)
         Ui.TopStrip(root);
         wallet = new WalletView(root, orbIcon, new Vector2(0, 1), new Vector2(14, -7), 60f, 13f, 9f);
-        // En iyi rekor portalın üstünde, küçük ve soluk (arenaya oradan girilir)
-        bestText = Ui.Text(Ui.Rect(root, "Best", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200, 12)),
-            BestText(), 9, TextAlignmentOptions.Center, new Color(0.62f, 0.64f, 0.74f));
+        // Rekorlar üst şeridin sağında, küçük ve soluk (oda ortasında yazı olmasın)
+        bestText = Ui.Text(Ui.Rect(root, "Best", new Vector2(1, 1), new Vector2(-12, -7), new Vector2(420, 16)),
+            BestText(), 10, TextAlignmentOptions.Right, new Color(0.62f, 0.64f, 0.74f));
+        bestText.textWrappingMode = TextWrappingModes.NoWrap;
         cam = Camera.main;
 
         var gain = Ui.Rect(root, "GainGroup", new Vector2(0.5f, 0.5f), new Vector2(0, -50), new Vector2(300, 56));
@@ -67,8 +68,11 @@ public class HubHud : MonoBehaviour
     // En iyi rekor: ulaşılan en yüksek raund ve dalgası
     private static string BestText()
     {
-        int r = GameState.Instance.Data.bestRound;
-        return r <= 0 ? Loc.T("En iyi: henüz yok", "Best: none yet") : Loc.T("En iyi: ", "Best: ") + GameState.WaveRoundText(r);
+        var d = GameState.Instance.Data;
+        int r = d.bestRound;
+        string s = r <= 0 ? Loc.T("En iyi: henüz yok", "Best: none yet") : Loc.T("En iyi: ", "Best: ") + GameState.WaveRoundText(r);
+        if (d.bossDefeated && d.arcadeBestRound > 0) s += "   ·   Arcade: " + GameState.WaveRoundText(d.arcadeBestRound);
+        return s;
     }
 
     // Tur özeti: eve gelen orb'lar uçarken cüzdan eski hâlinden sayarak artar.
@@ -100,14 +104,6 @@ public class HubHud : MonoBehaviour
         gainText.text = t.TrimEnd();
         noteText.text = note;
         gainTimer = duration;
-    }
-
-    private void LateUpdate()
-    {
-        if (portal == null || cam == null) return;
-        Vector2 screen = cam.WorldToScreenPoint(portal.position + Vector3.up * 2.25f);
-        RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, screen, null, out Vector2 local);
-        bestText.rectTransform.anchoredPosition = local;
     }
 
     private void Update()
