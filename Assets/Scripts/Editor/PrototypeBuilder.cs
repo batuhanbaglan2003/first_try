@@ -469,7 +469,8 @@ public static partial class PrototypeBuilder
         {
             w.displayName = "Buz Tüfeği"; w.damage = 8f; w.fireInterval = 0.3f; w.bulletSpeed = 15f;
             w.slowFactor = 0.5f; w.slowTime = 1.5f;
-            w.description = "Vurduğunu 1,5 sn yarı hıza düşürür.";
+            w.icePatchRadius = 1.2f; w.icePatchTime = 3f; w.icePatchSlow = 0.4f;
+            w.description = "Çarptığı yere buz bırakır: üstündeki düşmanlar 3 sn %60 yavaşlar.";
         });
         var lightning = EnsureWeapon("Simsek", w =>
         {

@@ -112,7 +112,7 @@ Unity'nin yeni Input System paketi kullanılır.
 | Alev Püskürtücü | Kırmızı | 2 | 0,05 sn | 11 | 15 atış | Basılı tutunca koni, 3 düşmana kadar deler, 0,5 sn ömür (menzil ~5,5 birim) | Var |
 | Sniper | Mavi | 40 | 1,2 sn | 30 | 2 atış | 3 düşmanı delip geçer | Var |
 | Lazer | Mavi | 6 / 0,1 sn | sürekli | — | 1 sn = 1 orb | Basılı tutunca duvara kadar giden ince ışın, değdiği her düşmana vurur | Var |
-| Buz Tüfeği | Mavi | 8 | 0,3 sn | 15 | 5 atış | Vurduğu düşmanı 1,5 sn %50 yavaşlatır | Var |
+| Buz Tüfeği | Mavi | 8 | 0,3 sn | 15 | 5 atış | Çarptığı yere (düşman ya da duvar) 1,2 birim yarıçaplı buz birikintisi bırakır: 3 sn kalır, üstündeki bütün düşmanlar %60 yavaşlar. Vurduğu düşman ayrıca 1,5 sn %50 yavaşlar | Var |
 | Taramalı | Sarı | 4 | 0,08 sn | 16 | 10 atış | ±5° rastgele sapma | Var |
 | Şimşek | Sarı | 9 | 0,4 sn | 20 | 4 atış | İsabet eden düşmandan 2 yakın düşmana sıçrar (4 birim içinde) | Var |
 | Bumerang | Sarı | 12 | 0,6 sn | 16 | 3 atış | 10 birim gidip geri döner, gidişte ve dönüşte deler | Var |
@@ -181,7 +181,7 @@ Davranış renge bağlı değildir (renk kullanan düşmanlar hariç). Her tip d
 | Atılan | 30 | 2 | Oyuncuya 7 birime kadar yürür. 0,5 sn titreyerek uyarır, bu sırada atılma yönünü ve uzunluğunu gösteren bir çizgi belirir. 0,4 sn 20 hızla atılır (8 birim), sonra 0,8 sn bekler. Temas hasarı 1. | 2 | 4 |
 | Bölünen | 30 | 2 | Ölünce iki küçük, hızlı koşucuya (can 8, hız 3,5) bölünür. | 1 (+1'er) | 6 |
 | Sürü | 5 | 4 | 6-8'lik gruplar halinde çıkar, oyuncunun etrafında dolanıp üstüne çullanır. Temas hasarı 1. | 1 / 3 tanede | 7 |
-| Kalkanlı | 40 | 1,5 | Önünde oyuncuya dönük bir kalkan var, önden ±55° korur, sadece yandan ve arkadan hasar alır. Kalkan yavaş döner (saniyede 70°): etrafında dolaşan oyuncu arkasını bulur. Patlamalar kalkanı aşar. | 3 | 8 |
+| Kalkanlı | 40 | 1,5 | Önünde oyuncuya dönük bir kalkan var, önden ±55° korur, sadece yandan ve arkadan hasar alır. Kalkan yavaş döner (saniyede 70°): etrafında dolaşan oyuncu arkasını bulur. Kalkanın kendi canı var: önden 30 hasar emince kırılır (kısa sarsıntı), 4 sn sonra geri gelir; hasar aldıkça soluklaşır. Patlamalar kalkanı aşar. | 3 | 8 |
 | Çağıran | 35 | 1 | Oyuncudan 8 birim uzakta durur, 4 sn'de bir 2 küçük koşucu çıkarır. Çağırmadan önce 0,5 sn parlar. | 3 | 10 |
 | Bukalemun | 30 | 2 | 3 sn'de bir rengini değiştirir. Değiştirmeden 0,5 sn önce yeni renginde yanıp söner. Öldüğü andaki renginde orb düşürür. | 2 | 11 |
 | Yörüngeci | 25 | 3 | Oyuncunun etrafında 5 birim mesafede daire çizer, 1,5 sn'de bir mermi atar. | 2 | 12 |

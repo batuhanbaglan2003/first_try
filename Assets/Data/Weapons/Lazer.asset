@@ -38,6 +38,9 @@ MonoBehaviour:
   returnDistance: 0
   homingTurn: 0
   maxMines: 6
+  icePatchRadius: 0
+  icePatchTime: 3
+  icePatchSlow: 0.4
   colored: 1
   color: 1
   shotsPerOrb: 10

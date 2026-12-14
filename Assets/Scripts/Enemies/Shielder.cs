@@ -3,17 +3,32 @@ using UnityEngine;
 // Kalkanlı: yavaşça oyuncuya yürür. Önünde oyuncuya dönük bir kalkan var:
 // önden gelen mermiler engellenir, sadece yandan ve arkadan hasar alır (GDD 8). Patlamalar kalkanı aşar.
 // Kalkan saniyede en fazla TurnSpeed derece döner: etrafında dolaşan oyuncu arkasını bulur.
+// Kalkanın kendi canı var: önden ShieldHealth hasar emince kırılır, ShieldRegrow sn sonra geri gelir.
 public class Shielder : Enemy
 {
     const float ShieldDistance = 0.55f;
     const float BlockCos = 0.57f;   // önden ±55°
     const float TurnSpeed = 70f;    // derece/sn (oyuncu 3 birimden dolaşınca ~95°/sn döner)
+    const float ShieldHealth = 30f;
+    const float ShieldRegrow = 4f;
+
+    private float shieldHealth = ShieldHealth;
+    private float brokenTimer;   // > 0: kalkan kırık
+    private float shieldFlash;   // kalkan vuruş alınca kısa beyaz
 
     private SpriteRenderer shield;
     private Vector2 facing = Vector2.right;
 
     protected override void OnSpawn()
     {
+        shieldHealth = ShieldHealth;
+        brokenTimer = 0f;
+        // Kalkan doğarken oyuncuya dönük başlar
+        if (target != null)
+        {
+            Vector2 d = (Vector2)target.position - (Vector2)transform.position;
+            if (d.sqrMagnitude > 0.001f) facing = d.normalized;
+        }
         if (shield == null && ArenaFx.Instance != null)
         {
             shield = ArenaFx.Instance.MakeLine(Color.white, 0.38f, 6);
@@ -32,12 +47,26 @@ public class Shielder : Enemy
     protected override void OnUpdate()
     {
         if (shield == null) return;
+        if (brokenTimer > 0f)
+        {
+            brokenTimer -= Time.deltaTime;
+            if (brokenTimer <= 0f)
+            {
+                shieldHealth = ShieldHealth;
+                ArenaFx.Instance?.Mark((Vector2)transform.position + facing * ShieldDistance, Color.white, 0.25f, 0.8f);
+            }
+        }
+        shield.enabled = brokenTimer <= 0f;
+        if (shieldFlash > 0f) shieldFlash -= Time.deltaTime;
         // Kalkan: 6x14 piksel, oyuncuya dönük
         float scale = transform.localScale.x;
         shield.transform.localPosition = (Vector3)(facing * ShieldDistance);
         shield.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(facing.y, facing.x) * Mathf.Rad2Deg);
         shield.transform.localScale = new Vector3(0.38f, 0.9f, 1f);
-        shield.color = Color.Lerp(ColorType.ToColor(), Color.white, 0.6f);
+        // Hasar aldıkça soluklaşır, vuruşta kısa beyaz parlar
+        Color c = Color.Lerp(ColorType.ToColor(), Color.white, 0.6f);
+        c.a = Mathf.Lerp(0.35f, 1f, shieldHealth / ShieldHealth);
+        shield.color = shieldFlash > 0f ? Color.white : c;
     }
 
     protected override float ModifyDamage(float amount, Vector2 hitDirection, bool colorBonus)
@@ -45,6 +74,19 @@ public class Shielder : Enemy
         if (hitDirection.sqrMagnitude < 0.0001f) return amount;
         // Mermi kalkanın önünden geliyorsa (hareket yönü kalkanın baktığı yönün tersi) engellenir
         bool fromFront = Vector2.Dot(-hitDirection.normalized, facing) > BlockCos;
-        return fromFront ? 0f : amount;
+        if (!fromFront || brokenTimer > 0f) return amount;
+
+        // Kalkan emer; kırılınca fazlası geçmez, sonraki vuruşlar önden de işler
+        shieldHealth -= amount;
+        shieldFlash = 0.05f;
+        if (shieldHealth <= 0f)
+        {
+            brokenTimer = ShieldRegrow;
+            Vector2 at = (Vector2)transform.position + facing * ShieldDistance;
+            ArenaFx.Instance?.Mark(at, Color.Lerp(ColorType.ToColor(), Color.white, 0.6f), 0.3f, 1.1f);
+            CameraShake.Shake(0.08f, 0.08f);
+            Sfx.Play(Sfx.Lib?.hit, 0.8f);
+        }
+        return 0f;
     }
 }

@@ -192,6 +192,7 @@ public class Bullet : MonoBehaviour
                 return;
             }
             if (isMine) return;
+            DropIce();
             if (explosionRadius > 0f) Explode();
             else Despawn();
         }
@@ -203,8 +204,16 @@ public class Bullet : MonoBehaviour
         ApplyHit(target, Damage, colored, color, direction);
         if (weapon == null) return;
         if (weapon.slowFactor < 1f && target is Enemy e) e.ApplySlow(weapon.slowFactor, weapon.slowTime);
+        DropIce();
         if (weapon.knockback > 1f && target is Enemy k) k.Knock(direction, weapon.knockback);
         if (weapon.hitStop > 0f) HitStop.Freeze(weapon.hitStop);
+    }
+
+    // Buz Tüfeği: çarptığı yerde buz birikintisi (düşmana ya da duvara)
+    private void DropIce()
+    {
+        if (weapon == null || weapon.icePatchRadius <= 0f || ArenaFx.Instance == null) return;
+        ArenaFx.Instance.IcePatch(body.position, weapon.icePatchRadius, weapon.icePatchTime, weapon.icePatchSlow);
     }
 
     // Lazer ve sıçrama da kullanır

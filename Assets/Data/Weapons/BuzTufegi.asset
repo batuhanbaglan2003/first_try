@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BuzTufegi
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Buz T\xFCfe\u011Fi"
-  description: "Vurdu\u011Funu 1,5 sn yar\u0131 h\u0131za d\xFC\u015F\xFCr\xFCr."
+  description: "\xC7arpt\u0131\u011F\u0131 yere buz b\u0131rak\u0131r: \xFCst\xFCndeki d\xFC\u015Fmanlar 3 sn %60 yava\u015Flar."
   kind: 0
   damage: 8
   fireInterval: 0.3
@@ -38,6 +38,9 @@ MonoBehaviour:
   returnDistance: 0
   homingTurn: 0
   maxMines: 6
+  icePatchRadius: 1.2
+  icePatchTime: 3
+  icePatchSlow: 0.4
   colored: 1
   color: 1
   shotsPerOrb: 5

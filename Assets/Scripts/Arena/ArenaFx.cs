@@ -85,6 +85,47 @@ public class ArenaFx : MonoBehaviour
         Destroy(line.gameObject, duration);
     }
 
+    // Buz Tüfeği: yerde buz birikintisi. Üstündeki düşmanlar yavaşlar, son yarım saniyede söner.
+    public void IcePatch(Vector2 position, float radius, float duration, float slowFactor)
+    {
+        StartCoroutine(IcePatchRoutine(position, radius, duration, slowFactor));
+    }
+
+    private IEnumerator IcePatchRoutine(Vector2 position, float radius, float duration, float slowFactor)
+    {
+        var go = new GameObject("IcePatch");
+        go.transform.position = position;
+        go.transform.localScale = Vector3.one * radius * 2f;
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = circleSprite;
+        if (material != null) sr.sharedMaterial = material;
+        sr.sortingOrder = 1; // düşmanların altında
+        var edge = new GameObject("Edge").AddComponent<SpriteRenderer>();
+        edge.transform.SetParent(go.transform, false);
+        edge.sprite = ringSprite;
+        if (material != null) edge.sharedMaterial = material;
+        edge.sortingOrder = 1;
+        Color ice = new Color(0.6f, 0.85f, 1f);
+        int mask = LayerMask.GetMask("Enemy");
+        float tick = 0f;
+        for (float t = 0f; t < duration; t += Time.deltaTime)
+        {
+            float appear = Mathf.Clamp01(t / 0.1f), fade = Mathf.Clamp01((duration - t) / 0.5f);
+            go.transform.localScale = Vector3.one * radius * 2f * Mathf.Lerp(0.6f, 1f, appear);
+            sr.color = new Color(ice.r, ice.g, ice.b, 0.28f * fade);
+            edge.color = new Color(ice.r, ice.g, ice.b, 0.7f * fade);
+            tick -= Time.deltaTime;
+            if (tick <= 0f)
+            {
+                tick = 0.1f;
+                foreach (var hit in Physics2D.OverlapCircleAll(position, radius, mask))
+                    if (hit.TryGetComponent(out Enemy e)) e.ApplySlow(slowFactor, 0.25f);
+            }
+            yield return null;
+        }
+        Destroy(go);
+    }
+
     // Yerde yanıp sönen halka (Işınlanan'ın varacağı yer)
     public void Mark(Vector2 position, Color color, float duration, float size = 1.2f)
     {

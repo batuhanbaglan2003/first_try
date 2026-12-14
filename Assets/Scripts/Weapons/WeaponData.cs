@@ -58,6 +58,11 @@ public class WeaponData : ScriptableObject
     public float homingTurn = 0f;
     [Tooltip("Mayın: aynı anda en fazla bu kadar")]
     public int maxMines = 6;
+    [Tooltip("Buz Tüfeği: çarptığı yerde bu yarıçapta buz birikintisi (0: yok)")]
+    public float icePatchRadius = 0f;
+    public float icePatchTime = 3f;
+    [Tooltip("Birikintinin üstündeki düşmanın hızı (0,4: %60 yavaş)")]
+    public float icePatchSlow = 0.4f;
 
     [Header("Renk ve mermi (GDD 6.1)")]
     [Tooltip("Renkli silah kendi rengindeki orb'ları mermi olarak harcar. Temel silahta kapalı.")]
