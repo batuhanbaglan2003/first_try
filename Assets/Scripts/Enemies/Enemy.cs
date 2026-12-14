@@ -12,8 +12,9 @@ public abstract class Enemy : MonoBehaviour, IDamageable
 
     // GDD 8: vurulan düşman 0,05 sn beyaz yanar ve hafifçe geri itilir.
     const float FlashTime = 0.05f;
-    const float KnockbackTime = 0.08f;
-    const float KnockbackSpeed = 6f;
+    const float KnockbackTime = 0.1f;
+    const float KnockbackSpeed = 10f; // vuruş hissi: düşman belirgin geri savrulur
+    const float StuckTime = 0.2f, FlowTime = 0.8f;
     // Yarıktan çıkan düşman bu sürede belirir: hareket etmez, vurulmaz, çarpmaz.
     const float EmergeTime = 0.4f;
     // Bekçi: 2 kat boy (GDD 8.1)
@@ -57,6 +58,9 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     private float maxHealth;
     private float flashTimer;
     private float knockbackTimer;
+    // Takılma: istenen hızın çok altında kalırsa bir süre yol haritasıyla (FlowField) yürür
+    private Vector2 lastPos, lastCommand;
+    private float stuckTimer, flowTimer;
     private Vector2 knockbackVelocity;
     private bool alive;
 
@@ -92,8 +96,20 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     // Önünde engel varsa engelin kenarı boyunca kayan bir yön verir (GDD 9.1: engellerin etrafından dolaşır).
     protected Vector2 Steer(Vector2 dir)
     {
+        bool towardTarget = target != null && Vector2.Dot(dir, ((Vector2)target.position - body.position).normalized) > 0.3f;
+        if (towardTarget && flowTimer > 0f)
+        {
+            Vector2 f = FlowField.Direction(body.position, target.position);
+            if (f != Vector2.zero) return f;
+        }
         RaycastHit2D hit = Physics2D.CircleCast(body.position, 0.4f * (IsGuardian ? GuardianScale : 1f), dir, 1.2f, wallMask);
         if (!hit) return dir;
+        // Oyuncuya giderken önü kapalıysa duvarın etrafından yol haritasıyla dolaşır
+        if (towardTarget)
+        {
+            Vector2 f = FlowField.Direction(body.position, target.position);
+            if (f != Vector2.zero) return f;
+        }
 
         Vector2 tangent = new Vector2(-hit.normal.y, hit.normal.x);
         float side = Vector2.Dot(tangent, dir);
@@ -315,9 +331,22 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         {
             knockbackTimer -= Time.fixedDeltaTime;
             body.linearVelocity = knockbackVelocity;
+            lastCommand = Vector2.zero;
+            lastPos = body.position;
             return;
         }
+
+        // Geçen karede istenen yolun üçte birini bile gidemediyse takılmıştır
+        float expected = lastCommand.magnitude * Time.fixedDeltaTime;
+        float moved = (body.position - lastPos).magnitude;
+        if (expected > 0.005f && moved < expected * 0.35f) stuckTimer += Time.fixedDeltaTime;
+        else stuckTimer = 0f;
+        if (stuckTimer > StuckTime) { flowTimer = FlowTime; stuckTimer = 0f; }
+        if (flowTimer > 0f) flowTimer -= Time.fixedDeltaTime;
+        lastPos = body.position;
+
         Move();
+        lastCommand = body.linearVelocity;
     }
 
     protected abstract void Move();

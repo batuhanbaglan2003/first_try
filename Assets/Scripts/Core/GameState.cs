@@ -127,7 +127,7 @@ public class GameState : MonoBehaviour
         ArcadeRun = false;
         bool record = round > data.arcadeBestRound;
         if (record) data.arcadeBestRound = round;
-        HubNote = "Arcade: " + WaveRoundText(round) + (record ? Loc.T("\nYeni rekor!", "\nNew record!") : "");
+        HubNote = "Arcade: " + WaveRoundText(round);
         Commit();
     }
 

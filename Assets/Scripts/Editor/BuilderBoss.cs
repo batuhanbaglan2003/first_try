@@ -106,7 +106,7 @@ public static partial class PrototypeBuilder
     // Kütlesi büyük: oyuncu itemez, duvar ve sütunlar onu durdurur.
     static FinalBoss CreateFinalBoss()
     {
-        var data = EnsureEnemyData<EnemyData>("FinalBoss", d => Stats(d, 1500, 1.5f, 1, 0)); // aşama başına 1500 can
+        var data = EnsureEnemyData<EnemyData>("FinalBoss", d => { Stats(d, 0, 1.5f, 3, 0); d.maxHealth = 6000f; }); // aşama başına 6000 can (normal düşman ölçeği uygulanmaz), temas 36 can
 
         var go = new GameObject("Cekirdek");
         go.layer = LayerMask.NameToLayer("Enemy");

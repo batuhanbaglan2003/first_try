@@ -61,15 +61,6 @@ public class HubHud : MonoBehaviour
         state.HubNote = "";
     }
 
-    // En iyi rekor: ulaşılan en yüksek raund ve dalgası
-    private static string BestText()
-    {
-        var d = GameState.Instance.Data;
-        int r = d.bestRound;
-        string s = r <= 0 ? Loc.T("En iyi: henüz yok", "Best: none yet") : Loc.T("En iyi: ", "Best: ") + GameState.WaveRoundText(r);
-        if (d.bossDefeated && d.arcadeBestRound > 0) s += "   ·   Arcade: " + GameState.WaveRoundText(d.arcadeBestRound);
-        return s;
-    }
 
     // Tur özeti: eve gelen orb'lar uçarken cüzdan eski hâlinden sayarak artar.
     public void SetPending(int[] amounts)

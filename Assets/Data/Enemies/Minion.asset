@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3776b71d0efca194193d83576b7c0389, type: 3}
   m_Name: Minion
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
-  maxHealth: 6
-  moveSpeed: 3.5
+  maxHealth: 8
+  moveSpeed: 3.8500001
   contactDamage: 1
   orbCount: 0
   orbChance: 1

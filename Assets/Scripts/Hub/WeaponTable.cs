@@ -6,4 +6,10 @@ public class WeaponTable : Interactable
     [SerializeField] private WeaponTreeUI treeUI;
 
     protected override void Interact() => treeUI.Open();
+
+    protected override void NearChanged(bool near)
+    {
+        if (near) HubHud.SetHint(this, Loc.T("E: Silahlar", "E: Weapons"));
+        else HubHud.ClearHint(this);
+    }
 }

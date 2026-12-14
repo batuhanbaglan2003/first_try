@@ -5,6 +5,8 @@
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
+> 0.16: Daha az düşman (6 + 3 x (r-1)) ama tam can, %10 daha hızlı ve daha çok hasar (temas 15, mermi 10). Düşmanlar vurulunca daha çok savrulur. Düşmanlar duvara takılmaz (yol haritası). Standlarda ipucu ("E: Weapons", "E: Upgrades"), rekor yazıları kaldırıldı.
+> 0.15: Boss çok daha güçlü: aşama başına 6000 can, mermisi 24, teması ve mayını 36, ışını 40 can. Önce arenada kasılmak gerekir.
 > 0.14: Boss'un her rengine sadece o rengin silahı vurur; boss saldırıları zorlaştı, sarı sarmal kolaylaştı. Oyuncu daha az dayanıklı (en fazla 150 can, kalkan sadece dalga sonunda dolar, temas ve patlama hasarı arttı). Gelişim standında ikonlar, silah standında sadece renk adları.
 > 0.13: Boss arenası 36x22 ve kamera takipli, duvarları faz rengine göre değişir. Neon mermiler, daha canlı duvarlar ve can barı, raund ilerleme çizgisi, büyük atılma göstergesi, Pompalı ~9,5 birim. Odada rekor yazısı yok.
 > 0.12: Oyun dili İngilizce (Türkçe seçilebilir). Can sistemi: 100 can ve tek bar, türe göre hasar, temasta geri itilme, dalga sonu %20 can, can ve kalkan paketleri. Normal düşmanların canı %25 düştü, Atılan 11 birim atılır. Pompalı menzili ~8 birim ve daha sert, Buz birikintisi 1,8 birim. İsabet kıvılcımı, ölüm parçaları, değişken ses perdesi. Menüler duvar stilinde, atılma göstergesi yenilendi, tüp sayıları sadece yaklaşınca.
@@ -82,7 +84,7 @@ Unity'nin yeni Input System paketi kullanılır.
 
 **Atılma (dash):** Hareket yönüne, tuşa basılmıyorsa nişan yönüne atılır. Atılırken hasar almaz, düşmanların ve mermilerin içinden geçer, duvardan geçmez. Atılırken ateş edebilir. Arkasında kısa süren soluk izler bırakır. Bekleme süresi HUD'da sol alttaki atılma dairesinde gösterilir.
 
-**Hasar:** Hasar türe göre değişir: küçük düşman (Sürü, yavru) teması 6, düşman teması 12, mermi 8, mayın 18, patlama 24, boss mermisi 12, boss teması ve ışını 20. Hasar alınca 0,8 sn dokunulmazlık başlar, yani bir düşman en fazla 0,8 sn'de bir vurabilir. Düşmana değince oyuncu geri itilir, düşmanın içinde kalıp art arda hasar yemez.
+**Hasar:** Hasar türe göre değişir: küçük düşman (Sürü, yavru) teması 8, düşman teması 15, mermi 10, mayın 18, patlama 24, boss mermisi 24, boss teması ve mayını 36, boss ışını 40. Hasar alınca 0,8 sn dokunulmazlık başlar, yani bir düşman en fazla 0,8 sn'de bir vurabilir. Düşmana değince oyuncu geri itilir, düşmanın içinde kalıp art arda hasar yemez.
 
 **İyileşme:**
 - Her dalga sonunda canın %20'si dolar, kalkan da yenilenir (kalkan artık her raund başında dolmaz, sadece dalga sonunda ve boss savaşı başında) (dalga yazısının altında "Can +%20").
@@ -202,11 +204,13 @@ Davranış renge bağlı değildir (renk kullanan düşmanlar hariç). Her tip d
 | Mayıncı | 22 | 2 | Dolaşıp yere mayın bırakır, mayın 2 sn sonra 1,5 birimde patlar. Mayın yanıp sönerek uyarır. | 2 | 16 |
 | Işınlanan | 19 | — | 3 sn'de bir oyuncunun 4 birim yakınına ışınlanır. Önce yerde 0,6 sn işaret belirir. | 2 | 17 |
 
-Normal düşmanların canı 0.12'de %25 düşürüldü ("süngere sıkıyormuş" hissi olmasın). Bekçi ve final boss'un canı değişmedi.
+Tablodaki can ve hız değerleri temel değerlerdir. 0.16'dan beri düşman sayısı azaldı, buna karşılık can tablodaki gibi tamdır (0.12'deki %25 indirim geri alındı) ve bütün düşmanlar tablodakinden %10 hızlıdır. Bekçi ve final boss bundan etkilenmez.
+
+**Yol bulma:** Düşmanlar oyuncuya düz gider; önleri duvarla kapanırsa ya da bir yere takılırsa (0,2 sn istediği hızın çok altında kalırsa) arenanın yol haritasıyla (duvar hücrelerinden oyuncuya en kısa yol, köşeleri sıyırmadan) duvarın etrafından dolaşır.
 
 **Uyarı kuralı:** Ani saldırısı olan her düşman saldırıdan önce görünür bir uyarı verir. Uyarısız hasar yoktur.
 
-**Vurulma geri bildirimi:** Vurulan düşman 0,05 sn beyaz yanar ve hafifçe geri itilir.
+**Vurulma geri bildirimi:** Vurulan düşman 0,05 sn beyaz yanar ve belirgin şekilde geri savrulur (0,1 sn, 10 hız; boss ve Bekçi savrulmaz).
 
 ### 8.1 Bekçi (dalga sonu ara boss)
 
@@ -247,8 +251,8 @@ Normal düşmanların canı 0.12'de %25 düşürüldü ("süngere sıkıyormuş"
 
 - **Raund:** Raundun düşman sayısı bellidir, hepsi ölünce raund biter.
 - **Dalga:** 5 raund bir dalgadır (raund 1-5: 1. dalga, 6-10: 2. dalga...).
-- **Raund arası:** 3 sn. Ara başlayınca yerdeki bütün orb'lar oyuncuya çekilir. Kalkan yenilenir.
-- **Düşman sayısı:** Raund r'de 8 + 4 x (r - 1) düşman.
+- **Raund arası:** 3 sn. Ara başlayınca yerdeki bütün orb'lar oyuncuya çekilir. (Kalkan burada değil, dalga sonunda yenilenir.)
+- **Düşman sayısı:** Raund r'de 6 + 3 x (r - 1) düşman (daha az ama daha sağlam düşman).
 - **Çıkma aralığı:** Raund 1'de 1,2 sn. Her raundda %8 kısalır, en az 0,25 sn. Aynı anda en fazla 40 düşman.
 - **Güçlenme:** 2. dalgadan itibaren (6. raund) her raundda düşmanların canı %10, hızı %2 artar.
 - **Tip karışımı:** Bir tip ilk raundunda düşmanların %15'i kadar çıkar, sonra bütün açık tipler eşit ağırlıkla. Koşucu her zaman en az %25.
@@ -308,8 +312,8 @@ Oyunda tek bir boss vardır. Sayılar taslaktır, oynanış testinden sonra ayar
 
 ### 11.2 Final boss (çalışma adı: Çekirdek)
 
-- 48x48, arenanın ortasında. Dört aşaması vardır, her aşamada bir renge bürünür: kırmızı, mavi, sarı, yeşil. Her aşama 1500 can.
-- **Hasar:** Her aşamada sadece o rengin silahı vurur (1,5 kat); diğer her şey (temel silah dahil) engellenir. Turda o renkte silah yoksa savaş kilitlenmesin diye diğer her şey %50 vurur. Aşama başındaki yazı bunu söyler ("Sadece KIRMIZI silah vurur"). Boss mermisi 12 can, ışın 20 can.
+- 48x48, arenanın ortasında. Dört aşaması vardır, her aşamada bir renge bürünür: kırmızı, mavi, sarı, yeşil. Her aşama 6000 can (toplam 24.000). Boss bir duvardır: tam gelişmiş bir silahla bir aşama ~40 sn, gelişmemiş silahla birkaç dakika sürer, bu sürede boss'un ağır hasarı gelişmemiş oyuncuyu öldürür. Boss'u geçmek için önce arenada orb kasıp silahları ve canı geliştirmek gerekir.
+- **Hasar:** Her aşamada sadece o rengin silahı vurur (1,5 kat); diğer her şey (temel silah dahil) engellenir. Turda o renkte silah yoksa savaş kilitlenmesin diye diğer her şey %50 vurur. Aşama başındaki yazı bunu söyler ("Sadece KIRMIZI silah vurur"). Boss mermisi 24 can, teması ve mayını 36, ışını 40.
 - **Aşama değişimi:** 1,5 sn beyaz parlar ve dokunulmaz olur, sonra yeni rengine geçer. Ekranın ortasında aşamanın rengi yazar.
 - **Saldırılar** (hepsi uyarılı, bkz. 8):
   - **Kırmızı:** Uyarı çizgisiyle (0,5 sn) oyuncuya 3 kez hücum eder, her hücumun sonunda oyuncuya 5'li yelpaze atar; ardından etrafına 14 mermilik halka.
@@ -327,8 +331,8 @@ Oyunda tek bir boss vardır. Sayılar taslaktır, oynanış testinden sonra ayar
 - E ile girilir. Silah standındaki tura götürme seçimiyle normal arenaya girilir: rastgele düzen, raundlar, dalgalar, Bekçi.
 - Renkli silahların mermisi sınırsızdır. Orb düşmez, cüzdana bir şey gitmez, dalga bonusu ve çıkış kapısı yoktur. Dalga bitince 4 sn ara, sonra yeni harita ve sonraki dalga. HUD'da orb sayaçlarının yerinde "ARCADE · En iyi: ..." yazar.
 - Standlardan alınan bütün yükseltmeler arcade'de de geçerlidir.
-- Tur ölünce ya da duraklatma menüsünden "Odaya dön" ile biter (bu düğme sadece arcade'de görünür). Odaya dönünce ortada ulaşılan raund yazar, rekor kırıldıysa "Yeni rekor!". Normal modun en iyi rekoru arcade'den etkilenmez.
-- **Arcade rekoru:** Ulaşılan en yüksek raund. Odada masanın üstünde yazar ("En iyi: 4. dalga, 18. raund").
+- Tur ölünce ya da duraklatma menüsünden "Odaya dön" ile biter (bu düğme sadece arcade'de görünür). Odaya dönünce ortada ulaşılan raund yazar. Normal modun en iyi rekoru arcade'den etkilenmez.
+- **Arcade rekoru:** Ulaşılan en yüksek raund kayda yazılır ama şimdilik hiçbir yerde gösterilmez (rekor ve istatistiklerin yeri henüz belli değil). Masanın ipucu sadece "E: Arcade".
 
 ---
 

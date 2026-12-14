@@ -607,11 +607,12 @@ public static partial class PrototypeBuilder
     }
 
     // Normal düşmanların canı (GDD 8): "süngere sıkma" hissi olmasın diye %25 düşük (Bekçi ve boss hariç)
-    const float EnemyHealthScale = 0.75f;
+    const float EnemyHealthScale = 1f;   // GDD 0.16: daha az ama daha sağlam düşman
+    const float EnemySpeedScale = 1.1f;
 
     static void Stats(EnemyData d, float hp, float speed, int contact, int orbs)
     {
-        d.maxHealth = Mathf.Round(hp * EnemyHealthScale); d.moveSpeed = speed; d.contactDamage = contact; d.orbCount = orbs; d.orbChance = 1f;
+        d.maxHealth = Mathf.Round(hp * EnemyHealthScale); d.moveSpeed = speed * EnemySpeedScale; d.contactDamage = contact; d.orbCount = orbs; d.orbChance = 1f;
     }
 
     static Enemy BuildEnemyPrefab<T>(string name, string spriteName, EnemyData data, float scale = 1f) where T : Enemy

@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3776b71d0efca194193d83576b7c0389, type: 3}
   m_Name: Runner
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
-  maxHealth: 15
-  moveSpeed: 2.5
+  maxHealth: 20
+  moveSpeed: 2.75
   contactDamage: 1
   orbCount: 1
   orbChance: 1

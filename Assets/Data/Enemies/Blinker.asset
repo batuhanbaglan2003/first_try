@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3776b71d0efca194193d83576b7c0389, type: 3}
   m_Name: Blinker
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
-  maxHealth: 19
-  moveSpeed: 1
+  maxHealth: 25
+  moveSpeed: 1.1
   contactDamage: 1
   orbCount: 2
   orbChance: 1

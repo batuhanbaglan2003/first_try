@@ -55,7 +55,7 @@ public class ArcadeTable : Interactable
 
     protected override void NearChanged(bool near)
     {
-        if (near) HubHud.SetHint(this, Unlocked ? Loc.T("E: arcade (sınırsız mermi)", "E: arcade (unlimited ammo)") + " · " + GameState.Instance.ArcadeRecordText() : Loc.T("Kilitli: önce Çekirdek'i yen", "Locked: defeat the Core first"));
+        if (near) HubHud.SetHint(this, Unlocked ? Loc.T("E: Arcade", "E: Arcade") : Loc.T("Kilitli", "Locked"));
         else HubHud.ClearHint(this);
     }
 }

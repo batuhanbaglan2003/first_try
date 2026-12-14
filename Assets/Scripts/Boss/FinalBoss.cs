@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
 // Final boss, çalışma adı Çekirdek (GDD 11.2). Arenanın ortasında 48x48.
-// Dört aşaması var, her aşamada bir renge bürünür: kırmızı, mavi, sarı, yeşil. Her aşama 1500 can.
+// Dört aşaması var, her aşamada bir renge bürünür: kırmızı, mavi, sarı, yeşil. Her aşama 6000 can: gelişmiş silahla ~40 sn, gelişmemişle birkaç dakika (oyuncu önce arenada güçlenmeli).
 // Hasar: sadece o anki rengindeki renkli silah vurur (1,5 kat, Bullet.ApplyHit verir); diğer her şey engellenir.
 // Turda o renkte silah yoksa diğer her şey %50 vurur (savaş kilitlenmesin).
 // Aşama değişimi: 1,5 sn beyaz parlar ve dokunulmaz olur, sonra yeni rengine geçer.
@@ -34,7 +34,7 @@ public class FinalBoss : Enemy
     // Yeşil: 9 mayın 6 sn'de bir, 3,5 sn'de bir 3 Koşucu ve yavaş 10'lu halka
     const int MineCount = 9, GreenRing = 10;
     const float MineEvery = 6f, MineArm = 2.2f, SummonEvery = 3.5f, SummonWarn = 0.5f;
-    const float BossBulletDamage = 1.5f; // mermi başına 1,5 birim (12 can)
+    const float BossBulletDamage = 3f; // mermi başına 3 birim (24 can)
 
     [SerializeField] private SpriteRenderer ring;  // gövdenin etrafında dönen halka
     [SerializeField] private Transform core;       // içte dönen baklava
@@ -430,7 +430,7 @@ public class FinalBoss : Enemy
         {
             Vector2 pos = FreeSpot();
             fx.Flash(body.position, pos, Color.Lerp(c, Color.white, 0.3f), 0.08f, 0.12f);
-            fx.DropMine(pos, c, MineArm);
+            fx.DropMine(pos, c, MineArm, damage: 2); // 36 can
         }
         Sfx.Play(Sfx.Lib?.dashWarning, 0.5f);
     }

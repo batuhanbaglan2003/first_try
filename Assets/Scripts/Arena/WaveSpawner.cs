@@ -27,8 +27,8 @@ public class WaveSpawner : MonoBehaviour
     [SerializeField] private Transform player;
 
     [Header("Raund (GDD 9.2)")]
-    [SerializeField] private int baseCount = 8;          // 1. raundun düşman sayısı
-    [SerializeField] private int countPerRound = 4;      // her raundda bu kadar fazla
+    [SerializeField] private int baseCount = 6;          // 1. raundun düşman sayısı
+    [SerializeField] private int countPerRound = 3;      // her raundda bu kadar fazla
     [SerializeField] private float startInterval = 1.2f; // 1. raundda 1,2 sn'de bir düşman
     [SerializeField] private float intervalFactor = 0.92f; // her raundda aralık %8 kısalır
     [SerializeField] private float minInterval = 0.25f;

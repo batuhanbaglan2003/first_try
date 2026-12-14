@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3776b71d0efca194193d83576b7c0389, type: 3}
   m_Name: Orbiter
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
-  maxHealth: 19
-  moveSpeed: 3
+  maxHealth: 25
+  moveSpeed: 3.3000002
   contactDamage: 0
   orbCount: 2
   orbChance: 1

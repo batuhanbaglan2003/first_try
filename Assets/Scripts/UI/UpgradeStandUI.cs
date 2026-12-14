@@ -115,7 +115,7 @@ public class UpgradeStandUI : MonoBehaviour
 
         // Büyük değer ve (varsa) bir sonraki seviyedeki değer
         bool maxed = level >= max;
-        Ui.Text(Ui.Rect(r, "Value", new Vector2(0, 0.5f), new Vector2(132, 1), new Vector2(220, 20)),
+        Ui.Text(Ui.Rect(r, "Value", new Vector2(0, 0.5f), new Vector2(176, 1), new Vector2(200, 20)),
             maxed ? value : $"{value}  <color=#8C90A8>→ {next}</color>", 15, TextAlignmentOptions.Left, Ui.White).textWrappingMode = TextWrappingModes.NoWrap;
 
         // Seviye: satırın altında ince dolum çizgisi

@@ -86,7 +86,7 @@ public class ArenaHud : MonoBehaviour
         if (tracker != null && !tracker.Arcade) BuildOrbCounters(root);
         else if (tracker != null) // arcade: orb sayaçlarının yerinde rekor
             Ui.Text(Ui.Rect(root, "Arcade", new Vector2(1, 1), new Vector2(-10, -7), new Vector2(300, 16)),
-                "ARCADE · " + GameState.Instance.ArcadeRecordText(), 10, TextAlignmentOptions.Right, SoftText).textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+                "ARCADE", 10, TextAlignmentOptions.Right, SoftText).textWrappingMode = TMPro.TextWrappingModes.NoWrap;
 
         BuildRoundCounter(root);
         exitText = Ui.Text(Ui.Rect(root, "Exit", new Vector2(0.5f, 1f), new Vector2(0, -48), new Vector2(200, 16)),
