@@ -2,6 +2,7 @@ using UnityEngine;
 
 // Odanın arka (alt) duvarındaki boss kapısı (GDD 11.1, 12). Üstünde 4 renk ışığı var:
 // tüp dolunca o rengin ışığı yanıp söner (boss'u açık), boss yenilip tüp mühürlenince sabit yanar.
+// Dolu tüpün boss'una istenince tekrar girilir (mühürlü olsa da); Çekirdek de açıldıktan sonra hep açık kalır.
 // Açık boss varsa kapı açıktır. Birden fazlaysa Q ile hangisine girileceği seçilir, E ile girilir.
 // Dört tüp de mühürlenince Çekirdek açılır.
 public class BossDoor : Interactable
@@ -45,7 +46,7 @@ public class BossDoor : Interactable
             var color = (EnemyColor)i;
             Color c = color.ToColor();
             Color dim = Color.Lerp(Color.black, c, 0.25f);
-            if (state.IsSealed(color)) lights[i].color = c;
+            if (state.IsSealed(color)) lights[i].color = i == target ? Color.Lerp(c, Color.white, blink ? 0.4f : 0f) : c;
             else if (state.IsBossOpen(i)) lights[i].color = blink || i == target ? Color.Lerp(c, Color.white, i == target ? 0.4f : 0f) : dim;
             else lights[i].color = dim;
         }
@@ -58,14 +59,20 @@ public class BossDoor : Interactable
         if (open) Sfx.Play(Sfx.Lib?.tubeFull);
     }
 
-    // Sıradaki açık boss (Çekirdek açıksa önce o gelir); yoksa -1
+    // Sıradaki açık boss (Q ile sırayla: renkler, sonra Çekirdek); yoksa -1.
+    // İlk seçim: henüz yenilmemiş bir renk boss'u, yoksa Çekirdek.
     private static int NextOpen(int from)
     {
         var state = GameState.Instance;
-        if (state.IsBossOpen(GameState.CoreBoss)) return GameState.CoreBoss;
-        for (int k = 1; k <= 4; k++)
+        if (from < 0)
         {
-            int i = ((from < 0 ? -1 : from) + k + 4) % 4;
+            for (int i = 0; i < 4; i++)
+                if (state.IsBossOpen(i) && !state.IsSealed((EnemyColor)i)) return i;
+            if (state.IsBossOpen(GameState.CoreBoss)) return GameState.CoreBoss;
+        }
+        for (int k = 1; k <= 5; k++)
+        {
+            int i = ((from < 0 ? -1 : from) + k + 5) % 5;
             if (state.IsBossOpen(i)) return i;
         }
         return -1;

@@ -25,6 +25,16 @@ public class BossArena : MonoBehaviour
 
     private FinalBoss boss;
     private readonly List<Enemy> minions = new List<Enemy>();
+
+    // Yaşayan çağrılmış düşman sayısı (Kovan dron göndermeye karar verirken bakar)
+    public int MinionCount
+    {
+        get
+        {
+            minions.RemoveAll(m => m == null);
+            return minions.Count;
+        }
+    }
     private bool over;
 
     private void Awake() => Current = this;

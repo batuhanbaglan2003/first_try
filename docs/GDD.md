@@ -5,6 +5,8 @@
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
+> 0.22: Boss yapay zekası: engelin etrafından dolaşma, mesafe tutma, görüş kontrolü, duruma göre saldırı seçimi; Koç tahminli hücum ve sersemleme, Gözcü görüşlü ışınlanma, Kovan çevrede dönme ve önüne dron, Spor kaçış yollarına havuz.
+> 0.21: Dolu tüplerin boss'larına ve açılmış Çekirdek'e istenince tekrar girilebilir.
 > 0.20: Dört renk boss'u (Koç, Gözcü, Kovan, Spor): tüp dolunca açılır, yenilince tüp mühürlenir; dördü de mühürlenince Çekirdek açılır. Kapıda Q ile boss seçilir. Boss arenasının duvarları boss'un renginde. Temel silah her boss'a tam vurur. Silah standında sekmeler üstte, tura götürülenler altta.
 > 0.19: Oda 26x16'ya büyüdü, kamera takip ediyor. Tezgâh, arcade dolabı, güç paneli, portal platformu çizimleri. Tüplerden boss kapısına doldukça yanan kablolar.
 > 0.18: Silah standı renk sekmeleri ve ikon kartlarıyla yeniden düzenlendi, tura götürülenler üstte. Boss barı sağdan sola azalır. Alev Püskürtücü ikonu yukarı yanan alev.
@@ -320,7 +322,7 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 
 ### 11.1 Boss kapısı ve arena
 
-- Boss kapısı odanın arka (alt) duvarının ortasındadır. Üstünde 4 renk ışığı vardır. **Bir tüp dolunca o rengin boss'u açılır** (ışığı yanıp söner); boss yenilince o tüp **mühürlenir** (ışığı sabit yanar, tüp nabız atmak yerine sabit ve parlak yanar). Açık boss varsa kapı açıktır: ipucu girilecek boss'un adını kendi renginde yazar ("E: GÖZCÜ"), birden fazla açık boss varsa "Q: değiştir" ile seçilir. Boss'ların sırasını oyuncu seçer. **Dört tüp de mühürlenince Çekirdek açılır** (açıksa kapı önce onu seçer).
+- Boss kapısı odanın arka (alt) duvarının ortasındadır. Üstünde 4 renk ışığı vardır. **Bir tüp dolunca o rengin boss'u açılır** (ışığı yanıp söner); boss yenilince o tüp **mühürlenir** (ışığı sabit yanar, tüp nabız atmak yerine sabit ve parlak yanar). Açık boss varsa kapı açıktır: ipucu girilecek boss'un adını kendi renginde yazar ("E: GÖZCÜ"), birden fazla açık boss varsa "Q: değiştir" ile seçilir. Boss'ların sırasını oyuncu seçer. **Dört tüp de mühürlenince Çekirdek açılır.** Tüp dolduktan sonra o boss'a **istenince tekrar girilir** (mühürlü olsa da, 0.21); Çekirdek de açıldıktan sonra hep açıktır. Kapı ilk olarak henüz yenilmemiş bir renk boss'unu seçer, yoksa Çekirdek'i; Q sırayla renkleri ve Çekirdek'i dolaşır.
 - **Boss arenası:** 36 x 22 tile (kaçacak yer olsun diye ekrandan biraz büyük), kamera oyuncuyu takip eder. Köşelere yakın dört küçük sütun (2x2) siper olur. Duvarlar normal arenadaki gibi neondur ve **boss'un renginde yanar**; Çekirdek her renge geçtiğinde o renge dönüp kısa bir an parlar.
 - Boss'a tura götürülen silahlarla girilir. **Boss savaşında renkli silahların mermisi sınırsızdır** (güç tüplerden gelir). Orb düşmez.
 
@@ -344,11 +346,16 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 - Her renk boss'u tek aşamalıdır, 48x48 kendi çizimi vardır, 9000 can. Bütün savaş boyunca kendi rengindedir; can barı tek parça ve üstünde boss'un adı yazar. Açılışta ortada adı ve kuralı yazar ("KIRMIZI silah ve Tek Atış vurur").
 - **Hasar:** Çekirdek'le aynı kural: kendi rengindeki silah (1,5 kat) ve temel silah vurur, diğer renkler engellenir; turda o renkte silah yoksa her şey %50 vurur.
 - **Öfke:** Canı yarıya inince bir kez beyaz patlar ve öfkelenir: saldırıları %35 sıklaşır ve çoğalır.
-- **Yenilince:** Patlama, o rengin tüpü mühürlenir, odaya dönülür. **Yenilirse:** odaya dönülür, boss açık kalır.
-- **Koç (kırmızı, ağır saldırgan):** Uyarı çizgisiyle oyuncuya doğru duvara ya da sütuna kadar hücum eder (3 kez, öfkede 4); çarptığı yerden odaya doğru 13 mermilik yelpaze şok dalgası yayılır. Sonra yere vurur: arka arkaya iki 18'li halka, ikincisi ilkinin aralıklarına denk gelir.
-- **Gözcü (mavi, hassas):** Sütunların kenarına ya da odanın üst/alt ortasına ışınlanır (gideceği yer önceden yanıp söner, oyuncudan uzak bir yer seçer). Oyuncuyu gecikmeyle izleyen ince nişan çizgisi çizer, son 0,25 sn kilitlenip yanıp söner ve kalın ışın atar (40 can). Işın duvarda ve sütunda durur: sütunlar siperdir. Her ışınlanmada 2 atış (öfkede 3 atış ve 3'lü ışın yelpazesi), iki turda bir etrafına 12'li yavaş halka.
-- **Kovan (sarı, seri):** Oyuncuya dağınık 5'li mermi salvoları yağdırır (6 salvo, öfkede 9). İki turda bir etrafına dron sürüsü çıkarır (3 Sürü, öfkede 5). Ardından 3 kollu dönen sarmal (öfkede 4 kol).
-- **Spor (yeşil, alan):** Mayınla açılır. Oyuncunun olduğu yere ve çevresine asit havuzu fırlatır (3, öfkede 5): yer 0,8 sn yanıp söner, sonra 1,7 birimlik havuz 7 sn kalır ve içindeki oyuncuya yarım saniyede bir 12 hasar verir. Her turda yavaş 12'li halka, iki turda bir 2 Koşucu, üç turda bir mayın.
+- **Yenilince:** Patlama, o rengin tüpü mühürlenir (zaten mühürlüyse bir şey değişmez), odaya dönülür. **Yenilirse:** odaya dönülür, boss açık kalır.
+- **Koç (kırmızı, ağır saldırgan):** Uzaktaysan hücum eder: uyarı çizgisiyle **gideceğin yere** (kaçış yönünü tahmin ederek) duvara ya da sütuna kadar koşar (3 kez, öfkede 4); çarptığı yerden odaya doğru 13 mermilik yelpaze şok dalgası yayılır. Hücumdan önce seni göremiyorsa sütunun etrafından açı alır. **Son hücumda duvara çarparsa 1,1 sn sersemler** (öfkede 0,75): sönük renkte titrer, vurma fırsatıdır. Yakındaysan (4,5 birim) yere vurur: arka arkaya iki 18'li halka, ikincisi ilkinin aralıklarına denk gelir.
+- **Gözcü (mavi, hassas):** Sütunların kenarına, odanın üst/alt ortasına ya da rastgele boş bir yere ışınlanır (gideceği yer önceden yanıp söner). **Seni görebildiği**, 6-13 birim uzaktaki yerleri seçer. Nişan alırken 0,7 sn sütun arkasına saklanırsan atışı bırakıp yandan sana döner. 4,5 birimden yakına gelirsen hızla kaçar ve 12'li halka atar. Oyuncuyu gecikmeyle izleyen ince nişan çizgisi çizer, son 0,25 sn kilitlenip yanıp söner ve kalın ışın atar (40 can). Işın duvarda ve sütunda durur: sütunlar siperdir. Her ışınlanmada 2 atış (öfkede 3 atış ve 3'lü ışın yelpazesi), iki turda bir etrafına 12'li yavaş halka.
+- **Kovan (sarı, seri):** 6,5 birim mesafede çevrende döner, saldırırken de hareket eder. Saldırısını duruma göre seçer: ortada 2'den az dron varsa **dron sürüsü** (3 Sürü, öfkede 5; gittiğin yönün önünde, yerleri yanıp söndükten sonra çıkar), yakındaysan **sarmal** (3 kol, öfkede 4), uzaktaysan **salvo** (gideceğin yere dağınık 5'li salvolar, 6 salvo, öfkede 9).
+- **Spor (yeşil, alan):** Mayınla açılır, seni 4 birim mesafede yavaşça takip eder (havuzları ona zarar vermez). Asit havuzu fırlatır (3, öfkede 5): hareket ediyorsan varacağın yere, önüne ve iki yanına (kaçış yolları); duruyorsan üstüne ve etrafına halka olarak. yer 0,8 sn yanıp söner, sonra 1,7 birimlik havuz 7 sn kalır ve içindeki oyuncuya yarım saniyede bir 12 hasar verir. Her turda yavaş 12'li halka, iki turda bir 2 Koşucu, üç turda bir mayın.
+
+### 11.5 Boss hareketi (0.22)
+
+- Bütün boss'lar (Çekirdek dahil) engelin etrafından dolaşır: önlerini gövde genişliğinde yoklar, kapalıysa 30'ar derece yana döner; yine de ilerleyemezlerse yarım saniye yana kaçarlar.
+- Seni göremiyorlarsa (sütun arkası) sütunun etrafından yaklaşırlar. Renk boss'ları her turda duruma (mesafe, görüş, dron sayısı) bakıp saldırı seçer, aynı saldırıyı üst üste yapmaz.
 
 ### 11.3 Arcade modu
 

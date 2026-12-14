@@ -65,8 +65,8 @@ public class GameState : MonoBehaviour
             return true;
         }
     }
-    // 0-3: o rengin boss'u, 4: Çekirdek
-    public bool IsBossOpen(int boss) => boss == CoreBoss ? AllSealed : IsTubeFull((EnemyColor)boss) && !IsSealed((EnemyColor)boss);
+    // 0-3: o rengin boss'u, 4: Çekirdek. Tüp dolduktan sonra boss hep açıktır: mühürlense de tekrar girilebilir.
+    public bool IsBossOpen(int boss) => boss == CoreBoss ? AllSealed : IsTubeFull((EnemyColor)boss);
 
     // Kapıdan girilecek boss (BossArena okur)
     public int PendingBoss { get; set; } = CoreBoss;
