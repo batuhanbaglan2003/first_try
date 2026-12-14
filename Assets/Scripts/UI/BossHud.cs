@@ -26,7 +26,9 @@ public class BossHud : MonoBehaviour
         for (int i = 0; i < n; i++)
         {
             Color c = ((EnemyColor)i).ToColor();
-            var slot = Ui.Rect(frame, "Segment" + i, new Vector2(0f, 0.5f), new Vector2(2 + i * (SegmentW + Gap), 0), new Vector2(SegmentW, SegmentH));
+            // İlk aşama (kırmızı) en sağda: bar bütün olarak sağdan sola azalır
+            int pos = n - 1 - i;
+            var slot = Ui.Rect(frame, "Segment" + i, new Vector2(0f, 0.5f), new Vector2(2 + pos * (SegmentW + Gap), 0), new Vector2(SegmentW, SegmentH));
             Ui.Image(slot, null, Color.Lerp(Color.black, c, 0.2f)); // boş parça: rengin koyusu
             fills[i] = Ui.Rect(slot, "Fill", new Vector2(0f, 0.5f), Vector2.zero, new Vector2(SegmentW, SegmentH));
             fillImages[i] = Ui.Image(fills[i], null, c);

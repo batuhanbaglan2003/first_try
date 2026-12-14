@@ -5,6 +5,7 @@
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
+> 0.18: Silah standı renk sekmeleri ve ikon kartlarıyla yeniden düzenlendi, tura götürülenler üstte. Boss barı sağdan sola azalır. Alev Püskürtücü ikonu yukarı yanan alev.
 > 0.17: Düşman yapay zekası (kuşatma, saldırı sırası, vur-kaç, mermiden kaçma, nişancı yer değiştirir), 2-3 yönden paket hâlinde doğma, daha çok geri tepme ve %20 daha çok can. Oyuncu hasar alınca karakter titrer, ekranda CRT bozulması.
 > 0.16: Daha az düşman (6 + 3 x (r-1)) ama tam can, %10 daha hızlı ve daha çok hasar (temas 15, mermi 10). Düşmanlar vurulunca daha çok savrulur. Düşmanlar duvara takılmaz (yol haritası). Standlarda ipucu ("E: Weapons", "E: Upgrades"), rekor yazıları kaldırıldı.
 > 0.15: Boss çok daha güçlü: aşama başına 6000 can, mermisi 24, teması ve mayını 36, ışını 40 can. Önce arenada kasılmak gerekir.
@@ -218,7 +219,7 @@ Tablodaki can ve hız değerleri temel değerlerdir. 0.16'dan beri düşman say�
 - **Saldırı sırası:** Yakına gelen düşman oyuncunun 3,5 birim uzağında yan yan dolanır. Aynı anda en fazla 3 düşman saldırıya geçer (1,6 sn oyuncuya dalar); saldıran ölünce ya da geri çekilince sıradaki dalar. Oyuncu bekleyen bir düşmanın 1,6 birim dibine girerse o sıra beklemeden saldırır.
 - **Vur-kaç:** Oyuncuya değip hasar veren düşman üstünde sürtünmez, 0,55 sn geri ve yana çekilir, sonra yeniden dolanır.
 - **Mermiden kaçma:** Koşucu ve Bukalemun, 3,5 birim içinde üstüne gelen oyuncu mermisini görünce %50 ihtimalle yana atlar (0,22 sn). Bekleme süresi 1,3 sn.
-- **Ayrışma:** Düşmanlar birbirinin üstüne yığılmaz, 1,1 birim içindekilerden hafifçe uzaklaşır.
+- **Ayrışma:** Düşmanlar birbirinin üstüne yığılmaz, 1,5 birim içindekilerden uzaklaşır.
 - **Nişancı:** Oyuncunun gideceği yere nişan alır. Mesafedeyken yan yan kayar, oyuncu yaklaşınca geri çekilir. Arada duvar varsa oyuncuyu görebileceği yere yürür ve o sırada ateş etmez.
 - Bekçiler bu kurallara uymaz, doğrudan gelir.
 
@@ -285,7 +286,7 @@ Daha uzun kalanın daha çok kazanması için düşen orb'ların değeri dalgala
 ### 9.4 Doğma kuralları
 
 - Düşmanlar ekranın 4-6 birim dışında, arenanın içinde çıkar; oyuncu ortaya çıktıklarını görmez. Oyuncuya en az 6 birim uzak, engelin içinde değil.
-- **Yönler ve paketler (0.17):** Raundun düşmanları 2-3 yönden gelir (yönler 6-9 sn'de bir değişir, çıkışların %85'i bu yönlerden). Tek tek değil 2-3'lük paketler hâlinde çıkarlar; paketler arasındaki süre paket kadar uzar, toplam çıkış hızı aynıdır.
+- **Yönler ve paketler (0.17):** Raundun düşmanları 2-3 yönden gelir (yönler 6-9 sn'de bir değişir, çıkışların %85'i bu yönlerden). Tek tek değil 2-3'lük paketler hâlinde, birbirinden 1,3-2,5 birim uzakta çıkarlar; paketler arasındaki süre paket kadar uzar, toplam çıkış hızı aynıdır.
 - Ekranın dışında yer yoksa 7-12 birim uzakta, yerde 1 sn kendi renginde bir yarık açılır, düşman 0,4 sn'de belirerek çıkar (bu sürede hareket etmez, vurulmaz, çarpmaz).
 - Ekran dışındaki düşmanlar için ekran kenarında düşmanın renginde küçük bir ok görünür (en yakın 12 düşman).
 
@@ -331,7 +332,7 @@ Oyunda tek bir boss vardır. Sayılar taslaktır, oynanış testinden sonra ayar
   - **Mavi:** 3 ince ışının yerini 0,8 sn çizgiyle gösterir, sonra ışınları 3,5 sn ateşler, ışınlar döner. Bu sırada 0,7 sn'de bir oyuncuya tek mermi atar.
   - **Sarı:** 3 kollu, seyrek, dönen mermi sarmalı (kollar arasında geniş boşluk).
   - **Yeşil:** 6 sn'de bir arenaya 9 mayın saçar; 3,5 sn'de bir 3 Koşucu çağırır ve etrafına yavaş 10'lu halka atar.
-- Üstte boss'un can barı, aşama renklerine bölünmüş.
+- Üstte boss'un can barı, aşama renklerine bölünmüş. İlk aşama (kırmızı) en sağdadır: bar bütün olarak sağdan sola azalır.
 - **Yenilince:** Beyaz bir patlama, bitiş ekranı ("Dört Tüp tamamlandı", toplam oynama süresi), ardından odaya dönüş. Arcade masası açılır.
 - **Yenilirse:** Odaya dönülür, tüpler dolu ve kapı açık kalır.
 - Boss'u yenmek kalıcı bir güç vermez.
@@ -389,7 +390,7 @@ Oyunda tek bir boss vardır. Sayılar taslaktır, oynanış testinden sonra ayar
 - **Can barı:** Tek parça bar, yanında can sayısı. Hasar alınca azalan kısım açık renkli bir iz olarak kısa süre kalır, sonra yavaşça erir. İyileşince bar kısa bir an yeşil parlar. Can %25'in altındayken bar kırmızı-beyaz yanıp söner.
 - **Silah kartları:** Sağ altta yelpaze şeklinde 3 kart. Seçili silah önde ve büyük. Kartın üstünde tuş numarası, kenarı silahın renginde, altında o rengin eldeki değeri. Orb'u biten kart grileşir.
 - **Oda:** Tüplerin doluluk sayısı sadece oyuncu o tüpün önündeyken görünür (dolgu zaten anlatıyor). Üst şeritte solda kutusuz cüzdan (her rengin önünde küçük orb ikonu, sabit aralıklı), sağı şimdilik boş (ileride ses ve müzik düğmeleri). Odada rekor yazmaz; arcade rekoru masaya yaklaşınca ipucunda yazar.
-- **Silah standı ekranı:** Sol üstte başlık, sağ üstte ikonlu cüzdan. Solda temel silah satırı, renk başlıkları ve 3x4 silah ızgarası; altında "Tura götürdüklerin" şeridi (4 renkli kart, tıklayınca o silah seçilir). Sağda seçili silahın ayrıntısı: ad, açıklama, çizgi, sayılar, tura götürme ve geliştirme düğmeleri, altta hangi tuşla seçildiği.
+- **Silah standı ekranı (0.18):** Sol üstte başlık, sağ üstte ikonlu cüzdan. Solda en üstte tura götürülenler: arenadaki gibi 1-5 numaralı ikonlu kartlar (1 temel silah, 2-5 renkler; tıklayınca o silah seçilir). Altında 4 renk sekmesi (Red / Blue / Yellow / Green; tıklanır ya da Q / E ile değişir, tuş yazmaz). Seçili sekmede sadece o rengin 3 silahı büyük ikon kartları olarak durur: koyu gövde, silahın renginde ince kenar, ortada ikon, altında ad ve durum (Unlocked / EQUIPPED / fiyat); seçili kart beyaz kalın kenarlı, turadaki kartın üstünde renkli çizgi. Sağda seçili silahın ayrıntısı: ad, açıklama, değerler, açma ya da tura götürme, geliştirmeler. Kapat düğmesi ayrıntı panelinin altında ortada.
 - **Menü stili:** Arenadaki duvarlar gibi: koyu gövde, ince renkli kenar. Düğmeler de bu stilde.
 - **Gelişim standı ekranı:** Her gelişim, kenarı kendi renginde ince çizgili koyu bir satır (Can kırmızı, Hız yeşil, Çekim sarı, Atılma mavi, Kalkan beyaz). Solda renkli ad, ortada büyük değer ve soluk "→ sonraki değer", sağda fiyat ya da "TAM", satırın altında seviyeyi gösteren ince dolum çizgisi. Satırın kendisine tıklanınca satın alınır. Ne işe yaradığı, satırın üstüne gelince altta tek satır yazar.
 - **Stand ekranları:** Silah standında silah kartları (açma, tura götürme, geliştirmeler), gelişim standında yükseltme satırları. Her öğe kilitli (gri), alınabilir (beyaz çerçeve), alındı (dolu). Fiyat, ödenecek rengin renginde yazar. Üzerine gelince etki yazar.
