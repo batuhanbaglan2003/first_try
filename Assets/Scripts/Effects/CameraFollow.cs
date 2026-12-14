@@ -11,7 +11,7 @@ public class CameraFollow : MonoBehaviour
     [SerializeField] private float lookAhead = 0.2f;      // fareye doğru kayma oranı
     [SerializeField] private float maxLookAhead = 2.5f;   // en fazla kaç birim kayar
     [SerializeField] private Vector2 boundsHalfSize = new Vector2(33f, 21f); // duvarlar dahil arena
-    [SerializeField] private Vector2 viewHalfSize = new Vector2(15f, 8.4375f); // 480x270 piksel / 16 / 2
+    [SerializeField] private Vector2 viewHalfSize = new Vector2(10f, 5.625f); // 320x180 piksel / 16 / 2
 
     private Vector3 velocity;
 

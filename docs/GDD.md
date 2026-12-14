@@ -5,6 +5,7 @@
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
+> 0.29: Kamera 1,5 kat yakın: arenada, boss'ta ve odada 320 x 180 piksel (karakterler daha büyük görünür). Güdümlü Roket'in çizimi omuzda uzun tüp oldu, silahlara küçük detaylar eklendi. Kalan 10 düşmanın Aseprite taslakları oyunda (Bölünen, Sürü, Kalkanlı, Çağıran, Bukalemun, Yörüngeci, Prizma, Renk Kalkancısı, Mayıncı, Işınlanan). Editörde Play hep odadan başlar.
 > 0.28: Test notlarından: ESC menüsünde CRT ayarı ve oyunu sıfırlama kalktı (CRT hep açık), ses ayarı menünün altında ayrı bölümde. Odada cüzdan üst ortada. Boss arenasında sütun yok. Alev Püskürtücü güçlendi (hasar 4, menzil ~7,5 birim, itmez, 1 orb = 25 atış). Orb değerleri yarıya indi (1/2/5/12). İlk dalgalar zorlaştı (raund 1'de 10 düşman, 0,9 sn aralık, 3. raunddan sonra güçlenme). Çağıran 6 sn'de bir çağırır, aynı anda en fazla 3 küçük koşucusu olur. Küçük koşucu artık Koşucu'nun çiziminde (orb'la karışmaz). 13 silahın ve ilk 4 düşmanın (Koşucu, Nişancı, Patlayan, Atılan) Aseprite taslakları oyunda. Taslak üreticileri `Tools/aseprite/` altında.
 > 0.27: Hikâye eklendi (bkz. 1.1): konsolun içine düşen çocuk eve dönmeye çalışır. Bakış açısı hafif önden, oyuncu 16x24 (bkz. 14.1). Oyun içi karakter atkılı, iri kafalı bir figür; atkı elindeki silahın rengini alır. Çizim planı: Claude Code taslak çizer, kullanıcı Aseprite'ta düzeltir; glitch yaratığı teması, 7 aşamalı çizim listesi (bkz. 14.4-14.5). Oyuncunun ilk taslağı (`Assets/Art/Aseprite/Player.aseprite`) oyunda.
 > 0.26: Boss'ta ölünce "Tekrar dene / Odaya dön" seçimi, 3 sn'de seçilmezse odaya dönüş.
@@ -272,7 +273,7 @@ Tablodaki can ve hız değerleri temel değerlerdir. 0.16'dan beri düşman say�
 ### 9.1 Arena
 
 - **Boyut:** İç alan 64 x 40 tile, çevresinde 1 tile duvar.
-- **Kamera:** Oyuncuyu hafif gecikmeyle takip eder, nişan yönüne en fazla 2,5 birim kayar, arenanın kenarında durur. Ekranda 480 x 270 piksel (30 x 17 tile) görünür.
+- **Kamera:** Oyuncuyu hafif gecikmeyle takip eder, nişan yönüne en fazla 2,5 birim kayar, arenanın kenarında durur. Ekranda 320 x 180 piksel (20 x 11 tile) görünür (0.29: 480 x 270'ten yakınlaştı).
 - **Düzenler:** Tura girişte ve her dalga sonunda (çıkış kapısı kapanıp sonraki dalga başlarken) biri rastgele seçilir; dalga sonunda bir öncekinden farklı olur. Bloklar rastgele aynalanır. Düzen değişince oyuncu yeni bir bloğun içinde kalırsa ortaya alınır, dalga yazısının altında düzenin adı yazar. Orta 10 x 8 tile her düzende boştur, oyuncu orada başlar.
 
 | Düzen | Engeller |
@@ -473,7 +474,7 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 - **Oyuncu yönleri:** 4 yön (aşağı, yukarı, sağ; sol sağın aynası). Fareye bakan yöne göre seçilir, silah ayrı sprite olarak fareye döner.
 - **Oyuncu animasyonları:** Her yönde bekleme (2 kare, nefes ve atkı sallanır), yürüme (4 kare, atkı arkada dalgalanır), atılma (1 kare, öne eğilir, atkı dümdüz). Vurulma koddan (13.1). Ölüm animasyonu sonra.
 - **Atkının rengi:** Atkı ayrı katman/sprite olarak beyaz çizilir, rengi elindeki silahın renginden gelir: Tek Atış beyaz, kırmızı/mavi/sarı/yeşil silahta o renk.
-- **Çözünürlük:** Arenada 480x270, odada 384x216 iç çözünürlük, Pixel Perfect Camera, itch.io'da 960x540 pencere (1920x1080 tam ekranda 4 kat).
+- **Çözünürlük:** Arenada, boss'ta ve odada 320x180 iç çözünürlük (0.29), Pixel Perfect Camera, itch.io'da 960x540 pencere (3 kat; 1920x1080 tam ekranda 6 kat).
 - **Işık:** Oyuncunun etrafında yumuşak bir URP 2D Point Light, orb ve tüplerde hafif parıltı, sahnede düşük bir Global Light.
 - **Ekran:** Oyun eski tüplü bir televizyonun camının arkasından bakılıyormuş gibi görünür (bkz. 14.7).
 
@@ -513,7 +514,7 @@ Düşmanlar, orb'lar ve tüp dolgusu **beyaz ya da açık gri** çizilir. Renk U
 
 **Aşama 2: İlk düşmanlar** ve **Aşama 3: Kalan düşmanlar** (16x16, aksi yazmıyorsa)
 
-Durum (0.28): Aşama 1 ve 2'nin taslakları oyunda (oyuncu, 13 silah, Koşucu, Nişancı, Patlayan, Atılan). Diğer düşmanlar henüz yer tutucu şekil.
+Durum (0.29): Aşama 1, 2 ve 3'ün taslakları oyunda (oyuncu, 13 silah, 14 düşman). Kalkanlı'nın kalkanı, Mayıncı'nın mayını kodda kalır; Bölünen'in ikiye ayrılınca çıkan parçaları küçük koşucudur (ayrı jöle çizilmedi).
 
 | Tip | Aşama | Kareler | Fikir |
 |---|---|---|---|

@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 6734902193540782099}
   - component: {fileID: 5593125457232772086}
   - component: {fileID: 6516823244259953835}
+  - component: {fileID: 9220272830612423511}
   m_Layer: 7
   m_Name: Chameleon
   m_TagString: Untagged
@@ -84,7 +85,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 03b0a48d1e68e914b92c98f271542cab, type: 3}
+  m_Sprite: {fileID: -3384479158372205794, guid: 9b51b0ef120558d4481857fb63ccf2cf, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -171,3 +172,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Chameleon
   data: {fileID: 11400000, guid: e296a46e233a5134fa15f45fbd060206, type: 2}
+--- !u!114 &9220272830612423511
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8858049302242355430}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47d3ff5c261012d4f90232c5644ec3de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemySprite
+  frames:
+  - {fileID: -3384479158372205794, guid: 9b51b0ef120558d4481857fb63ccf2cf, type: 3}
+  - {fileID: 4142888307767846472, guid: 9b51b0ef120558d4481857fb63ccf2cf, type: 3}
+  loopCount: 2
+  loopTime: 0.2
+  actionCount: 0

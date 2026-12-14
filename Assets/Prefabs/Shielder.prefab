@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 7694910960207384725}
   - component: {fileID: 5641329883402436971}
   - component: {fileID: 8365436185754953356}
+  - component: {fileID: 7988065462003844245}
   m_Layer: 7
   m_Name: Shielder
   m_TagString: Untagged
@@ -84,7 +85,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: e1d9235687753c94eb553902af4c38bb, type: 3}
+  m_Sprite: {fileID: 1213822453130627592, guid: b881d949eb82f6b48bfa6a3c65c03049, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -171,3 +172,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shielder
   data: {fileID: 11400000, guid: 7c6b8b04236d894468d91b1cb18ab069, type: 2}
+--- !u!114 &7988065462003844245
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3369310177217129600}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47d3ff5c261012d4f90232c5644ec3de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemySprite
+  frames:
+  - {fileID: 1213822453130627592, guid: b881d949eb82f6b48bfa6a3c65c03049, type: 3}
+  - {fileID: -6543895683889026746, guid: b881d949eb82f6b48bfa6a3c65c03049, type: 3}
+  loopCount: 2
+  loopTime: 0.3
+  actionCount: 0

@@ -24,7 +24,7 @@ public class ArenaHud : MonoBehaviour
     [SerializeField] private Sprite dashDisc; // atılma dairesinin zemini ve dolgusu
     [SerializeField] private Sprite dashIcon;
     [SerializeField] private Sprite dashRing; // ince halka: dolum göstergesi
-    [SerializeField] private Vector2 viewHalfSize = new Vector2(15f, 8.4375f); // ekranda görünen dünya alanının yarısı
+    [SerializeField] private Vector2 viewHalfSize = new Vector2(10f, 5.625f); // ekranda görünen dünya alanının yarısı (320x180)
 
     // Kalp barı: her kalp bir parça
     const float HealthBarW = 84f;

@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 4727031342814321594}
   - component: {fileID: 771031176925490138}
   - component: {fileID: 4376516121575343647}
+  - component: {fileID: 5921622155090395912}
   m_Layer: 7
   m_Name: Prism
   m_TagString: Untagged
@@ -84,7 +85,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 9aa3369691435784aaa20f7eb2e496e3, type: 3}
+  m_Sprite: {fileID: 2373662361477806364, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -171,3 +172,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Prism
   data: {fileID: 11400000, guid: 06d3f28321be97243a3310e9fe4279a2, type: 2}
+--- !u!114 &5921622155090395912
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1469029964333632125}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47d3ff5c261012d4f90232c5644ec3de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemySprite
+  frames:
+  - {fileID: 2373662361477806364, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
+  - {fileID: -2658304218544354534, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
+  - {fileID: -5008727046929754519, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
+  - {fileID: 6846250510872623452, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
+  loopCount: 4
+  loopTime: 0.15
+  actionCount: 0

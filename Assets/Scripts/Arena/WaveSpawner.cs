@@ -42,11 +42,11 @@ public class WaveSpawner : MonoBehaviour
 
     [Header("Yer")]
     [SerializeField] private Vector2 arenaHalfSize = new Vector2(32f, 20f); // iç alanın yarısı
-    [SerializeField] private Vector2 viewHalfSize = new Vector2(15f, 8.4375f); // ekranda görünen alanın yarısı
+    [SerializeField] private Vector2 viewHalfSize = new Vector2(10f, 5.625f); // ekranda görünen alanın yarısı (320x180)
     [SerializeField] private float offscreenMin = 4f;      // ekran kenarından en az bu kadar dışarıda (kamera kayması dahil)
     [SerializeField] private float offscreenMax = 6f;      // en fazla bu kadar dışarıda
     [SerializeField] private float hiddenMargin = 3.5f;    // nokta, ekranın bu kadar dışında değilse "görünür" sayılır
-    [SerializeField] private Vector2 riftDistance = new Vector2(7f, 12f); // yarık oyuncudan bu aralıkta açılır
+    [SerializeField] private Vector2 riftDistance = new Vector2(6f, 9f); // yarık oyuncudan bu aralıkta açılır (ekranda görünsün)
     [SerializeField] private float minPlayerDistance = 6f;
     [SerializeField] private int maxEnemies = 40;          // aynı anda en fazla
 

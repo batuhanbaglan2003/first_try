@@ -26,8 +26,8 @@ public static partial class PrototypeBuilder
 
     // Arena: iç alan 36x20, çevresinde 1 tile duvar (GDD 9.1)
     const float ArenaW = 64f, ArenaH = 40f;
-    // Arenada ekranda görünen alan: 480x270 piksel = 30 x 16,875 birim (GDD 9.1)
-    const int ArenaViewW = 480, ArenaViewH = 270;
+    // Arenada ekranda görünen alan: 320x180 piksel = 20 x 11,25 birim (GDD 9.1; 0.29'da 480x270'ten yakınlaştı, karakterler 1,5 kat büyük)
+    const int ArenaViewW = 320, ArenaViewH = 180;
     static readonly Vector2 ArenaViewHalf = new Vector2(ArenaViewW / 32f, ArenaViewH / 32f);
 
     // Arena içindeki duvar blokları (tile, sol alt köşe + boyut). Orta alan boş: oyuncu orada başlar.
@@ -44,6 +44,8 @@ public static partial class PrototypeBuilder
         BuildArena();
         BuildHub();
         BuildBoss();
+        // Kurulumdan sonra editörde oda açık kalsın (Play de odadan başlar, DevTools)
+        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/Hub.unity");
     }
 
     [MenuItem("Dört Tüp/Arena'yı kur", priority = 20)]
@@ -90,16 +92,16 @@ public static partial class PrototypeBuilder
         // Yeni düşmanlar (GDD 8). Şekiller yer tutucu; ekip çizecek.
         // Küçük koşucu Koşucu'nun çizimini taşır: orb'larla karışmasın (GDD 0.28)
         Enemy minionPrefab = BuildEnemyPrefab<Runner>("Minion", "Circle", EnsureEnemyData<EnemyData>("Minion", d => Stats(d, 8, 3.5f, 1, 0)), 0.6f, ("Runner", 4, 0.09f, 0));
-        Enemy splitterPrefab = BuildEnemyPrefab<Splitter>("Splitter", "Square", EnsureEnemyData<EnemyData>("Splitter", d => Stats(d, 30, 2f, 1, 1)));
-        Enemy swarmPrefab = BuildEnemyPrefab<Swarm>("Swarm", "Circle", EnsureEnemyData<EnemyData>("Swarm", d => { Stats(d, 5, 4f, 1, 1); d.orbChance = 0.34f; }), 0.5f);
-        Enemy shielderPrefab = BuildEnemyPrefab<Shielder>("Shielder", "Square", EnsureEnemyData<EnemyData>("Shielder", d => Stats(d, 40, 1.5f, 1, 3)));
-        Enemy summonerPrefab = BuildEnemyPrefab<Summoner>("Summoner", "Diamond", EnsureEnemyData<EnemyData>("Summoner", d => Stats(d, 35, 1f, 0, 3)));
-        Enemy chameleonPrefab = BuildEnemyPrefab<Chameleon>("Chameleon", "Circle", EnsureEnemyData<EnemyData>("Chameleon", d => Stats(d, 30, 2f, 1, 2)));
-        Enemy orbiterPrefab = BuildEnemyPrefab<Orbiter>("Orbiter", "Triangle", EnsureEnemyData<EnemyData>("Orbiter", d => Stats(d, 25, 3f, 0, 2)));
-        Enemy prismPrefab = BuildEnemyPrefab<Prism>("Prism", "Diamond", EnsureEnemyData<EnemyData>("Prism", d => Stats(d, 60, 1.2f, 1, 4)), 1.2f);
-        Enemy wardenPrefab = BuildEnemyPrefab<ColorWarden>("ColorWarden", "Ring", EnsureEnemyData<EnemyData>("ColorWarden", d => Stats(d, 40, 1f, 0, 3)));
-        Enemy minerPrefab = BuildEnemyPrefab<Miner>("Miner", "Square", EnsureEnemyData<EnemyData>("Miner", d => Stats(d, 30, 2f, 1, 2)));
-        Enemy blinkerPrefab = BuildEnemyPrefab<Blinker>("Blinker", "Triangle", EnsureEnemyData<EnemyData>("Blinker", d => Stats(d, 25, 1f, 1, 2)));
+        Enemy splitterPrefab = BuildEnemyPrefab<Splitter>("Splitter", "Square", EnsureEnemyData<EnemyData>("Splitter", d => Stats(d, 30, 2f, 1, 1)), art: ("Splitter", 2, 0.25f, 0));
+        Enemy swarmPrefab = BuildEnemyPrefab<Swarm>("Swarm", "Circle", EnsureEnemyData<EnemyData>("Swarm", d => { Stats(d, 5, 4f, 1, 1); d.orbChance = 0.34f; }), 0.5f, ("Swarm", 2, 0.08f, 0), 8f);
+        Enemy shielderPrefab = BuildEnemyPrefab<Shielder>("Shielder", "Square", EnsureEnemyData<EnemyData>("Shielder", d => Stats(d, 40, 1.5f, 1, 3)), art: ("Shielder", 2, 0.3f, 0));
+        Enemy summonerPrefab = BuildEnemyPrefab<Summoner>("Summoner", "Diamond", EnsureEnemyData<EnemyData>("Summoner", d => Stats(d, 35, 1f, 0, 3)), art: ("Summoner", 2, 0.4f, 2));
+        Enemy chameleonPrefab = BuildEnemyPrefab<Chameleon>("Chameleon", "Circle", EnsureEnemyData<EnemyData>("Chameleon", d => Stats(d, 30, 2f, 1, 2)), art: ("Chameleon", 2, 0.2f, 0));
+        Enemy orbiterPrefab = BuildEnemyPrefab<Orbiter>("Orbiter", "Triangle", EnsureEnemyData<EnemyData>("Orbiter", d => Stats(d, 25, 3f, 0, 2)), art: ("Orbiter", 2, 0.25f, 0));
+        Enemy prismPrefab = BuildEnemyPrefab<Prism>("Prism", "Diamond", EnsureEnemyData<EnemyData>("Prism", d => Stats(d, 60, 1.2f, 1, 4)), 1.2f, ("Prism", 4, 0.15f, 0));
+        Enemy wardenPrefab = BuildEnemyPrefab<ColorWarden>("ColorWarden", "Ring", EnsureEnemyData<EnemyData>("ColorWarden", d => Stats(d, 40, 1f, 0, 3)), art: ("ColorWarden", 2, 0.3f, 0));
+        Enemy minerPrefab = BuildEnemyPrefab<Miner>("Miner", "Square", EnsureEnemyData<EnemyData>("Miner", d => Stats(d, 30, 2f, 1, 2)), art: ("Miner", 2, 0.25f, 0));
+        Enemy blinkerPrefab = BuildEnemyPrefab<Blinker>("Blinker", "Triangle", EnsureEnemyData<EnemyData>("Blinker", d => Stats(d, 25, 1f, 1, 2)), art: ("Blinker", 2, 0.4f, 3));
 
         // Patlama efekti (yer tutucu): kısa süre görünen yarı saydam daire
         var fxGo = new GameObject("ExplosionFx");
@@ -250,10 +252,10 @@ public static partial class PrototypeBuilder
             return;
         }
 
-        // 384x216 referansla yakın kamera (1920x1080'de tam 5 kat); oda bundan büyük, kamera oyuncuyu izler
+        // Arenayla aynı 320x180 referans (1920x1080'de tam 6 kat); oda bundan büyük, kamera oyuncuyu izler
         TileSet tiles = EnsureTiles();
         GenerateHubArt();
-        var camGo = CreatePixelCamera(384, 216);
+        var camGo = CreatePixelCamera(ArenaViewW, ArenaViewH);
         CreateGlobalLight(0.45f);
         CreateTileRoom(tiles, (int)HubW, (int)HubH);
 
@@ -306,7 +308,7 @@ public static partial class PrototypeBuilder
         SetRefs(rig.AddComponent<CameraFollow>(), ("target", player.transform), ("cam", camGo.GetComponent<Camera>()));
         var fso = new SerializedObject(rig.GetComponent<CameraFollow>());
         fso.FindProperty("boundsHalfSize").vector2Value = new Vector2(HubW / 2f + 1f, HubH / 2f + 1f);
-        fso.FindProperty("viewHalfSize").vector2Value = new Vector2(384f / 32f, 216f / 32f);
+        fso.FindProperty("viewHalfSize").vector2Value = ArenaViewHalf;
         fso.FindProperty("lookAhead").floatValue = 0f; // odada fareye kayma yok
         fso.ApplyModifiedPropertiesWithoutUndo();
         player.GetComponent<WeaponController>().enabled = false;
@@ -641,7 +643,7 @@ public static partial class PrototypeBuilder
     }
 
     static Enemy BuildEnemyPrefab<T>(string name, string spriteName, EnemyData data, float scale = 1f,
-        (string file, int loop, float loopTime, int action)? art = null) where T : Enemy
+        (string file, int loop, float loopTime, int action)? art = null, float artPpu = 16f) where T : Enemy
     {
         var go = new GameObject(name);
         go.transform.localScale = new Vector3(scale, scale, 1f);
@@ -665,7 +667,7 @@ public static partial class PrototypeBuilder
         var so = new SerializedObject(enemy);
         so.FindProperty("data").objectReferenceValue = data;
         so.ApplyModifiedPropertiesWithoutUndo();
-        if (art is { } a) AddEnemyArt(go, a.file, a.loop, a.loopTime, a.action);
+        if (art is { } a) AddEnemyArt(go, a.file, a.loop, a.loopTime, a.action, artPpu);
 
         return SavePrefab(go, name).GetComponent<Enemy>();
     }

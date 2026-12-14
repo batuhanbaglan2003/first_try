@@ -13,7 +13,7 @@ public static partial class PrototypeBuilder
     /// Dosyayı oyunun ayarlarıyla içe aktarır (16 PPU, keskin piksel, her katman ayrı sprite, kanvasa göre pivot)
     /// ve "Katman_Frame_n" sprite'larını kare sırasıyla döndürür. Dosya yoksa null.
     /// </summary>
-    static Sprite[] AsepriteLayer(string file, string layer, int frames, Vector2 pivot)
+    static Sprite[] AsepriteLayer(string file, string layer, int frames, Vector2 pivot, float ppu = 16f)
     {
         string path = $"{AsepriteDir}/{file}.aseprite";
         if (AssetImporter.GetAtPath(path) is not AsepriteImporter imp) return null;
@@ -30,7 +30,7 @@ public static partial class PrototypeBuilder
         Set(imp.pivotSpace, PivotSpaces.Canvas, v => imp.pivotSpace = v);
         Set(imp.pivotAlignment, SpriteAlignment.Custom, v => imp.pivotAlignment = v);
         Set(imp.customPivotPosition, pivot, v => imp.customPivotPosition = v);
-        Set(imp.spritePixelsPerUnit, 16f, v => imp.spritePixelsPerUnit = v);
+        Set(imp.spritePixelsPerUnit, ppu, v => imp.spritePixelsPerUnit = v);
         Set(imp.filterMode, FilterMode.Point, v => imp.filterMode = v);
         Set(imp.mipmapEnabled, false, v => imp.mipmapEnabled = v);
         Set(imp.generateModelPrefab, false, v => imp.generateModelPrefab = v);
@@ -66,9 +66,10 @@ public static partial class PrototypeBuilder
     }
 
     // Düşman çizimi (GDD 14.5): dosya varsa sprite'ı ve EnemySprite oynatıcısını ekler. Yoksa yer tutucu şekil kalır.
-    static void AddEnemyArt(GameObject go, string file, int loopCount, float loopTime, int actionCount)
+    // ppu: küçük boyla kurulan düşmanın çizimi o boyda çizilir (Sürü 8x8, boy 0,5 → 8 PPU), pikseller dünyayla aynı kalır.
+    static void AddEnemyArt(GameObject go, string file, int loopCount, float loopTime, int actionCount, float ppu = 16f)
     {
-        var frames = AsepriteLayer(file, "Body", loopCount + actionCount, new Vector2(0.5f, 0.5f));
+        var frames = AsepriteLayer(file, "Body", loopCount + actionCount, new Vector2(0.5f, 0.5f), ppu);
         if (frames == null) return;
         go.GetComponent<SpriteRenderer>().sprite = frames[0];
         var player = go.AddComponent<EnemySprite>();

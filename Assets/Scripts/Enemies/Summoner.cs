@@ -18,6 +18,9 @@ public class Summoner : Enemy
         minions.Clear();
     }
 
+    // Çizim: parlarken ekran karlanır, sonra Koşucu "yayınlar"
+    public override float ActionProgress => timer < Warn && timer > 0f ? 1f - timer / Warn : -1f;
+
     private int LiveMinions()
     {
         minions.RemoveAll(m => m == null || !m.IsAlive);

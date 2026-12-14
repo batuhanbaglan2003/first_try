@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 8806700694293129317}
   - component: {fileID: 4910998901485914064}
   - component: {fileID: 8100530921289619356}
+  - component: {fileID: 2776053172111161283}
   m_Layer: 7
   m_Name: Blinker
   m_TagString: Untagged
@@ -84,7 +85,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: bdb7f802e4570434f902e40d6eed4568, type: 3}
+  m_Sprite: {fileID: 6734715554947063313, guid: 135149467ca3d514bbfae0e74cf78ea2, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -171,3 +172,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blinker
   data: {fileID: 11400000, guid: b6b4c165c1634c149b4d6c5b23a980ad, type: 2}
+--- !u!114 &2776053172111161283
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2335282296868995694}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47d3ff5c261012d4f90232c5644ec3de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemySprite
+  frames:
+  - {fileID: 6734715554947063313, guid: 135149467ca3d514bbfae0e74cf78ea2, type: 3}
+  - {fileID: -8378363928093785786, guid: 135149467ca3d514bbfae0e74cf78ea2, type: 3}
+  - {fileID: -1298328649143080956, guid: 135149467ca3d514bbfae0e74cf78ea2, type: 3}
+  - {fileID: 5505023685186079839, guid: 135149467ca3d514bbfae0e74cf78ea2, type: 3}
+  - {fileID: 8406340923199100110, guid: 135149467ca3d514bbfae0e74cf78ea2, type: 3}
+  loopCount: 2
+  loopTime: 0.4
+  actionCount: 3

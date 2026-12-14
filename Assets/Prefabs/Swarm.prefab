@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 4416997526948878388}
   - component: {fileID: 8223543304765754868}
   - component: {fileID: 2060287727210362843}
+  - component: {fileID: 2444524148924866948}
   m_Layer: 7
   m_Name: Swarm
   m_TagString: Untagged
@@ -84,7 +85,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 03b0a48d1e68e914b92c98f271542cab, type: 3}
+  m_Sprite: {fileID: -7348601047491618744, guid: bf6651a642ea5214a8afd7cde35baf60, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -171,3 +172,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Swarm
   data: {fileID: 11400000, guid: 83325a05b3c1aee41b71ce2bb154b84f, type: 2}
+--- !u!114 &2444524148924866948
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7427696077146622688}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47d3ff5c261012d4f90232c5644ec3de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemySprite
+  frames:
+  - {fileID: -7348601047491618744, guid: bf6651a642ea5214a8afd7cde35baf60, type: 3}
+  - {fileID: 6816251089940500414, guid: bf6651a642ea5214a8afd7cde35baf60, type: 3}
+  loopCount: 2
+  loopTime: 0.08
+  actionCount: 0

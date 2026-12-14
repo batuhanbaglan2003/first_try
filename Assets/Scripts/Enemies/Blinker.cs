@@ -11,6 +11,9 @@ public class Blinker : Enemy
     private Vector2 destination;
     private int wallMask;
 
+    // Çizim: işaret süresince piksel piksel dağılır
+    public override float ActionProgress => marking ? 1f - Mathf.Clamp01(timer / MarkTime) : -1f;
+
     protected override void OnSpawn()
     {
         timer = Every * Random.Range(0.5f, 1f);
