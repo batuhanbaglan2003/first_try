@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "G\xFCd\xFCml\xFC Roket"
   description: "En yak\u0131n d\xFC\u015Fmana d\xF6ner, 1 birimde patlar."
+  displayNameEn: Homing Rocket
+  descriptionEn: Turns toward the nearest enemy, explodes in a 1 unit radius.
   kind: 0
   damage: 15
   fireInterval: 0.7

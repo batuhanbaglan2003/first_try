@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Taramal\u0131"
   description: "\xC7ok h\u0131zl\u0131, zay\u0131f mermiler."
+  displayNameEn: Machine Gun
+  descriptionEn: Very fast, weak bullets.
   kind: 0
   damage: 4
   fireInterval: 0.08

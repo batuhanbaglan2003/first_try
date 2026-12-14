@@ -14,19 +14,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Pompal\u0131"
   description: "8 iri sa\xE7ma, dar k\xFCme. Vurdu\u011Funu geri savurur."
+  displayNameEn: Shotgun
+  descriptionEn: 8 big pellets in a tight cluster. Blasts enemies back.
   kind: 0
   damage: 6
   fireInterval: 0.7
-  bulletSpeed: 13
+  bulletSpeed: 16
   projectiles: 8
   spreadAngle: 3
   randomSpread: 2
   maxHits: 1
   bulletSize: {x: 5, y: 5}
-  lifetime: 0.4
+  lifetime: 0.5
   fadeOut: 0
-  fireShake: 0.12
-  playerRecoil: 7
+  fireShake: 0.18
+  playerRecoil: 9
   speedJitter: 0.15
   knockback: 3
   hitStop: 0.03

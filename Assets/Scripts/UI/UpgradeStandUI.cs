@@ -90,7 +90,7 @@ public class UpgradeStandUI : MonoBehaviour
             sh, upgrades.shieldCosts.Length, UpgradeData.EachColorPrice(upgrades.shieldCosts, sh), x => x.shieldLevel++);
     }
 
-    private static string Pct(float v) => v <= 0f ? Loc.T("normal", "base") : $"+%{Mathf.RoundToInt(v * 100)}";
+    private static string Pct(float v) => v <= 0f ? Loc.T("normal", "base") : Loc.En ? $"+{Mathf.RoundToInt(v * 100)}%" : $"+%{Mathf.RoundToInt(v * 100)}";
 
     private static string ShieldText(int level) => level switch
     {
@@ -127,9 +127,12 @@ public class UpgradeStandUI : MonoBehaviour
         var b = r.gameObject.AddComponent<Button>();
         b.targetGraphic = img;
         var colors = b.colors;
+        colors.normalColor = Color.white;
         colors.highlightedColor = new Color(1.6f, 1.6f, 1.8f);
+        colors.pressedColor = new Color(2f, 2f, 2.2f);
+        colors.selectedColor = Color.white;
         colors.disabledColor = Color.white;
-        colors.colorMultiplier = 2f;
+        colors.colorMultiplier = 1f;
         b.colors = colors;
         b.interactable = affordable;
         b.onClick.AddListener(() =>

@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Bumerang
   description: "10 birim gidip d\xF6ner, gidi\u015Fte ve d\xF6n\xFC\u015Fte her \u015Feyi deler."
+  displayNameEn: Boomerang
+  descriptionEn: Flies 10 units and comes back, piercing everything both ways.
   kind: 0
   damage: 12
   fireInterval: 0.6

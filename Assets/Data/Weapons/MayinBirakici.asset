@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "May\u0131n B\u0131rak\u0131c\u0131"
   description: "Aya\u011F\u0131n\u0131n dibine may\u0131n b\u0131rak\u0131r, d\xFC\u015Fman bas\u0131nca patlar. En fazla 6."
+  displayNameEn: Mine Layer
+  descriptionEn: Drops a mine at your feet that blows up when stepped on. Up to 6.
   kind: 2
   damage: 30
   fireInterval: 0.7

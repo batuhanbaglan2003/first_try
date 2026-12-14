@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Sniper
   description: "Yava\u015F, g\xFC\xE7l\xFC, 3 d\xFC\u015Fmandan ge\xE7er."
+  displayNameEn: Sniper
+  descriptionEn: Slow and strong, pierces 3 enemies.
   kind: 0
   damage: 40
   fireInterval: 1.2

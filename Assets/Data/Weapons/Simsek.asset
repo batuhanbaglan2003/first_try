@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "\u015Eim\u015Fek"
   description: "\u0130sabetten sonra 4 birimdeki 2 d\xFC\u015Fmana s\u0131\xE7rar."
+  displayNameEn: Lightning
+  descriptionEn: After a hit, jumps to 2 enemies within 4 units.
   kind: 0
   damage: 9
   fireInterval: 0.4

@@ -275,7 +275,7 @@ public static partial class PrototypeBuilder
                 "Buz Tüfeği" => ("Ice Rifle", "Leaves ice where it lands: enemies on it are 60% slower for 3 s."),
                 "Şimşek" => ("Lightning", "After a hit, jumps to 2 enemies within 4 units."),
                 "Mayın Bırakıcı" => ("Mine Layer", "Drops a mine at your feet that blows up when stepped on. Up to 6."),
-                "Alev Püskürtücü" => ("Flamethrower", "A stream of fire (~5.5 units), passes through 3 enemies."),
+                "Alev Püskürtücü" => ("Flamer", "A stream of fire (~5.5 units), passes through 3 enemies."),
                 "Lazer" => ("Laser", "Hold: a beam up to the wall that hits everything it touches."),
                 "Bumerang" => ("Boomerang", "Flies 10 units and comes back, piercing everything both ways."),
                 "Güdümlü Roket" => ("Homing Rocket", "Turns toward the nearest enemy, explodes in a 1 unit radius."),

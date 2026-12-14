@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Tek At\u0131\u015F"
   description: "Hep elde, mermisi s\u0131n\u0131rs\u0131z."
+  displayNameEn: Single Shot
+  descriptionEn: Your trusty starter gun.
   kind: 0
   damage: 10
   fireInterval: 0.35

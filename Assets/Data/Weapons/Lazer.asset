@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Lazer
   description: "Bas\u0131l\u0131 tut: duvara kadar \u0131\u015F\u0131n, de\u011Fdi\u011Fi her \u015Feye vurur."
+  displayNameEn: Laser
+  descriptionEn: 'Hold: a beam up to the wall that hits everything it touches.'
   kind: 1
   damage: 6
   fireInterval: 0.1

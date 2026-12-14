@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Alev P\xFCsk\xFCrt\xFCc\xFC"
   description: "Alev seli (~5,5 birim), 3 d\xFC\u015Fmandan ge\xE7er."
+  displayNameEn: Flamer
+  descriptionEn: A stream of fire (~5.5 units), passes through 3 enemies.
   kind: 0
   damage: 2
   fireInterval: 0.05
