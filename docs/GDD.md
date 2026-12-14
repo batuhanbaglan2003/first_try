@@ -5,6 +5,9 @@
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
+> 0.28: Test notlarından: ESC menüsünde CRT ayarı ve oyunu sıfırlama kalktı (CRT hep açık), ses ayarı menünün altında ayrı bölümde. Odada cüzdan üst ortada. Boss arenasında sütun yok. Alev Püskürtücü güçlendi (hasar 4, menzil ~7,5 birim, itmez, 1 orb = 25 atış). Orb değerleri yarıya indi (1/2/5/12). İlk dalgalar zorlaştı (raund 1'de 10 düşman, 0,9 sn aralık, 3. raunddan sonra güçlenme). Çağıran 6 sn'de bir çağırır, aynı anda en fazla 3 küçük koşucusu olur. Küçük koşucu artık Koşucu'nun çiziminde (orb'la karışmaz). 13 silahın ve ilk 4 düşmanın (Koşucu, Nişancı, Patlayan, Atılan) Aseprite taslakları oyunda. Taslak üreticileri `Tools/aseprite/` altında.
+> 0.27: Hikâye eklendi (bkz. 1.1): konsolun içine düşen çocuk eve dönmeye çalışır. Bakış açısı hafif önden, oyuncu 16x24 (bkz. 14.1). Oyun içi karakter atkılı, iri kafalı bir figür; atkı elindeki silahın rengini alır. Çizim planı: Claude Code taslak çizer, kullanıcı Aseprite'ta düzeltir; glitch yaratığı teması, 7 aşamalı çizim listesi (bkz. 14.4-14.5). Oyuncunun ilk taslağı (`Assets/Art/Aseprite/Player.aseprite`) oyunda.
+> 0.26: Boss'ta ölünce "Tekrar dene / Odaya dön" seçimi, 3 sn'de seçilmezse odaya dönüş.
 > 0.25: Duraklatma menüsünde arenada ve boss savaşında "Odaya dön".
 > 0.24: Renk boss'una temel silah ve o rengin açık bütün silahlarıyla girilir (tuşlar 1-4). Spor sadeleşti: 2 havuz, mayın ve Koşucu yok.
 > 0.23: Oyun bitince beş boss da her zaman açık.
@@ -35,6 +38,29 @@
 - **Kontrol:** Klavye ve fare
 - **Hedef oyuncu:** Arka planda video açıkken bile oynanabilen, kısa turlu, rahat ama aksiyonlu bir oyun arayan oyuncu
 - **İlham:** Color Theory (Ayaz Jam 2026) görsel dili; Hades ve Brotato'daki oda/arena döngüsü; eski tüplü televizyon ekranı
+
+### 1.1 Hikâye (0.27)
+
+**Kurgu:** 80'ler-90'lar Türkiye'si. Sıradan bir çocuk, odasındaki tüplü televizyona eski, ucuz bir konsol bağlar ve çalıştırır. Ekran parlar, çocuk ekranın içine çekilir ve konsoldaki oyunun dünyasına düşer. Amacı eve dönmek: yeterince orb toplayıp bütün boss'ları yenmek.
+
+- **Oyuncu:** Çocuk konsola düşünce oyunun kahramanına dönüşür; çocuğun kendisi sadece giriş ve final çizimlerinde görünür. Oyun içindeki karakter: kısa saçlı, iri kafalı, nokta gözlü, sade ve sevimli bir figür; boynunda koşarken arkada dalgalanan uzun bir atkı. Beyaz ağırlıklı çizilir (bkz. 14.2).
+- **Konsol:** Hayali bir konsol; gerçek marka, isim ve logo kullanılmaz. Adı sonra konacak. Dönemin havası (her konsola "Atari" denmesi, taklit konsollar, bozuk kasetler, karıncalı tüplü TV) ilham olarak alınır, kopyalanmaz.
+
+**Mekaniklerin hikâyedeki karşılığı:**
+
+| Oyunda | Hikâyede |
+|---|---|
+| Oda (hub) | Konsolun içindeki bekleme odası / menü ekranı |
+| Dört tüp | Konsolun dört enerji hattı; orb yükledikçe konsol yeniden canlanır |
+| Renk boss'ları (Koç, Gözcü, Kovan, Spor) | Konsoldaki oyunların bekçileri, her biri bir hattı tutar |
+| Çekirdek | Konsolun kalbi, işlemcisi; yenilince çıkış açılır |
+| Portal | TV ekranının içi; eve dönüş yolu |
+| Pixel art ve CRT ekran | Oyunun eski bir konsolun içinde geçmesinin doğal sonucu |
+
+**Giriş ve final:**
+- **Giriş:** 3-4 sabit çizim: çocuk konsolu bağlar, ekran parlar, içine çekilir, oyun başlar. Atlanabilir.
+- **Final:** Çekirdek yenilince birkaç sabit çizim: çocuk odasında uyanır, TV kapanır.
+- Giriş ve final çizimleri en sona kalır; önce oyun içi çizimler yapılır.
 
 ---
 
@@ -111,7 +137,7 @@ Unity'nin yeni Input System paketi kullanılır.
 
 - **Temel silah (beyaz):** Tek Atış. Her zaman elde, 1 tuşunda. Mermisi sınırsızdır, renk bonusu yoktur.
 - **Renkli silahlar:** Her biri bir renge aittir ve o rengin orb'larını mermi olarak harcar. Oyuncu tura her renkten en fazla bir silah götürür: en fazla 4 renkli silah. Her rengin tuşu sabittir (2 kırmızı, 3 mavi, 4 sarı, 5 yeşil).
-- **Mermi:** Elde tutulan orb'lar hem eve götürülecek kazanç hem mermidir. Renkli silah kendi rengindeki orb'ları harcar. Bir orb her dalgada tablodaki "1 orb = N atış" kadar atış verir: bir orb'luk mermi, eldeki değerden o dalganın orb değeri kadar düşer (1. dalgada 1, 2. dalgada 3, 3. dalgada 10, sonra 25). Böylece ileri dalgalarda büyüyen orb'lar mermiyi şişirmez. Elde orb değerinden azı kaldıysa orantılı atış verir. Orb'u biten renkli silahla ateş edilemez, oyuncu otomatik olarak temel silaha geçer. Kartın altında o rengin eldeki değeri yazar.
+- **Mermi:** Elde tutulan orb'lar hem eve götürülecek kazanç hem mermidir. Renkli silah kendi rengindeki orb'ları harcar. Bir orb her dalgada tablodaki "1 orb = N atış" kadar atış verir: bir orb'luk mermi, eldeki değerden o dalganın orb değeri kadar düşer (1. dalgada 1, 2. dalgada 2, 3. dalgada 5, sonra 12). Böylece ileri dalgalarda büyüyen orb'lar mermiyi şişirmez. Elde orb değerinden azı kaldıysa orantılı atış verir. Orb'u biten renkli silahla ateş edilemez, oyuncu otomatik olarak temel silaha geçer. Kartın altında o rengin eldeki değeri yazar.
 - **Renk bonusu:** Renkli silah kendi rengindeki düşmana 1,5 kat hasar verir. Diğer renklere normal hasar verir.
 - Tura her zaman 0 orb'la başlanır.
 - Bütün mermiler 1,5 sn sonra ya da duvara çarpınca yok olur (aksi yazılmadıkça).
@@ -132,7 +158,7 @@ Unity'nin yeni Input System paketi kullanılır.
 | Tek Atış | Beyaz | 10 | 0,35 sn | 14 | Sınırsız | Tek mermi, temel silah | Var |
 | Üçlü Atış | Kırmızı | 9 x 3 | 0,4 sn | 13 | 6 atış | 8° aralıklı dar yelpaze, yakında üçü birden vurur | Var |
 | Pompalı | Kırmızı | 6 x 8 | 0,7 sn | 16 (±%15) | 3 atış | ~20° dar kümede 8 iri saçma (5x5), 0,6 sn ömür (~9,5 birim). Atışta ekran güçlü sarsılır, oyuncu geri teper, büyük namlu parlaması. Vurduğu düşmanı 3 kat geri savurur, isabette çok kısa donma | Var |
-| Alev Püskürtücü | Kırmızı | 2 | 0,05 sn | 11 | 15 atış | Basılı tutunca koni, 3 düşmana kadar deler, 0,5 sn ömür (menzil ~5,5 birim) | Var |
+| Alev Püskürtücü | Kırmızı | 4 | 0,05 sn | 11 | 25 atış | Basılı tutunca koni, 3 düşmana kadar deler, 0,68 sn ömür (menzil ~7,5 birim), düşmanı itmez (0.28) | Var |
 | Sniper | Mavi | 40 | 1,2 sn | 30 | 2 atış | 3 düşmanı delip geçer | Var |
 | Lazer | Mavi | 6 / 0,1 sn | sürekli | — | 1 sn = 1 orb | Basılı tutunca duvara kadar giden ince ışın, değdiği her düşmana vurur | Var |
 | Buz Tüfeği | Mavi | 8 | 0,3 sn | 15 | 5 atış | Çarptığı yere (düşman ya da duvar) 1,8 birim yarıçaplı buz birikintisi bırakır: 3 sn kalır, üstündeki bütün düşmanlar %60 yavaşlar. Vurduğu düşman ayrıca 1,5 sn %50 yavaşlar | Var |
@@ -205,7 +231,7 @@ Davranış renge bağlı değildir (renk kullanan düşmanlar hariç). Her tip d
 | Bölünen | 22 | 2 | Ölünce iki küçük, hızlı koşucuya (can 6, hız 3,5) bölünür. | 1 (+1'er) | 6 |
 | Sürü | 4 | 4 | 6-8'lik gruplar halinde çıkar, oyuncunun etrafında dolanıp üstüne çullanır. Temas hasarı 1. | 1 / 3 tanede | 7 |
 | Kalkanlı | 30 | 1,5 | Önünde oyuncuya dönük bir kalkan var, önden ±55° korur, sadece yandan ve arkadan hasar alır. Kalkan yavaş döner (saniyede 70°): etrafında dolaşan oyuncu arkasını bulur. Kalkanın kendi canı var: önden 30 hasar emince kırılır (kısa sarsıntı), 4 sn sonra geri gelir; hasar aldıkça soluklaşır. Patlamalar kalkanı aşar. | 3 | 8 |
-| Çağıran | 26 | 1 | Oyuncudan 8 birim uzakta durur, 4 sn'de bir 2 küçük koşucu çıkarır. Çağırmadan önce 0,5 sn parlar. | 3 | 10 |
+| Çağıran | 26 | 1 | Oyuncudan 8 birim uzakta durur, 6 sn'de bir 2 küçük koşucu çıkarır, aynı anda en fazla 3 küçük koşucusu olur (0.28). Çağırmadan önce 0,5 sn parlar. | 3 | 10 |
 | Bukalemun | 22 | 2 | 3 sn'de bir rengini değiştirir. Değiştirmeden 0,5 sn önce yeni renginde yanıp söner. Öldüğü andaki renginde orb düşürür. | 2 | 11 |
 | Yörüngeci | 19 | 3 | Oyuncunun etrafında 5 birim mesafede daire çizer, 1,5 sn'de bir mermi atar. | 2 | 12 |
 | Prizma | 45 | 1,2 | Kendi rengindeki silahtan tam hasar alır, diğer her şeyden %20. Üstünde dönen bir prizma parlar. | 4 | 13 |
@@ -270,8 +296,8 @@ Tablodaki can ve hız değerleri temel değerlerdir. 0.16'dan beri düşman say�
 - **Raund:** Raundun düşman sayısı bellidir, hepsi ölünce raund biter.
 - **Dalga:** 5 raund bir dalgadır (raund 1-5: 1. dalga, 6-10: 2. dalga...).
 - **Raund arası:** 3 sn. Ara başlayınca yerdeki bütün orb'lar oyuncuya çekilir. (Kalkan burada değil, dalga sonunda yenilenir.)
-- **Düşman sayısı:** Raund r'de 6 + 3 x (r - 1) düşman (daha az ama daha sağlam düşman).
-- **Çıkma aralığı:** Raund 1'de 1,2 sn. Her raundda %8 kısalır, en az 0,25 sn. Aynı anda en fazla 40 düşman.
+- **Düşman sayısı:** Raund r'de 10 + 3 x (r - 1) düşman (0.28: ilk dalgalar daha zor).
+- **Çıkma aralığı:** Raund 1'de 0,9 sn. Her raundda %8 kısalır, en az 0,25 sn. Aynı anda en fazla 40 düşman.
 - **Güçlenme:** 2. dalgadan itibaren (6. raund) her raundda düşmanların canı %10, hızı %2 artar.
 - **Tip karışımı:** Bir tip ilk raundunda düşmanların %15'i kadar çıkar, sonra bütün açık tipler eşit ağırlıkla. Koşucu her zaman en az %25.
 - **Renk dağılımı:** Eşittir (her renk %25).
@@ -283,11 +309,11 @@ Daha uzun kalanın daha çok kazanması için düşen orb'ların değeri dalgala
 | Dalga | Orb | Değer | Görünüş |
 |---|---|---|---|
 | 1 | Küçük | 1 | 8x8, sade |
-| 2 | Orta | 3 | 10x10, hafif parıltı |
-| 3 | Büyük | 10 | 12x12, parlak, ince halka |
-| 4 ve sonrası | Dev | 25 | 14x14, çok parlak, dönen halka |
+| 2 | Orta | 2 | 10x10, hafif parıltı |
+| 3 | Büyük | 5 | 12x12, parlak, ince halka |
+| 4 ve sonrası | Dev | 12 | 14x14, çok parlak, dönen halka |
 
-- **Dalga bonusu:** Dalga bitince her renkten 10 x o dalganın orb değeri kadar orb doğrudan ele eklenir (1. dalga her renkten 10, 2. dalga 30, 3. dalga 100).
+- **Dalga bonusu:** Dalga bitince her renkten 10 x o dalganın orb değeri kadar orb doğrudan ele eklenir (1. dalga her renkten 10, 2. dalga 20, 3. dalga 50). Değerler 0.28'de yarıya indi: bir oyunda binlerce orb birikmesin.
 - HUD ve kartlardaki sayılar orb adedini değil toplam değeri gösterir.
 
 ### 9.4 Doğma kuralları
@@ -326,7 +352,7 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 ### 11.1 Boss kapısı ve arena
 
 - Boss kapısı odanın arka (alt) duvarının ortasındadır. Üstünde 4 renk ışığı vardır. **Bir tüp dolunca o rengin boss'u açılır** (ışığı yanıp söner); boss yenilince o tüp **mühürlenir** (ışığı sabit yanar, tüp nabız atmak yerine sabit ve parlak yanar). Açık boss varsa kapı açıktır: ipucu girilecek boss'un adını kendi renginde yazar ("E: GÖZCÜ"), birden fazla açık boss varsa "Q: değiştir" ile seçilir. Boss'ların sırasını oyuncu seçer. **Dört tüp de mühürlenince Çekirdek açılır.** Tüp dolduktan sonra o boss'a **istenince tekrar girilir** (mühürlü olsa da, 0.21); Çekirdek de açıldıktan sonra hep açıktır. **Oyun bitince (Çekirdek yenilince) beş boss da her zaman açıktır** (0.23). Kapı ilk olarak henüz yenilmemiş bir renk boss'unu seçer, yoksa Çekirdek'i; Q sırayla renkleri ve Çekirdek'i dolaşır.
-- **Boss arenası:** 36 x 22 tile (kaçacak yer olsun diye ekrandan biraz büyük), kamera oyuncuyu takip eder. Köşelere yakın dört küçük sütun (2x2) siper olur. Duvarlar normal arenadaki gibi neondur ve **boss'un renginde yanar**; Çekirdek her renge geçtiğinde o renge dönüp kısa bir an parlar.
+- **Boss arenası:** 36 x 22 tile (kaçacak yer olsun diye ekrandan biraz büyük), kamera oyuncuyu takip eder. İçeride engel yoktur (0.28: sütunlar boss'un hareketini bozuyordu). Duvarlar normal arenadaki gibi neondur ve **boss'un renginde yanar**; Çekirdek her renge geçtiğinde o renge dönüp kısa bir an parlar.
 - Boss'a tura götürülen silahlarla girilir. **Boss savaşında renkli silahların mermisi sınırsızdır** (güç tüplerden gelir). Orb düşmez.
 
 ### 11.2 Final boss (çalışma adı: Çekirdek)
@@ -341,7 +367,7 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
   - **Yeşil:** 6 sn'de bir arenaya 9 mayın saçar; 3,5 sn'de bir 3 Koşucu çağırır ve etrafına yavaş 10'lu halka atar.
 - Üstte boss'un can barı, aşama renklerine bölünmüş. İlk aşama (kırmızı) en sağdadır: bar bütün olarak sağdan sola azalır.
 - **Yenilince:** Beyaz bir patlama, bitiş ekranı ("Dört Tüp tamamlandı", toplam oynama süresi), ardından odaya dönüş. Arcade masası açılır.
-- **Yenilirse:** Odaya dönülür, tüpler dolu ve kapı açık kalır.
+- **Yenilirse (0.26):** Ortada boss'un renginde çerçeveli küçük bir panel çıkar: "Tekrar dene" (aynı boss baştan başlar) ve "Odaya dön (3)". 3 sn içinde seçilmezse odaya dönülür (geri sayım düğmede yazar). Tüpler dolu ve kapı açık kalır. Renk boss'larında da aynıdır.
 - Boss'u yenmek kalıcı bir güç vermez.
 
 ### 11.4 Renk boss'ları (0.20)
@@ -417,12 +443,12 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 - **Kombo:** Düşmanları 2 sn'den kısa aralıklarla öldürünce sayaç artar, 3 ve üstünde üst ortada "x5 KOMBO" gibi görünür. 2 sn öldürmeyince ya da hasar alınca sıfırlanır. Sadece görseldir.
 - **Can barı:** Tek parça bar, yanında can sayısı. Hasar alınca azalan kısım açık renkli bir iz olarak kısa süre kalır, sonra yavaşça erir. İyileşince bar kısa bir an yeşil parlar. Can %25'in altındayken bar kırmızı-beyaz yanıp söner.
 - **Silah kartları:** Sağ altta yelpaze şeklinde 3 kart. Seçili silah önde ve büyük. Kartın üstünde tuş numarası, kenarı silahın renginde, altında o rengin eldeki değeri. Orb'u biten kart grileşir.
-- **Oda:** Tüplerin doluluk sayısı sadece oyuncu o tüpün önündeyken görünür (dolgu zaten anlatıyor). Üst şeritte solda kutusuz cüzdan (her rengin önünde küçük orb ikonu, sabit aralıklı), sağı şimdilik boş (ileride ses ve müzik düğmeleri). Odada rekor yazmaz; arcade rekoru masaya yaklaşınca ipucunda yazar.
+- **Oda:** Tüplerin doluluk sayısı sadece oyuncu o tüpün önündeyken görünür (dolgu zaten anlatıyor). Üst şeridin ortasında kutusuz cüzdan (0.28) (her rengin önünde küçük orb ikonu, sabit aralıklı), sağı şimdilik boş (ileride ses ve müzik düğmeleri). Odada rekor yazmaz; arcade rekoru masaya yaklaşınca ipucunda yazar.
 - **Silah standı ekranı (0.18):** Sol üstte başlık, sağ üstte ikonlu cüzdan. Solda, silah kartlarının altında tura götürülenler: arenadaki gibi 1-5 numaralı ikonlu kartlar (1 temel silah, 2-5 renkler; tıklayınca o silah seçilir). En üstte 4 renk sekmesi (Red / Blue / Yellow / Green; tıklanır ya da Q / E ile değişir, tuş yazmaz); 0.20'den beri sekmeler üstte, tura götürülenler altta. Seçili sekmede sadece o rengin 3 silahı büyük ikon kartları olarak durur: koyu gövde, silahın renginde ince kenar, ortada ikon, altında ad ve durum (Unlocked / EQUIPPED / fiyat); seçili kart beyaz kalın kenarlı, turadaki kartın üstünde renkli çizgi. Sağda seçili silahın ayrıntısı: ad, açıklama, değerler, açma ya da tura götürme, geliştirmeler. Kapat düğmesi ayrıntı panelinin altında ortada.
 - **Menü stili:** Arenadaki duvarlar gibi: koyu gövde, ince renkli kenar. Düğmeler de bu stilde.
 - **Gelişim standı ekranı:** Her gelişim, kenarı kendi renginde ince çizgili koyu bir satır (Can kırmızı, Hız yeşil, Çekim sarı, Atılma mavi, Kalkan beyaz). Solda renkli ad, ortada büyük değer ve soluk "→ sonraki değer", sağda fiyat ya da "TAM", satırın altında seviyeyi gösteren ince dolum çizgisi. Satırın kendisine tıklanınca satın alınır. Ne işe yaradığı, satırın üstüne gelince altta tek satır yazar.
 - **Stand ekranları:** Silah standında silah kartları (açma, tura götürme, geliştirmeler), gelişim standında yükseltme satırları. Her öğe kilitli (gri), alınabilir (beyaz çerçeve), alındı (dolu). Fiyat, ödenecek rengin renginde yazar. Üzerine gelince etki yazar.
-- **Duraklatma:** Devam et, ses seviyesi, ekran efekti (CRT) aç/kapa, dil, oyunu sıfırla (onay ister).
+- **Duraklatma (0.28):** Devam et, dil, savaşta odaya dön; altta ince çizgiyle ayrılmış ses seviyesi. CRT ayarı ve oyunu sıfırlama yok.
 - **Dil:** Oyun İngilizce ve Türkçe. Varsayılan İngilizce; duraklatma menüsünden değişir ("Language: English" / "Dil: Türkçe") ve kaydedilir. Odada değiştirince oda yeni dilde yeniden kurulur; arenada menü hemen, geri kalan yazılar sonraki sahnede değişir. Yazılar kodda iki dilde yan yana durur (Loc.T). Silah adları ve açıklamalarının İngilizcesi silah verisinde. Belgeler (GDD, PLAN) Türkçe kalır.
 - **Font:** m5x7 piksel font.
 
@@ -430,7 +456,7 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 
 - **Hasar sayıları:** Vurulan düşmanın üstünden hasar yazan küçük bir sayı yükselip söner. Renk bonusuyla vurulanın sayısı onun renginde ve kalın yazar.
 - **Duraklama (hit stop):** Düşman ölünce 0,045 sn, oyuncu hasar alınca 0,08 sn. En fazla 0,15 sn'de bir.
-- **Oyuncu hasar alınca (0.17):** Karakter 0,16 sn önce beyaz, sonra kırmızı yanar; vuruş yönünde basılıp geri esner ve birkaç piksel titrer. Ekran hasara göre sarsılır. Aynı anda 0,15-0,28 sn CRT bozulması: renk kanalları kayar, tüp camı titrer, birkaç yatay satır renkli parazitle yırtılır ve ekran hafifçe kırmızıya çalar. Şiddet hasara göre (mermi hafif, patlama ve boss ışını sert); kalkan kırılınca hafif sürümü. Bozulma CRT efekti kapalıyken de görünür.
+- **Oyuncu hasar alınca (0.17):** Karakter 0,16 sn önce beyaz, sonra kırmızı yanar; vuruş yönünde basılıp geri esner ve birkaç piksel titrer. Ekran hasara göre sarsılır. Aynı anda 0,15-0,28 sn CRT bozulması: renk kanalları kayar, tüp camı titrer, birkaç yatay satır renkli parazitle yırtılır ve ekran hafifçe kırmızıya çalar. Şiddet hasara göre (mermi hafif, patlama ve boss ışını sert); kalkan kırılınca hafif sürümü.
 - **Namlu parlaması:** Her atışta namlu ucunda 0,05 sn silahın renginde parlama, silah hafifçe geri teper.
 - **Neon mermiler:** Her merminin (oyuncu ve düşman) arkasında kendi renginin doygun hâlinde, ışıksız, merminin 1,6 katı, çok soluk bir hale vardır; karanlıkta mermiler seçilir.
 - **Kıvılcım:** Her isabette vurulan düşmandan 4 küçük kare fırlar (renk bonusuyla vurulduysa düşmanın renginde). Düşman ölünce kendi renginde 10 parça ve 4 beyaz parça dağılır (Bekçide 24).
@@ -442,7 +468,11 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 ### 14.1 Genel
 
 - Color Theory tarzında: karanlık zemin, tek renkli basit karakterler, ışıkla verilen atmosfer.
-- **Sprite boyutu:** 16x16 (final boss 48x48).
+- **Bakış açısı (0.27):** Hafif önden (3/4). Duvarların üst ve ön yüzü zaten bu açıyla çizili.
+- **Sprite boyutu:** Oyuncu (çocuk) 16x24, çarpışma kutusu ayaklarda 16x16 kalır. Düşmanlar 16x16, boss'lar 48x48.
+- **Oyuncu yönleri:** 4 yön (aşağı, yukarı, sağ; sol sağın aynası). Fareye bakan yöne göre seçilir, silah ayrı sprite olarak fareye döner.
+- **Oyuncu animasyonları:** Her yönde bekleme (2 kare, nefes ve atkı sallanır), yürüme (4 kare, atkı arkada dalgalanır), atılma (1 kare, öne eğilir, atkı dümdüz). Vurulma koddan (13.1). Ölüm animasyonu sonra.
+- **Atkının rengi:** Atkı ayrı katman/sprite olarak beyaz çizilir, rengi elindeki silahın renginden gelir: Tek Atış beyaz, kırmızı/mavi/sarı/yeşil silahta o renk.
 - **Çözünürlük:** Arenada 480x270, odada 384x216 iç çözünürlük, Pixel Perfect Camera, itch.io'da 960x540 pencere (1920x1080 tam ekranda 4 kat).
 - **Işık:** Oyuncunun etrafında yumuşak bir URP 2D Point Light, orb ve tüplerde hafif parıltı, sahnede düşük bir Global Light.
 - **Ekran:** Oyun eski tüplü bir televizyonun camının arkasından bakılıyormuş gibi görünür (bkz. 14.7).
@@ -461,48 +491,73 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 
 Düşmanlar, orb'lar ve tüp dolgusu **beyaz ya da açık gri** çizilir. Renk Unity'de SpriteRenderer.color ile verilir. Böylece her düşman tipi için tek sprite çizilir. Vurulma yanıp sönmesi, partiküller ve tüp dolma animasyonu koddan yapılır.
 
-### 14.4 Çizim sorumluluğu
+### 14.4 Çizim sorumluluğu ve iş akışı (0.27)
 
-- **Zemin ve duvarlar:** Kod tarafı (Claude Code) basit tile'lar olarak üretir. Ayrıntıya gerek yok, palete uygun ve dikişsiz olması yeterli (bkz. 14.6).
-- **Diğer her şey:** Karakterler, düşmanlar, silahlar, mermiler, orb, patlama, tüp, boss kapısı, portal, standlar ve bütün arayüz ikonları ekip tarafından Aseprite'ta çizilir. Çizimler gelene kadar kod tarafı bunların yerine düz renkli kare ve dairelerle çalışır.
+- **Aseprite'ta çizilenler:** Oyuncu, silahlar, düşmanlar, boss'lar, oda eşyaları ve arayüz ikonları (liste 14.5).
+- **İş akışı:** Claude Code taslağı Aseprite'ın Lua betiğiyle `.aseprite` dosyası olarak çizer (palet, boyut ve animasyon etiketleri hazır). Kullanıcı Aseprite'ta açıp düzeltir. Claude Code Unity'ye bağlar (Aseprite Importer, etiketlerden animasyon), kullanıcı oyunda dener. Her aşama bitince sıradakine geçilir.
+- **Dokunma kuralı:** Kullanıcının düzelttiği dosyanın üstüne yazılmaz; değişiklik gerekirse önce önerilir.
+- **Dosyalar:** `Assets/Art/Aseprite/` altında, ortak palet 14.2.
+- **Kodda kalanlar:** Zemin ve duvarlar (14.6), mermiler, lazer, patlamalar, namlu parlaması, kalkan halkaları, orb'lar, doğma yarığı, çıkış kapısı ve parçacıklar. Bunlar koddan neon parıltılı şekiller olarak üretilir.
+- **Kurucu kuralı:** Bir çizimin Aseprite dosyası varsa kurucu ("Hepsini kur") o çizimi koddan üretmez, Aseprite dosyasını kullanır.
 
-### 14.5 Ekibin çizim listesi
+### 14.5 Çizim listesi ve sırası (0.27)
 
-| Ne | Boyut | Kareler |
+**Ortak tema:** Konsol bozuk; içinde bozulmadan doğmuş "glitch" yaratıkları dolaşır. Hepsi oyuncu gibi sade: nokta gözlü, yuvarlak hatlı, biraz sevimli ama tehlikeli. Hepsi beyaz çizilir, rengi koddan verilir (14.3). Her tipin silueti farklıdır, renksiz de tanınır.
+
+**Aşama 1: Oyuncu ve silahlar**
+
+| Ne | Boyut | Kareler | Fikir |
+|---|---|---|---|
+| Oyuncu | 16x24 | 4 yön (sol, sağın aynası): bekleme 2, yürüme 4, atılma 1 | Kısa saçlı, iri kafalı, nokta gözlü; atkı ayrı katmanda beyaz, rengi silahtan (14.1) |
+| 13 silah | 16x8 | 1'er | Oyuncudan ayrı, fareye döner. Beyaz çizilir, renk koddan. Taslak oyunda (`Weapons.aseprite`, 0.28) |
+
+**Aşama 2: İlk düşmanlar** ve **Aşama 3: Kalan düşmanlar** (16x16, aksi yazmıyorsa)
+
+Durum (0.28): Aşama 1 ve 2'nin taslakları oyunda (oyuncu, 13 silah, Koşucu, Nişancı, Patlayan, Atılan). Diğer düşmanlar henüz yer tutucu şekil.
+
+| Tip | Aşama | Kareler | Fikir |
+|---|---|---|---|
+| Koşucu | 2 | Yürüme 4 | Kısa bacaklı yuvarlak böcek, paytak koşar. Küçük koşucu da bu çizimi taşır (0,6 boy) |
+| Nişancı | 2 | Bekleme 2, ateş 1 | Dik kutu gövde, ağzında küçük namlu |
+| Patlayan | 2 | Yürüme 2, şişme 3 | Tepesinde fitil olan şişkin balon |
+| Atılan | 2 | Bekleme 2, atılma 1 | Ok başı biçimli, öne eğik sivri gövde |
+| Bölünen / küçük jöle | 3 | Yürüme 2'şer (küçük 10x10) | Ortasında çatlak olan jöle, ikiye ayrılır |
+| Sürü | 3 | Uçma 2 (8x8) | Minik, kanat çırpan piksel sineği |
+| Kalkanlı | 3 | Yürüme 2, kalkan 6x14 ayrı | Küçük şövalye kutusu, önünde kalkan |
+| Çağıran | 3 | Bekleme 2, çağırma 2 | Tüplü TV kafalı, ekranından Koşucu "yayınlar" |
+| Bukalemun | 3 | Yürüme 2 | Kıvrık kuyruklu kertenkele |
+| Yörüngeci | 3 | Uçma 2 | Antenli, halkalı küçük uydu |
+| Prizma | 3 | Dönme 4 | Üçgen kristal gövde, ortasında göz |
+| Renk Kalkancısı | 3 | Yürüme 2 | Şemsiye gibi kubbe başlıklı kısa yaratık |
+| Mayıncı / mayın | 3 | Yürüme 2 / yanıp sönme 2 (8x8) | Kabuklu kaplumbağa, kabuğundan mayın düşürür |
+| Işınlanan / işaret | 3 | Kaybolma 3, belirme 3 / 2 | Alt kısmı piksel piksel dağılmış hayalet |
+
+Bekçi, tipinin sprite'ının 2 katı büyütülmüş hâlidir (ayrı çizim yok).
+
+**Aşama 4: Boss'lar** (48x48, beyaz çizilir, renk koddan)
+
+| Boss | Kareler | Fikir |
 |---|---|---|
-| Oyuncu | 16x16 | Bekleme 2, yürüme 4 |
-| 13 silah | yaklaşık 12x6 | 1'er. Oyuncudan ayrı, fareye döner. Renkli silahlar beyaz çizilir, renk koddan verilir |
-| Koşucu | 16x16 | Yürüme 4 |
-| Nişancı | 16x16 | Bekleme 2, ateş 1 |
-| Patlayan | 16x16 | Yürüme 2, şişme 3 |
-| Atılan | 16x16 | Bekleme 2, atılma 1 |
-| Bölünen / küçük koşucu | 16x16 / 10x10 | Yürüme 2'şer |
-| Kalkanlı | 16x16 + kalkan 6x14 | Yürüme 2 |
-| Çağıran | 16x16 | Bekleme 2, çağırma 2 |
-| Yörüngeci | 16x16 | Uçma 2 |
-| Sürü | 8x8 | Uçma 2 |
-| Bukalemun | 16x16 | Yürüme 2 |
-| Prizma | 16x16 | Dönme 4 |
-| Renk Kalkancısı | 16x16 + kalkan halkası 32x32 | Yürüme 2 |
-| Mayıncı / mayın | 16x16 / 8x8 | Yürüme 2 / yanıp sönme 2 |
-| Işınlanan / işaret | 16x16 / 16x16 | Kaybolma 3, belirme 3 / 2 |
-| Bekçi halkası | 48x48 | Dönme 4 (Bekçi, tipinin sprite'ının 2 katı büyütülmüş hâlidir) |
-| Patlama | 32x32 | 4-5 |
-| Mermiler (oyuncu / sniper / bomba / saçma / alev / şimşek / bumerang / roket / düşman) | 6x3 / 12x2 / 6x6 / 3x3 / 8x8 / 12x4 / 8x8 / 8x4 / 6x6 | 1'er (alev 3, bumerang dönme 4) |
-| Lazer ışını | 16x3 parça | Döşenen 1, uç 1 |
-| Orb (küçük / orta / büyük / dev) | 8x8 / 10x10 / 12x12 / 14x14 | Parıltı 2'şer |
-| Doğma yarığı (ekranda doğan düşman) | 32x32 | 4 |
-| Çıkış kapısı (arena) | 32x32 | Dönme 4 |
-| Namlu parlaması | 8x8 | 2 |
-| Kalkan halkası / kırılma | 24x24 / 32x32 | 1 / 4 |
-| Tüp | 16x48 | Boş cam 1, ayrı dolgu şeridi 1 |
-| Boss kapısı (arka duvar) ve 4 renk ışığı | 32x16 / 4x4 | Kapalı 1, açılma 3, açık 1 / sönük 1, yanık 1 |
-| Final boss | 48x48 | Bekleme 2, saldırı 2, aşama değişimi 3 (beyaz çizilir, renk koddan) |
-| Çıkış masası / arcade masası | 32x24 / 32x24 | 1'er (arcade: kilitli 1, açık ekran 2) |
-| Boss arenası zemini | 16x16 | Oda tileset'i kullanılabilir |
-| Portal | 32x32 | Dönme 4 |
-| Silah standı (raf) / gelişim standı | 32x24 / 32x24 | 1'er |
-| Arayüz | 8x8 / 16x16 | Kalp ikonu, kalp barı parçası dolu/boş, kalkan ikonu, orb ikonu, silah kartları, stand öğesi kilitli/açık, Bekçi can barı |
+| Koç | Bekleme 2, hücum 1, sersemleme 1 | Kalın gövdeli, iri kıvrık boynuzlu, alnı zırhlı koç |
+| Gözcü | Bekleme 2, nişan 1 | Uçan dev tek göz, etrafında dönen üç parça |
+| Kovan | Bekleme 2, kapaklar açık 1 | Altıgen petek gövde, kapaklarından dron çıkar |
+| Spor | Bekleme 2, püskürtme 1 | Benekli şapkalı dev mantar, küçük ayaklar |
+| Çekirdek | Bekleme 2, saldırı 2, aşama değişimi 3 | Kare işlemci çipi, kenarlarında bacaklar, ortada yüz; aşama rengine bürünür |
+
+**Aşama 5: Oda eşyaları** (yerleşim 12'deki gibi, konsolun iç dünyasına uygun)
+
+| Ne | Boyut | Fikir |
+|---|---|---|
+| Tüp ve güç paneli | 16x48 | Boş cam ve ayrı dolgu şeridi; arkada ızgaralı panel |
+| Silah tezgâhı / gelişim tezgâhı | 32x24 | Üstünde silahlar / dört renk çubuklu monitör |
+| Arcade dolabı | 32x24 | Kilitli 1, açık ekran 2 |
+| Çıkış masası | 32x24 | Üstünde disket |
+| Portal | 32x32 | Tüplü TV ekranı çerçevesi (eve dönüş yolu), dönme 4 |
+| Boss kapısı ve 4 renk ışığı | 32x16 / 4x4 | Konsolun kaset yuvası; kapalı 1, açılma 3, açık 1 / sönük, yanık |
+
+**Aşama 6: Arayüz ikonları:** 13 silah kartı ikonu, can ve kalkan ikonu, orb ikonu, stand öğesi kilitli/açık.
+
+**Aşama 7: Giriş ve final sahneleri** (bkz. 1.1).
 
 ### 14.6 Zemin ve duvar tileset'i (kod tarafı üretir)
 
@@ -543,7 +598,7 @@ Oyun, eski bir televizyonun camının arkasından bakılıyormuş gibi görünü
 | Titreşim | Parlaklıkta fark edilmeyecek kadar hafif titreme (%1) |
 
 - Piksel sanatın okunmasını bozmamalı: oynanışta yazılar ve mermiler net kalır.
-- Duraklatma menüsünden kapatılabilir, ayar kayda yazılır.
+- Hep açıktır, kapatma ayarı yok (0.28).
 - Referans: Color Theory'nin ekranı (kullanıcının gönderdiği görüntüler).
 
 ---
@@ -561,11 +616,10 @@ Ses en son aşamada eklenir.
 ## 16. Kayıt
 
 - PlayerPrefs içinde tek bir JSON anahtarı: `dorttup_save` (WebGL'de tarayıcının IndexedDB'sine yazılır).
-- Saklananlar: 4 tüpün doluluğu (yüklenen orb), 4 rengin cüzdanı, açılan silahlar, silah geliştirme seviyeleri, gelişim seviyeleri (kalkan dahil), tura götürülen 2 silah, son kullanılan silah, en iyi dalga, CRT efekti açık mı, boss yenildi mi, arcade rekoru, toplam oynama süresi (bitiş ekranı için).
+- Saklananlar: 4 tüpün doluluğu (yüklenen orb), 4 rengin cüzdanı, açılan silahlar, silah geliştirme seviyeleri, gelişim seviyeleri (kalkan dahil), tura götürülen 2 silah, son kullanılan silah, en iyi dalga, boss yenildi mi, arcade rekoru, toplam oynama süresi (bitiş ekranı için).
 - Eski (0.5) kayıt açılırsa XP her renge eşit bölünerek cüzdana aktarılır. Tüplerdeki orb'lar yüklenmiş sayılır.
 - 0.8 kaydı açılırsa 1500'ü aşan tüp dolu sayılır, fazlası kendi renginde cüzdana geri döner.
 - Ne zaman: Odaya dönüşte, standlarda her satın almadan ya da silah seçiminden sonra ve tüpe yükleme bitince.
-- Duraklatma menüsünde "Oyunu sıfırla" seçeneği.
 - **Savaştan çıkış (0.25):** Arenada ve boss savaşında duraklatma menüsünün altında "Odaya dön" düğmesi var. Boss savaşında cezasızdır (boss açık kalır). Normal turda **ölüm sayılır** (eldeki orb'ların %30'u eve gider), düğmede "Odaya dön (ölüm sayılır)" yazar. Arcade'de rekor yazılır.
 
 ---

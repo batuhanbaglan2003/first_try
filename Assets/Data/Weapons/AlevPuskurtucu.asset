@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: AlevPuskurtucu
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Alev P\xFCsk\xFCrt\xFCc\xFC"
-  description: "Alev seli (~5,5 birim), 3 d\xFC\u015Fmandan ge\xE7er."
+  description: "Alev seli (~7,5 birim), 3 d\xFC\u015Fmandan ge\xE7er, itmez."
   displayNameEn: Flamer
-  descriptionEn: A stream of fire (~5.5 units), passes through 3 enemies.
+  descriptionEn: A stream of fire (~7.5 units), passes through 3 enemies, no knockback.
   kind: 0
-  damage: 2
+  damage: 4
   fireInterval: 0.05
   bulletSpeed: 11
   projectiles: 1
@@ -25,12 +25,12 @@ MonoBehaviour:
   randomSpread: 12
   maxHits: 3
   bulletSize: {x: 8, y: 8}
-  lifetime: 0.5
+  lifetime: 0.68
   fadeOut: 1
   fireShake: 0
   playerRecoil: 0
   speedJitter: 0
-  knockback: 1
+  knockback: 0
   hitStop: 0
   flashScale: 1
   slowFactor: 1
@@ -45,9 +45,10 @@ MonoBehaviour:
   icePatchSlow: 0.4
   colored: 1
   color: 0
-  shotsPerOrb: 15
+  shotsPerOrb: 25
   explosionRadius: 0
   fuseTime: 0.8
   icon: {fileID: 21300000, guid: 40c582e643c1a4a4396847640393eff0, type: 3}
+  heldSprite: {fileID: 7439741086995532028, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   bulletSprite: {fileID: 21300000, guid: d2fad91f877a6464da4b6773918d86b5, type: 3}
   fireSound: {fileID: 0}

@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 8657220558157246920}
   - component: {fileID: 8624389196687867800}
   - component: {fileID: 1491733794431345940}
+  - component: {fileID: 4326590076164771911}
   m_Layer: 7
   m_Name: Exploder
   m_TagString: Untagged
@@ -84,7 +85,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 7058318136485444bbc7901a030bb348, type: 3}
+  m_Sprite: {fileID: -8940491633053700292, guid: 06a12f76f8ecb7e45bd19eaba8cbd14e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -173,3 +174,24 @@ MonoBehaviour:
   data: {fileID: 11400000, guid: 2dbf3f25fdc19b54693e0e7dfaf0d28e, type: 2}
   explosionFxPrefab: {fileID: 187267801332471002, guid: 3c688c3edde09d943b24c129fc89fe06, type: 3}
   particlesPrefab: {fileID: 5789553230077666512, guid: 242fd8a98e815854db6e664b8f37cac3, type: 3}
+--- !u!114 &4326590076164771911
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1375088103059649451}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47d3ff5c261012d4f90232c5644ec3de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemySprite
+  frames:
+  - {fileID: -8940491633053700292, guid: 06a12f76f8ecb7e45bd19eaba8cbd14e, type: 3}
+  - {fileID: -8740332132913557144, guid: 06a12f76f8ecb7e45bd19eaba8cbd14e, type: 3}
+  - {fileID: -7716644463935801721, guid: 06a12f76f8ecb7e45bd19eaba8cbd14e, type: 3}
+  - {fileID: -6863478870199667299, guid: 06a12f76f8ecb7e45bd19eaba8cbd14e, type: 3}
+  - {fileID: 4465515141757591836, guid: 06a12f76f8ecb7e45bd19eaba8cbd14e, type: 3}
+  loopCount: 2
+  loopTime: 0.2
+  actionCount: 3

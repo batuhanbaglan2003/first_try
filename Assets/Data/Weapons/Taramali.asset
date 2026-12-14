@@ -49,5 +49,6 @@ MonoBehaviour:
   explosionRadius: 0
   fuseTime: 0.8
   icon: {fileID: 21300000, guid: 172fe6731e7ffc44f95c28a1c25c39cf, type: 3}
+  heldSprite: {fileID: -7271618650414162658, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   bulletSprite: {fileID: 21300000, guid: ade7b904878f6bb4a9d2a30c57052b21, type: 3}
   fireSound: {fileID: 0}

@@ -35,6 +35,8 @@ public abstract class Enemy : MonoBehaviour, IDamageable
 
     // Şu anki vuruş temel silahtan mı (Bullet.ApplyHit ayarlar; boss'lar temel silahtan tam hasar alır)
     public static bool BaseWeaponHit;
+    // Vuran silah itmiyorsa (knockback 0, Alev) mermi isabetten hemen önce açar
+    public static bool NoKnockback;
 
     // Renkli silah kendi rengindeki düşmana bu kadar fazla vurur (GDD 6.1).
     public const float ColorBonus = 1.5f;
@@ -62,6 +64,9 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     public float HealthRatio => maxHealth > 0f ? Mathf.Clamp01(health / maxHealth) : 0f;
     public bool IsAlive => alive;
     public bool HasShield => shieldCharges > 0;
+    public Transform Target => target;
+    // Çizim (EnemySprite) için: özel hareketin ilerlemesi 0-1 (ateş, şişme, atılma); o sırada değilse -1
+    public virtual float ActionProgress => -1f;
 
     protected Rigidbody2D body;
     protected Transform target;
@@ -222,8 +227,8 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         Damaged?.Invoke(this, amount, colorBonus);
         flashTimer = FlashTime;
         sprite.color = Color.white;
-        // Bekçi ve final boss geri itilmez
-        if (CanBeKnockedBack)
+        // Bekçi ve final boss geri itilmez; itmeyen silah (Alev) da itmez
+        if (CanBeKnockedBack && !NoKnockback)
         {
             knockbackVelocity = hitDirection.normalized * KnockbackSpeed;
             knockbackTimer = KnockbackTime;
@@ -510,6 +515,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         dodgeCheck = 0.1f;
         foreach (var b in Bullet.LivePlayer)
         {
+            if (b == null) continue; // yok edilmiş mermi
             Vector2 vel = b.Velocity;
             if (vel.sqrMagnitude < 1f) continue;
             Vector2 rel = body.position - (Vector2)b.transform.position;

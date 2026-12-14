@@ -27,9 +27,9 @@ public class HubHud : MonoBehaviour
     private void Awake()
     {
         var root = (RectTransform)transform;
-        // Üst şeritte, kutusuz, ikonlu cüzdan (GDD 13)
+        // Üst şeridin ortasında, kutusuz, ikonlu cüzdan (GDD 13)
         Ui.TopStrip(root);
-        wallet = new WalletView(root, orbIcon, new Vector2(0, 1), new Vector2(14, -7), 60f, 13f, 9f);
+        wallet = new WalletView(root, orbIcon, new Vector2(0.5f, 1), new Vector2(0, -7), 60f, 13f, 9f);
         // Şeridin sağı boş: ileride ses/müzik düğmeleri (GDD 13)
         cam = Camera.main;
 

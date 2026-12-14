@@ -1,0 +1,82 @@
+using System.Linq;
+using UnityEditor;
+using UnityEditor.U2D.Aseprite;
+using UnityEngine;
+
+// Aseprite'ta çizilen sprite'lar (GDD 14.4). Bir çizimin .aseprite dosyası varsa kurucu onu kullanır,
+// koddan üretmez. Dosyalara dokunmaz, sadece içe aktarma ayarlarını yapar.
+public static partial class PrototypeBuilder
+{
+    const string AsepriteDir = "Assets/Art/Aseprite";
+
+    /// <summary>
+    /// Dosyayı oyunun ayarlarıyla içe aktarır (16 PPU, keskin piksel, her katman ayrı sprite, kanvasa göre pivot)
+    /// ve "Katman_Frame_n" sprite'larını kare sırasıyla döndürür. Dosya yoksa null.
+    /// </summary>
+    static Sprite[] AsepriteLayer(string file, string layer, int frames, Vector2 pivot)
+    {
+        string path = $"{AsepriteDir}/{file}.aseprite";
+        if (AssetImporter.GetAtPath(path) is not AsepriteImporter imp) return null;
+
+        bool dirty = false;
+        void Set<T>(T current, T wanted, System.Action<T> apply)
+        {
+            if (Equals(current, wanted)) return;
+            apply(wanted);
+            dirty = true;
+        }
+        Set(imp.importMode, FileImportModes.AnimatedSprite, v => imp.importMode = v);
+        Set(imp.layerImportMode, LayerImportModes.IndividualLayers, v => imp.layerImportMode = v);
+        Set(imp.pivotSpace, PivotSpaces.Canvas, v => imp.pivotSpace = v);
+        Set(imp.pivotAlignment, SpriteAlignment.Custom, v => imp.pivotAlignment = v);
+        Set(imp.customPivotPosition, pivot, v => imp.customPivotPosition = v);
+        Set(imp.spritePixelsPerUnit, 16f, v => imp.spritePixelsPerUnit = v);
+        Set(imp.filterMode, FilterMode.Point, v => imp.filterMode = v);
+        Set(imp.mipmapEnabled, false, v => imp.mipmapEnabled = v);
+        Set(imp.generateModelPrefab, false, v => imp.generateModelPrefab = v);
+        Set(imp.generateAnimationClips, false, v => imp.generateAnimationClips = v);
+        var platform = imp.GetImporterPlatformSettings(BuildTarget.NoTarget);
+        if (platform.textureCompression != TextureImporterCompression.Uncompressed)
+        {
+            platform.name = "DefaultTexturePlatform";
+            platform.textureCompression = TextureImporterCompression.Uncompressed;
+            imp.SetImporterPlatformSettings(platform);
+            dirty = true;
+        }
+        if (dirty) imp.SaveAndReimport();
+
+        var sprites = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().ToDictionary(s => s.name);
+        var result = new Sprite[frames];
+        for (int i = 0; i < frames; i++)
+            sprites.TryGetValue(frames == 1 ? layer : $"{layer}_Frame_{i}", out result[i]);
+        return result[0] != null ? result : null;
+    }
+
+    // Silahların eldeki çizimleri (Weapons.aseprite, kare sırası silah sırası). Dosya yoksa silah beyaz kutu kalır.
+    static void AssignHeldSprites(WeaponData[] weapons)
+    {
+        var sprites = AsepriteLayer("Weapons", "Gun", weapons.Length, new Vector2(0.5f, 0.5f));
+        for (int i = 0; i < weapons.Length; i++)
+        {
+            var sprite = sprites != null ? sprites[i] : null;
+            if (weapons[i].heldSprite == sprite) continue;
+            weapons[i].heldSprite = sprite;
+            EditorUtility.SetDirty(weapons[i]);
+        }
+    }
+
+    // Düşman çizimi (GDD 14.5): dosya varsa sprite'ı ve EnemySprite oynatıcısını ekler. Yoksa yer tutucu şekil kalır.
+    static void AddEnemyArt(GameObject go, string file, int loopCount, float loopTime, int actionCount)
+    {
+        var frames = AsepriteLayer(file, "Body", loopCount + actionCount, new Vector2(0.5f, 0.5f));
+        if (frames == null) return;
+        go.GetComponent<SpriteRenderer>().sprite = frames[0];
+        var player = go.AddComponent<EnemySprite>();
+        SetSprites(player, "frames", frames);
+        var so = new SerializedObject(player);
+        so.FindProperty("loopCount").intValue = loopCount;
+        so.FindProperty("loopTime").floatValue = loopTime;
+        so.FindProperty("actionCount").intValue = actionCount;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+}

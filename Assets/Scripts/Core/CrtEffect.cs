@@ -5,14 +5,12 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // Tüplü televizyon görünümü (GDD 14.7): tarama çizgileri, hafif bombe, kenarlarda vinyet ve renk kayması,
-// parlak renklerde hafif ışıma ve kumlanma (derinlik), camdan hafif yansıma, %1 titreme. Çerçeve yok: görüntü ekranı doldurur. Duraklatma menüsünden açılıp kapanır, ayar kaydedilir.
+// parlak renklerde hafif ışıma ve kumlanma (derinlik), camdan hafif yansıma, %1 titreme. Çerçeve yok: görüntü ekranı doldurur. Hep açık, kapatma ayarı yok (GDD 13).
 // Oyun açılınca kendiliğinden kurulur, sahneler arasında yaşar.
 public class CrtEffect : MonoBehaviour
 {
-    const string PrefKey = "dorttup_crt";
-
     public static CrtEffect Instance { get; private set; }
-    public static bool Enabled => PlayerPrefs.GetInt(PrefKey, 1) == 1;
+    public static bool Enabled => true;
 
     private Volume volume;
     private Canvas canvas;
@@ -46,13 +44,6 @@ public class CrtEffect : MonoBehaviour
         var go = new GameObject("CrtEffect");
         DontDestroyOnLoad(go);
         go.AddComponent<CrtEffect>();
-    }
-
-    public static void SetEnabled(bool on)
-    {
-        PlayerPrefs.SetInt(PrefKey, on ? 1 : 0);
-        PlayerPrefs.Save();
-        if (Instance != null) Instance.Apply();
     }
 
     private void Awake()

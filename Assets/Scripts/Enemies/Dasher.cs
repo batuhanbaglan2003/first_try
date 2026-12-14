@@ -20,6 +20,8 @@ public class Dasher : Enemy
     private int dashesLeft;
     private SpriteRenderer line;
 
+    public override float ActionProgress => state == State.Dash ? 0f : -1f;
+
     protected override void OnSpawn()
     {
         state = State.Approach;

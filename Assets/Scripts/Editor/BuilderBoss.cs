@@ -35,12 +35,8 @@ public static partial class PrototypeBuilder
         var camGo = CreatePixelCamera(ArenaViewW, ArenaViewH);
         CreateGlobalLight(0.35f);
 
-        // Köşelere yakın dört küçük sütun (2x2), siper olur
-        var pillars = new[]
-        {
-            new RectInt(-13, 4, 2, 2), new RectInt(11, 4, 2, 2),
-            new RectInt(-13, -6, 2, 2), new RectInt(11, -6, 2, 2),
-        };
+        // İç engel yok (GDD 11.1): boss'un hareketini bozuyordu
+        var pillars = new RectInt[0];
         var bossWalls = CreateTileRoom(tiles, BossW, BossH, pillars);
         var neon = bossWalls.transform.parent.gameObject.AddComponent<WallNeon>();
         SetRefs(neon, ("walls", bossWalls), ("edgeSprite", LoadSprite("Square")), ("edgeMaterial", UnlitMaterial));

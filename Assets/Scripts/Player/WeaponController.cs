@@ -203,7 +203,10 @@ public class WeaponController : MonoBehaviour
 
     private void RefreshGunColor()
     {
-        if (gunSprite != null && slots.Count > 0) gunSprite.color = slots[current].weapon.DisplayColor;
+        if (gunSprite == null || slots.Count == 0) return;
+        var w = slots[current].weapon;
+        gunSprite.color = w.DisplayColor;
+        if (w.heldSprite != null) gunSprite.sprite = w.heldSprite; // her silahın kendi çizimi
     }
 
     private void Fire()

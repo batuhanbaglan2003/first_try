@@ -241,7 +241,10 @@ public class Bullet : MonoBehaviour
     // Renk bonusu: renkli mermi kendi rengindeki düşmana 1,5 kat vurur
     private void Hit(IDamageable target, Vector2 direction)
     {
+        // Alev: düşmanı itmez (knockback 0), alevin içinde kalır
+        Enemy.NoKnockback = weapon != null && weapon.knockback <= 0f;
         ApplyHit(target, Damage, colored, color, direction);
+        Enemy.NoKnockback = false;
         if (weapon == null) return;
         if (weapon.slowFactor < 1f && target is Enemy e) e.ApplySlow(weapon.slowFactor, weapon.slowTime);
         DropIce();
@@ -317,6 +320,9 @@ public class Bullet : MonoBehaviour
 
     // Mayın sınırı aşılınca en eskisi sessizce kalkar
     public void Remove() => Despawn();
+
+    // Havuz ya da sahne silinince statik listede ölü mermi kalmasın (düşmanlar listeyi okur)
+    private void OnDestroy() => LivePlayer.Remove(this);
 
     private void Despawn()
     {

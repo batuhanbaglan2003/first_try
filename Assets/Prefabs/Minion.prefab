@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 3700070635756950861}
   - component: {fileID: 3501383338425175100}
   - component: {fileID: 2646033436806741827}
+  - component: {fileID: 7500072202710036404}
   m_Layer: 7
   m_Name: Minion
   m_TagString: Untagged
@@ -84,7 +85,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 03b0a48d1e68e914b92c98f271542cab, type: 3}
+  m_Sprite: {fileID: 7541926041500788052, guid: 30e090da66edbdf418d47d2a24c01e0c, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -171,3 +172,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Runner
   data: {fileID: 11400000, guid: bb6ff672f0593b546834b1441e0cdaad, type: 2}
+--- !u!114 &7500072202710036404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1247041905396699106}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47d3ff5c261012d4f90232c5644ec3de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemySprite
+  frames:
+  - {fileID: 7541926041500788052, guid: 30e090da66edbdf418d47d2a24c01e0c, type: 3}
+  - {fileID: 2857486057565188180, guid: 30e090da66edbdf418d47d2a24c01e0c, type: 3}
+  - {fileID: -9021938315034815877, guid: 30e090da66edbdf418d47d2a24c01e0c, type: 3}
+  - {fileID: 1171466771756093224, guid: 30e090da66edbdf418d47d2a24c01e0c, type: 3}
+  loopCount: 4
+  loopTime: 0.09
+  actionCount: 0

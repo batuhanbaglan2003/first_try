@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// Tur özeti (GDD 10): odaya dönünce bu turun orb'ları portaldan sol üstteki cüzdana uçar,
+// Tur özeti (GDD 10): odaya dönünce bu turun orb'ları portaldan üst ortadaki cüzdana uçar,
 // cüzdan sayıları geldikçe artar ve ortada her renk için "+X" ile tur notu yazar.
 // Tüplere bir şey akmaz: oyuncu tüplere elle yükler (TubeLoader).
 public class RunSummary : MonoBehaviour

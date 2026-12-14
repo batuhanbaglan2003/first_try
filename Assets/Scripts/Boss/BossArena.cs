@@ -127,9 +127,37 @@ public class BossArena : MonoBehaviour
         StartCoroutine(ReturnAfterDeath());
     }
 
+    // Ölünce (GDD 11.2): "Tekrar dene" ya da "Odaya dön" seçimi; 3 sn seçilmezse odaya dönülür
+    const float ChoiceTime = 3f;
+
     private IEnumerator ReturnAfterDeath()
     {
-        yield return new WaitForSeconds(1.5f);
+        yield return new WaitForSeconds(1.2f);
+
+        var canvas = hud.transform.parent;
+        var panel = Ui.Rect(canvas, "DeathChoice", new Vector2(0.5f, 0.5f), new Vector2(0, -20), new Vector2(220, 90));
+        Ui.Image(panel, null, Ui.Panel, raycast: true);
+        Ui.Border(panel.GetComponent<UnityEngine.UI.Image>(), boss.StartColor.ToColor());
+        Ui.Text(Ui.Rect(panel, "Title", new Vector2(0.5f, 1f), new Vector2(0, -10), new Vector2(200, 18)),
+            Loc.En ? $"{boss.DisplayName} won" : $"{boss.DisplayName} kazandı", 12, TMPro.TextAlignmentOptions.Center).fontStyle = TMPro.FontStyles.Bold;
+
+        bool chosen = false;
+        Ui.Button(panel, "Retry", new Vector2(0.5f, 0f), new Vector2(-52, 14), new Vector2(96, 24),
+            Loc.T("Tekrar dene", "Retry"), 11, () => { chosen = true; SceneLoader.LoadBoss(); });
+        var back = Ui.Button(panel, "Back", new Vector2(0.5f, 0f), new Vector2(52, 14), new Vector2(96, 24),
+            "", 11, () => { chosen = true; BackToHub(); });
+        var backLabel = back.GetComponentInChildren<TMPro.TextMeshProUGUI>();
+
+        for (float t = ChoiceTime; t > 0f && !chosen; t -= Time.deltaTime)
+        {
+            backLabel.text = Loc.T("Odaya dön", "Back to room") + $" ({Mathf.CeilToInt(t)})";
+            yield return null;
+        }
+        if (!chosen) BackToHub();
+    }
+
+    private void BackToHub()
+    {
         GameState.Instance.HubNote = boss.Solo
             ? (Loc.En ? $"{boss.DisplayName} won." : $"{boss.DisplayName} kazandı.")
             : Loc.T("Çekirdek kazandı.\nKapı açık: güçlenip tekrar dene.", "The Core won.\nThe door stays open: get stronger and try again.");

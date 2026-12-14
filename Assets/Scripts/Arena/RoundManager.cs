@@ -38,7 +38,7 @@ public class RoundManager : MonoBehaviour
     private string WaveTitle() => Loc.En ? $"WAVE {Wave}" : $"{Wave}. DALGA";
     private string WaveDoneTitle() => Loc.En ? $"WAVE {Wave} CLEARED" : $"{Wave}. DALGA TAMAM";
     public static int WaveOf(int round) => (Mathf.Max(1, round) - 1) / RoundsPerWave + 1;
-    public static int OrbValueOf(int wave) => wave <= 1 ? 1 : wave == 2 ? 3 : wave == 3 ? 10 : 25;
+    public static int OrbValueOf(int wave) => wave <= 1 ? 1 : wave == 2 ? 2 : wave == 3 ? 5 : 12; // GDD 0.28: kazanç yarıya indi
 
     // Ekranın ortasındaki büyük yazı: başlık ve alt satır (HUD gösterir)
     public event Action<string, string> Announced;

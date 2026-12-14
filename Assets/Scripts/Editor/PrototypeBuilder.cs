@@ -61,13 +61,14 @@ public static partial class PrototypeBuilder
         EnsureUiSprites();
         TileSet tiles = EnsureTiles();
         WeaponData[] weapons = EnsureWeapons();
+        AssignHeldSprites(weapons); // Aseprite'taki silah çizimleri (GDD 14.5)
         UpgradeData upgrades = EnsureUpgrades(weapons);
         GenerateSprites(); // orb, mermi, efekt ve ikon çizimleri (silah verisine mermi sprite'ı da yazar)
         Bullet bulletPrefab = BuildBulletPrefab();
         GameObject playerPrefab = BuildPlayerPrefab(weapons[0], bulletPrefab, upgrades);
         Bullet enemyBulletPrefab = BuildEnemyBulletPrefab();
 
-        // Düşmanlar (GDD 8). Şekiller yer tutucu: Koşucu daire, Nişancı üçgen, Patlayan halka, Atılan baklava.
+        // Düşmanlar (GDD 8). Aseprite çizimi varsa o (GDD 14.5), yoksa yer tutucu: Koşucu daire, Nişancı üçgen, Patlayan halka, Atılan baklava.
         var runnerData = EnsureEnemyData<EnemyData>("Runner", d => Stats(d, 20, 2.5f, 1, 1));
         var shooterData = EnsureEnemyData<ShooterData>("Shooter", d =>
         {
@@ -81,13 +82,14 @@ public static partial class PrototypeBuilder
             Stats(d, 30, 2f, 1, 2);
             d.approachDistance = 9f; d.waitTime = 0.8f; d.warnTime = 0.5f; d.dashTime = 0.55f; d.dashSpeed = 20f; // 11 birim
         });
-        Enemy runnerPrefab = BuildEnemyPrefab<Runner>("Runner", "Circle", runnerData);
-        Enemy shooterPrefab = BuildEnemyPrefab<Shooter>("Shooter", "Triangle", shooterData);
-        Enemy exploderPrefab = BuildEnemyPrefab<Exploder>("Exploder", "Ring", exploderData);
-        Enemy dasherPrefab = BuildEnemyPrefab<Dasher>("Dasher", "Diamond", dasherData);
+        Enemy runnerPrefab = BuildEnemyPrefab<Runner>("Runner", "Circle", runnerData, art: ("Runner", 4, 0.12f, 0));
+        Enemy shooterPrefab = BuildEnemyPrefab<Shooter>("Shooter", "Triangle", shooterData, art: ("Shooter", 2, 0.4f, 1));
+        Enemy exploderPrefab = BuildEnemyPrefab<Exploder>("Exploder", "Ring", exploderData, art: ("Exploder", 2, 0.2f, 3));
+        Enemy dasherPrefab = BuildEnemyPrefab<Dasher>("Dasher", "Diamond", dasherData, art: ("Dasher", 2, 0.4f, 1));
 
         // Yeni düşmanlar (GDD 8). Şekiller yer tutucu; ekip çizecek.
-        Enemy minionPrefab = BuildEnemyPrefab<Runner>("Minion", "Circle", EnsureEnemyData<EnemyData>("Minion", d => Stats(d, 8, 3.5f, 1, 0)), 0.6f);
+        // Küçük koşucu Koşucu'nun çizimini taşır: orb'larla karışmasın (GDD 0.28)
+        Enemy minionPrefab = BuildEnemyPrefab<Runner>("Minion", "Circle", EnsureEnemyData<EnemyData>("Minion", d => Stats(d, 8, 3.5f, 1, 0)), 0.6f, ("Runner", 4, 0.09f, 0));
         Enemy splitterPrefab = BuildEnemyPrefab<Splitter>("Splitter", "Square", EnsureEnemyData<EnemyData>("Splitter", d => Stats(d, 30, 2f, 1, 1)));
         Enemy swarmPrefab = BuildEnemyPrefab<Swarm>("Swarm", "Circle", EnsureEnemyData<EnemyData>("Swarm", d => { Stats(d, 5, 4f, 1, 1); d.orbChance = 0.34f; }), 0.5f);
         Enemy shielderPrefab = BuildEnemyPrefab<Shielder>("Shielder", "Square", EnsureEnemyData<EnemyData>("Shielder", d => Stats(d, 40, 1.5f, 1, 3)));
@@ -510,9 +512,10 @@ public static partial class PrototypeBuilder
         });
         var flame = EnsureWeapon("AlevPuskurtucu", w =>
         {
-            w.displayName = "Alev Püskürtücü"; w.damage = 2f; w.fireInterval = 0.05f; w.bulletSpeed = 11f;
-            w.maxHits = 3; w.lifetime = 0.5f; w.randomSpread = 12f; w.bulletSize = new Vector2(8f, 8f); w.fadeOut = true;
-            w.description = "Alev seli (~5,5 birim), 3 düşmandan geçer.";
+            w.displayName = "Alev Püskürtücü"; w.damage = 4f; w.fireInterval = 0.05f; w.bulletSpeed = 11f;
+            w.maxHits = 3; w.lifetime = 0.68f; w.randomSpread = 12f; w.bulletSize = new Vector2(8f, 8f); w.fadeOut = true;
+            w.knockback = 0f; // yakın silah: düşmanı itmez, alevin içinde kalır (GDD 0.28)
+            w.description = "Alev seli (~7,5 birim), 3 düşmandan geçer, itmez.";
         });
         var laser = EnsureWeapon("Lazer", w =>
         {
@@ -543,7 +546,7 @@ public static partial class PrototypeBuilder
         SetIdentity(ice, true, EnemyColor.Blue, 5, 0f);
         SetIdentity(lightning, true, EnemyColor.Yellow, 4, 0f);
         SetIdentity(mines, true, EnemyColor.Green, 2, 1.5f);
-        SetIdentity(flame, true, EnemyColor.Red, 15, 0f);
+        SetIdentity(flame, true, EnemyColor.Red, 25, 0f);
         SetIdentity(laser, true, EnemyColor.Blue, 10, 0f);
         SetIdentity(boomerang, true, EnemyColor.Yellow, 3, 0f);
         SetIdentity(rocket, true, EnemyColor.Green, 3, 1f);
@@ -637,7 +640,8 @@ public static partial class PrototypeBuilder
         d.maxHealth = Mathf.Round(hp * EnemyHealthScale); d.moveSpeed = speed * EnemySpeedScale; d.contactDamage = contact; d.orbCount = orbs; d.orbChance = 1f;
     }
 
-    static Enemy BuildEnemyPrefab<T>(string name, string spriteName, EnemyData data, float scale = 1f) where T : Enemy
+    static Enemy BuildEnemyPrefab<T>(string name, string spriteName, EnemyData data, float scale = 1f,
+        (string file, int loop, float loopTime, int action)? art = null) where T : Enemy
     {
         var go = new GameObject(name);
         go.transform.localScale = new Vector3(scale, scale, 1f);
@@ -661,6 +665,7 @@ public static partial class PrototypeBuilder
         var so = new SerializedObject(enemy);
         so.FindProperty("data").objectReferenceValue = data;
         so.ApplyModifiedPropertiesWithoutUndo();
+        if (art is { } a) AddEnemyArt(go, a.file, a.loop, a.loopTime, a.action);
 
         return SavePrefab(go, name).GetComponent<Enemy>();
     }
@@ -872,10 +877,27 @@ public static partial class PrototypeBuilder
         var go = new GameObject("Player");
         go.layer = LayerMask.NameToLayer("Player");
 
+        // Çizim Aseprite'tan (GDD 14.4): 16x24, ayaklar çarpışma dairesinin altında (pivot 7. pikselde)
+        var pivotPos = new Vector2(0.5f, 7f / 24f);
+        var bodyFrames = AsepriteLayer("Player", "Body", 21, pivotPos);
+        var scarfFrames = bodyFrames != null ? AsepriteLayer("Player", "Scarf", 21, pivotPos) : null;
+
         var sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = LoadSprite("Square");
-        sr.color = White;
+        sr.sprite = bodyFrames != null ? bodyFrames[0] : LoadSprite("Square");
+        sr.color = bodyFrames != null ? Color.white : White;
         sr.sortingOrder = 10;
+        if (bodyFrames != null)
+        {
+            var scarfGo = new GameObject("Scarf");
+            scarfGo.transform.SetParent(go.transform, false);
+            var scarfSr = scarfGo.AddComponent<SpriteRenderer>();
+            scarfSr.sprite = scarfFrames != null ? scarfFrames[0] : null;
+            scarfSr.sortingOrder = 11;
+            var ps = go.AddComponent<PlayerSprite>();
+            SetSprites(ps, "bodyFrames", bodyFrames);
+            if (scarfFrames != null) SetSprites(ps, "scarfFrames", scarfFrames);
+            SetRefs(ps, ("body", sr), ("scarf", scarfSr));
+        }
 
         var rb = go.AddComponent<Rigidbody2D>();
         rb.bodyType = RigidbodyType2D.Dynamic;
@@ -901,9 +923,16 @@ public static partial class PrototypeBuilder
         var gun = new GameObject("Gun");
         gun.transform.SetParent(pivot, false);
         gun.transform.localPosition = new Vector3(0.6f, 0, 0);
-        gun.transform.localScale = new Vector3(12f / 16f, 6f / 16f, 1); // ~12x6 piksel
         var gunSr = gun.AddComponent<SpriteRenderer>();
-        gunSr.sprite = LoadSprite("Square");
+        if (weapon.heldSprite != null)
+        {
+            gunSr.sprite = weapon.heldSprite; // Aseprite çizimi (16x8), seçili silaha göre değişir
+        }
+        else
+        {
+            gun.transform.localScale = new Vector3(12f / 16f, 6f / 16f, 1); // ~12x6 piksel
+            gunSr.sprite = LoadSprite("Square");
+        }
         gunSr.color = White;
         gunSr.sortingOrder = 11;
 

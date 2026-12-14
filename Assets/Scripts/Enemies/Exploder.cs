@@ -22,6 +22,8 @@ public class Exploder : Enemy
         hitMask = LayerMask.GetMask("Player", "Enemy");
     }
 
+    public override float ActionProgress => lit && !IsGuardian ? 1f - Mathf.Clamp01(fuseTimer / Stats.fuseTime) : -1f;
+
     protected override void OnSpawn()
     {
         lit = false;

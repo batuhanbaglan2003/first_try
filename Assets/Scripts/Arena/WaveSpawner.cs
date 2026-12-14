@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.Pool;
 
 // Raundun düşmanlarını çıkarır (GDD 9.2, 9.4). Raundu RoundManager başlatır:
-// raund r'de 8 + 4(r-1) düşman, çıkma aralığı her raundda %8 kısalır, 6. raunddan sonra düşmanlar güçlenir.
+// raund r'de 10 + 3(r-1) düşman, çıkma aralığı her raundda %8 kısalır, 3. raunddan sonra düşmanlar güçlenir.
 // Düşmanlar oyuncunun çevresinde, ekranın dışında çıkar. Ekran dışında yer yoksa (oyuncu köşede)
 // düşman ekranda, yerde açılan bir yarıktan çıkar. Her tip kendi ilk raundundan sonra çıkmaya başlar.
 public class WaveSpawner : MonoBehaviour
@@ -27,12 +27,12 @@ public class WaveSpawner : MonoBehaviour
     [SerializeField] private Transform player;
 
     [Header("Raund (GDD 9.2)")]
-    [SerializeField] private int baseCount = 6;          // 1. raundun düşman sayısı
+    [SerializeField] private int baseCount = 10;         // 1. raundun düşman sayısı (GDD 0.28: ilk dalgalar daha zor)
     [SerializeField] private int countPerRound = 3;      // her raundda bu kadar fazla
-    [SerializeField] private float startInterval = 1.2f; // 1. raundda 1,2 sn'de bir düşman
+    [SerializeField] private float startInterval = 0.9f; // 1. raundda 0,9 sn'de bir düşman
     [SerializeField] private float intervalFactor = 0.92f; // her raundda aralık %8 kısalır
     [SerializeField] private float minInterval = 0.25f;
-    [SerializeField] private int strongerAfterRound = 5;  // bu raunddan sonra güçlenme başlar
+    [SerializeField] private int strongerAfterRound = 3;  // bu raunddan sonra güçlenme başlar
     [SerializeField] private float healthPerRound = 0.10f;
     [SerializeField] private float speedPerRound = 0.02f;
     [SerializeField] private float newTypeShare = 0.15f;  // bir tip ilk raundunda düşmanların bu kadarı
@@ -111,12 +111,13 @@ public class WaveSpawner : MonoBehaviour
     }
 
     // Bölünen ölünce ve Çağıran çağırınca: raundun sayısına eklenmez ama raund onlar da ölünce biter.
-    public void SpawnMinion(Vector2 position, EnemyColor color)
+    public Enemy SpawnMinion(Vector2 position, EnemyColor color)
     {
-        if (minionPool == null || player == null) return;
+        if (minionPool == null || player == null) return null;
         if (Physics2D.OverlapCircle(position, 0.3f, wallMask)) position = ClampToArena(position);
         Enemy e = minionPool.Get();
         e.Spawn(position, color, player, minionPool.Release, false, healthMultiplier, speedMultiplier);
+        return e;
     }
 
     // Dalganın son raundunda Bekçi çıkar (GDD 8.1): açık tiplerden birinin büyük hâli.

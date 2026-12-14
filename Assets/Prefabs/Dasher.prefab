@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 1499238278844539873}
   - component: {fileID: 3765588120596764279}
   - component: {fileID: 4385270273416482053}
+  - component: {fileID: 1716304899196146556}
   m_Layer: 7
   m_Name: Dasher
   m_TagString: Untagged
@@ -84,7 +85,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 9aa3369691435784aaa20f7eb2e496e3, type: 3}
+  m_Sprite: {fileID: 7218323541692025990, guid: d242751e1dd376240b7c991c10400670, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -171,3 +172,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dasher
   data: {fileID: 11400000, guid: fc0d1c5e0e1b036408ca0cb67dd3dec5, type: 2}
+--- !u!114 &1716304899196146556
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 883615955247346984}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47d3ff5c261012d4f90232c5644ec3de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemySprite
+  frames:
+  - {fileID: 7218323541692025990, guid: d242751e1dd376240b7c991c10400670, type: 3}
+  - {fileID: 8103835355820779186, guid: d242751e1dd376240b7c991c10400670, type: 3}
+  - {fileID: -6125455247585636029, guid: d242751e1dd376240b7c991c10400670, type: 3}
+  loopCount: 2
+  loopTime: 0.4
+  actionCount: 1

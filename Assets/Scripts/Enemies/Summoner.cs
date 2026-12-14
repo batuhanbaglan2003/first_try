@@ -1,14 +1,28 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-// Çağıran: oyuncudan 8 birim uzakta durur, 4 sn'de bir 0,5 sn parlar ve yanına 2 küçük koşucu çıkarır (GDD 8).
+// Çağıran: oyuncudan 8 birim uzakta durur, 6 sn'de bir 0,5 sn parlar ve yanına 2 küçük koşucu çıkarır (GDD 8).
+// Aynı anda en fazla 3 küçük koşucusu olur: hepsi yaşıyorsa yenisini çıkarmaz (GDD 0.28, ekran çorbaya dönmesin).
 public class Summoner : Enemy
 {
     const float KeepDistance = 8f, Band = 0.6f;
-    const float Every = 4f, Warn = 0.5f;
+    const float Every = 6f, Warn = 0.5f;
+    const int MaxMinions = 3;
 
     private float timer;
+    private readonly List<Enemy> minions = new List<Enemy>();
 
-    protected override void OnSpawn() => timer = Every * Random.Range(0.5f, 1f);
+    protected override void OnSpawn()
+    {
+        timer = Every * Random.Range(0.5f, 1f);
+        minions.Clear();
+    }
+
+    private int LiveMinions()
+    {
+        minions.RemoveAll(m => m == null || !m.IsAlive);
+        return minions.Count;
+    }
 
     protected override void Move()
     {
@@ -20,7 +34,8 @@ public class Summoner : Enemy
         else if (distance < KeepDistance - Band) body.linearVelocity = Steer(-dir) * speed;
         else body.linearVelocity = Vector2.zero;
 
-        timer -= Time.fixedDeltaTime;
+        // Sınır doluysa sayaç parlamadan önce bekler
+        if (timer > Warn || LiveMinions() < MaxMinions) timer -= Time.fixedDeltaTime;
         if (timer < Warn && timer > 0f)
         {
             // Parlama: büyüyüp yanıp söner
@@ -36,8 +51,9 @@ public class Summoner : Enemy
             if (spawner != null)
             {
                 Vector2 side = Vector2.Perpendicular(dir) * 0.8f;
-                spawner.SpawnMinion(body.position + side, ColorType);
-                spawner.SpawnMinion(body.position - side, ColorType);
+                int room = MaxMinions - LiveMinions();
+                if (room >= 1) minions.Add(spawner.SpawnMinion(body.position + side, ColorType));
+                if (room >= 2) minions.Add(spawner.SpawnMinion(body.position - side, ColorType));
                 Sfx.Play(Sfx.Lib?.dashWarning, 0.4f);
             }
         }

@@ -16,6 +16,8 @@ public class Shooter : Enemy
     private float strafeSide = 1f, strafeTimer;
     private static int wallMaskS;
 
+    public override float ActionProgress => burstLeft > 0 ? 0f : -1f;
+
     protected override void OnSpawn()
     {
         fireTimer = Stats.fireInterval * Random.Range(0.6f, 1f);
