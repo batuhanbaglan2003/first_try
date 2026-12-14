@@ -462,7 +462,7 @@ public static partial class PrototypeBuilder
         var shotgun = EnsureWeapon("Pompali", w =>
         {
             w.displayName = "Pompalı"; w.damage = 6f; w.fireInterval = 0.7f; w.bulletSpeed = 16f;
-            w.projectiles = 8; w.spreadAngle = 3f; w.randomSpread = 2f; w.lifetime = 0.5f; w.bulletSize = new Vector2(5f, 5f);
+            w.projectiles = 8; w.spreadAngle = 3f; w.randomSpread = 2f; w.lifetime = 0.6f; w.bulletSize = new Vector2(5f, 5f);
             w.speedJitter = 0.15f; w.knockback = 3f; w.fireShake = 0.18f; w.playerRecoil = 9f; w.hitStop = 0.03f; w.flashScale = 1.75f;
             w.description = "8 iri saçma, dar küme. Vurduğunu geri savurur.";
         });

@@ -6,7 +6,7 @@ using UnityEngine;
 // Çekirdek, boss can barı ve bitiş ekranı. Arena'nın kurduğu prefab'ları (oyuncu, mermi, Koşucu, patlama) kullanır.
 public static partial class PrototypeBuilder
 {
-    const int BossW = 26, BossH = 14;
+    const int BossW = 36, BossH = 22;
 
     [MenuItem("Dört Tüp/Boss'u kur", priority = 22)]
     public static void BuildBoss()
@@ -27,18 +27,26 @@ public static partial class PrototypeBuilder
             return;
         }
 
-        // Tek ekran, kamera sabit (GDD 11.1). 480x270: 26x14 iç alan ve duvarları sığar.
+        // 36x22 iç alan (GDD 11.1): ekrandan biraz büyük, kamera oyuncuyu takip eder
         TileSet tiles = EnsureTiles();
-        CreatePixelCamera(ArenaViewW, ArenaViewH);
+        var camGo = CreatePixelCamera(ArenaViewW, ArenaViewH);
         CreateGlobalLight(0.35f);
 
         // Köşelere yakın dört küçük sütun (2x2), siper olur
         var pillars = new[]
         {
-            new RectInt(-10, 2, 2, 2), new RectInt(8, 2, 2, 2),
-            new RectInt(-10, -4, 2, 2), new RectInt(8, -4, 2, 2),
+            new RectInt(-13, 4, 2, 2), new RectInt(11, 4, 2, 2),
+            new RectInt(-13, -6, 2, 2), new RectInt(11, -6, 2, 2),
         };
-        CreateTileRoom(tiles, BossW, BossH, pillars);
+        var bossWalls = CreateTileRoom(tiles, BossW, BossH, pillars);
+        var neon = bossWalls.transform.parent.gameObject.AddComponent<WallNeon>();
+        SetRefs(neon, ("walls", bossWalls), ("edgeSprite", LoadSprite("Square")), ("edgeMaterial", UnlitMaterial));
+        var nso = new SerializedObject(neon);
+        nso.FindProperty("outer").rectIntValue = new RectInt(-BossW / 2, -BossH / 2, BossW, BossH);
+        var bp = nso.FindProperty("blocks");
+        bp.arraySize = pillars.Length;
+        for (int i = 0; i < pillars.Length; i++) bp.GetArrayElementAtIndex(i).rectIntValue = pillars[i];
+        nso.ApplyModifiedPropertiesWithoutUndo();
 
         // Ortak efektler (mayın, uyarı çizgileri, patlama)
         SetRefs(new GameObject("ArenaFx").AddComponent<ArenaFx>(), ("explosionPrefab", explosion), ("particlesPrefab", particles),
@@ -48,7 +56,17 @@ public static partial class PrototypeBuilder
 
         // Oyuncu altta, boss'a bakar
         var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
-        player.transform.position = new Vector3(0f, -4.5f, 0f);
+        player.transform.position = new Vector3(0f, -7f, 0f);
+
+        var rig = new GameObject("CameraRig");
+        rig.transform.position = new Vector3(0, 0, -10);
+        camGo.transform.SetParent(rig.transform, false);
+        camGo.transform.localPosition = Vector3.zero;
+        SetRefs(rig.AddComponent<CameraFollow>(), ("target", player.transform), ("cam", camGo.GetComponent<Camera>()));
+        var fso = new SerializedObject(rig.GetComponent<CameraFollow>());
+        fso.FindProperty("boundsHalfSize").vector2Value = new Vector2(BossW / 2f + 1f, BossH / 2f + 1f);
+        fso.FindProperty("viewHalfSize").vector2Value = ArenaViewHalf;
+        fso.ApplyModifiedPropertiesWithoutUndo();
 
         FinalBoss boss = CreateFinalBoss();
 

@@ -188,10 +188,10 @@ public class ArenaLayout : MonoBehaviour
         // Karanlıkta da (çevre duvarlar dahil) seçilir. Geçişte çizgiler kalınlaşıp beyaza yaklaşır.
         float f = wallFlash > 0f ? wallFlash / WallFlashTime : 0f;
         Color neon = Neon(WallColor);
-        Color core = Color.Lerp(neon, Color.white, 0.25f + 0.6f * f);
+        Color core = Color.Lerp(neon, Color.white, 0.35f + 0.55f * f);
         float w = Mathf.Lerp(EdgeWidth, EdgeFlashWidth, f);
-        Color glow = neon; glow.a = Mathf.Lerp(0.28f, 0.7f, f);
-        Color fill = neon; fill.a = Mathf.Lerp(0.07f, 0.35f, f);
+        Color glow = neon; glow.a = Mathf.Lerp(0.4f, 0.8f, f);
+        Color fill = neon; fill.a = Mathf.Lerp(0.12f, 0.4f, f);
         if (outerEdges.Count == 0 && edgeSprite != null) AddRectEdges(new RectInt(arenaMin.x, arenaMin.y, arenaSize.x, arenaSize.y), outerEdges, false);
         foreach (var e in edges) Paint(e, core, glow, fill, w);
         foreach (var e in outerEdges) Paint(e, core, glow, fill, w);
@@ -204,7 +204,7 @@ public class ArenaLayout : MonoBehaviour
         return Color.HSVToRGB(h, 0.78f, 1f);
     }
 
-    private static void Paint(SpriteRenderer e, Color core, Color glow, Color fill, float w)
+    public static void Paint(SpriteRenderer e, Color core, Color glow, Color fill, float w)
     {
         if (e == null) return;
         switch (e.name)

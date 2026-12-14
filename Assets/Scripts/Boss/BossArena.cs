@@ -12,7 +12,7 @@ public class BossArena : MonoBehaviour
     [SerializeField] private Enemy runnerPrefab;   // yeşil aşamada çağrılan Koşucu
     [SerializeField] private ArenaHud hud;
     [SerializeField] private EndScreen endScreen;
-    [SerializeField] private Vector2 arenaHalfSize = new Vector2(13f, 7f); // 26x14 tile (GDD 11.1)
+    [SerializeField] private Vector2 arenaHalfSize = new Vector2(18f, 11f); // 36x22 tile (GDD 11.1)
     [SerializeField] private Vector2 bossStart = new Vector2(0f, 1f);
     [SerializeField] private float introTime = 2f;
     [SerializeField] private int maxMinions = 8;
@@ -45,6 +45,7 @@ public class BossArena : MonoBehaviour
     // Her aşamada ortada rengin adı yazar (GDD 11.2)
     private void OnPhaseStarted(EnemyColor color)
     {
+        WallNeon.Instance?.SetColor(color, withFlash: true); // duvarlar Çekirdek'in rengine döner
         string hex = ColorUtility.ToHtmlStringRGB(color.ToColor());
         string sub = boss.Phase == 0 ? Loc.T("Kendi rengindeki silah 1,5 kat vurur", "Weapons of its color deal 1.5x damage") : (Loc.En ? $"Phase {boss.Phase + 1}" : $"{boss.Phase + 1}. aşama");
         hud.Announce($"<color=#{hex}>{ColorName(color)}</color>", sub);

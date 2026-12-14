@@ -26,6 +26,8 @@ public class ArenaFx : MonoBehaviour
         Enemy.RingSprite = ringSprite;
         Enemy.RingMaterial = material;
         Enemy.AuraSprite = auraSprite;
+        Bullet.GlowSprite = circleSprite;
+        Bullet.GlowMaterial = material;
         Enemy.Died += DropPickups;
         Enemy.Died += DeathBurst;
         Enemy.Damaged += HitSparks;

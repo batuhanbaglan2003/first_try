@@ -17,7 +17,6 @@ public class HubHud : MonoBehaviour
     private readonly int[] pending = new int[4]; // tur özetinde henüz cüzdana uçmamış orb'lar
     private TextMeshProUGUI hintText;
     private RectTransform hintBox;
-    private TextMeshProUGUI bestText;
 
     private static object hintOwner;
     private static string hint = "";
@@ -31,10 +30,7 @@ public class HubHud : MonoBehaviour
         // Üst şeritte, kutusuz, ikonlu cüzdan (GDD 13)
         Ui.TopStrip(root);
         wallet = new WalletView(root, orbIcon, new Vector2(0, 1), new Vector2(14, -7), 60f, 13f, 9f);
-        // Rekorlar üst şeridin sağında, küçük ve soluk (oda ortasında yazı olmasın)
-        bestText = Ui.Text(Ui.Rect(root, "Best", new Vector2(1, 1), new Vector2(-12, -7), new Vector2(420, 16)),
-            BestText(), 10, TextAlignmentOptions.Right, new Color(0.62f, 0.64f, 0.74f));
-        bestText.textWrappingMode = TextWrappingModes.NoWrap;
+        // Şeridin sağı boş: ileride ses/müzik düğmeleri (GDD 13)
         cam = Camera.main;
 
         var gain = Ui.Rect(root, "GainGroup", new Vector2(0.5f, 0.5f), new Vector2(0, -50), new Vector2(300, 56));
@@ -110,7 +106,6 @@ public class HubHud : MonoBehaviour
     {
         bool hidden = HubPanels.AnyOpen; // stand ekranı kendi cüzdanını gösterir
         wallet.SetVisible(!hidden);
-        bestText.enabled = !hidden;
 
         var s = GameState.Instance.Data;
         for (int i = 0; i < 4; i++) wallet.Set(i, s.wallet[i] - pending[i]);

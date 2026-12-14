@@ -28,7 +28,8 @@ public class ArenaHud : MonoBehaviour
 
     // Kalp barı: her kalp bir parça
     const float HealthBarW = 84f;
-    private Image healthFill, healthLag;
+    private Image healthFill, healthLag, healthShine;
+    private static readonly Color HealthColor = new Color(1f, 0.22f, 0.32f);
     private TMPro.TextMeshProUGUI healthText;
     private float lagRatio = 1f, lagHold, healFlash;
 
@@ -56,6 +57,8 @@ public class ArenaHud : MonoBehaviour
     private Image guardianFillImage;
     const float GuardianBarW = 160f;
     private TextMeshProUGUI roundText;
+    private Image roundProgress;
+    const float RoundBarW = 130f;
     private float roundFlash;
     private string shownRound = "";
     private CanvasGroup announceGroup;
@@ -165,12 +168,15 @@ public class ArenaHud : MonoBehaviour
     {
         barRoot = Ui.Rect(root, "HealthBar", new Vector2(0, 1), new Vector2(10, -7), new Vector2(240, 16));
         var heart = Ui.Rect(barRoot, "Heart", new Vector2(0, 0.5f), Vector2.zero, new Vector2(16, 16));
-        Ui.Image(heart, heartSprite, Ui.White).preserveAspect = true;
+        Ui.Image(heart, heartSprite, HealthColor).preserveAspect = true;
 
+        // Canlı kırmızı bar: koyu kırmızı zemin, neon kırmızı dolgu, üstünde ince parlak şerit
         barFrame = Ui.Rect(barRoot, "Frame", new Vector2(0, 0.5f), new Vector2(20, 0), new Vector2(HealthBarW + 4, 10));
-        Ui.Box(barFrame, Ui.Mid);
-        healthLag = Ui.Image(Ui.Rect(barFrame, "Lag", new Vector2(0, 0.5f), new Vector2(2, 0), new Vector2(HealthBarW, 6)), null, new Color(1f, 0.85f, 0.85f, 0.9f));
-        healthFill = Ui.Image(Ui.Rect(barFrame, "Fill", new Vector2(0, 0.5f), new Vector2(2, 0), new Vector2(HealthBarW, 6)), null, Ui.White);
+        Ui.Box(barFrame, HealthColor * 0.7f);
+        Ui.Image(Ui.Rect(barFrame, "Back", new Vector2(0, 0.5f), new Vector2(2, 0), new Vector2(HealthBarW, 6)), null, new Color(0.25f, 0.05f, 0.08f));
+        healthLag = Ui.Image(Ui.Rect(barFrame, "Lag", new Vector2(0, 0.5f), new Vector2(2, 0), new Vector2(HealthBarW, 6)), null, new Color(1f, 0.92f, 0.92f));
+        healthFill = Ui.Image(Ui.Rect(barFrame, "Fill", new Vector2(0, 0.5f), new Vector2(2, 0), new Vector2(HealthBarW, 6)), null, HealthColor);
+        healthShine = Ui.Image(Ui.Rect(barFrame, "Shine", new Vector2(0, 0.5f), new Vector2(2, 2), new Vector2(HealthBarW, 1)), null, new Color(1f, 0.75f, 0.78f));
         healthText = Ui.Text(Ui.Rect(barRoot, "Value", new Vector2(0, 0.5f), new Vector2(20 + HealthBarW + 10, 1), new Vector2(40, 14)),
             "100", 11, TMPro.TextAlignmentOptions.Left, Ui.White);
         if (shieldRoot != null) shieldRoot.anchoredPosition = new Vector2(10 + 20 + HealthBarW + 4 + 40, -11.5f);
@@ -184,6 +190,7 @@ public class ArenaHud : MonoBehaviour
         float k = player.HealthRatio;
         if (k > lagRatio) lagRatio = k; // iyileşmede iz beklemez
         healthFill.rectTransform.sizeDelta = new Vector2(HealthBarW * k, 6);
+        healthShine.rectTransform.sizeDelta = new Vector2(HealthBarW * k, 1);
         healthText.text = player.Health.ToString();
         if (shieldRoot != null) shieldRoot.anchoredPosition = new Vector2(10 + 20 + HealthBarW + 4 + 40, -11.5f);
     }
@@ -201,7 +208,7 @@ public class ArenaHud : MonoBehaviour
         healthLag.rectTransform.sizeDelta = new Vector2(HealthBarW * lagRatio, 6);
 
         if (healFlash > 0f) healFlash -= Time.deltaTime;
-        Color baseColor = k <= 0.25f ? Color.Lerp(EnemyColor.Red.ToColor(), Ui.White, 0.5f + 0.5f * Mathf.Sin(Time.time * 10f)) : Ui.White;
+        Color baseColor = k <= 0.25f ? Color.Lerp(HealthColor, Ui.White, 0.5f + 0.5f * Mathf.Sin(Time.time * 10f)) : HealthColor;
         healthFill.color = healFlash > 0f ? Color.Lerp(baseColor, EnemyColor.Green.ToColor(), healFlash / 0.5f) : baseColor;
     }
 
@@ -212,9 +219,9 @@ public class ArenaHud : MonoBehaviour
     {
         mover = player.GetComponent<PlayerController>();
         // Duvar stili: koyu daire, ince halka saat yönünde dolar, beyaz ikon
-        dashRoot = Ui.Rect(root, "Dash", new Vector2(0, 0), new Vector2(30, 22), new Vector2(24, 24));
+        dashRoot = Ui.Rect(root, "Dash", new Vector2(0, 0), new Vector2(30, 22), new Vector2(34, 34));
         dashRoot.pivot = new Vector2(0.5f, 0.5f);
-        dashRoot.anchoredPosition = new Vector2(42, 34);
+        dashRoot.anchoredPosition = new Vector2(46, 40);
         Ui.Image(dashRoot, dashDisc, Ui.RowFill);
         Ui.Image(Ui.Stretch(dashRoot, "Track"), dashRing, Ui.Dark);
         var fill = Ui.Stretch(dashRoot, "Fill");
@@ -223,7 +230,7 @@ public class ArenaHud : MonoBehaviour
         dashFillImage.fillMethod = Image.FillMethod.Radial360;
         dashFillImage.fillOrigin = (int)Image.Origin360.Top;
         dashFillImage.fillClockwise = true;
-        Ui.Image(Ui.Rect(dashRoot, "Icon", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10, 10)), dashIcon, Ui.White);
+        Ui.Image(Ui.Rect(dashRoot, "Icon", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(20, 20)), dashIcon, Ui.White);
     }
 
     private void RefreshDash()
@@ -266,8 +273,12 @@ public class ArenaHud : MonoBehaviour
     private void BuildRoundCounter(RectTransform root)
     {
         // Dalga/raund ve kalan düşman tek satırda, şeridin dikey ortasında
-        roundText = Ui.Text(Ui.Rect(root, "Round", new Vector2(0.5f, 1f), new Vector2(22, -7), new Vector2(360, 16)),
-            "", 11, TextAlignmentOptions.Center);
+        roundText = Ui.Text(Ui.Rect(root, "Round", new Vector2(0.5f, 1f), new Vector2(0, -4), new Vector2(360, 14)),
+            "", 12, TextAlignmentOptions.Center);
+        // Raundun ilerlemesi: yazının altında ince çizgi, düşman öldükçe dolar (sayı yok)
+        var track = Ui.Rect(root, "RoundProgress", new Vector2(0.5f, 1f), new Vector2(0, -21), new Vector2(RoundBarW, 2));
+        Ui.Image(track, null, Ui.Dark);
+        roundProgress = Ui.Image(Ui.Rect(track, "Fill", new Vector2(0, 0.5f), Vector2.zero, new Vector2(0, 2)), null, Ui.White);
         roundText.fontStyle = FontStyles.Bold;
         roundText.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
 
@@ -335,8 +346,11 @@ public class ArenaHud : MonoBehaviour
         if (rounds == null || rounds.Round <= 0) return;
         int left = rounds.InBreak || spawner == null ? -2 : spawner.Remaining;
         string r = Loc.T("DALGA", "WAVE") + $" {rounds.Wave} · " + Loc.T("RAUND", "ROUND") + $" {rounds.RoundInWave}/{RoundManager.RoundsPerWave}";
-        if (left >= 0) r += $"  <color=#8C90A8>· {left} " + Loc.T("düşman", left == 1 ? "enemy" : "enemies") + "</color>";
         if (r != shownRound) { shownRound = r; roundText.text = r; }
+        float total = spawner != null ? Mathf.Max(1, spawner.RoundTotal) : 1f;
+        float prog = left < 0 ? 1f : Mathf.Clamp01(1f - left / total);
+        roundProgress.rectTransform.sizeDelta = new Vector2(RoundBarW * prog, 2);
+        roundProgress.color = left < 0 ? ExitColor : Ui.White;
 
         if (roundFlash > 0f) roundFlash -= Time.deltaTime;
         roundText.color = roundFlash > 0f ? ExitColor : Ui.White;
@@ -361,6 +375,6 @@ public class ArenaHud : MonoBehaviour
     private void BuildOrbCounters(RectTransform root)
     {
         // İkon ile sayı arasında boşluk, renkler sabit aralıklı: sayı büyüse de yerler kaymaz
-        orbs = new WalletView(root, orbSprite, new Vector2(1, 1), new Vector2(-8, -7), 40f, 11f);
+        orbs = new WalletView(root, orbSprite, new Vector2(1, 1), new Vector2(-8, -7), 48f, 11f);
     }
 }

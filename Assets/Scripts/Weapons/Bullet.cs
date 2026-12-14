@@ -102,6 +102,42 @@ public class Bullet : MonoBehaviour
         if (w.returnDistance > 0f) hitsLeft = int.MaxValue; // Bumerang her şeyi deler
     }
 
+    // Neon hale (GDD 14): merminin arkasında ışıksız, rengiyle aynı, soluk ve iri bir daire. Karanlıkta mermiler seçilsin.
+    public static Sprite GlowSprite;
+    public static Material GlowMaterial;
+    const float GlowSize = 2.4f, GlowAlpha = 0.38f;
+    private SpriteRenderer glow;
+
+    private void SyncGlow()
+    {
+        if (sprite == null || GlowSprite == null || sprite.sprite == null) return;
+        if (glow == null)
+        {
+            var go = new GameObject("Glow");
+            go.transform.SetParent(transform, false);
+            glow = go.AddComponent<SpriteRenderer>();
+            glow.sprite = GlowSprite;
+            if (GlowMaterial != null) glow.sharedMaterial = GlowMaterial;
+            glow.sortingLayerID = sprite.sortingLayerID;
+            glow.sortingOrder = sprite.sortingOrder - 1;
+        }
+        // Hale, merminin dönmesinden bağımsız yuvarlak kalsın
+        float size = Mathf.Max(sprite.bounds.size.x, sprite.bounds.size.y) * GlowSize;
+        Vector3 ls = transform.lossyScale;
+        glow.transform.localScale = new Vector3(size / Mathf.Max(0.0001f, ls.x), size / Mathf.Max(0.0001f, ls.y), 1f);
+        glow.transform.rotation = Quaternion.identity;
+        Color c = sprite.color;
+        Color.RGBToHSV(c, out float h, out float s, out float v);
+        Color n = s < 0.15f ? Color.white : Color.HSVToRGB(h, Mathf.Max(s, 0.75f), 1f);
+        n.a = GlowAlpha * c.a;
+        glow.color = n;
+    }
+
+    private void LateUpdate()
+    {
+        if (active) SyncGlow();
+    }
+
     private void Update()
     {
         timer -= Time.deltaTime;

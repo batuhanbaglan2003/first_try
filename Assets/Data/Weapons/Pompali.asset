@@ -25,7 +25,7 @@ MonoBehaviour:
   randomSpread: 2
   maxHits: 1
   bulletSize: {x: 5, y: 5}
-  lifetime: 0.5
+  lifetime: 0.6
   fadeOut: 0
   fireShake: 0.18
   playerRecoil: 9
