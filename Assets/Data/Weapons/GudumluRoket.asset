@@ -43,6 +43,6 @@ MonoBehaviour:
   shotsPerOrb: 3
   explosionRadius: 1
   fuseTime: 0.8
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d3aa6cac0a958084fad94a20a98d18ed, type: 3}
   bulletSprite: {fileID: 21300000, guid: 0e09a0cf06a2b044387076123e97c638, type: 3}
   fireSound: {fileID: 0}

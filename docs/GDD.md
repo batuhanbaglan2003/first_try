@@ -338,11 +338,14 @@ Oyunda tek bir boss vardır. Sayılar taslaktır, oynanış testinden sonra ayar
 ## 13. Arayüz
 
 - **Arena HUD:**
-  - Sol üstte kalp barı, yanında kalkan simgeleri, altında atılma bekleme çubuğu.
-  - Sağ üstte eldeki orb değeri (4 renk). Ateş edilen rengin sayısı harcanınca kısa bir an parlar.
-  - Üst ortada küçük "DALGA 2 · RAUND 3/5" ve altında kalan düşman sayısı. Bekçi varken onun can barı.
+  - Üstte ince, yarı saydam koyu bir şerit; üst HUD'un hepsi bu şeridin içinde aynı kenar boşluğuyla durur.
+  - Sol üstte kalp barı, hemen sağında aynı satırda kalkan simgeleri.
+  - Sol altta atılma dairesi: içinde atılma ikonu. Space'e basınca boşalır, saat yönünde dolar, dolunca kısa bir an beyaz parlayıp büyür.
+  - Sağ üstte eldeki orb değeri (4 renk, her birinin önünde ikon, sabit aralıklı). Ateş edilen rengin sayısı harcanınca kısa bir an parlar.
+  - Üst ortada küçük "DALGA 2 · RAUND 3/5" ve biraz altında, daha küçük ve soluk, kalan düşman sayısı. Bekçi varken şeridin altında onun can barı.
+  - Ekran dışı düşman okları üst şeridin, silah kartlarının ve atılma dairesinin üstüne binmez.
   - Altta geçen süre.
-  - Sağ altta silah kartları (3 kart).
+  - Sağ altta silah kartları (5 kart). Her silahın koddan çizilmiş 10x10 ikonu kartta 2 kat büyür (saçma öbeği, nişangâh, kar tanesi, şimşek, bumerang, roket...).
   - Ekran kenarında ekran dışındaki düşmanların ve kapının okları.
 - **Dalga yazıları:** Sadece dalga başında ("2. DALGA", altında "Orb değeri: 3") ve sonunda ("1. DALGA TAMAM", altında bonus) ekranın ortasında büyük yazı çıkar, 2 sn'de söner. Raund geçişlerinde sadece üstteki sayaç değişir ve kısa bir an parlar. Raund aralarında kalan düşman sayısı gizlenir.
 - **Kombo:** Düşmanları 2 sn'den kısa aralıklarla öldürünce sayaç artar, 3 ve üstünde üst ortada "x5 KOMBO" gibi görünür. 2 sn öldürmeyince ya da hasar alınca sıfırlanır. Sadece görseldir.

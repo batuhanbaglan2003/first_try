@@ -37,7 +37,12 @@ public class OffscreenArrows : MonoBehaviour
     {
         float t = Mathf.Min(viewHalf.x / Mathf.Max(Mathf.Abs(d.x), 0.001f), viewHalf.y / Mathf.Max(Mathf.Abs(d.y), 0.001f));
         Vector2 edge = d * t;
-        img.rectTransform.anchoredPosition = new Vector2(edge.x / viewHalf.x * half.x, edge.y / viewHalf.y * half.y);
+        Vector2 pos = new Vector2(edge.x / viewHalf.x * half.x, edge.y / viewHalf.y * half.y);
+        // HUD'un üstüne binmesin: üst şerit, sağ alttaki kartlar, sol alttaki atılma göstergesi
+        pos.y = Mathf.Min(pos.y, half.y - 36f);
+        if (pos.x > half.x - 250f) pos.y = Mathf.Max(pos.y, -half.y + 86f);
+        if (pos.x < -half.x + 48f) pos.y = Mathf.Max(pos.y, -half.y + 48f);
+        img.rectTransform.anchoredPosition = pos;
         img.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
     }
 

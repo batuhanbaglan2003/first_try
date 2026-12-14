@@ -246,6 +246,24 @@ public static partial class PrototypeBuilder
                 _ => "BulletBolt", // Tek Atış, Üçlü Atış, Taramalı, Buz Tüfeği
             };
             w.bulletSprite = sprite != null ? GameSprite(sprite) : null;
+            string icon = w.displayName switch
+            {
+                "Tek Atış" => "WIcon_Single",
+                "Üçlü Atış" => "WIcon_Triple",
+                "Pompalı" => "WIcon_Shotgun",
+                "Alev Püskürtücü" => "WIcon_Flame",
+                "Sniper" => "WIcon_Sniper",
+                "Lazer" => "WIcon_Laser",
+                "Buz Tüfeği" => "WIcon_Ice",
+                "Taramalı" => "WIcon_Rapid",
+                "Şimşek" => "WIcon_Lightning",
+                "Bumerang" => "WIcon_Boomerang",
+                "Bomba Atar" => "WIcon_Bomb",
+                "Mayın Bırakıcı" => "WIcon_Mine",
+                "Güdümlü Roket" => "WIcon_Rocket",
+                _ => null,
+            };
+            if (icon != null) w.icon = GameSprite(icon);
             EditorUtility.SetDirty(w);
         }
     }
@@ -311,5 +329,97 @@ public static partial class PrototypeBuilder
         p.Outline(0.6f);
         p.Set(2, 5, 1f);
         p.Save("IconOrb");
+
+        // Atılma göstergesi (HUD sol alt): 24x24 dolu daire (zemin ve dolgu) ve 10x10 atılma ikonu (ok ve hız çizgileri)
+        p = new Px(24, 24);
+        p.Disc(12f, 12f, 12f, 1f);
+        p.Save("DashDisc");
+        // Atılma ikonu: iki kalın ok ucu ">>" (arkadaki soluk)
+        p = new Px(10, 10);
+        for (int k = 0; k < 2; k++)
+            for (int i = 0; i < 4; i++)
+            {
+                int x = 1 + k * 4 + i;
+                float v = k == 0 ? 0.6f : 1f;
+                p.Set(x, 4 - i + 4, v); p.Set(x + 1, 4 - i + 4, v);  // üst kol
+                p.Set(x, 1 + i, v); p.Set(x + 1, 1 + i, v);          // alt kol
+            }
+        p.Save("IconDash");
+
+        GenerateWeaponIcons();
+    }
+
+    // Silah kartı ikonları 10x10 (kartta 2 kat büyür): her silahın bir bakışta tanınan şekli
+    static void GenerateWeaponIcons()
+    {
+        Px p;
+        // Tek Atış: tek mermi
+        p = new Px(10, 10);
+        for (int x = 2; x < 8; x++) { p.Set(x, 4, 0.85f); p.Set(x, 5, 0.85f); }
+        p.Set(8, 4, 1f); p.Set(8, 5, 1f); p.Set(1, 4, 0.5f); p.Set(1, 5, 0.5f);
+        p.Save("WIcon_Single");
+        // Üçlü Atış: yelpaze üç mermi
+        p = new Px(10, 10);
+        for (int x = 1; x < 9; x++) p.Set(x, 4, x > 5 ? 1f : 0.6f);
+        for (int i = 0; i < 4; i++) { p.Set(5 + i, 6 + i / 2, 1f); p.Set(5 + i, 2 - i / 2, 1f); }
+        p.Set(2, 5, 0.6f); p.Set(3, 5, 0.6f); p.Set(2, 3, 0.6f); p.Set(3, 3, 0.6f);
+        p.Save("WIcon_Triple");
+        // Pompalı: boncuk öbeği
+        p = new Px(10, 10);
+        int[,] beads = { { 2, 4 }, { 5, 6 }, { 5, 2 }, { 7, 4 }, { 4, 4 }, { 8, 7 }, { 8, 1 } };
+        for (int i = 0; i < beads.GetLength(0); i++) { p.Disc(beads[i, 0] + 0.5f, beads[i, 1] + 0.5f, 1.2f, 0.9f); p.Set(beads[i, 0], beads[i, 1], 1f); }
+        p.Save("WIcon_Shotgun");
+        // Alev Püskürtücü: sağa yalayan alev
+        p = new Px(10, 10);
+        p.Disc(3.5f, 5f, 3.2f, 0.7f); p.Disc(6f, 5.5f, 2.6f, 0.85f); p.Disc(8f, 6.5f, 1.6f, 0.85f); p.Disc(4.5f, 5f, 1.6f, 1f);
+        p.Save("WIcon_Flame");
+        // Sniper: nişangâh
+        p = new Px(10, 10);
+        p.Ring(5f, 5f, 4.6f, 1.1f, 0.85f);
+        for (int i = 0; i < 10; i++) if (i < 3 || i > 6) { p.Set(i, 4, 1f); p.Set(i, 5, 1f); p.Set(4, i, 1f); p.Set(5, i, 1f); }
+        p.Set(4, 4, 1f); p.Set(5, 5, 1f); p.Set(4, 5, 1f); p.Set(5, 4, 1f);
+        p.Save("WIcon_Sniper");
+        // Lazer: uzun ışın ve uçta parıltı
+        p = new Px(10, 10);
+        for (int x = 0; x < 10; x++) { p.Set(x, 4, 1f); p.Set(x, 5, 1f); p.Set(x, 3, 0.6f, 0.6f); p.Set(x, 6, 0.6f, 0.6f); }
+        p.Set(8, 2, 1f); p.Set(8, 7, 1f); p.Set(9, 1, 0.8f); p.Set(9, 8, 0.8f);
+        p.Save("WIcon_Laser");
+        // Buz Tüfeği: kar tanesi
+        p = new Px(10, 10);
+        for (int i = 0; i < 10; i++) { p.Set(i, 5, 0.9f); p.Set(5, i, 0.9f); }
+        for (int i = 1; i < 9; i++) { p.Set(i, i, 0.75f); p.Set(i, 10 - i, 0.75f); }
+        p.Set(5, 5, 1f); p.Set(4, 8, 1f); p.Set(6, 8, 1f); p.Set(4, 2, 1f); p.Set(6, 2, 1f);
+        p.Save("WIcon_Ice");
+        // Taramalı: ardışık mermi dizisi
+        p = new Px(10, 10);
+        for (int k = 0; k < 3; k++) for (int x = 0; x < 2; x++) { p.Set(1 + k * 3 + x, 2 + k * 3, 1f); p.Set(1 + k * 3 + x, 3 + k * 3, 0.8f); }
+        p.Save("WIcon_Rapid");
+        // Şimşek: yıldırım
+        p = new Px(10, 10);
+        int[] bx = { 6, 6, 5, 5, 4, 6, 5, 4, 3, 3 };
+        for (int y = 0; y < 10; y++) { p.Set(bx[9 - y], y, 1f); p.Set(bx[9 - y] + 1, y, 0.85f); }
+        p.Set(4, 5, 1f); p.Set(5, 4, 1f); p.Set(6, 4, 1f);
+        p.Save("WIcon_Lightning");
+        // Bumerang: V
+        p = new Px(10, 10);
+        for (int i = 0; i < 8; i++) { p.Set(1 + i, 8, 0.9f); p.Set(1 + i, 7, 0.7f); p.Set(1, 8 - i, 0.9f); p.Set(2, 8 - i, 0.7f); }
+        p.Save("WIcon_Boomerang");
+        // Bomba Atar: fitilli bomba
+        p = new Px(10, 10);
+        p.Disc(4.5f, 4f, 3.8f, 0.85f); p.Outline(0.6f); p.Set(3, 5, 1f);
+        p.Set(7, 7, 0.7f); p.Set(8, 8, 0.7f); p.Set(9, 9, 1f);
+        p.Save("WIcon_Bomb");
+        // Mayın Bırakıcı: dikenli mayın
+        p = new Px(10, 10);
+        p.Disc(5f, 5f, 3f, 0.8f); p.Outline(0.55f);
+        p.Set(4, 9, 0.9f); p.Set(5, 9, 0.9f); p.Set(4, 0, 0.9f); p.Set(5, 0, 0.9f); p.Set(0, 4, 0.9f); p.Set(0, 5, 0.9f); p.Set(9, 4, 0.9f); p.Set(9, 5, 0.9f);
+        p.Set(4, 5, 1f); p.Set(5, 5, 1f); p.Set(4, 4, 1f); p.Set(5, 4, 1f);
+        p.Save("WIcon_Mine");
+        // Güdümlü Roket: çapraz roket ve kıvrık iz
+        p = new Px(10, 10);
+        for (int i = 3; i < 9; i++) { p.Set(i, i, 0.9f); p.Set(i + 1, i, 0.9f); p.Set(i, i + 1, 0.9f); }
+        p.Set(9, 9, 1f); p.Set(3, 5, 0.6f); p.Set(5, 3, 0.6f);
+        p.Set(2, 2, 1f, 0.7f); p.Set(1, 2, 1f, 0.5f); p.Set(0, 1, 1f, 0.35f);
+        p.Save("WIcon_Rocket");
     }
 }

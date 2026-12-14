@@ -38,7 +38,7 @@ public class WeaponCards : MonoBehaviour
         weapons = source;
         cardSprite = card;
         // Yelpazenin ortası sağ kenardan içeride: seçili silah 1 iken sağdaki kartlar ekrandan taşmasın
-        root = Ui.Rect(parent, "WeaponCards", new Vector2(1, 0), new Vector2(-118, 18), new Vector2(40, 60)); // 1 seçiliyken 5 kart sağa taşmasın
+        root = Ui.Rect(parent, "WeaponCards", new Vector2(1, 0), new Vector2(-118, 26), new Vector2(40, 60)); // 1 seçiliyken 5 kart sağa taşmasın
         weapons.WeaponsChanged += Rebuild;
         Rebuild();
     }
@@ -75,7 +75,8 @@ public class WeaponCards : MonoBehaviour
         bg.pixelsPerUnitMultiplier = 100f / 16f; // sprite pikseli = arayüz pikseli (Canvas 100 birim/piksel, sprite 16 PPU)
 
         // İkon: silahın kendi ikonu varsa o, yoksa atış şeklini anlatan noktalar
-        var iconArea = Ui.Rect(rt, "Icon", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(CardW - 6, CardH - 8));
+        // 10x10 ikon kartta tam 2 kat (keskin kalsın)
+        var iconArea = Ui.Rect(rt, "Icon", new Vector2(0.5f, 0.5f), Vector2.zero, slot.weapon.icon != null ? new Vector2(20, 20) : new Vector2(CardW - 6, CardH - 8));
         if (slot.weapon.icon != null) Ui.Image(iconArea, slot.weapon.icon, Ui.White).preserveAspect = true;
         else DrawPlaceholderIcon(iconArea, slot.weapon);
 

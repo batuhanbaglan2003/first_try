@@ -215,7 +215,7 @@ public static partial class PrototypeBuilder
         var hud = CreateLayer(canvas, "HUD").gameObject.AddComponent<ArenaHud>();
         SetRefs(hud, ("player", player.GetComponent<PlayerHealth>()), ("tracker", tracker),
             ("weapons", player.GetComponent<WeaponController>()), ("rounds", rounds), ("spawner", spawner),
-            ("heartSprite", LoadSprite("Heart")), ("orbSprite", GameSprite("IconOrb")), ("shieldSprite", GameSprite("IconShield")),
+            ("heartSprite", LoadSprite("Heart")), ("orbSprite", GameSprite("IconOrb")), ("shieldSprite", GameSprite("IconShield")), ("dashDisc", GameSprite("DashDisc")), ("dashIcon", GameSprite("IconDash")),
             ("cardSprite", LoadSprite("Card")), ("arrowSprite", LoadSprite("Arrow")));
         var hso = new SerializedObject(hud);
         hso.FindProperty("viewHalfSize").vector2Value = ArenaViewHalf;

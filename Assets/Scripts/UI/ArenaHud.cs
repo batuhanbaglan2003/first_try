@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Arena HUD'u (GDD 13): sol üstte kalp barı ve atılma çubuğu, sağ üstte eldeki orb'lar (harcanınca parlar),
+// Arena HUD'u (GDD 13): üstte ince koyu şerit; sol üstte kalp barı ve yanında kalkanlar, sol altta atılma dairesi, sağ üstte eldeki orb'lar (harcanınca parlar),
 // üst ortada dalga ve raund sayacı, kalan düşman, çıkış kapısı yazısı ve kombo,
 // ortada dalga başı ve sonu büyük yazıları, altta geçen süre, sağ altta silah kartları,
 // ekran kenarında ekran dışındaki düşmanların ve kapının okları, düşmanların üstünde hasar sayıları.
@@ -21,6 +21,8 @@ public class ArenaHud : MonoBehaviour
     [SerializeField] private Sprite shieldSprite; // boşsa orb ikonu kullanılır
     [SerializeField] private Sprite cardSprite;
     [SerializeField] private Sprite arrowSprite;
+    [SerializeField] private Sprite dashDisc; // atılma dairesinin zemini ve dolgusu
+    [SerializeField] private Sprite dashIcon;
     [SerializeField] private Vector2 viewHalfSize = new Vector2(15f, 8.4375f); // ekranda görünen dünya alanının yarısı
 
     // Kalp barı: her kalp bir parça
@@ -29,7 +31,7 @@ public class ArenaHud : MonoBehaviour
     private RectTransform barRoot;
     private RectTransform barFrame;
     private readonly List<Image> segments = new List<Image>();
-    private readonly TextMeshProUGUI[] orbTexts = new TextMeshProUGUI[4];
+    private WalletView orbs;
     private readonly int[] shownOrbs = { -1, -1, -1, -1 };
     private readonly float[] orbFlash = new float[4]; // orb harcanınca sayı kısa bir an beyaz parlar
     const float OrbFlashTime = 0.1f;
@@ -37,8 +39,10 @@ public class ArenaHud : MonoBehaviour
     private int shownSeconds = -1;
     private WeaponCards cards;
     private PlayerController mover;
-    private RectTransform dashFill;
+    private RectTransform dashRoot;
     private Image dashFillImage;
+    private bool dashWasReady = true;
+    private float dashPulse;
     private TextMeshProUGUI exitText;
     private int shownExitSeconds = -1;
 
@@ -59,19 +63,21 @@ public class ArenaHud : MonoBehaviour
     private float announceTimer;
     const float AnnounceTime = 2f;
 
-    const float DashBarW = 30f, DashBarH = 3f;
     static readonly Color SoftText = new Color(0.72f, 0.74f, 0.82f);
     static readonly Color ExitColor = new Color32(0xB5, 0x8C, 0xFF, 0xFF);
 
     private void Start()
     {
         var root = (RectTransform)transform;
+        // Üst şerit: kalpler, raund yazısı ve orb'lar aynı koyu bandın içinde dursun
+        var strip = Ui.Rect(root, "TopStrip", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(2000, 32));
+        Ui.Image(strip, null, new Color(0.02f, 0.025f, 0.045f, 0.72f));
         // Oklar en altta: HUD parçaları üstlerinde kalsın
         gameObject.AddComponent<OffscreenArrows>().Build(root, arrowSprite, viewHalfSize);
         gameObject.AddComponent<DamageNumbers>().Build(root, viewHalfSize);
         BuildHeartBar(root);
-        BuildDashBar(root);
-        shieldRoot = Ui.Rect(root, "Shields", new Vector2(0, 1), new Vector2(62, -24), new Vector2(60, 8));
+        BuildDashGauge(root);
+        shieldRoot = Ui.Rect(root, "Shields", new Vector2(0, 1), new Vector2(120, -11), new Vector2(60, 9));
         player.ShieldsChanged += RefreshShields;
         RefreshShields();
         if (tracker != null && !tracker.Arcade) BuildOrbCounters(root);
@@ -121,19 +127,19 @@ public class ArenaHud : MonoBehaviour
 
     private void Update()
     {
-        for (int i = 0; i < 4 && orbTexts[i] != null; i++)
+        for (int i = 0; i < 4 && orbs != null; i++)
         {
             int n = tracker.Get((EnemyColor)i);
             if (n != shownOrbs[i])
             {
                 if (n < shownOrbs[i]) orbFlash[i] = OrbFlashTime;
                 shownOrbs[i] = n;
-                orbTexts[i].text = n.ToString();
+                orbs.Set(i, n);
             }
             if (orbFlash[i] > 0f)
             {
                 orbFlash[i] -= Time.deltaTime;
-                orbTexts[i].color = orbFlash[i] > 0f ? Ui.White : ((EnemyColor)i).ToColor();
+                orbs.Text(i).color = orbFlash[i] > 0f ? Ui.White : ((EnemyColor)i).ToColor();
             }
         }
 
@@ -155,7 +161,7 @@ public class ArenaHud : MonoBehaviour
 
     private void BuildHeartBar(RectTransform root)
     {
-        barRoot = Ui.Rect(root, "HeartBar", new Vector2(0, 1), new Vector2(8, -8), new Vector2(200, 16));
+        barRoot = Ui.Rect(root, "HeartBar", new Vector2(0, 1), new Vector2(10, -8), new Vector2(200, 16));
         var heart = Ui.Rect(barRoot, "Heart", new Vector2(0, 0.5f), Vector2.zero, new Vector2(16, 16));
         Ui.Image(heart, heartSprite, Ui.White).preserveAspect = true;
 
@@ -174,6 +180,8 @@ public class ArenaHud : MonoBehaviour
             segments.Clear();
             float width = 4 + max * SegmentW + (max - 1) * SegmentGap + 2;
             barFrame.sizeDelta = new Vector2(width, SegmentH + 4);
+            // Kalkanlar kalp barının hemen sağında, aynı satırda
+            if (shieldRoot != null) shieldRoot.anchoredPosition = new Vector2(10 + 18 + width + 6, -11.5f);
             for (int i = 0; i < max; i++)
             {
                 var seg = Ui.Rect(barFrame, "Segment" + i, new Vector2(0, 0.5f),
@@ -185,24 +193,35 @@ public class ArenaHud : MonoBehaviour
             segments[i].color = i < player.Hearts ? Ui.White : new Color(0.08f, 0.09f, 0.13f);
     }
 
-    // ---------- Atılma çubuğu ----------
+    // ---------- Atılma dairesi ----------
 
-    // Kalp barının altında ince çubuk: dolunca tekrar atılabilir.
-    private void BuildDashBar(RectTransform root)
+    // Sol altta daire içinde atılma ikonu: Space'e basınca boşalır, saat yönünde dolar, dolunca kısa parlar.
+    private void BuildDashGauge(RectTransform root)
     {
         mover = player.GetComponent<PlayerController>();
-        var frame = Ui.Rect(root, "DashBar", new Vector2(0, 1), new Vector2(26, -26), new Vector2(DashBarW + 2, DashBarH + 2));
-        Ui.Image(frame, null, Ui.Dark);
-        dashFill = Ui.Rect(frame, "Fill", new Vector2(0, 0.5f), new Vector2(1, 0), new Vector2(DashBarW, DashBarH));
-        dashFillImage = Ui.Image(dashFill, null, Ui.White);
+        dashRoot = Ui.Rect(root, "Dash", new Vector2(0, 0), new Vector2(10, 8), new Vector2(26, 26));
+        Ui.Image(dashRoot, dashDisc, new Color(0.06f, 0.07f, 0.11f, 0.9f));
+        var fill = Ui.Rect(dashRoot, "Fill", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(22, 22));
+        dashFillImage = Ui.Image(fill, dashDisc, Ui.Mid);
+        dashFillImage.type = Image.Type.Filled;
+        dashFillImage.fillMethod = Image.FillMethod.Radial360;
+        dashFillImage.fillOrigin = (int)Image.Origin360.Top;
+        dashFillImage.fillClockwise = true;
+        Ui.Image(Ui.Rect(dashRoot, "Icon", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10, 10)), dashIcon, Ui.White);
     }
 
     private void RefreshDash()
     {
-        if (mover == null) return;
+        if (mover == null || dashFillImage == null) return;
         float k = mover.DashReady;
-        dashFill.sizeDelta = new Vector2(DashBarW * k, DashBarH);
-        dashFillImage.color = k >= 1f ? Ui.White : Ui.Mid;
+        bool ready = k >= 1f;
+        dashFillImage.fillAmount = k;
+        if (ready && !dashWasReady) dashPulse = 0.25f; // hak geri geldi
+        dashWasReady = ready;
+        if (dashPulse > 0f) dashPulse -= Time.deltaTime;
+        dashFillImage.color = dashPulse > 0f ? Ui.White : ready ? new Color(0.45f, 0.75f, 1f) : new Color(0.25f, 0.3f, 0.45f);
+        float s = 1f + Mathf.Max(0f, dashPulse) * 0.8f;
+        dashRoot.localScale = new Vector3(s, s, 1f);
     }
 
     // ---------- Çıkış kapısı ----------
@@ -230,10 +249,10 @@ public class ArenaHud : MonoBehaviour
     // Üst ortada küçük "DALGA 2 · RAUND 3/5", altında kalan düşman. Ortada büyük duyuru yazısı (GDD 13).
     private void BuildRoundCounter(RectTransform root)
     {
-        roundText = Ui.Text(Ui.Rect(root, "Round", new Vector2(0.5f, 1f), new Vector2(0, -6), new Vector2(220, 14)),
+        roundText = Ui.Text(Ui.Rect(root, "Round", new Vector2(0.5f, 1f), new Vector2(0, -2), new Vector2(220, 14)),
             "", 12, TextAlignmentOptions.Center);
         roundText.fontStyle = FontStyles.Bold;
-        remainingText = Ui.Text(Ui.Rect(root, "Remaining", new Vector2(0.5f, 1f), new Vector2(0, -18), new Vector2(220, 12)),
+        remainingText = Ui.Text(Ui.Rect(root, "Remaining", new Vector2(0.5f, 1f), new Vector2(0, -19), new Vector2(220, 12)),
             "", 9, TextAlignmentOptions.Center, SoftText);
 
         var group = Ui.Rect(root, "Announce", new Vector2(0.5f, 0.5f), new Vector2(0, 50), new Vector2(500, 60));
@@ -256,7 +275,7 @@ public class ArenaHud : MonoBehaviour
         int max = player.MaxShields;
         while (shieldIcons.Count < max)
         {
-            var r = Ui.Rect(shieldRoot, "Shield" + shieldIcons.Count, new Vector2(0, 0.5f), new Vector2(shieldIcons.Count * 10, 0), new Vector2(7, 7));
+            var r = Ui.Rect(shieldRoot, "Shield" + shieldIcons.Count, new Vector2(0, 0.5f), new Vector2(shieldIcons.Count * 12, 0), new Vector2(9, 9));
             shieldIcons.Add(Ui.Image(r, shieldSprite != null ? shieldSprite : orbSprite, Ui.White));
         }
         for (int i = 0; i < shieldIcons.Count; i++)
@@ -273,7 +292,7 @@ public class ArenaHud : MonoBehaviour
         if (guardianRoot == null)
         {
             var root = (RectTransform)transform;
-            guardianRoot = Ui.Rect(root, "GuardianBar", new Vector2(0.5f, 1f), new Vector2(0, -32), new Vector2(GuardianBarW + 2, 12));
+            guardianRoot = Ui.Rect(root, "GuardianBar", new Vector2(0.5f, 1f), new Vector2(0, -38), new Vector2(GuardianBarW + 2, 12));
             Ui.Text(Ui.Rect(guardianRoot, "Label", new Vector2(0.5f, 1f), new Vector2(0, 2), new Vector2(120, 10)),
                 "BEKÇİ", 9, TextAlignmentOptions.Center);
             var frame = Ui.Rect(guardianRoot, "Frame", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(GuardianBarW + 2, 5));
@@ -329,15 +348,7 @@ public class ArenaHud : MonoBehaviour
 
     private void BuildOrbCounters(RectTransform root)
     {
-        const float groupW = 38f;
-        var group = Ui.Rect(root, "Orbs", new Vector2(1, 1), new Vector2(-8, -8), new Vector2(groupW * 4, 16));
-        for (int i = 0; i < 4; i++)
-        {
-            var color = ((EnemyColor)i).ToColor();
-            var item = Ui.Rect(group, "Orb" + i, new Vector2(0, 0.5f), new Vector2(i * groupW, 0), new Vector2(groupW, 16));
-            Ui.Image(Ui.Rect(item, "Icon", new Vector2(0, 0.5f), Vector2.zero, new Vector2(8, 8)), orbSprite, color);
-            orbTexts[i] = Ui.Text(Ui.Rect(item, "Count", new Vector2(0, 0.5f), new Vector2(11, 0), new Vector2(26, 16)),
-                "0", 11, TextAlignmentOptions.Left, color);
-        }
+        // İkon ile sayı arasında boşluk, renkler sabit aralıklı: sayı büyüse de yerler kaymaz
+        orbs = new WalletView(root, orbSprite, new Vector2(1, 1), new Vector2(-6, -8), 46f, 11f);
     }
 }
