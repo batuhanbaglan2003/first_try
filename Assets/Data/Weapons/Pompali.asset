@@ -13,18 +13,24 @@ MonoBehaviour:
   m_Name: Pompali
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Pompal\u0131"
-  description: "6 sa\xE7ma, k\u0131sa menzil. Dibinden \xE7ok vurur."
+  description: "8 iri sa\xE7ma, dar k\xFCme. Vurdu\u011Funu geri savurur."
   kind: 0
   damage: 6
-  fireInterval: 0.8
-  bulletSpeed: 12
-  projectiles: 6
-  spreadAngle: 8
-  randomSpread: 0
+  fireInterval: 0.7
+  bulletSpeed: 13
+  projectiles: 8
+  spreadAngle: 3
+  randomSpread: 2
   maxHits: 1
-  bulletSize: {x: 6, y: 3}
+  bulletSize: {x: 5, y: 5}
   lifetime: 0.4
   fadeOut: 0
+  fireShake: 0.12
+  playerRecoil: 7
+  speedJitter: 0.15
+  knockback: 3
+  hitStop: 0.03
+  flashScale: 1.75
   slowFactor: 1
   slowTime: 0
   chainCount: 0

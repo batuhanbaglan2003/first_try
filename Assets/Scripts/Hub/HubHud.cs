@@ -1,20 +1,22 @@
 using TMPro;
 using UnityEngine;
 
-// Odanın yazıları (GDD 13): sol üst köşede renk cüzdanı, turdan dönünce ortada her renk için "+X" ve tur notu,
+// Odanın yazıları (GDD 13): üst şeritte renk cüzdanı (ikonlu), portalın üstünde en iyi rekor, turdan dönünce ortada her renk için "+X" ve tur notu,
 // altta yakındaki nesnenin ipucu (örn. "E basılı tut: tüpe yükle").
 public class HubHud : MonoBehaviour
 {
-    private TextMeshProUGUI walletText;
+    [SerializeField] private Sprite orbIcon;
+    [SerializeField] private Transform portal; // en iyi rekor portalın üstünde yazar
+
+    private WalletView wallet;
+    private Camera cam;
     private TextMeshProUGUI gainText;
     private TextMeshProUGUI noteText;
     private CanvasGroup gainGroup; // renkli yazılar renk etiketi taşıdığı için grup halinde söndürülür
     private float gainTimer;
-    private readonly int[] shownWallet = { -1, -1, -1, -1 };
     private readonly int[] pending = new int[4]; // tur özetinde henüz cüzdana uçmamış orb'lar
     private TextMeshProUGUI hintText;
     private RectTransform hintBox;
-    private RectTransform walletBox;
     private TextMeshProUGUI bestText;
 
     private static object hintOwner;
@@ -26,15 +28,12 @@ public class HubHud : MonoBehaviour
     private void Awake()
     {
         var root = (RectTransform)transform;
-        // Sol üstte koyu kutu içinde cüzdan ve en iyi rekor (GDD 13)
-        walletBox = Ui.Rect(root, "WalletBox", new Vector2(0, 1), new Vector2(12, -10), new Vector2(170, 32));
-        Ui.Border(Ui.Image(walletBox, null, new Color(0.08f, 0.09f, 0.14f, 0.9f)), Ui.Mid);
-        bestText = Ui.Text(Ui.Rect(walletBox, "Best", new Vector2(0, 0), new Vector2(6, 2), new Vector2(160, 12)),
-            BestText(), 9, TextAlignmentOptions.Left, new Color(0.72f, 0.74f, 0.82f));
-        walletText = Ui.Text(Ui.Rect(walletBox, "Wallet", new Vector2(0, 1), new Vector2(6, -2), new Vector2(160, 18)),
-            "", 13, TextAlignmentOptions.Left);
-        walletText.fontStyle = FontStyles.Bold;
-        walletText.textWrappingMode = TextWrappingModes.NoWrap;
+        // Üst şeritte, kutusuz, ikonlu cüzdan (GDD 13)
+        wallet = new WalletView(root, orbIcon, new Vector2(0, 1), new Vector2(14, -10), 56f, 13f, 9f);
+        // En iyi rekor portalın üstünde, küçük ve soluk (arenaya oradan girilir)
+        bestText = Ui.Text(Ui.Rect(root, "Best", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200, 12)),
+            BestText(), 9, TextAlignmentOptions.Center, new Color(0.62f, 0.64f, 0.74f));
+        cam = Camera.main;
 
         var gain = Ui.Rect(root, "GainGroup", new Vector2(0.5f, 0.5f), new Vector2(0, -50), new Vector2(300, 56));
         gainGroup = gain.gameObject.AddComponent<CanvasGroup>();
@@ -86,18 +85,9 @@ public class HubHud : MonoBehaviour
     // Cüzdanda o rengin sayısının ekrandaki yeri (orb'lar oraya uçar)
     public Vector2 WalletScreenPoint(EnemyColor color)
     {
-        walletText.ForceMeshUpdate();
-        var info = walletText.textInfo;
-        int i = (int)color;
-        if (i < info.wordCount)
-        {
-            var w = info.wordInfo[i];
-            var a = info.characterInfo[w.firstCharacterIndex];
-            var b = info.characterInfo[w.lastCharacterIndex];
-            Vector3 local = (a.bottomLeft + b.topRight) / 2f;
-            return walletText.rectTransform.TransformPoint(local); // kaplama tuval: dünya noktası = ekran noktası
-        }
-        return walletText.rectTransform.position;
+        // Kaplama tuval: dünya noktası = ekran noktası. Sayının sol başı (ikonun hemen yanı).
+        var t = wallet.Text((int)color).rectTransform;
+        return t.TransformPoint(new Vector3(t.rect.xMin + 6f, t.rect.center.y, 0f));
     }
 
     // Tur özeti çağırır (RunSummary): eve giden orb'lar renk renk.
@@ -111,26 +101,22 @@ public class HubHud : MonoBehaviour
         gainTimer = duration;
     }
 
+    private void LateUpdate()
+    {
+        if (portal == null || cam == null) return;
+        Vector2 screen = cam.WorldToScreenPoint(portal.position + Vector3.up * 2.25f);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, screen, null, out Vector2 local);
+        bestText.rectTransform.anchoredPosition = local;
+    }
+
     private void Update()
     {
         bool hidden = HubPanels.AnyOpen; // stand ekranı kendi cüzdanını gösterir
-        walletBox.gameObject.SetActive(!hidden);
-        walletText.enabled = !hidden;
+        wallet.SetVisible(!hidden);
+        bestText.enabled = !hidden;
 
         var s = GameState.Instance.Data;
-        bool changed = false;
-        for (int i = 0; i < 4; i++)
-        {
-            int v = s.wallet[i] - pending[i];
-            if (v != shownWallet[i]) { shownWallet[i] = v; changed = true; }
-        }
-        if (changed)
-        {
-            string t = "";
-            for (int i = 0; i < 4; i++)
-                t += $"<color=#{ColorUtility.ToHtmlStringRGB(((EnemyColor)i).ToColor())}>{shownWallet[i]}</color>  ";
-            walletText.text = t.TrimEnd();
-        }
+        for (int i = 0; i < 4; i++) wallet.Set(i, s.wallet[i] - pending[i]);
 
         hintText.text = hidden ? "" : hint;
         hintBox.gameObject.SetActive(!hidden && hint.Length > 0);

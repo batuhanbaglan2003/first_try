@@ -201,7 +201,10 @@ public class Bullet : MonoBehaviour
     private void Hit(IDamageable target, Vector2 direction)
     {
         ApplyHit(target, Damage, colored, color, direction);
-        if (weapon != null && weapon.slowFactor < 1f && target is Enemy e) e.ApplySlow(weapon.slowFactor, weapon.slowTime);
+        if (weapon == null) return;
+        if (weapon.slowFactor < 1f && target is Enemy e) e.ApplySlow(weapon.slowFactor, weapon.slowTime);
+        if (weapon.knockback > 1f && target is Enemy k) k.Knock(direction, weapon.knockback);
+        if (weapon.hitStop > 0f) HitStop.Freeze(weapon.hitStop);
     }
 
     // Lazer ve sıçrama da kullanır

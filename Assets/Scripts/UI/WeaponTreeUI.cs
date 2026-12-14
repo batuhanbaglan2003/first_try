@@ -10,6 +10,7 @@ public class WeaponTreeUI : MonoBehaviour
 {
     [SerializeField] private UpgradeData upgrades;
     [SerializeField] private PlayerController player; // ekran açıkken oyuncu yürümesin
+    [SerializeField] private Sprite orbIcon;
 
     public static bool IsOpen { get; private set; }
 
@@ -19,15 +20,15 @@ public class WeaponTreeUI : MonoBehaviour
     static readonly Color LockedText = new Color(0.45f, 0.45f, 0.5f);
     static readonly Color SoftText = new Color(0.8f, 0.82f, 0.9f);
 
-    const float TileW = 76f, TileH = 54f, TileGap = 4f, GridX = 12f, GridY = -34f;
-    const float DetailX = 344f, DetailW = 244f;
+    const float TileW = 76f, TileH = 54f, TileGap = 4f, GridX = 12f, GridY = -44f;
+    const float DetailX = 344f, DetailW = 244f, DetailH = 272f;
 
     // Izgaradaki yerler: [sıra, renk sütunu] -> silah sırası (SaveData ile aynı)
     static readonly int[,] Grid = { { 1, 2, 3, 4 }, { 5, 6, 7, 8 }, { 9, 10, 11, 12 } };
 
     private RectTransform root;
     private RectTransform content;
-    private TextMeshProUGUI walletText;
+    private WalletView wallet;
     private TextMeshProUGUI tooltip;
     private int selected = 1;
 
@@ -36,16 +37,13 @@ public class WeaponTreeUI : MonoBehaviour
         root = Ui.Stretch(transform, "WeaponTree");
         Ui.Image(root, null, Ui.Dim, raycast: true);
 
-        var panel = Ui.Rect(root, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(600, 330));
+        var panel = Ui.Rect(root, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(600, 348));
         Ui.Image(panel, null, Ui.Panel);
         Ui.Border(panel.GetComponent<Image>(), Ui.Mid);
 
         Ui.Text(Ui.Rect(panel, "Title", new Vector2(0, 1), new Vector2(12, -6), new Vector2(250, 24)),
             "Silah Standı", 17, TextAlignmentOptions.Left).fontStyle = FontStyles.Bold;
-        walletText = Ui.Text(Ui.Rect(panel, "Wallet", new Vector2(1, 1), new Vector2(-12, -6), new Vector2(300, 24)),
-            "", 17, TextAlignmentOptions.Right);
-        walletText.fontStyle = FontStyles.Bold;
-        walletText.textWrappingMode = TextWrappingModes.NoWrap;
+        wallet = new WalletView(panel, orbIcon, new Vector2(1, 1), new Vector2(-12, -10), 50f, 12f);
 
         tooltip = Ui.Text(Ui.Rect(panel, "Tooltip", new Vector2(0, 0), new Vector2(12, 10), new Vector2(460, 16)),
             "", 10, TextAlignmentOptions.Left, SoftText);
@@ -88,7 +86,7 @@ public class WeaponTreeUI : MonoBehaviour
         SetTooltip("");
 
         SaveData s = GameState.Instance.Data;
-        walletText.text = "Cüzdan  " + WalletText(s);
+        wallet.SetAll(s.wallet);
         int count = Mathf.Min(upgrades.weapons.Length, SaveData.MaxWeapons);
         if (selected < 0 || selected >= count) selected = 0;
 
@@ -100,7 +98,7 @@ public class WeaponTreeUI : MonoBehaviour
         for (int c = 0; c < 4; c++)
         {
             var color = (EnemyColor)c;
-            Ui.Text(Ui.Rect(content, "Head" + c, new Vector2(0, 1), new Vector2(GridX + c * (TileW + TileGap), GridY - 26), new Vector2(TileW, 12)),
+            Ui.Text(Ui.Rect(content, "Head" + c, new Vector2(0, 1), new Vector2(GridX + c * (TileW + TileGap), GridY - 30), new Vector2(TileW, 12)),
                 ColorName(color), 9, TextAlignmentOptions.Center, color.ToColor());
         }
         for (int row = 0; row < 3; row++)
@@ -109,9 +107,10 @@ public class WeaponTreeUI : MonoBehaviour
                 int i = Grid[row, c];
                 if (i >= count) continue;
                 BuildTile(s, i, Ui.Rect(content, "Weapon" + i, new Vector2(0, 1),
-                    new Vector2(GridX + c * (TileW + TileGap), GridY - 40 - row * (TileH + TileGap)), new Vector2(TileW, TileH)), false);
+                    new Vector2(GridX + c * (TileW + TileGap), GridY - 46 - row * (TileH + TileGap)), new Vector2(TileW, TileH)), false);
             }
 
+        BuildLoadoutStrip(s, GridY - 46 - 3 * (TileH + TileGap) - 6);
         BuildDetail(s, selected);
     }
 
@@ -123,13 +122,6 @@ public class WeaponTreeUI : MonoBehaviour
         _ => "Yeşil · alan",
     };
 
-    private static string WalletText(SaveData s)
-    {
-        string t = "";
-        for (int i = 0; i < 4; i++)
-            t += $"<color=#{ColorUtility.ToHtmlStringRGB(((EnemyColor)i).ToColor())}>{s.wallet[i]}</color>  ";
-        return t.TrimEnd();
-    }
 
     // Izgaradaki küçük kart: ad ve durum (kilitli + fiyat / açık / turada). Tıklayınca ayrıntı sağda açılır.
     private void BuildTile(SaveData s, int i, RectTransform tile, bool wide)
@@ -178,17 +170,22 @@ public class WeaponTreeUI : MonoBehaviour
         bool owned = s.unlockedWeapons[i];
         bool inLoadout = GameState.Instance.InLoadout(i);
 
-        var area = Ui.Rect(content, "Detail", new Vector2(0, 1), new Vector2(DetailX, GridY), new Vector2(DetailW, 262));
+        var area = Ui.Rect(content, "Detail", new Vector2(0, 1), new Vector2(DetailX, GridY), new Vector2(DetailW, DetailH));
         Ui.Border(Ui.Image(area, null, OwnedFill), owned ? w.DisplayColor : Ui.Mid);
 
-        Ui.Text(Ui.Rect(area, "Name", new Vector2(0, 1), new Vector2(8, -6), new Vector2(DetailW - 16, 22)),
+        // Ad, altında boşlukla açıklama, sonra ince çizgi ve sayılar
+        Ui.Text(Ui.Rect(area, "Name", new Vector2(0, 1), new Vector2(10, -8), new Vector2(DetailW - 20, 22)),
             w.displayName, 16, TextAlignmentOptions.Left, w.DisplayColor).fontStyle = FontStyles.Bold;
-        Ui.Text(Ui.Rect(area, "Desc", new Vector2(0, 1), new Vector2(8, -30), new Vector2(DetailW - 16, 30)),
+        Ui.Text(Ui.Rect(area, "Desc", new Vector2(0, 1), new Vector2(10, -38), new Vector2(DetailW - 20, 30)),
             w.description, 9, TextAlignmentOptions.TopLeft, SoftText);
-        Ui.Text(Ui.Rect(area, "Stats", new Vector2(0, 1), new Vector2(8, -62), new Vector2(DetailW - 16, 56)),
+        Ui.Image(Ui.Rect(area, "Line", new Vector2(0, 1), new Vector2(10, -74), new Vector2(DetailW - 20, 1)), null, Ui.Mid);
+        Ui.Text(Ui.Rect(area, "Stats", new Vector2(0, 1), new Vector2(10, -82), new Vector2(DetailW - 20, 30)),
             WeaponStats(w, s, i), 9, TextAlignmentOptions.TopLeft, owned ? Ui.White : LockedText);
+        Ui.Text(Ui.Rect(area, "Key", new Vector2(0, 0), new Vector2(10, 8), new Vector2(DetailW - 20, 12)),
+            w.colored ? $"Arenada tuş {(int)w.color + 2} ile seçilir" : "Arenada tuş 1 ile seçilir",
+            9, TextAlignmentOptions.BottomLeft, LockedText);
 
-        float y = -122;
+        float y = -126;
         var middle = new Vector2(0, y);
         const float bw = 200f;
         if (!w.colored)
@@ -211,7 +208,6 @@ public class WeaponTreeUI : MonoBehaviour
                 },
                 $"{w.displayName} silahını açar", SetTooltip);
             b.interactable = GameState.Instance.CanAfford(price);
-            BuildLoadoutLine(area, s);
             return; // kilitli silahın geliştirmesi görünmez
         }
         else
@@ -222,29 +218,34 @@ public class WeaponTreeUI : MonoBehaviour
                 SetTooltip);
         }
 
-        UpgradeButton(area, new Vector2(0, y - 30), "Hasar", "Seviye başına +%25 hasar",
+        UpgradeButton(area, new Vector2(0, y - 36), "Hasar", "Seviye başına +%25 hasar",
             s.damageLevels[i], upgrades.damageCosts, i, d => d.damageLevels[i]++);
-        UpgradeButton(area, new Vector2(0, y - 56), "Hız", "Seviye başına atış aralığı -%12",
+        UpgradeButton(area, new Vector2(0, y - 64), "Hız", "Seviye başına atış aralığı -%12",
             s.rateLevels[i], upgrades.rateCosts, i, d => d.rateLevels[i]++);
         if (w.colored)
-            UpgradeButton(area, new Vector2(0, y - 82), "Verim", "Seviye başına 1 orb'dan %50 daha fazla atış",
+            UpgradeButton(area, new Vector2(0, y - 92), "Verim", "Seviye başına 1 orb'dan %50 daha fazla atış",
                 s.efficiencyLevels[i], upgrades.efficiencyCosts, i, d => d.efficiencyLevels[i]++);
-        BuildLoadoutLine(area, s);
     }
 
-    private void BuildLoadoutLine(RectTransform area, SaveData s)
+    // Izgaranın altında: tura götürülen 4 silah, her renk kendi kartında (GDD 7.4). Tıklayınca o silah seçilir.
+    private void BuildLoadoutStrip(SaveData s, float y)
     {
-        // Her renk kendi renginde: "Turada: Üçlü Atış · Sniper · boş · Bomba Atar"
-        string t = "Turada: ";
+        Ui.Text(Ui.Rect(content, "LoadoutHead", new Vector2(0, 1), new Vector2(GridX, y), new Vector2(200, 12)),
+            "Tura götürdüklerin", 9, TextAlignmentOptions.Left, SoftText);
         for (int c = 0; c < 4; c++)
         {
+            var color = (EnemyColor)c;
             int w = s.loadout[c];
-            string name = w > 0 ? upgrades.weapons[w].weapon.displayName : "boş";
-            if (c > 0) t += " · ";
-            t += $"<color=#{ColorUtility.ToHtmlStringRGB(((EnemyColor)c).ToColor())}>{name}</color>";
+            var card = Ui.Rect(content, "Loadout" + c, new Vector2(0, 1), new Vector2(GridX + c * (TileW + TileGap), y - 14), new Vector2(TileW, 22));
+            var img = Ui.Image(card, null, w > 0 ? LoadoutFill : LockedFill, raycast: true);
+            Ui.Border(img, w > 0 ? color.ToColor() : Ui.Mid);
+            Ui.Text(Ui.Stretch(card, "Name"), w > 0 ? upgrades.weapons[w].weapon.displayName : "boş", 9,
+                TextAlignmentOptions.Center, w > 0 ? color.ToColor() : LockedText).textWrappingMode = TextWrappingModes.NoWrap;
+            if (w <= 0) continue;
+            var button = card.gameObject.AddComponent<Button>();
+            button.targetGraphic = img;
+            button.onClick.AddListener(() => { Sfx.Play(Sfx.Lib?.uiClick, 0.6f); selected = w; Refresh(); });
         }
-        Ui.Text(Ui.Rect(area, "Loadout", new Vector2(0, 0), new Vector2(8, 4), new Vector2(DetailW - 16, 24)),
-            t, 9, TextAlignmentOptions.BottomLeft, SoftText);
     }
 
     private string WeaponStats(WeaponData w, SaveData s, int i)

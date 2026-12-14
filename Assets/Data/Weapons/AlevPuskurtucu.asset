@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: AlevPuskurtucu
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Alev P\xFCsk\xFCrt\xFCc\xFC"
-  description: "K\u0131sa menzilli alev seli, 3 d\xFC\u015Fmandan ge\xE7er."
+  description: "Alev seli (~5,5 birim), 3 d\xFC\u015Fmandan ge\xE7er."
   kind: 0
   damage: 2
   fireInterval: 0.05
-  bulletSpeed: 7
+  bulletSpeed: 11
   projectiles: 1
   spreadAngle: 0
   randomSpread: 12
@@ -25,6 +25,12 @@ MonoBehaviour:
   bulletSize: {x: 8, y: 8}
   lifetime: 0.5
   fadeOut: 1
+  fireShake: 0
+  playerRecoil: 0
+  speedJitter: 0
+  knockback: 1
+  hitStop: 0
+  flashScale: 1
   slowFactor: 1
   slowTime: 0
   chainCount: 0

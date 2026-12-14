@@ -234,7 +234,8 @@ public class WeaponController : MonoBehaviour
                 bsr.sprite = drawn ? w.bulletSprite : defaultBulletSprite;
             }
             if (bullet.TryGetComponent(out BoxCollider2D box)) box.size = drawn ? (Vector2)w.bulletSprite.bounds.size : Vector2.one;
-            bullet.Launch(w.kind == WeaponKind.Mine ? (Vector2)transform.position : (Vector2)muzzle.position, dir, w.bulletSpeed, w.damage * s.damageMultiplier, pool.Release, w.maxHits);
+            float speed = w.bulletSpeed * (1f + UnityEngine.Random.Range(-w.speedJitter, w.speedJitter));
+            bullet.Launch(w.kind == WeaponKind.Mine ? (Vector2)transform.position : (Vector2)muzzle.position, dir, speed, w.damage * s.damageMultiplier, pool.Release, w.maxHits);
             bullet.SetPayload(w.colored, w.color, w.explosionRadius, w.fuseTime, explodeFx);
             bullet.Configure(w, transform);
             if (bullet.TryGetComponent(out SpriteRenderer sr)) sr.color = w.DisplayColor;
@@ -242,11 +243,20 @@ public class WeaponController : MonoBehaviour
         }
         Sfx.Play(w.fireSound);
 
+        // His: ekran sarsıntısı ve oyuncunun geri tepmesi (Pompalı)
+        if (w.fireShake > 0f) CameraShake.Shake(w.fireShake, 0.12f);
+        if (w.playerRecoil > 0f && TryGetComponent(out PlayerController pc))
+        {
+            float a = baseAngle * Mathf.Deg2Rad;
+            pc.Recoil(-new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * w.playerRecoil);
+        }
+
         flashTimer = FlashTime;
         if (muzzleFlash != null)
         {
             muzzleFlash.enabled = true;
             muzzleFlash.color = w.DisplayColor;
+            muzzleFlash.transform.localScale = Vector3.one * w.flashScale;
             if (flashFrames != null && flashFrames.Length > 0)
                 muzzleFlash.sprite = flashFrames[UnityEngine.Random.Range(0, flashFrames.Length)];
             else

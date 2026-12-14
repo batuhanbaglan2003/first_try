@@ -108,14 +108,14 @@ Unity'nin yeni Input System paketi kullanılır.
 |---|---|---|---|---|---|---|---|
 | Tek Atış | Beyaz | 10 | 0,35 sn | 14 | Sınırsız | Tek mermi, temel silah | Var |
 | Üçlü Atış | Kırmızı | 9 x 3 | 0,4 sn | 13 | 6 atış | 8° aralıklı dar yelpaze, yakında üçü birden vurur | Var |
-| Pompalı | Kırmızı | 6 x 6 | 0,8 sn | 12 | 3 atış | 40° yelpazede 6 saçma, 0,4 sn ömür (kısa menzil) | Var |
-| Alev Püskürtücü | Kırmızı | 2 | 0,05 sn | 7 | 15 atış | Basılı tutunca kısa koni, 3 düşmana kadar deler, 0,5 sn ömür (menzil ~3,5 birim) | Var |
+| Pompalı | Kırmızı | 6 x 8 | 0,7 sn | 13 (±%15) | 3 atış | ~20° dar kümede 8 iri saçma (5x5), 0,4 sn ömür. Atışta ekran sarsılır, oyuncu hafifçe geri teper, büyük namlu parlaması. Vurduğu düşmanı 3 kat geri savurur, isabette çok kısa donma | Var |
+| Alev Püskürtücü | Kırmızı | 2 | 0,05 sn | 11 | 15 atış | Basılı tutunca koni, 3 düşmana kadar deler, 0,5 sn ömür (menzil ~5,5 birim) | Var |
 | Sniper | Mavi | 40 | 1,2 sn | 30 | 2 atış | 3 düşmanı delip geçer | Var |
 | Lazer | Mavi | 6 / 0,1 sn | sürekli | — | 1 sn = 1 orb | Basılı tutunca duvara kadar giden ince ışın, değdiği her düşmana vurur | Var |
 | Buz Tüfeği | Mavi | 8 | 0,3 sn | 15 | 5 atış | Vurduğu düşmanı 1,5 sn %50 yavaşlatır | Var |
 | Taramalı | Sarı | 4 | 0,08 sn | 16 | 10 atış | ±5° rastgele sapma | Var |
 | Şimşek | Sarı | 9 | 0,4 sn | 20 | 4 atış | İsabet eden düşmandan 2 yakın düşmana sıçrar (4 birim içinde) | Var |
-| Bumerang | Sarı | 12 | 0,6 sn | 11 | 3 atış | 5 birim gidip geri döner, gidişte ve dönüşte deler | Var |
+| Bumerang | Sarı | 12 | 0,6 sn | 16 | 3 atış | 10 birim gidip geri döner, gidişte ve dönüşte deler | Var |
 | Bomba Atar | Yeşil | 25 | 0,9 sn | 9 | 2 atış | Çarpınca ya da 0,8 sn sonra 1,5 birim yarıçapta patlar | Var |
 | Mayın Bırakıcı | Yeşil | 30 | 0,7 sn | — | 2 atış | Oyuncunun ayağının dibine mayın bırakır, düşman değince 1,5 birim patlar, en fazla 6 mayın | Var |
 | Güdümlü Roket | Yeşil | 15 | 0,7 sn | 8 | 3 atış | En yakın düşmana döner, 1 birim patlar | Var |
@@ -315,8 +315,8 @@ Oyunda tek bir boss vardır. Sayılar taslaktır, oynanış testinden sonra ayar
 - **Boyut:** 16 x 10 tile, tek ekran, kamera sabit.
 - **Yerleşim:**
   - Üst duvar boyunca 4 tüp (soldan sağa kırmızı, mavi, sarı, yeşil).
-  - Solda yukarıdan aşağı: silah standı (silahların asılı durduğu bir raf), gelişim standı, çıkış masası.
-  - Sağda arcade masası.
+  - Solda yukarıdan aşağı: silah standı (silahların asılı durduğu bir raf), gelişim standı.
+  - Sağda yukarıdan aşağı: arcade masası, çıkış masası.
   - Ortada portal, oyuncu portalın önünde başlar.
   - Arka (alt) duvarın ortasında boss kapısı.
 
@@ -324,8 +324,8 @@ Oyunda tek bir boss vardır. Sayılar taslaktır, oynanış testinden sonra ayar
         [ tüp ][ tüp ][ tüp ][ tüp ]
 
  [silah standı]                  [arcade masası]
- [gelişim standı]    (portal)
- [çıkış masası]
+                     (portal)
+ [gelişim standı]                [çıkış masası]
                      oyuncu
  ════════════════[ boss kapısı ]════════════════
 ```
@@ -348,7 +348,9 @@ Oyunda tek bir boss vardır. Sayılar taslaktır, oynanış testinden sonra ayar
 - **Kombo:** Düşmanları 2 sn'den kısa aralıklarla öldürünce sayaç artar, 3 ve üstünde üst ortada "x5 KOMBO" gibi görünür. 2 sn öldürmeyince ya da hasar alınca sıfırlanır. Sadece görseldir.
 - **Kalp barı:** Sayı yok. Kalp sayısı kadar parçalı bir bar, her hasarda bir parça söner.
 - **Silah kartları:** Sağ altta yelpaze şeklinde 3 kart. Seçili silah önde ve büyük. Kartın üstünde tuş numarası, kenarı silahın renginde, altında o rengin eldeki değeri. Orb'u biten kart grileşir.
-- **Oda:** Tüplerin üstünde doluluk sayısı (tüpler yan yana, "/1500" sığmaz), sol üst köşede cüzdan (4 renk) ve en iyi dalga. Boss yenildikten sonra arcade masasının üstünde arcade rekoru.
+- **Oda:** Tüplerin üstünde doluluk sayısı (tüpler yan yana, "/1500" sığmaz). Üst şeritte kutusuz cüzdan: her rengin önünde küçük orb ikonu, sabit aralıklı. En iyi rekor portalın üstünde küçük ve soluk yazar.
+- **Silah standı ekranı:** Sol üstte başlık, sağ üstte ikonlu cüzdan. Solda temel silah satırı, renk başlıkları ve 3x4 silah ızgarası; altında "Tura götürdüklerin" şeridi (4 renkli kart, tıklayınca o silah seçilir). Sağda seçili silahın ayrıntısı: ad, açıklama, çizgi, sayılar, tura götürme ve geliştirme düğmeleri, altta hangi tuşla seçildiği.
+- **Gelişim standı ekranı:** Her satırda ad, seviye kutucukları ve "2/3"; ortada ne işe yaradığı (soluk) ve değer → sonraki değer (örn. "Kalp: 7 → 8"), son seviyede "(en yüksek)"; sağda "Al · fiyat" ya da "TAM". Boss yenildikten sonra arcade masasının üstünde arcade rekoru.
 - **Stand ekranları:** Silah standında silah kartları (açma, tura götürme, geliştirmeler), gelişim standında yükseltme satırları. Her öğe kilitli (gri), alınabilir (beyaz çerçeve), alındı (dolu). Fiyat, ödenecek rengin renginde yazar. Üzerine gelince etki yazar.
 - **Duraklatma:** Devam et, ses seviyesi, ekran efekti (CRT) aç/kapa, oyunu sıfırla (onay ister).
 - **Font:** m5x7 piksel font.

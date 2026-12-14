@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Bumerang
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Bumerang
-  description: "5 birim gidip d\xF6ner, gidi\u015Fte ve d\xF6n\xFC\u015Fte her \u015Feyi deler."
+  description: "10 birim gidip d\xF6ner, gidi\u015Fte ve d\xF6n\xFC\u015Fte her \u015Feyi deler."
   kind: 0
   damage: 12
   fireInterval: 0.6
-  bulletSpeed: 11
+  bulletSpeed: 16
   projectiles: 1
   spreadAngle: 0
   randomSpread: 0
@@ -25,11 +25,17 @@ MonoBehaviour:
   bulletSize: {x: 6, y: 6}
   lifetime: 3
   fadeOut: 0
+  fireShake: 0
+  playerRecoil: 0
+  speedJitter: 0
+  knockback: 1
+  hitStop: 0
+  flashScale: 1
   slowFactor: 1
   slowTime: 0
   chainCount: 0
   chainRange: 4
-  returnDistance: 5
+  returnDistance: 10
   homingTurn: 0
   maxMines: 6
   colored: 1

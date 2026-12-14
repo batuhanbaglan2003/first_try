@@ -167,9 +167,11 @@ public static partial class PrototypeBuilder
         p.Set(4, 5, 1f);
         p.Save("BulletBomb");
 
-        // Saçma 3x3: artı
-        p = new Px(3, 3);
-        p.Set(1, 1, 1f); p.Set(0, 1, 0.75f); p.Set(2, 1, 0.75f); p.Set(1, 0, 0.75f); p.Set(1, 2, 0.75f);
+        // Saçma 5x5: iri boncuk, sol üstte parlama
+        p = new Px(5, 5);
+        p.Disc(2.5f, 2.5f, 2.6f, 0.85f);
+        p.Outline(0.6f);
+        p.Set(1, 3, 1f); p.Set(2, 2, 1f);
         p.Save("BulletPellet");
 
         // Alev 8x8: yumuşak kenarlı alev topu (kod büyütüp söndürür)

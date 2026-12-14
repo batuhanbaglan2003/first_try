@@ -113,3 +113,41 @@ public class Hover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     public void OnPointerExit(PointerEventData e) => Exit?.Invoke();
     private void OnDisable() => Exit?.Invoke();
 }
+
+// Dört renkli orb sayacı: her renkte küçük orb ikonu ve sayı, sabit aralıkla (oda, standlar, arena).
+// Sayı büyüse de yerler kaymaz.
+public class WalletView
+{
+    public readonly RectTransform Root;
+    private readonly TextMeshProUGUI[] texts = new TextMeshProUGUI[4];
+    private readonly int[] shown = { int.MinValue, int.MinValue, int.MinValue, int.MinValue };
+
+    public WalletView(RectTransform parent, Sprite icon, Vector2 anchor, Vector2 pos, float slotW = 50f, float fontSize = 12f, float iconSize = 8f)
+    {
+        Root = Ui.Rect(parent, "Wallet", anchor, pos, new Vector2(slotW * 4, 16));
+        for (int i = 0; i < 4; i++)
+        {
+            var color = ((EnemyColor)i).ToColor();
+            var slot = Ui.Rect(Root, "Color" + i, new Vector2(0, 0.5f), new Vector2(i * slotW, 0), new Vector2(slotW, 16));
+            Ui.Image(Ui.Rect(slot, "Icon", new Vector2(0, 0.5f), Vector2.zero, new Vector2(iconSize, iconSize)), icon, color).preserveAspect = true;
+            texts[i] = Ui.Text(Ui.Rect(slot, "Count", new Vector2(0, 0.5f), new Vector2(iconSize + 4, 1), new Vector2(slotW - iconSize - 4, 16)),
+                "0", fontSize, TextAlignmentOptions.Left, color);
+            texts[i].textWrappingMode = TextWrappingModes.NoWrap;
+        }
+    }
+
+    public void Set(int i, int value)
+    {
+        if (shown[i] == value) return;
+        shown[i] = value;
+        texts[i].text = value.ToString();
+    }
+
+    public void SetAll(int[] values)
+    {
+        for (int i = 0; i < 4; i++) Set(i, values[i]);
+    }
+
+    public TextMeshProUGUI Text(int i) => texts[i];
+    public void SetVisible(bool v) { if (Root.gameObject.activeSelf != v) Root.gameObject.SetActive(v); }
+}

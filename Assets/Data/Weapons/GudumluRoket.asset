@@ -25,6 +25,12 @@ MonoBehaviour:
   bulletSize: {x: 8, y: 4}
   lifetime: 3
   fadeOut: 0
+  fireShake: 0
+  playerRecoil: 0
+  speedJitter: 0
+  knockback: 1
+  hitStop: 0
+  flashScale: 1
   slowFactor: 1
   slowTime: 0
   chainCount: 0

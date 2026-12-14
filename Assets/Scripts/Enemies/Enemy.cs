@@ -192,6 +192,14 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         else Sfx.Play(Sfx.Lib?.hit, 0.5f);
     }
 
+    // Pompalı gibi silahların güçlü itmesi: normal itmenin scale katı, biraz daha uzun sürer
+    public void Knock(Vector2 direction, float scale)
+    {
+        if (!CanBeKnockedBack || health <= 0f || direction.sqrMagnitude < 0.0001f) return;
+        knockbackVelocity = direction.normalized * KnockbackSpeed * scale;
+        knockbackTimer = KnockbackTime * Mathf.Sqrt(scale);
+    }
+
     // Buz Tüfeği: kısa süre yavaşlatır (factor 0,5: yarı hız)
     public void ApplySlow(float factor, float duration)
     {

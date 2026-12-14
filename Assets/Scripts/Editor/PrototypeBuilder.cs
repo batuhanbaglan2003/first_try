@@ -268,12 +268,13 @@ public static partial class PrototypeBuilder
             tubeComps[i] = CreateTube(tubes.transform, color, new Vector2(xs[i], tubeY), worldLabels);
         }
 
-        // Solda yukarıdan aşağı silah standı, gelişim standı, çıkış masası; sağda arcade masası; ortada portal (GDD 12)
-        var table = CreateBox("WeaponStand", new Vector2(-6f, 2.3f), new Vector2(2f, 1f), WallTop, 0);
-        var upgradeStand = CreateBox("UpgradeStand", new Vector2(-6f, 0f), new Vector2(2f, 1f), Hex("#4A5070"), 0);
-        var exitDesk = CreateBox("ExitDesk", new Vector2(-6f, -2.3f), new Vector2(2f, 1f), Hex("#5A3A48"), 0);
+        // Solda silah standı ve gelişim standı; sağda arcade masası ve altında çıkış masası; ortada portal (GDD 12)
+        var table = CreateBox("WeaponStand", new Vector2(-6f, 1.2f), new Vector2(2f, 1f), WallTop, 0);
+        var upgradeStand = CreateBox("UpgradeStand", new Vector2(-6f, -1.2f), new Vector2(2f, 1f), Hex("#4A5070"), 0);
+        var exitDesk = CreateBox("ExitDesk", new Vector2(6f, -1.2f), new Vector2(2f, 1f), Hex("#5A3A48"), 0);
         // Arcade masası: final boss yenilene kadar kilitli (GDD 11.3)
-        var arcade = CreateBox("ArcadeTable", new Vector2(6f, 0f), new Vector2(2f, 1f), Hex("#34384F"), 0);
+        Vector2 arcadePos = new Vector2(6f, 1.2f);
+        var arcade = CreateBox("ArcadeTable", arcadePos, new Vector2(2f, 1f), Hex("#34384F"), 0);
         // Arka (alt) duvarın ortasında boss kapısı ve 4 renk ışığı (GDD 11.1)
         var bossDoor = CreateBossDoor(new Vector2(0f, -HubH / 2f - 0.5f));
         var portal = CreateBox("Portal", new Vector2(0f, -1.5f), new Vector2(2f, 2f), Hex("#8A6BD1"), 0);
@@ -295,12 +296,13 @@ public static partial class PrototypeBuilder
 
         // Arayüz: XP ve tur özeti yazısı, silah ağacı ekranı, duraklatma menüsü
         var hubHud = CreateLayer(canvas, "HUD").gameObject.AddComponent<HubHud>();
+        SetRefs(hubHud, ("orbIcon", GameSprite("IconOrb")), ("portal", portal.transform));
         var treeUI = CreateLayer(canvas, "WeaponTree").gameObject.AddComponent<WeaponTreeUI>();
         SetRefs(treeUI, ("upgrades", AssetDatabase.LoadAssetAtPath<UpgradeData>("Assets/Data/Upgrades.asset")),
-            ("player", player.GetComponent<PlayerController>()));
+            ("player", player.GetComponent<PlayerController>()), ("orbIcon", GameSprite("IconOrb")));
         var upgradeUI = CreateLayer(canvas, "UpgradeStand").gameObject.AddComponent<UpgradeStandUI>();
         SetRefs(upgradeUI, ("upgrades", AssetDatabase.LoadAssetAtPath<UpgradeData>("Assets/Data/Upgrades.asset")),
-            ("player", player.GetComponent<PlayerController>()));
+            ("player", player.GetComponent<PlayerController>()), ("orbIcon", GameSprite("IconOrb")));
         var pause = CreateLayer(canvas, "Pause").gameObject.AddComponent<PauseMenu>();
         SetRefs(pause, ("treeUI", treeUI), ("upgradeUI", upgradeUI));
         var exitScreen = CreateLayer(canvas, "Exit").gameObject.AddComponent<ExitScreen>();
@@ -308,8 +310,8 @@ public static partial class PrototypeBuilder
 
         // Çıkış masası (E: kaydet ve çık) ve boss kapısı
         // Masanın ekranı ve kilit: dünya ölçeğiyle konur (masa 2x1 ölçekli)
-        var arcadeScreen = CreateBox("ArcadeScreen", new Vector2(6f, 0.1f), new Vector2(1.25f, 0.5f), Hex("#2A2E40"), 1);
-        var arcadeLock = CreateBox("ArcadeLock", new Vector2(6f, 0.1f), new Vector2(0.375f, 0.375f), Hex("#B5B9CC"), 2);
+        var arcadeScreen = CreateBox("ArcadeScreen", arcadePos + new Vector2(0f, 0.1f), new Vector2(1.25f, 0.5f), Hex("#2A2E40"), 1);
+        var arcadeLock = CreateBox("ArcadeLock", arcadePos + new Vector2(0f, 0.1f), new Vector2(0.375f, 0.375f), Hex("#B5B9CC"), 2);
         arcadeLock.GetComponent<SpriteRenderer>().sprite = LoadSprite("Diamond");
         arcadeScreen.transform.SetParent(arcade.transform, true);
         arcadeLock.transform.SetParent(arcade.transform, true);
@@ -458,9 +460,10 @@ public static partial class PrototypeBuilder
         // İkinci ve üçüncü sıra silahlar (GDD 6.3)
         var shotgun = EnsureWeapon("Pompali", w =>
         {
-            w.displayName = "Pompalı"; w.damage = 6f; w.fireInterval = 0.8f; w.bulletSpeed = 12f;
-            w.projectiles = 6; w.spreadAngle = 8f; w.lifetime = 0.4f;
-            w.description = "6 saçma, kısa menzil. Dibinden çok vurur.";
+            w.displayName = "Pompalı"; w.damage = 6f; w.fireInterval = 0.7f; w.bulletSpeed = 13f;
+            w.projectiles = 8; w.spreadAngle = 3f; w.randomSpread = 2f; w.lifetime = 0.4f; w.bulletSize = new Vector2(5f, 5f);
+            w.speedJitter = 0.15f; w.knockback = 3f; w.fireShake = 0.12f; w.playerRecoil = 7f; w.hitStop = 0.03f; w.flashScale = 1.75f;
+            w.description = "8 iri saçma, dar küme. Vurduğunu geri savurur.";
         });
         var ice = EnsureWeapon("BuzTufegi", w =>
         {
@@ -482,9 +485,9 @@ public static partial class PrototypeBuilder
         });
         var flame = EnsureWeapon("AlevPuskurtucu", w =>
         {
-            w.displayName = "Alev Püskürtücü"; w.damage = 2f; w.fireInterval = 0.05f; w.bulletSpeed = 7f;
+            w.displayName = "Alev Püskürtücü"; w.damage = 2f; w.fireInterval = 0.05f; w.bulletSpeed = 11f;
             w.maxHits = 3; w.lifetime = 0.5f; w.randomSpread = 12f; w.bulletSize = new Vector2(8f, 8f); w.fadeOut = true;
-            w.description = "Kısa menzilli alev seli, 3 düşmandan geçer.";
+            w.description = "Alev seli (~5,5 birim), 3 düşmandan geçer.";
         });
         var laser = EnsureWeapon("Lazer", w =>
         {
@@ -494,9 +497,9 @@ public static partial class PrototypeBuilder
         });
         var boomerang = EnsureWeapon("Bumerang", w =>
         {
-            w.displayName = "Bumerang"; w.damage = 12f; w.fireInterval = 0.6f; w.bulletSpeed = 11f;
-            w.returnDistance = 5f; w.lifetime = 3f; w.bulletSize = new Vector2(6f, 6f);
-            w.description = "5 birim gidip döner, gidişte ve dönüşte her şeyi deler.";
+            w.displayName = "Bumerang"; w.damage = 12f; w.fireInterval = 0.6f; w.bulletSpeed = 16f;
+            w.returnDistance = 10f; w.lifetime = 3f; w.bulletSize = new Vector2(6f, 6f);
+            w.description = "10 birim gidip döner, gidişte ve dönüşte her şeyi deler.";
         });
         var rocket = EnsureWeapon("GudumluRoket", w =>
         {

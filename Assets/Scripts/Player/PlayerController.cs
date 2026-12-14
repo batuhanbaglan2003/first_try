@@ -79,6 +79,10 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    // Pompalı gibi silahların geri tepmesi: hareket hızına eklenen, hızla sönen itme
+    private Vector2 recoil;
+    public void Recoil(Vector2 velocity) => recoil += velocity;
+
     private void FixedUpdate()
     {
         if (dashQueued)
@@ -96,7 +100,8 @@ public class PlayerController : MonoBehaviour
         }
 
         // Çaprazda daha hızlı gitmesin diye uzunluğu en fazla 1 yapıyoruz.
-        body.linearVelocity = Vector2.ClampMagnitude(moveInput, 1f) * moveSpeed * SpeedMultiplier;
+        body.linearVelocity = Vector2.ClampMagnitude(moveInput, 1f) * moveSpeed * SpeedMultiplier + recoil;
+        recoil = Vector2.MoveTowards(recoil, Vector2.zero, 60f * Time.fixedDeltaTime);
     }
 
     private void StartDash()

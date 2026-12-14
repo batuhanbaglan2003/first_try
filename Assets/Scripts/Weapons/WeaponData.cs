@@ -31,6 +31,20 @@ public class WeaponData : ScriptableObject
     [Tooltip("Mermi ömrü boyunca büyüyüp söner (Alev)")]
     public bool fadeOut;
 
+    [Header("His (atış ve isabet)")]
+    [Tooltip("Her atışta ekran sarsıntısı (0: yok)")]
+    public float fireShake = 0f;
+    [Tooltip("Oyuncuyu nişanın tersine iten hız (birim/sn, kısa sürede söner)")]
+    public float playerRecoil = 0f;
+    [Tooltip("Mermi hızına rastgele fark (0,15: ±%15), saçmalar küme halinde gitsin")]
+    public float speedJitter = 0f;
+    [Tooltip("Düşmanı geri itme çarpanı (1: normal)")]
+    public float knockback = 1f;
+    [Tooltip("İsabette kısa donma, sn (0: yok)")]
+    public float hitStop = 0f;
+    [Tooltip("Namlu parlamasının büyüklüğü")]
+    public float flashScale = 1f;
+
     [Header("Özel etkiler")]
     [Tooltip("Vurduğu düşmanı yavaşlatır: hız çarpanı (0,5 = yarı hız). 1: yok")]
     public float slowFactor = 1f;
