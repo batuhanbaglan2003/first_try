@@ -35,6 +35,8 @@ public class RoundManager : MonoBehaviour
     // Bir düşmanın düşürdüğü orb'un değeri (GDD 9.3)
     public int OrbValue => OrbValueOf(Wave);
 
+    private string WaveTitle() => Loc.En ? $"WAVE {Wave}" : $"{Wave}. DALGA";
+    private string WaveDoneTitle() => Loc.En ? $"WAVE {Wave} CLEARED" : $"{Wave}. DALGA TAMAM";
     public static int WaveOf(int round) => (Mathf.Max(1, round) - 1) / RoundsPerWave + 1;
     public static int OrbValueOf(int wave) => wave <= 1 ? 1 : wave == 2 ? 3 : wave == 3 ? 10 : 25;
 
@@ -57,7 +59,7 @@ public class RoundManager : MonoBehaviour
         Round = first;
         WavesCleared = Wave - 1;
         yield return null; // HUD olaylara abone olsun
-        Announce($"{Wave}. DALGA", tracker.Arcade ? "Arcade" : "");
+        Announce(WaveTitle(), tracker.Arcade ? "Arcade" : "");
 
         while (!tracker.Ended)
         {
@@ -90,7 +92,7 @@ public class RoundManager : MonoBehaviour
             WaveCleared?.Invoke();
             if (tracker.Arcade)
             {
-                Announce($"{Wave}. DALGA TAMAM", "Can +%20");
+                Announce(WaveDoneTitle(), Loc.T("Can +%20", "Health +20%"));
                 Sfx.Play(Sfx.Lib?.tubeFull);
                 yield return Wait(arcadeWaveBreak);
                 if (tracker.Ended) yield break;
@@ -100,7 +102,7 @@ public class RoundManager : MonoBehaviour
             }
             int bonus = bonusPerValue * OrbValue;
             for (int i = 0; i < 4; i++) tracker.Add((EnemyColor)i, bonus);
-            Announce($"{Wave}. DALGA TAMAM", $"Dalga bonusu: her renkten +{bonus} · Can +%20");
+            Announce(WaveDoneTitle(), Loc.En ? $"Wave bonus: +{bonus} of each color · Health +20%" : $"Dalga bonusu: her renkten +{bonus} · Can +%20");
             Sfx.Play(Sfx.Lib?.tubeFull);
 
             yield return new WaitForSeconds(0.6f);
@@ -118,8 +120,8 @@ public class RoundManager : MonoBehaviour
     {
         var layout = ArenaLayout.Instance;
         if (layout != null) layout.Change();
-        string map = layout != null ? ArenaLayout.Names[(int)layout.Current] : "";
-        Announce($"{Wave}. DALGA", tracker.Arcade ? $"Arcade · {map}" : $"Orb değeri: {OrbValue}" + (map != "" ? " · " + map : ""));
+        string map = layout != null ? ArenaLayout.NameOf(layout.Current) : "";
+        Announce(WaveTitle(), tracker.Arcade ? $"Arcade · {map}" : Loc.T("Orb değeri: ", "Orb value: ") + OrbValue + (map != "" ? " · " + map : ""));
     }
 
     // Dalganın son raundunda, raund başladıktan biraz sonra Bekçi çıkar (GDD 8.1)
@@ -127,7 +129,7 @@ public class RoundManager : MonoBehaviour
     {
         yield return Wait(guardianDelay);
         while (!tracker.Ended && !spawner.SpawnGuardian(Wave)) yield return null;
-        if (!tracker.Ended) Announce("BEKÇİ", "");
+        if (!tracker.Ended) Announce(Loc.T("BEKÇİ", "WARDEN"), "");
     }
 
     private IEnumerator Wait(float seconds)

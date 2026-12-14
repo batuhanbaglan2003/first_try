@@ -63,17 +63,17 @@ public class PauseMenu : MonoBehaviour
         Ui.Image(root, null, Ui.Dim, raycast: true); // arkadaki her şeyi tıklamaya kapatır
 
         // Ana panel
-        mainPanel = Ui.Rect(root, "Main", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200, 198));
+        mainPanel = Ui.Rect(root, "Main", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200, 232));
         Ui.Image(mainPanel, null, Ui.Panel);
         Ui.Border(mainPanel.GetComponent<Image>(), Ui.Mid);
         Ui.Text(Ui.Rect(mainPanel, "Title", new Vector2(0.5f, 1f), new Vector2(0, -10), new Vector2(180, 22)),
-            "Duraklatıldı", 16, TextAlignmentOptions.Center).fontStyle = FontStyles.Bold;
+            Loc.T("Duraklatıldı", "Paused"), 16, TextAlignmentOptions.Center).fontStyle = FontStyles.Bold;
 
         Ui.Button(mainPanel, "Resume", new Vector2(0.5f, 1f), new Vector2(0, -42), new Vector2(160, 24),
-            "Devam et", 11, () => SetPaused(false));
+            Loc.T("Devam et", "Resume"), 11, () => SetPaused(false));
 
         Ui.Text(Ui.Rect(mainPanel, "VolumeLabel", new Vector2(0.5f, 1f), new Vector2(0, -76), new Vector2(160, 14)),
-            "Ses seviyesi", 10, TextAlignmentOptions.Left);
+            Loc.T("Ses seviyesi", "Volume"), 10, TextAlignmentOptions.Left);
         BuildVolumeSlider(Ui.Rect(mainPanel, "Volume", new Vector2(0.5f, 1f), new Vector2(0, -94), new Vector2(160, 10)));
 
         var crt = Ui.Button(mainPanel, "Crt", new Vector2(0.5f, 1f), new Vector2(0, -122), new Vector2(160, 24),
@@ -85,16 +85,20 @@ public class PauseMenu : MonoBehaviour
             crtLabel.text = CrtLabel();
         });
 
-        Ui.Button(mainPanel, "Reset", new Vector2(0.5f, 1f), new Vector2(0, -156), new Vector2(160, 24),
-            "Oyunu sıfırla", 11, () => ShowConfirm(true));
+        // Dil (GDD 13): menü hemen yeni dilde kurulur. Odada sahne yeniden yüklenir, arenada geri kalanı sonraki sahnede değişir.
+        Ui.Button(mainPanel, "Language", new Vector2(0.5f, 1f), new Vector2(0, -156), new Vector2(160, 24),
+            Loc.En ? "Language: English" : "Dil: Türkçe", 11, ToggleLanguage);
+
+        Ui.Button(mainPanel, "Reset", new Vector2(0.5f, 1f), new Vector2(0, -190), new Vector2(160, 24),
+            Loc.T("Oyunu sıfırla", "Reset game"), 11, () => ShowConfirm(true));
 
         // Arcade turu buradan bitirilebilir (GDD 11.3): rekor yazılır, odaya dönülür
         var run = RunTracker.Current;
         if (run != null && run.Arcade)
         {
             mainPanel.sizeDelta += new Vector2(0, 34);
-            Ui.Button(mainPanel, "Quit", new Vector2(0.5f, 1f), new Vector2(0, -190), new Vector2(160, 24),
-                "Odaya dön", 11, () => { SetPaused(false); run.QuitArcade(); });
+            Ui.Button(mainPanel, "Quit", new Vector2(0.5f, 1f), new Vector2(0, -224), new Vector2(160, 24),
+                Loc.T("Odaya dön", "Back to room"), 11, () => { SetPaused(false); run.QuitArcade(); });
         }
 
         // Onay paneli
@@ -102,14 +106,30 @@ public class PauseMenu : MonoBehaviour
         Ui.Image(confirmPanel, null, Ui.Panel);
         Ui.Border(confirmPanel.GetComponent<Image>(), new Color32(0xE4, 0x3B, 0x44, 0xFF));
         Ui.Text(Ui.Rect(confirmPanel, "Question", new Vector2(0.5f, 1f), new Vector2(0, -12), new Vector2(220, 44)),
-            "Bütün ilerleme silinecek: orb'lar, tüpler, silahlar.\nEmin misin?", 11, TextAlignmentOptions.Center);
+            Loc.T("Bütün ilerleme silinecek: orb'lar, tüpler, silahlar.\nEmin misin?", "All progress will be erased: orbs, tubes, weapons.\nAre you sure?"), 11, TextAlignmentOptions.Center);
         Ui.Button(confirmPanel, "Yes", new Vector2(0.5f, 0f), new Vector2(-55, 14), new Vector2(95, 24),
-            "Evet, sıfırla", 11, ResetGame);
+            Loc.T("Evet, sıfırla", "Yes, reset"), 11, ResetGame);
         Ui.Button(confirmPanel, "No", new Vector2(0.5f, 0f), new Vector2(55, 14), new Vector2(95, 24),
-            "Vazgeç", 11, () => ShowConfirm(false));
+            Loc.T("Vazgeç", "Cancel"), 11, () => ShowConfirm(false));
     }
 
-    private static string CrtLabel() => CrtEffect.Enabled ? "Tüplü ekran: açık" : "Tüplü ekran: kapalı";
+    private void ToggleLanguage()
+    {
+        Loc.SetEnglish(!Loc.En);
+        bool inHub = RoundManager.Current == null && BossArena.Current == null;
+        if (inHub)
+        {
+            // Odada kayıp yok: sahne yeni dilde baştan kurulur
+            SetPaused(false);
+            UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+            return;
+        }
+        Destroy(root.gameObject);
+        Build();
+        root.gameObject.SetActive(true);
+    }
+
+    private static string CrtLabel() => CrtEffect.Enabled ? Loc.T("Tüplü ekran: açık", "CRT screen: on") : Loc.T("Tüplü ekran: kapalı", "CRT screen: off");
 
     private void BuildVolumeSlider(RectTransform rt)
     {

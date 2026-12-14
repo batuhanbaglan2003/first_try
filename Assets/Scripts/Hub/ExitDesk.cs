@@ -9,7 +9,7 @@ public class ExitDesk : Interactable
 
     protected override void NearChanged(bool near)
     {
-        if (near) HubHud.SetHint(this, "E: kaydet ve çık");
+        if (near) HubHud.SetHint(this, Loc.T("E: kaydet ve çık", "E: save and quit"));
         else HubHud.ClearHint(this);
     }
 }

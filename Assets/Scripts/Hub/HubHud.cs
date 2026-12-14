@@ -68,7 +68,7 @@ public class HubHud : MonoBehaviour
     private static string BestText()
     {
         int r = GameState.Instance.Data.bestRound;
-        return r <= 0 ? "En iyi: henüz yok" : $"En iyi: {RoundManager.WaveOf(r)}. dalga, {r}. raund";
+        return r <= 0 ? Loc.T("En iyi: henüz yok", "Best: none yet") : Loc.T("En iyi: ", "Best: ") + GameState.WaveRoundText(r);
     }
 
     // Tur özeti: eve gelen orb'lar uçarken cüzdan eski hâlinden sayarak artar.

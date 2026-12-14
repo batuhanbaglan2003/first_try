@@ -127,15 +127,18 @@ public class GameState : MonoBehaviour
         ArcadeRun = false;
         bool record = round > data.arcadeBestRound;
         if (record) data.arcadeBestRound = round;
-        HubNote = $"Arcade: {RoundManager.WaveOf(round)}. dalga, {round}. raund" + (record ? "\nYeni rekor!" : "");
+        HubNote = "Arcade: " + WaveRoundText(round) + (record ? Loc.T("\nYeni rekor!", "\nNew record!") : "");
         Commit();
     }
 
     // Arcade masasının üstündeki yazı
+    // "2. dalga, 7. raund" / "wave 2, round 7"
+    public static string WaveRoundText(int round) => Loc.En ? $"wave {RoundManager.WaveOf(round)}, round {round}" : $"{RoundManager.WaveOf(round)}. dalga, {round}. raund";
+
     public string ArcadeRecordText()
     {
         int r = data.arcadeBestRound;
-        return r <= 0 ? "En iyi: henüz yok" : $"En iyi: {RoundManager.WaveOf(r)}. dalga, {r}. raund";
+        return r <= 0 ? Loc.T("En iyi: henüz yok", "Best: none yet") : Loc.T("En iyi: ", "Best: ") + WaveRoundText(r);
     }
 
     public bool CanAfford(Price price)

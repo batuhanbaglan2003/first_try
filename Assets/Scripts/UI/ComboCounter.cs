@@ -41,7 +41,7 @@ public class ComboCounter : MonoBehaviour
         pop = PopTime;
         if (count >= ShowFrom)
         {
-            text.text = "x" + count + " KOMBO";
+            text.text = "x" + count + Loc.T(" KOMBO", " COMBO");
             text.enabled = true;
         }
     }

@@ -42,12 +42,12 @@ public class WeaponTreeUI : MonoBehaviour
         Ui.Border(panel.GetComponent<Image>(), Ui.Mid);
 
         Ui.Text(Ui.Rect(panel, "Title", new Vector2(0, 1), new Vector2(12, -6), new Vector2(250, 24)),
-            "Silah Standı", 17, TextAlignmentOptions.Left).fontStyle = FontStyles.Bold;
+            Loc.T("Silah Standı", "Weapon Stand"), 17, TextAlignmentOptions.Left).fontStyle = FontStyles.Bold;
         wallet = new WalletView(panel, orbIcon, new Vector2(1, 1), new Vector2(-12, -10), 50f, 12f);
 
         tooltip = Ui.Text(Ui.Rect(panel, "Tooltip", new Vector2(0, 0), new Vector2(12, 10), new Vector2(460, 16)),
             "", 10, TextAlignmentOptions.Left, SoftText);
-        Ui.Button(panel, "Close", new Vector2(1, 0), new Vector2(-12, 8), new Vector2(90, 20), "Kapat (Esc)", 10, Close);
+        Ui.Button(panel, "Close", new Vector2(1, 0), new Vector2(-12, 8), new Vector2(90, 20), Loc.T("Kapat (Esc)", "Close (Esc)"), 10, Close);
 
         content = Ui.Stretch(panel, "Content");
         root.gameObject.SetActive(false);
@@ -116,10 +116,10 @@ public class WeaponTreeUI : MonoBehaviour
 
     private static string ColorName(EnemyColor c) => c switch
     {
-        EnemyColor.Red => "Kırmızı · yakın",
-        EnemyColor.Blue => "Mavi · hassas",
-        EnemyColor.Yellow => "Sarı · seri",
-        _ => "Yeşil · alan",
+        EnemyColor.Red => Loc.T("Kırmızı · yakın", "Red · close"),
+        EnemyColor.Blue => Loc.T("Mavi · hassas", "Blue · precise"),
+        EnemyColor.Yellow => Loc.T("Sarı · seri", "Yellow · rapid"),
+        _ => Loc.T("Yeşil · alan", "Green · area"),
     };
 
 
@@ -143,20 +143,20 @@ public class WeaponTreeUI : MonoBehaviour
             Refresh();
         });
 
-        string status = !w.colored ? "Hep elde · tuş 1"
-                      : inLoadout ? "TURADA"
-                      : owned ? "Açık"
-                      : "Kilitli · " + Price.Of(w.color, node.unlockCost).ToRichText();
+        string status = !w.colored ? Loc.T("Hep elde · tuş 1", "Always equipped · key 1")
+                      : inLoadout ? Loc.T("TURADA", "EQUIPPED")
+                      : owned ? Loc.T("Açık", "Unlocked")
+                      : Loc.T("Kilitli · ", "Locked · ") + Price.Of(w.color, node.unlockCost).ToRichText();
         if (wide)
         {
             Ui.Text(Ui.Rect(tile, "Name", new Vector2(0, 0.5f), new Vector2(6, 0), new Vector2(150, 16)),
-                w.displayName, 11, TextAlignmentOptions.Left, Ui.White).fontStyle = FontStyles.Bold;
+                w.Name, 11, TextAlignmentOptions.Left, Ui.White).fontStyle = FontStyles.Bold;
             Ui.Text(Ui.Rect(tile, "Status", new Vector2(1, 0.5f), new Vector2(-6, 0), new Vector2(150, 16)),
                 status, 9, TextAlignmentOptions.Right, new Color32(0x9F, 0xE8, 0xAE, 0xFF));
             return;
         }
         var name = Ui.Text(Ui.Rect(tile, "Name", new Vector2(0.5f, 1), new Vector2(0, -4), new Vector2(TileW - 6, 28)),
-            w.displayName, 9, TextAlignmentOptions.Top, owned ? w.DisplayColor : LockedText);
+            w.Name, 9, TextAlignmentOptions.Top, owned ? w.DisplayColor : LockedText);
         name.fontStyle = FontStyles.Bold;
         Ui.Text(Ui.Rect(tile, "Status", new Vector2(0.5f, 0), new Vector2(0, 4), new Vector2(TileW - 4, 14)),
             status, 9, TextAlignmentOptions.Bottom, inLoadout ? Ui.White : owned ? SoftText : LockedText).textWrappingMode = TextWrappingModes.NoWrap;
@@ -175,14 +175,14 @@ public class WeaponTreeUI : MonoBehaviour
 
         // Ad, altında boşlukla açıklama, sonra ince çizgi ve sayılar
         Ui.Text(Ui.Rect(area, "Name", new Vector2(0, 1), new Vector2(10, -8), new Vector2(DetailW - 20, 22)),
-            w.displayName, 16, TextAlignmentOptions.Left, w.DisplayColor).fontStyle = FontStyles.Bold;
+            w.Name, 16, TextAlignmentOptions.Left, w.DisplayColor).fontStyle = FontStyles.Bold;
         Ui.Text(Ui.Rect(area, "Desc", new Vector2(0, 1), new Vector2(10, -38), new Vector2(DetailW - 20, 30)),
-            w.description, 9, TextAlignmentOptions.TopLeft, SoftText);
+            w.Desc, 9, TextAlignmentOptions.TopLeft, SoftText);
         Ui.Image(Ui.Rect(area, "Line", new Vector2(0, 1), new Vector2(10, -74), new Vector2(DetailW - 20, 1)), null, Ui.Mid);
         Ui.Text(Ui.Rect(area, "Stats", new Vector2(0, 1), new Vector2(10, -82), new Vector2(DetailW - 20, 30)),
             WeaponStats(w, s, i), 9, TextAlignmentOptions.TopLeft, owned ? Ui.White : LockedText);
         Ui.Text(Ui.Rect(area, "Key", new Vector2(0, 0), new Vector2(10, 8), new Vector2(DetailW - 20, 12)),
-            w.colored ? $"Arenada tuş {(int)w.color + 2} ile seçilir" : "Arenada tuş 1 ile seçilir",
+            w.colored ? Loc.T("Arenada tuş ", "In the arena: key ") + ((int)w.color + 2) + Loc.T(" ile seçilir", "") : Loc.T("Arenada tuş 1 ile seçilir", "In the arena: key 1"),
             9, TextAlignmentOptions.BottomLeft, LockedText);
 
         float y = -126;
@@ -191,13 +191,13 @@ public class WeaponTreeUI : MonoBehaviour
         if (!w.colored)
         {
             Ui.Text(Ui.Rect(area, "Always", new Vector2(0.5f, 1), middle, new Vector2(bw, 22)),
-                "Hep elde · tuş 1", 10, TextAlignmentOptions.Center, new Color32(0x9F, 0xE8, 0xAE, 0xFF));
+                Loc.T("Hep elde · tuş 1", "Always equipped · key 1"), 10, TextAlignmentOptions.Center, new Color32(0x9F, 0xE8, 0xAE, 0xFF));
         }
         else if (!owned)
         {
             var price = Price.Of(w.color, node.unlockCost);
             var b = Ui.Button(area, "Unlock", new Vector2(0.5f, 1), middle, new Vector2(bw, 24),
-                "Aç · " + price.ToRichText(), 11, () =>
+                Loc.T("Aç · ", "Unlock · ") + price.ToRichText(), 11, () =>
                 {
                     if (GameState.Instance.TryPurchase(price, d => d.unlockedWeapons[i] = true))
                     {
@@ -206,24 +206,24 @@ public class WeaponTreeUI : MonoBehaviour
                         if (GameState.Instance.LoadoutOf(w.color) < 0) GameState.Instance.ToggleLoadout(i);
                     }
                 },
-                $"{w.displayName} silahını açar", SetTooltip);
+                Loc.T($"{w.Name} silahını açar", $"Unlocks {w.Name}"), SetTooltip);
             b.interactable = GameState.Instance.CanAfford(price);
             return; // kilitli silahın geliştirmesi görünmez
         }
         else
         {
             Ui.Button(area, "Loadout", new Vector2(0.5f, 1), middle, new Vector2(bw, 24),
-                inLoadout ? "TURADA (çıkar)" : "Tura götür", 11, () => GameState.Instance.ToggleLoadout(i),
-                inLoadout ? "Tıkla: turdan çıkar, bu renk boş kalır" : "Her renkten tura bir silah götürülür. Bu renkte seçili silahın yerine geçer.",
+                inLoadout ? Loc.T("TURADA (çıkar)", "EQUIPPED (remove)") : Loc.T("Tura götür", "Equip"), 11, () => GameState.Instance.ToggleLoadout(i),
+                inLoadout ? Loc.T("Tıkla: turdan çıkar, bu renk boş kalır", "Click: unequip, this color stays empty") : Loc.T("Her renkten tura bir silah götürülür. Bu renkte seçili silahın yerine geçer.", "You take one weapon of each color. Replaces the equipped weapon of this color."),
                 SetTooltip);
         }
 
-        UpgradeButton(area, new Vector2(0, y - 36), "Hasar", "Seviye başına +%25 hasar",
+        UpgradeButton(area, new Vector2(0, y - 36), Loc.T("Hasar", "Damage"), Loc.T("Seviye başına +%25 hasar", "+25% damage per level"),
             s.damageLevels[i], upgrades.damageCosts, i, d => d.damageLevels[i]++);
-        UpgradeButton(area, new Vector2(0, y - 64), "Hız", "Seviye başına atış aralığı -%12",
+        UpgradeButton(area, new Vector2(0, y - 64), Loc.T("Hız", "Rate"), Loc.T("Seviye başına atış aralığı -%12", "-12% time between shots per level"),
             s.rateLevels[i], upgrades.rateCosts, i, d => d.rateLevels[i]++);
         if (w.colored)
-            UpgradeButton(area, new Vector2(0, y - 92), "Verim", "Seviye başına 1 orb'dan %50 daha fazla atış",
+            UpgradeButton(area, new Vector2(0, y - 92), Loc.T("Verim", "Yield"), Loc.T("Seviye başına 1 orb'dan %50 daha fazla atış", "+50% shots per orb per level"),
                 s.efficiencyLevels[i], upgrades.efficiencyCosts, i, d => d.efficiencyLevels[i]++);
     }
 
@@ -231,7 +231,7 @@ public class WeaponTreeUI : MonoBehaviour
     private void BuildLoadoutStrip(SaveData s, float y)
     {
         Ui.Text(Ui.Rect(content, "LoadoutHead", new Vector2(0, 1), new Vector2(GridX, y), new Vector2(200, 12)),
-            "Tura götürdüklerin", 9, TextAlignmentOptions.Left, SoftText);
+            Loc.T("Tura götürdüklerin", "Your loadout"), 9, TextAlignmentOptions.Left, SoftText);
         for (int c = 0; c < 4; c++)
         {
             var color = (EnemyColor)c;
@@ -239,7 +239,7 @@ public class WeaponTreeUI : MonoBehaviour
             var card = Ui.Rect(content, "Loadout" + c, new Vector2(0, 1), new Vector2(GridX + c * (TileW + TileGap), y - 14), new Vector2(TileW, 22));
             var img = Ui.Image(card, null, w > 0 ? LoadoutFill : LockedFill, raycast: true);
             Ui.Border(img, w > 0 ? color.ToColor() : Ui.Mid);
-            Ui.Text(Ui.Stretch(card, "Name"), w > 0 ? upgrades.weapons[w].weapon.displayName : "boş", 9,
+            Ui.Text(Ui.Stretch(card, "Name"), w > 0 ? upgrades.weapons[w].weapon.Name : Loc.T("boş", "empty"), 9,
                 TextAlignmentOptions.Center, w > 0 ? color.ToColor() : LockedText).textWrappingMode = TextWrappingModes.NoWrap;
             if (w <= 0) continue;
             var button = card.gameObject.AddComponent<Button>();
@@ -253,10 +253,10 @@ public class WeaponTreeUI : MonoBehaviour
         float dmg = w.damage * upgrades.DamageMultiplier(s.damageLevels[i]);
         float interval = w.fireInterval * upgrades.IntervalMultiplier(s.rateLevels[i]);
         string shots = w.projectiles > 1 ? $"{w.projectiles} x " : "";
-        string rate = w.kind == WeaponKind.Beam ? $"Hasar {dmg:0.#} / {interval:0.##} sn (sürekli)" : $"Hasar {shots}{dmg:0.#} · aralık {interval:0.##} sn";
+        string rate = w.kind == WeaponKind.Beam ? (Loc.En ? $"Damage {dmg:0.#} / {interval:0.##} s (beam)" : $"Hasar {dmg:0.#} / {interval:0.##} sn (sürekli)") : (Loc.En ? $"Damage {shots}{dmg:0.#} · every {interval:0.##} s" : $"Hasar {shots}{dmg:0.#} · aralık {interval:0.##} sn");
         string ammo = w.colored
-            ? $"1 orb = {Mathf.Max(1, Mathf.RoundToInt(w.shotsPerOrb * upgrades.EfficiencyMultiplier(s.efficiencyLevels[i])))} atış"
-            : "Mermi sınırsız";
+            ? $"1 orb = {Mathf.Max(1, Mathf.RoundToInt(w.shotsPerOrb * upgrades.EfficiencyMultiplier(s.efficiencyLevels[i])))} " + Loc.T("atış", "shots")
+            : Loc.T("Mermi sınırsız", "Unlimited ammo");
         return $"{rate}\n{ammo}";
     }
 
@@ -264,9 +264,9 @@ public class WeaponTreeUI : MonoBehaviour
     {
         int max = upgrades.weapons[weaponIndex].weapon.colored ? costs.Length : Mathf.Min(costs.Length, upgrades.baseWeaponCosts.Length);
         Price price = level >= max ? Price.None : upgrades.WeaponUpgradePrice(weaponIndex, costs, level);
-        string label = price.Valid ? $"{name} {level}/{max} · {price.ToRichText()}" : $"{name} {level}/{max} (tam)";
-        string tip = !price.Valid ? $"{effect}. Son seviyede."
-                   : upgrades.weapons[weaponIndex].weapon.colored ? effect : $"{effect}. Her renkten {price[0]} orb.";
+        string label = price.Valid ? $"{name} {level}/{max} · {price.ToRichText()}" : $"{name} {level}/{max} " + Loc.T("(tam)", "(max)");
+        string tip = !price.Valid ? $"{effect}. " + Loc.T("Son seviyede.", "Max level.")
+                   : upgrades.weapons[weaponIndex].weapon.colored ? effect : $"{effect}. " + (Loc.En ? $"{price[0]} orbs of each color." : $"Her renkten {price[0]} orb.");
         var b = Ui.Button(parent, name, new Vector2(0.5f, 1), pos, new Vector2(200, 22), label, 10,
             () => GameState.Instance.TryPurchase(price, apply), tip, SetTooltip);
         b.interactable = price.Valid && GameState.Instance.CanAfford(price);

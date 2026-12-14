@@ -29,7 +29,7 @@ public class EndScreen : MonoBehaviour
         Ui.Image(root, null, Color.black, raycast: true);
 
         Ui.Text(Ui.Rect(root, "Title", new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(500, 40)),
-            "Dört Tüp tamamlandı", 32, TextAlignmentOptions.Center).fontStyle = FontStyles.Bold;
+            Loc.T("Dört Tüp tamamlandı", "Four Tubes complete"), 32, TextAlignmentOptions.Center).fontStyle = FontStyles.Bold;
 
         // Dört renk şerit: tamamlanan tüpler
         for (int i = 0; i < 4; i++)
@@ -41,7 +41,7 @@ public class EndScreen : MonoBehaviour
         timeText = Ui.Text(Ui.Rect(root, "Time", new Vector2(0.5f, 0.5f), new Vector2(0, -20), new Vector2(400, 20)),
             "", 16, TextAlignmentOptions.Center);
         backText = Ui.Text(Ui.Rect(root, "Back", new Vector2(0.5f, 0.5f), new Vector2(0, -70), new Vector2(400, 16)),
-            "Bir tuşa bas: odaya dön", 10, TextAlignmentOptions.Center, new Color(0.72f, 0.74f, 0.82f));
+            Loc.T("Bir tuşa bas: odaya dön", "Press any key: back to room"), 10, TextAlignmentOptions.Center, new Color(0.72f, 0.74f, 0.82f));
         root.gameObject.SetActive(false);
 
         // Beyaz parlama kararan ekranın üstünde ayrı bir katman
@@ -62,7 +62,7 @@ public class EndScreen : MonoBehaviour
         group.gameObject.SetActive(true);
         if (player != null) player.enabled = false;
         if (weapons != null) weapons.enabled = false;
-        timeText.text = "Toplam oynama süresi: " + FormatTime(GameState.Instance.Data.playTime);
+        timeText.text = Loc.T("Toplam oynama süresi: ", "Total play time: ") + FormatTime(GameState.Instance.Data.playTime);
         backText.enabled = false;
     }
 
@@ -71,7 +71,7 @@ public class EndScreen : MonoBehaviour
     {
         int s = Mathf.FloorToInt(seconds);
         int h = s / 3600, m = s / 60 % 60;
-        return h > 0 ? $"{h} sa {m:00} dk" : $"{m} dk {s % 60:00} sn";
+        return h > 0 ? (Loc.En ? $"{h} h {m:00} min" : $"{h} sa {m:00} dk") : (Loc.En ? $"{m} min {s % 60:00} s" : $"{m} dk {s % 60:00} sn");
     }
 
     private void Update()

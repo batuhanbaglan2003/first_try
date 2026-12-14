@@ -9,6 +9,11 @@ public class WeaponData : ScriptableObject
 {
     public string displayName = "Tek Atış";
     [TextArea] public string description = "";
+    // İngilizce (GDD 13: oyun dili). Türkçe ad Editor'de anahtar olarak da kullanılır.
+    public string displayNameEn = "";
+    [TextArea] public string descriptionEn = "";
+    public string Name => Loc.En && !string.IsNullOrEmpty(displayNameEn) ? displayNameEn : displayName;
+    public string Desc => Loc.En && !string.IsNullOrEmpty(descriptionEn) ? descriptionEn : description;
     public WeaponKind kind = WeaponKind.Bullet;
     public float damage = 10f;
     [Tooltip("İki atış arası süre (sn)")]

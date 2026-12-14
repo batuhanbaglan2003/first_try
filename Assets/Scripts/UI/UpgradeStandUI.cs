@@ -31,12 +31,12 @@ public class UpgradeStandUI : MonoBehaviour
         Ui.Border(panel.GetComponent<Image>(), Ui.Mid);
 
         Ui.Text(Ui.Rect(panel, "Title", new Vector2(0, 1), new Vector2(12, -6), new Vector2(220, 24)),
-            "Gelişim Standı", 17, TextAlignmentOptions.Left).fontStyle = FontStyles.Bold;
+            Loc.T("Gelişim Standı", "Upgrade Stand"), 17, TextAlignmentOptions.Left).fontStyle = FontStyles.Bold;
         wallet = new WalletView(panel, orbIcon, new Vector2(1, 1), new Vector2(-12, -10), 50f, 12f);
 
         tooltip = Ui.Text(Ui.Rect(panel, "Tooltip", new Vector2(0, 0), new Vector2(12, 10), new Vector2(300, 16)),
             "", 10, TextAlignmentOptions.Left, SoftText);
-        Ui.Button(panel, "Close", new Vector2(1, 0), new Vector2(-12, 8), new Vector2(90, 20), "Kapat (Esc)", 10, Close);
+        Ui.Button(panel, "Close", new Vector2(1, 0), new Vector2(-12, 8), new Vector2(90, 20), Loc.T("Kapat (Esc)", "Close (Esc)"), 10, Close);
 
         content = Ui.Stretch(panel, "Content");
         root.gameObject.SetActive(false);
@@ -76,28 +76,28 @@ public class UpgradeStandUI : MonoBehaviour
         // sağda fiyat. Satırın kendisi tıklanır, açıklama üstüne gelince altta yazar.
         int row = 0, h = s.heartLevel, sp = s.speedLevel, m = s.magnetLevel, d = s.dashLevel, sh = s.shieldLevel;
         int hpNow = PlayerHealth.MaxHealthFor(upgrades, h), hpNext = PlayerHealth.MaxHealthFor(upgrades, h + 1);
-        Row(row++, "Can", EnemyColor.Red.ToColor(), $"{hpNow} can", $"{hpNext}", "Arenadaki toplam canın",
+        Row(row++, Loc.T("Can", "Health"), EnemyColor.Red.ToColor(), $"{hpNow} " + Loc.T("can", "HP"), $"{hpNext}", Loc.T("Arenadaki toplam canın", "Your total health in the arena"),
             h, upgrades.heartCosts.Length, UpgradeData.LevelPrice(upgrades.heartCosts, h, UpgradeData.HeartColor), x => x.heartLevel++);
-        Row(row++, "Hız", EnemyColor.Green.ToColor(), Pct(sp * upgrades.speedPerLevel), Pct((sp + 1) * upgrades.speedPerLevel), "Yürüme hızın",
+        Row(row++, Loc.T("Hız", "Speed"), EnemyColor.Green.ToColor(), Pct(sp * upgrades.speedPerLevel), Pct((sp + 1) * upgrades.speedPerLevel), Loc.T("Yürüme hızın", "Your walking speed"),
             sp, upgrades.speedCosts.Length, UpgradeData.LevelPrice(upgrades.speedCosts, sp, UpgradeData.SpeedColor), x => x.speedLevel++);
-        Row(row++, "Çekim", EnemyColor.Yellow.ToColor(), $"+{m * upgrades.magnetPerLevel:0.0} birim", $"+{(m + 1) * upgrades.magnetPerLevel:0.0}",
-            "Orb'ları ne kadar uzaktan kendine çektiğin",
+        Row(row++, Loc.T("Çekim", "Magnet"), EnemyColor.Yellow.ToColor(), $"+{m * upgrades.magnetPerLevel:0.0} " + Loc.T("birim", "units"), $"+{(m + 1) * upgrades.magnetPerLevel:0.0}",
+            Loc.T("Orb'ları ne kadar uzaktan kendine çektiğin", "How far away you pull orbs in from"),
             m, upgrades.magnetCosts.Length, UpgradeData.LevelPrice(upgrades.magnetCosts, m, UpgradeData.MagnetColor), x => x.magnetLevel++);
-        Row(row++, "Atılma", EnemyColor.Blue.ToColor(), $"-{d * upgrades.dashPerLevel:0.00} sn", $"-{(d + 1) * upgrades.dashPerLevel:0.00}",
-            "Space ile atıldıktan sonraki bekleme süresi",
+        Row(row++, Loc.T("Atılma", "Dash"), EnemyColor.Blue.ToColor(), $"-{d * upgrades.dashPerLevel:0.00} " + Loc.T("sn", "s"), $"-{(d + 1) * upgrades.dashPerLevel:0.00}",
+            Loc.T("Space ile atıldıktan sonraki bekleme süresi", "Cooldown after dashing with Space"),
             d, upgrades.dashCosts.Length, UpgradeData.LevelPrice(upgrades.dashCosts, d, UpgradeData.DashColor), x => x.dashLevel++);
-        Row(row++, "Kalkan", Ui.White, ShieldText(sh), ShieldText(sh + 1), "Bir düşman vuruşunu emen kalkan (her renkten ödenir)",
+        Row(row++, Loc.T("Kalkan", "Shield"), Ui.White, ShieldText(sh), ShieldText(sh + 1), Loc.T("Bir düşman vuruşunu emen kalkan (her renkten ödenir)", "A shield that absorbs one enemy hit (paid in every color)"),
             sh, upgrades.shieldCosts.Length, UpgradeData.EachColorPrice(upgrades.shieldCosts, sh), x => x.shieldLevel++);
     }
 
-    private static string Pct(float v) => v <= 0f ? "normal" : $"+%{Mathf.RoundToInt(v * 100)}";
+    private static string Pct(float v) => v <= 0f ? Loc.T("normal", "base") : $"+%{Mathf.RoundToInt(v * 100)}";
 
     private static string ShieldText(int level) => level switch
     {
-        0 => "yok",
-        1 => "1 kalkan",
-        2 => "1 · yenilenir",
-        _ => "2 · yenilenir",
+        0 => Loc.T("yok", "none"),
+        1 => Loc.T("1 kalkan", "1 shield"),
+        2 => Loc.T("1 · yenilenir", "1 · regrows"),
+        _ => Loc.T("2 · yenilenir", "2 · regrows"),
     };
 
     private void Row(int row, string name, Color accent, string value, string next, string what, int level, int max, Price price, Action<SaveData> apply)
@@ -119,7 +119,7 @@ public class UpgradeStandUI : MonoBehaviour
         Ui.Image(track, null, Ui.Dark);
         Ui.Image(Ui.Rect(track, "Fill", new Vector2(0, 0.5f), Vector2.zero, new Vector2((w - 24) * level / Mathf.Max(1, max), 2)), null, accent);
 
-        string label = maxed ? "TAM" : price.ToRichText();
+        string label = maxed ? Loc.T("TAM", "MAX") : price.ToRichText();
         bool affordable = !maxed && GameState.Instance.CanAfford(price);
         Ui.Text(Ui.Rect(r, "Price", new Vector2(1, 0.5f), new Vector2(-12, 1), new Vector2(130, 16)),
             label, 12, TextAlignmentOptions.Right, maxed ? Ui.Soft : affordable ? Ui.White : new Color(0.5f, 0.5f, 0.56f));
@@ -138,7 +138,7 @@ public class UpgradeStandUI : MonoBehaviour
             GameState.Instance.TryPurchase(price, apply);
         });
         var hover = r.gameObject.AddComponent<Hover>();
-        string tip = maxed ? $"{what} · son seviyede" : affordable ? $"{what} · tıkla: satın al" : $"{what} · orb yetmiyor";
+        string tip = maxed ? $"{what} · " + Loc.T("son seviyede", "max level") : affordable ? $"{what} · " + Loc.T("tıkla: satın al", "click to buy") : $"{what} · " + Loc.T("orb yetmiyor", "not enough orbs");
         hover.Enter = () => SetTooltip(tip);
         hover.Exit = () => SetTooltip("");
     }

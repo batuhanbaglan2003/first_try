@@ -18,7 +18,7 @@ public class BossHud : MonoBehaviour
         float width = n * SegmentW + (n - 1) * Gap;
         root = Ui.Rect(transform, "BossBar", new Vector2(0.5f, 1f), new Vector2(0, -8), new Vector2(width + 4, 22));
         Ui.Text(Ui.Rect(root, "Name", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(200, 12)),
-            "ÇEKİRDEK", 12, TextAlignmentOptions.Center).fontStyle = FontStyles.Bold;
+            Loc.T("ÇEKİRDEK", "THE CORE"), 12, TextAlignmentOptions.Center).fontStyle = FontStyles.Bold;
 
         var frame = Ui.Rect(root, "Frame", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(width + 4, SegmentH + 4));
         Ui.Image(frame, null, Ui.Dark);

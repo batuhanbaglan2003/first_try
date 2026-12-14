@@ -25,11 +25,11 @@ public class ExitScreen : MonoBehaviour
         Ui.Image(root, null, Color.black, raycast: true);
 
         Ui.Text(Ui.Rect(root, "Title", new Vector2(0.5f, 0.5f), new Vector2(0, 22), new Vector2(400, 40)),
-            "Kaydedildi.", 32, TextAlignmentOptions.Center).fontStyle = FontStyles.Bold;
+            Loc.T("Kaydedildi.", "Saved."), 32, TextAlignmentOptions.Center).fontStyle = FontStyles.Bold;
         Ui.Text(Ui.Rect(root, "Sub", new Vector2(0.5f, 0.5f), new Vector2(0, -12), new Vector2(400, 20)),
-            "Sekmeyi kapatabilirsin.", 16, TextAlignmentOptions.Center);
+            Loc.T("Sekmeyi kapatabilirsin.", "You can close the tab now."), 16, TextAlignmentOptions.Center);
         Ui.Text(Ui.Rect(root, "Back", new Vector2(0.5f, 0.5f), new Vector2(0, -60), new Vector2(400, 16)),
-            "Bir tuşa bas: odaya dön", 10, TextAlignmentOptions.Center, new Color(0.72f, 0.74f, 0.82f));
+            Loc.T("Bir tuşa bas: odaya dön", "Press any key: back to room"), 10, TextAlignmentOptions.Center, new Color(0.72f, 0.74f, 0.82f));
 
         root.gameObject.SetActive(false);
     }

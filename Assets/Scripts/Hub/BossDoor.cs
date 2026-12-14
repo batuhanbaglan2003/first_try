@@ -39,7 +39,7 @@ public class BossDoor : Interactable
         if (near) ShowHint(); // oyuncu kapının önündeyken açılırsa yazı da değişsin
     }
 
-    private void ShowHint() => HubHud.SetHint(this, open ? "E: boss'a gir" : "Kapı kapalı: dört tüpü de doldur");
+    private void ShowHint() => HubHud.SetHint(this, open ? Loc.T("E: boss'a gir", "E: enter the boss") : Loc.T("Kapı kapalı: dört tüpü de doldur", "Door closed: fill all four tubes"));
 
     protected override void NearChanged(bool isNear)
     {

@@ -37,7 +37,7 @@ public class BossArena : MonoBehaviour
         boss.PhaseStarted += OnPhaseStarted;
         boss.Spawn(bossStart, EnemyColor.Red, player.transform, _ => OnBossDefeated());
         yield return null; // HUD kendini Start'ta kurar
-        hud.Announce("ÇEKİRDEK", "Dört rengini de kır");
+        hud.Announce(Loc.T("ÇEKİRDEK", "THE CORE"), Loc.T("Dört rengini de kır", "Break all four of its colors"));
         yield return new WaitForSeconds(introTime);
         if (!over) boss.Begin(arenaHalfSize);
     }
@@ -46,16 +46,16 @@ public class BossArena : MonoBehaviour
     private void OnPhaseStarted(EnemyColor color)
     {
         string hex = ColorUtility.ToHtmlStringRGB(color.ToColor());
-        string sub = boss.Phase == 0 ? "Kendi rengindeki silah 1,5 kat vurur" : $"{boss.Phase + 1}. aşama";
+        string sub = boss.Phase == 0 ? Loc.T("Kendi rengindeki silah 1,5 kat vurur", "Weapons of its color deal 1.5x damage") : (Loc.En ? $"Phase {boss.Phase + 1}" : $"{boss.Phase + 1}. aşama");
         hud.Announce($"<color=#{hex}>{ColorName(color)}</color>", sub);
     }
 
     private static string ColorName(EnemyColor c) => c switch
     {
-        EnemyColor.Red => "KIRMIZI",
-        EnemyColor.Blue => "MAVİ",
-        EnemyColor.Yellow => "SARI",
-        _ => "YEŞİL",
+        EnemyColor.Red => Loc.T("KIRMIZI", "RED"),
+        EnemyColor.Blue => Loc.T("MAVİ", "BLUE"),
+        EnemyColor.Yellow => Loc.T("SARI", "YELLOW"),
+        _ => Loc.T("YEŞİL", "GREEN"),
     };
 
     // Yeşil aşama: boss'un yanına Koşucu çıkar (en fazla maxMinions tane)
@@ -85,7 +85,7 @@ public class BossArena : MonoBehaviour
     private IEnumerator ReturnAfterDeath()
     {
         yield return new WaitForSeconds(1.5f);
-        GameState.Instance.HubNote = "Çekirdek kazandı.\nKapı açık: güçlenip tekrar dene.";
+        GameState.Instance.HubNote = Loc.T("Çekirdek kazandı.\nKapı açık: güçlenip tekrar dene.", "The Core won.\nThe door stays open: get stronger and try again.");
         SceneLoader.LoadHub();
     }
 

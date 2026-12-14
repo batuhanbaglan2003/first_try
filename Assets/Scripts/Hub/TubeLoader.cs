@@ -76,9 +76,9 @@ public class TubeLoader : Interactable
     private void RefreshHint()
     {
         var state = GameState.Instance;
-        string hint = state.IsTubeFull(tube.Color) ? "Tüp dolu"
-                    : state.GetWallet(tube.Color) <= 0 ? "Bu renkte orb'un yok"
-                    : "E basılı tut: tüpe yükle";
+        string hint = state.IsTubeFull(tube.Color) ? Loc.T("Tüp dolu", "Tube full")
+                    : state.GetWallet(tube.Color) <= 0 ? Loc.T("Bu renkte orb'un yok", "No orbs of this color")
+                    : Loc.T("E basılı tut: tüpe yükle", "Hold E: fill the tube");
         HubHud.SetHint(this, hint);
     }
 

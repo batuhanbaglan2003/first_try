@@ -264,6 +264,23 @@ public static partial class PrototypeBuilder
                 _ => null,
             };
             if (icon != null) w.icon = GameSprite(icon);
+            (w.displayNameEn, w.descriptionEn) = w.displayName switch
+            {
+                "Tek Atış" => ("Single Shot", "Your trusty starter gun."),
+                "Üçlü Atış" => ("Triple Shot", "3 bullets in a narrow fan. Up close, all three hit."),
+                "Sniper" => ("Sniper", "Slow and strong, pierces 3 enemies."),
+                "Taramalı" => ("Machine Gun", "Very fast, weak bullets."),
+                "Bomba Atar" => ("Grenade Launcher", "Explodes on impact or after 0.8 s, 1.5 unit radius."),
+                "Pompalı" => ("Shotgun", "8 big pellets in a tight cluster. Blasts enemies back."),
+                "Buz Tüfeği" => ("Ice Rifle", "Leaves ice where it lands: enemies on it are 60% slower for 3 s."),
+                "Şimşek" => ("Lightning", "After a hit, jumps to 2 enemies within 4 units."),
+                "Mayın Bırakıcı" => ("Mine Layer", "Drops a mine at your feet that blows up when stepped on. Up to 6."),
+                "Alev Püskürtücü" => ("Flamethrower", "A stream of fire (~5.5 units), passes through 3 enemies."),
+                "Lazer" => ("Laser", "Hold: a beam up to the wall that hits everything it touches."),
+                "Bumerang" => ("Boomerang", "Flies 10 units and comes back, piercing everything both ways."),
+                "Güdümlü Roket" => ("Homing Rocket", "Turns toward the nearest enemy, explodes in a 1 unit radius."),
+                _ => (w.displayNameEn, w.descriptionEn),
+            };
             EditorUtility.SetDirty(w);
         }
     }

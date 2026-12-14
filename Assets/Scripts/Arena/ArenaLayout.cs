@@ -32,6 +32,8 @@ public class ArenaLayout : MonoBehaviour
     const float EdgeWidth = 1f / 16f, EdgeFlashWidth = 3f / 16f;
 
     public static readonly string[] Names = { "Açık alan", "Sütunlar", "Siperler", "Koridorlar", "Halka", "Çarpı", "Dört oda", "Adalar", "Kum saati", "Kale" };
+    public static readonly string[] NamesEn = { "Open field", "Pillars", "Cover", "Corridors", "Ring", "Cross", "Four rooms", "Islands", "Hourglass", "Fort" };
+    public static string NameOf(Kind k) => Loc.En ? NamesEn[(int)k] : Names[(int)k];
 
     // Karışık sıralar: düzenler ve duvar renkleri. Statik: oyun açık kaldıkça turlar arasında sürer.
     static readonly System.Collections.Generic.List<int> layoutBag = new System.Collections.Generic.List<int>();

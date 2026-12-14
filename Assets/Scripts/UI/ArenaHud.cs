@@ -257,7 +257,7 @@ public class ArenaHud : MonoBehaviour
         if (s != shownExitSeconds)
         {
             shownExitSeconds = s;
-            exitText.text = "ÇIKIŞ AÇIK  " + s;
+            exitText.text = Loc.T("ÇIKIŞ AÇIK  ", "EXIT OPEN  ") + s;
         }
         exitText.enabled = true;
     }
@@ -312,7 +312,7 @@ public class ArenaHud : MonoBehaviour
             var root = (RectTransform)transform;
             guardianRoot = Ui.Rect(root, "GuardianBar", new Vector2(0.5f, 1f), new Vector2(0, -38), new Vector2(GuardianBarW + 2, 12));
             Ui.Text(Ui.Rect(guardianRoot, "Label", new Vector2(0.5f, 1f), new Vector2(0, 2), new Vector2(120, 10)),
-                "BEKÇİ", 9, TextAlignmentOptions.Center);
+                Loc.T("BEKÇİ", "WARDEN"), 9, TextAlignmentOptions.Center);
             var frame = Ui.Rect(guardianRoot, "Frame", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(GuardianBarW + 2, 5));
             Ui.Image(frame, null, Ui.Dark);
             guardianFill = Ui.Rect(frame, "Fill", new Vector2(0, 0.5f), new Vector2(1, 0), new Vector2(GuardianBarW, 3));
@@ -335,7 +335,7 @@ public class ArenaHud : MonoBehaviour
     private void RefreshRound()
     {
         if (rounds == null || rounds.Round <= 0) return;
-        string r = $"DALGA {rounds.Wave} · RAUND {rounds.RoundInWave}/{RoundManager.RoundsPerWave}";
+        string r = Loc.T("DALGA", "WAVE") + $" {rounds.Wave} · " + Loc.T("RAUND", "ROUND") + $" {rounds.RoundInWave}/{RoundManager.RoundsPerWave}";
         if (r != shownRound) { shownRound = r; roundText.text = r; }
 
         if (roundFlash > 0f) roundFlash -= Time.deltaTime;
@@ -345,7 +345,7 @@ public class ArenaHud : MonoBehaviour
         if (left != shownRemaining)
         {
             shownRemaining = left;
-            remainingText.text = left < 0 ? "" : $"{left} düşman";
+            remainingText.text = left < 0 ? "" : $"{left} " + Loc.T("düşman", left == 1 ? "enemy" : "enemies");
         }
     }
 
