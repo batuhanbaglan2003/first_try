@@ -17,6 +17,8 @@ public class Tube : MonoBehaviour
     public Vector3 Mouth => transform.position + Vector3.up * 1.4f; // orb'ların girdiği üst ağız
 
     private int shown;
+    // Sayı sadece oyuncu tüpün önündeyken görünür (TubeLoader açar), dolgu zaten anlatıyor
+    public bool ShowCount { get; set; }
     private TextMeshProUGUI label;
     private Camera cam;
 
@@ -58,7 +60,7 @@ public class Tube : MonoBehaviour
     private void LateUpdate()
     {
         if (label == null || cam == null) return;
-        label.enabled = !HubPanels.AnyOpen;
+        label.enabled = ShowCount && !HubPanels.AnyOpen;
         Vector2 screen = cam.WorldToScreenPoint(transform.position + Vector3.up * 1.85f);
         RectTransformUtility.ScreenPointToLocalPointInRectangle(uiLayer, screen, null, out Vector2 local);
         label.rectTransform.anchoredPosition = local;

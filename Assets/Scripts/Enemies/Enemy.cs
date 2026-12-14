@@ -189,7 +189,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         }
 
         if (health <= 0f && !SurviveLethalHit()) Die();
-        else Sfx.Play(Sfx.Lib?.hit, 0.5f);
+        else Sfx.PlayVaried(Sfx.Lib?.hit, 0.5f);
     }
 
     // Pompalı gibi silahların güçlü itmesi: normal itmenin scale katı, biraz daha uzun sürer
@@ -339,8 +339,8 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     {
         if (!alive) return;
         alive = false;
-        Sfx.Play(Sfx.Lib?.enemyDeath, IsGuardian ? 1f : 0.7f);
-        HitStop.Freeze(IsGuardian ? 0.12f : 0.03f, ignoreGap: IsGuardian);
+        Sfx.PlayVaried(Sfx.Lib?.enemyDeath, IsGuardian ? 1f : 0.75f);
+        HitStop.Freeze(IsGuardian ? 0.12f : 0.045f, ignoreGap: IsGuardian);
         if (IsGuardian) CameraShake.Shake(0.35f, 0.3f);
         OnDeath();
         Died?.Invoke(this);

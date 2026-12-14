@@ -13,6 +13,26 @@ public static class Ui
     public static readonly Color Dark = new Color32(0x2A, 0x2E, 0x45, 0xFF);
     public static readonly Color Mid = new Color32(0x3A, 0x3F, 0x5C, 0xFF);
     public static readonly Color Dim = new Color(0f, 0f, 0f, 0.6f);
+    public static readonly Color Soft = new Color(0.72f, 0.74f, 0.82f);
+    public static readonly Color RowFill = new Color32(0x16, 0x19, 0x27, 0xFF); // duvar gibi koyu gövde
+
+    // Duvar stili kutu: koyu gövde, ince renkli kenar
+    public static Image Box(RectTransform rt, Color edge, bool raycast = false)
+    {
+        var img = Image(rt, null, RowFill, raycast);
+        Border(img, edge);
+        return img;
+    }
+
+    // Üst şerit: opak koyu bant ve altında ince çizgi. İçindekiler bandın dikey ortasına hizalanır.
+    public const float StripH = 30f;
+    public static RectTransform TopStrip(Transform parent)
+    {
+        var strip = Rect(parent, "TopStrip", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(4000, StripH));
+        Image(strip, null, new Color(0.02f, 0.025f, 0.04f, 0.94f));
+        Image(Rect(strip, "Line", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(4000, 1)), null, Mid);
+        return strip;
+    }
 
     // anchor ve pivot aynı noktada: (0,1) sol üst, (1,0) sağ alt, (0.5,0.5) orta...
     public static RectTransform Rect(Transform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size)
@@ -65,7 +85,8 @@ public static class Ui
                                 string label, float fontSize, Action onClick, string tooltip = null, Action<string> showTooltip = null)
     {
         var rt = Rect(parent, name, anchor, pos, size);
-        var img = Image(rt, null, Mid, raycast: true);
+        var img = Image(rt, null, new Color32(0x22, 0x26, 0x3A, 0xFF), raycast: true);
+        Border(img, Mid);
         var button = rt.gameObject.AddComponent<Button>();
         button.targetGraphic = img;
         var colors = button.colors;

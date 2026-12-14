@@ -31,7 +31,10 @@ public class UpgradeData : ScriptableObject
     public int[] baseWeaponCosts = { 15, 60, 180 };
 
     [Header("Ek yükseltmeler (GDD 7.3)")]
-    public int baseHearts = 3;
+    public int baseHearts = 3; // eski (kalp sistemi), kullanılmıyor
+    [Tooltip("Başlangıç canı ve Can gelişiminin seviye başına eklediği (GDD 5)")]
+    public int baseHealth = 100;
+    public int healthPerLevel = 20;
     public int[] heartCosts = { 80, 200, 400, 800, 1500 }; // kırmızı, seviye başına +1 kalp
     public int[] speedCosts = { 100, 300, 700 };           // yeşil
     public float speedPerLevel = 0.1f;

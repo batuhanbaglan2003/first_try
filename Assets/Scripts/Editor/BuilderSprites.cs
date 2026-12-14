@@ -334,6 +334,9 @@ public static partial class PrototypeBuilder
         p = new Px(24, 24);
         p.Disc(12f, 12f, 12f, 1f);
         p.Save("DashDisc");
+        p = new Px(24, 24);
+        p.Ring(12f, 12f, 12f, 2f, 1f);
+        p.Save("DashRing");
         // Atılma ikonu: iki kalın ok ucu ">>" (arkadaki soluk)
         p = new Px(10, 10);
         for (int k = 0; k < 2; k++)

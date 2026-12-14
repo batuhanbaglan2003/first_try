@@ -68,6 +68,7 @@ public class TubeLoader : Interactable
 
     protected override void NearChanged(bool near)
     {
+        tube.ShowCount = near;
         if (near) RefreshHint();
         else HubHud.ClearHint(this);
     }

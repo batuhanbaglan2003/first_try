@@ -1,24 +1,35 @@
 using System;
 using UnityEngine;
 
-// Oyuncunun canı (GDD 5): 3 kalp, hasar sonrası 0,8 sn dokunulmazlık ve yanıp sönme.
+// Oyuncunun canı (GDD 5): 100 can (Can gelişimi +20/seviye), hasar sonrası 0,8 sn dokunulmazlık ve yanıp sönme.
+// Hasar türe göre: küçük düşman teması 5, temas 10, mermi 8, mayın 15, patlama 20, boss teması 15.
+// Düşmana değince geri itilir. Dalga sonunda canın %20'si dolar.
 // Kalkan (GDD 5, 7.3): bir vuruşu tamamen emer ve kırılır, her raund başında yenilenir.
 public class PlayerHealth : MonoBehaviour, IDamageable
 {
-    [SerializeField] private int maxHearts = 3;
+    [SerializeField] private int maxHealth = 100;
+
+    // Hasar değerleri (can puanı). IDamageable ile gelen hasar (mermiler) "birim" sayılır: 1 birim = BulletHp.
+    public const int ContactHp = 10, SmallContactHp = 5, BulletHp = 8, MineHp = 15, ExplosionHp = 20, BossContactHp = 15;
+    public const float WaveHeal = 0.2f;
+    const float ContactPush = 7f;
     [SerializeField] private float invulnerableTime = 0.8f;
     [SerializeField] private float blinkInterval = 0.1f;
     [SerializeField] private Sprite ringSprite; // kalkan halkası
     [SerializeField] private Material ringMaterial;
 
-    public int Hearts { get; private set; }
-    public int MaxHearts => maxHearts;
+    // Can gelişimi seviyesine göre en fazla can (GDD 5, 7.3)
+    public static int MaxHealthFor(UpgradeData u, int level) => u.baseHealth + u.healthPerLevel * level;
+
+    public int Health { get; private set; }
+    public int MaxHealth => maxHealth;
+    public float HealthRatio => maxHealth > 0 ? (float)Health / maxHealth : 0f;
     public int Shields { get; private set; }
     public int MaxShields => shieldLevel >= 3 ? 2 : shieldLevel >= 1 ? 1 : 0;
     // Kalkan sayısı değişince (HUD için)
     public event Action ShieldsChanged;
 
-    // Kalp sayısı ya da en fazla kalp değişince (kalp barı için).
+    // Can ya da en fazla can değişince (can barı için).
     public event Action HealthChanged;
     public bool IsDead => dead;
 
@@ -33,6 +44,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     // Hasar alınca (kombo sıfırlanır).
     public event Action Hurt;
+    // İyileşince (HUD yeşil parlaması)
+    public event Action<int> Healed;
 
     private SpriteRenderer[] sprites;
     private Behaviour[] controls; // ölünce kapatılacak bileşenler
@@ -49,7 +62,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     private void Awake()
     {
-        Hearts = maxHearts;
+        Health = maxHealth;
         sprites = GetComponentsInChildren<SpriteRenderer>();
         controls = new Behaviour[] { GetComponent<PlayerController>(), GetComponent<WeaponController>() };
         body = GetComponent<Rigidbody2D>();
@@ -59,12 +72,43 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     private void Start()
     {
-        if (RoundManager.Current != null) RoundManager.Current.RoundStarted += RefillShields;
+        if (RoundManager.Current != null)
+        {
+            RoundManager.Current.RoundStarted += RefillShields;
+            RoundManager.Current.WaveCleared += OnWaveCleared;
+        }
     }
 
     private void OnDestroy()
     {
-        if (RoundManager.Current != null) RoundManager.Current.RoundStarted -= RefillShields;
+        if (RoundManager.Current != null)
+        {
+            RoundManager.Current.RoundStarted -= RefillShields;
+            RoundManager.Current.WaveCleared -= OnWaveCleared;
+        }
+    }
+
+    private void OnWaveCleared()
+    {
+        Heal(Mathf.CeilToInt(maxHealth * WaveHeal));
+        RefillShields();
+    }
+
+    // Can paketi ve dalga sonu (GDD 5). En fazla canı geçmez.
+    public void Heal(int amount)
+    {
+        if (dead || amount <= 0 || Health >= maxHealth) return;
+        Health = Mathf.Min(maxHealth, Health + amount);
+        HealthChanged?.Invoke();
+        Healed?.Invoke(amount);
+    }
+
+    // Kalkan paketi: bir kalkan ekler (kalkan gelişimi olmasa da en az 1)
+    public void AddShield()
+    {
+        if (dead) return;
+        int cap = Mathf.Max(1, MaxShields);
+        if (Shields < cap) SetShields(Shields + 1);
     }
 
     // Kalkan seviyesi (PlayerLoadout verir). Odada kalkan gösterilmez.
@@ -146,19 +190,27 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     private void OnCollisionStay2D(Collision2D collision)
     {
         if (collision.gameObject.layer != enemyLayer) return;
-        if (collision.gameObject.TryGetComponent(out Enemy enemy) && enemy.Data.contactDamage > 0)
-            TakeDamage(enemy.Data.contactDamage, Vector2.zero);
+        if (!collision.gameObject.TryGetComponent(out Enemy enemy) || enemy.Data.contactDamage <= 0) return;
+        if (invulnerableTimer > 0f) return;
+        // Küçük düşmanlar (Sürü, yavru) daha az acıtır. Değince geri itilir, içinde kalıp art arda yemezsin.
+        bool small = enemy.transform.localScale.x < 0.75f;
+        Vector2 away = (Vector2)transform.position - (Vector2)collision.transform.position;
+        TakeHit(enemy.Data.contactDamage * (small ? SmallContactHp : ContactHp), away);
     }
 
     // Can yükseltmesi (GDD 7.3). Tur başında çağrılır, can doldurulur.
-    public void SetMaxHearts(int hearts)
+    public void SetMaxHealth(int hp)
     {
-        maxHearts = hearts;
-        Hearts = hearts;
+        maxHealth = hp;
+        Health = hp;
         HealthChanged?.Invoke();
     }
 
-    public void TakeDamage(float amount, Vector2 hitDirection)
+    // Mermiler (IDamageable): 1 birim = BulletHp can
+    public void TakeDamage(float amount, Vector2 hitDirection) => TakeHit(Mathf.CeilToInt(amount * BulletHp), hitDirection);
+
+    // Can puanı cinsinden hasar
+    public void TakeHit(int hp, Vector2 hitDirection)
     {
         if (dead || IsEscaping || Invulnerable || invulnerableTimer > 0f) return;
         if (mover != null && mover.IsDashing) return; // atılırken hasar alınmaz (GDD 5)
@@ -176,12 +228,13 @@ public class PlayerHealth : MonoBehaviour, IDamageable
             return;
         }
 
-        Hearts = Mathf.Max(0, Hearts - Mathf.CeilToInt(amount));
+        Health = Mathf.Max(0, Health - hp);
         HealthChanged?.Invoke();
+        if (mover != null && hitDirection.sqrMagnitude > 0.0001f) mover.Recoil(hitDirection.normalized * ContactPush);
         Hurt?.Invoke();
         CameraShake.Shake(0.25f, 0.2f);
         HitStop.Freeze(0.08f, ignoreGap: true);
-        if (Hearts == 0)
+        if (Health == 0)
         {
             Die();
             return;

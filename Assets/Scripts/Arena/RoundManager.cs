@@ -42,6 +42,8 @@ public class RoundManager : MonoBehaviour
     public event Action<string, string> Announced;
     // Raund başlayınca (HUD sayacı parlatır)
     public event Action RoundStarted;
+    // Dalga bitince (GDD 5: can %20 dolar, kalkan yenilenir)
+    public event Action WaveCleared;
 
     private void Awake() => Current = this;
     private void OnDestroy() { if (Current == this) Current = null; }
@@ -85,9 +87,10 @@ public class RoundManager : MonoBehaviour
 
             // Dalga bitti: bonus, büyük yazı, çıkış kapısı. Arcade'de bonus ve kapı yok, kısa ara (GDD 11.3)
             WavesCleared = Wave;
+            WaveCleared?.Invoke();
             if (tracker.Arcade)
             {
-                Announce($"{Wave}. DALGA TAMAM", "");
+                Announce($"{Wave}. DALGA TAMAM", "Can +%20");
                 Sfx.Play(Sfx.Lib?.tubeFull);
                 yield return Wait(arcadeWaveBreak);
                 if (tracker.Ended) yield break;
@@ -97,7 +100,7 @@ public class RoundManager : MonoBehaviour
             }
             int bonus = bonusPerValue * OrbValue;
             for (int i = 0; i < 4; i++) tracker.Add((EnemyColor)i, bonus);
-            Announce($"{Wave}. DALGA TAMAM", $"Dalga bonusu: her renkten +{bonus}");
+            Announce($"{Wave}. DALGA TAMAM", $"Dalga bonusu: her renkten +{bonus} · Can +%20");
             Sfx.Play(Sfx.Lib?.tubeFull);
 
             yield return new WaitForSeconds(0.6f);

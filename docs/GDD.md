@@ -5,6 +5,7 @@
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
+> 0.12: Can sistemi: 100 can ve tek bar, türe göre hasar, temasta geri itilme, dalga sonu %20 can, can ve kalkan paketleri. Normal düşmanların canı %25 düştü, Atılan 11 birim atılır. Pompalı menzili ~8 birim ve daha sert, Buz birikintisi 1,8 birim. İsabet kıvılcımı, ölüm parçaları, değişken ses perdesi. Menüler duvar stilinde, atılma göstergesi yenilendi, tüp sayıları sadece yaklaşınca.
 > 0.11: 10 arena düzeni (karışık sıra), dalgaya göre değişen duvar rengi. Kalkanlı'nın kalkanı kırılabilir, Buz Tüfeği buz birikintisi bırakır. Pompalı daha çok hissettirir, Bumerang ve Alev'in menzili uzadı. Oda menüleri ve arena HUD'u yeniden düzenlendi, atılma dairesi ve silah ikonları eklendi.
 > 0.10: Arena düzeni her dalga sonunda değişir. Kalkanlı'nın kalkanı yavaş döner. Tura her renkten bir silah götürülür (2 yerine 4 renkli silah, tuşlar 1-5). Oyun başında sadece Tek Atış açıktır.
 > 0.8: Üçlü Atış güçlendi. Mermi kuralı değişti: bir orb her dalgada aynı sayıda atış verir. Nişancı ve Atılan daha tehlikeli. 0.7'nin bütün parçaları kodlandı.
@@ -69,7 +70,7 @@ Unity'nin yeni Input System paketi kullanılır.
 | Özellik | Başlangıç değeri |
 |---|---|
 | Hareket hızı | 5 birim/sn |
-| Can | 3 kalp |
+| Can | 100 (Can gelişimi seviye başına +20, en fazla 200) |
 | Hasar sonrası dokunulmazlık | 0,8 sn (sprite yanıp söner) |
 | Orb çekim yarıçapı | 1,5 birim |
 | Atılma | 3,5 birim, 0,15 sn, bekleme 0,9 sn |
@@ -77,7 +78,15 @@ Unity'nin yeni Input System paketi kullanılır.
 
 1 birim = 16 piksel = 1 tile.
 
-**Atılma (dash):** Hareket yönüne, tuşa basılmıyorsa nişan yönüne atılır. Atılırken hasar almaz, düşmanların ve mermilerin içinden geçer, duvardan geçmez. Atılırken ateş edebilir. Arkasında kısa süren soluk izler bırakır. Bekleme süresi HUD'da kalp barının altında gösterilir.
+**Atılma (dash):** Hareket yönüne, tuşa basılmıyorsa nişan yönüne atılır. Atılırken hasar almaz, düşmanların ve mermilerin içinden geçer, duvardan geçmez. Atılırken ateş edebilir. Arkasında kısa süren soluk izler bırakır. Bekleme süresi HUD'da sol alttaki atılma dairesinde gösterilir.
+
+**Hasar:** Hasar türe göre değişir: küçük düşman (Sürü, yavru) teması 5, düşman teması 10, mermi 8, mayın 15, patlama 20, boss teması 15. Hasar alınca 0,8 sn dokunulmazlık başlar, yani bir düşman en fazla 0,8 sn'de bir vurabilir. Düşmana değince oyuncu geri itilir, düşmanın içinde kalıp art arda hasar yemez.
+
+**İyileşme:**
+- Her dalga sonunda canın %20'si dolar, kalkan da yenilenir (dalga yazısının altında "Can +%20").
+- Normal düşmanlar ölünce %3 ihtimalle can paketi düşer (+15 can): beyaz zemin üstünde kırmızı artı.
+- Bekçi ölünce her zaman bir can paketi ve bir kalkan paketi (+1 kalkan, mavi halka) düşer.
+- Paketler hafifçe zıplar, oyuncu 2,5 birim yaklaşınca ona çekilir, değince alınır. 12 sn sonra (son 3 sn yanıp sönerek) kaybolur.
 
 **Kalkan:** Oyuncunun etrafında ince, yarı saydam bir halka. Bir vuruşu tamamen emer ve kırılır (kısa bir kırılma efekti, dokunulmazlık süresi başlar). Her raund başında yenilenir. Seviyeleri 7.3'te.
 
@@ -109,11 +118,11 @@ Unity'nin yeni Input System paketi kullanılır.
 |---|---|---|---|---|---|---|---|
 | Tek Atış | Beyaz | 10 | 0,35 sn | 14 | Sınırsız | Tek mermi, temel silah | Var |
 | Üçlü Atış | Kırmızı | 9 x 3 | 0,4 sn | 13 | 6 atış | 8° aralıklı dar yelpaze, yakında üçü birden vurur | Var |
-| Pompalı | Kırmızı | 6 x 8 | 0,7 sn | 13 (±%15) | 3 atış | ~20° dar kümede 8 iri saçma (5x5), 0,4 sn ömür. Atışta ekran sarsılır, oyuncu hafifçe geri teper, büyük namlu parlaması. Vurduğu düşmanı 3 kat geri savurur, isabette çok kısa donma | Var |
+| Pompalı | Kırmızı | 6 x 8 | 0,7 sn | 16 (±%15) | 3 atış | ~20° dar kümede 8 iri saçma (5x5), 0,5 sn ömür (~8 birim). Atışta ekran güçlü sarsılır, oyuncu geri teper, büyük namlu parlaması. Vurduğu düşmanı 3 kat geri savurur, isabette çok kısa donma | Var |
 | Alev Püskürtücü | Kırmızı | 2 | 0,05 sn | 11 | 15 atış | Basılı tutunca koni, 3 düşmana kadar deler, 0,5 sn ömür (menzil ~5,5 birim) | Var |
 | Sniper | Mavi | 40 | 1,2 sn | 30 | 2 atış | 3 düşmanı delip geçer | Var |
 | Lazer | Mavi | 6 / 0,1 sn | sürekli | — | 1 sn = 1 orb | Basılı tutunca duvara kadar giden ince ışın, değdiği her düşmana vurur | Var |
-| Buz Tüfeği | Mavi | 8 | 0,3 sn | 15 | 5 atış | Çarptığı yere (düşman ya da duvar) 1,2 birim yarıçaplı buz birikintisi bırakır: 3 sn kalır, üstündeki bütün düşmanlar %60 yavaşlar. Vurduğu düşman ayrıca 1,5 sn %50 yavaşlar | Var |
+| Buz Tüfeği | Mavi | 8 | 0,3 sn | 15 | 5 atış | Çarptığı yere (düşman ya da duvar) 1,8 birim yarıçaplı buz birikintisi bırakır: 3 sn kalır, üstündeki bütün düşmanlar %60 yavaşlar. Vurduğu düşman ayrıca 1,5 sn %50 yavaşlar | Var |
 | Taramalı | Sarı | 4 | 0,08 sn | 16 | 10 atış | ±5° rastgele sapma | Var |
 | Şimşek | Sarı | 9 | 0,4 sn | 20 | 4 atış | İsabet eden düşmandan 2 yakın düşmana sıçrar (4 birim içinde) | Var |
 | Bumerang | Sarı | 12 | 0,6 sn | 16 | 3 atış | 10 birim gidip geri döner, gidişte ve dönüşte deler | Var |
@@ -156,7 +165,7 @@ Tek Atış'ın geliştirmeleri her renkten eşit ödenir: seviye 1 her renkten 1
 
 | Yükseltme | Renk | Seviyeler | Maliyetler | Etki |
 |---|---|---|---|---|
-| Can | Kırmızı | 5 | 80 / 200 / 400 / 800 / 1500 | Seviye başına +1 kalp (en fazla 8) |
+| Can | Kırmızı | 5 | 80 / 200 / 400 / 800 / 1500 | Seviye başına +20 can (en fazla 200) |
 | Hız | Yeşil | 3 | 100 / 300 / 700 | Seviye başına +%10 hareket hızı |
 | Çekim | Sarı | 3 | 60 / 200 / 500 | Seviye başına orb çekim yarıçapı +0,5 birim |
 | Atılma | Mavi | 2 | 150 / 500 | Seviye başına atılma beklemesi -0,15 sn |
@@ -176,20 +185,22 @@ Davranış renge bağlı değildir (renk kullanan düşmanlar hariç). Her tip d
 
 | Tip | Can | Hız | Davranış | Orb | İlk raund |
 |---|---|---|---|---|---|
-| Koşucu | 20 | 2,5 | Düz oyuncuya koşar. Temas hasarı 1. | 1 | 1 |
-| Nişancı | 25 | 1,5 | Oyuncuyla 7 birim mesafe korur. 2,2 sn'de bir, 0,3 sn beyaz yanıp söndükten sonra 0,15 sn arayla 3'lü seri atar (hız 8, hasar 1). Oyuncunun 0,35 sn sonra olacağı yere nişan alır. | 2 | 2 |
-| Patlayan | 15 | 3 | 1,5 birim yaklaşınca durur, 0,6 sn şişip yanıp söner, 2 birim yarıçapta patlar (hasar 1). Patlama diğer düşmanlara da vurur. | 1 | 3 |
-| Atılan | 30 | 2 | Oyuncuya 7 birime kadar yürür. 0,5 sn titreyerek uyarır, bu sırada atılma yönünü ve uzunluğunu gösteren bir çizgi belirir. 0,4 sn 20 hızla atılır (8 birim), sonra 0,8 sn bekler. Temas hasarı 1. | 2 | 4 |
-| Bölünen | 30 | 2 | Ölünce iki küçük, hızlı koşucuya (can 8, hız 3,5) bölünür. | 1 (+1'er) | 6 |
-| Sürü | 5 | 4 | 6-8'lik gruplar halinde çıkar, oyuncunun etrafında dolanıp üstüne çullanır. Temas hasarı 1. | 1 / 3 tanede | 7 |
-| Kalkanlı | 40 | 1,5 | Önünde oyuncuya dönük bir kalkan var, önden ±55° korur, sadece yandan ve arkadan hasar alır. Kalkan yavaş döner (saniyede 70°): etrafında dolaşan oyuncu arkasını bulur. Kalkanın kendi canı var: önden 30 hasar emince kırılır (kısa sarsıntı), 4 sn sonra geri gelir; hasar aldıkça soluklaşır. Patlamalar kalkanı aşar. | 3 | 8 |
-| Çağıran | 35 | 1 | Oyuncudan 8 birim uzakta durur, 4 sn'de bir 2 küçük koşucu çıkarır. Çağırmadan önce 0,5 sn parlar. | 3 | 10 |
-| Bukalemun | 30 | 2 | 3 sn'de bir rengini değiştirir. Değiştirmeden 0,5 sn önce yeni renginde yanıp söner. Öldüğü andaki renginde orb düşürür. | 2 | 11 |
-| Yörüngeci | 25 | 3 | Oyuncunun etrafında 5 birim mesafede daire çizer, 1,5 sn'de bir mermi atar. | 2 | 12 |
-| Prizma | 60 | 1,2 | Kendi rengindeki silahtan tam hasar alır, diğer her şeyden %20. Üstünde dönen bir prizma parlar. | 4 | 13 |
-| Renk Kalkancısı | 40 | 1 | 4 birim içindeki düşmanlara kendi renginde bir kalkan verir (her biri bir vuruş emer). Ondan önce öldürülmeli. | 3 | 14 |
-| Mayıncı | 30 | 2 | Dolaşıp yere mayın bırakır, mayın 2 sn sonra 1,5 birimde patlar. Mayın yanıp sönerek uyarır. | 2 | 16 |
-| Işınlanan | 25 | — | 3 sn'de bir oyuncunun 4 birim yakınına ışınlanır. Önce yerde 0,6 sn işaret belirir. | 2 | 17 |
+| Koşucu | 15 | 2,5 | Düz oyuncuya koşar. Temas hasarı 1. | 1 | 1 |
+| Nişancı | 19 | 1,5 | Oyuncuyla 7 birim mesafe korur. 2,2 sn'de bir, 0,3 sn beyaz yanıp söndükten sonra 0,15 sn arayla 3'lü seri atar (hız 8, hasar 1). Oyuncunun 0,35 sn sonra olacağı yere nişan alır. | 2 | 2 |
+| Patlayan | 11 | 3 | 1,5 birim yaklaşınca durur, 0,6 sn şişip yanıp söner, 2 birim yarıçapta patlar (hasar 1). Patlama diğer düşmanlara da vurur. | 1 | 3 |
+| Atılan | 22 | 2 | Oyuncuya 9 birime kadar yürür. 0,5 sn titreyerek uyarır, bu sırada atılma yönünü ve uzunluğunu gösteren bir çizgi belirir. 0,55 sn 20 hızla atılır (11 birim), sonra 0,8 sn bekler. Temas hasarı 1. | 2 | 4 |
+| Bölünen | 22 | 2 | Ölünce iki küçük, hızlı koşucuya (can 6, hız 3,5) bölünür. | 1 (+1'er) | 6 |
+| Sürü | 4 | 4 | 6-8'lik gruplar halinde çıkar, oyuncunun etrafında dolanıp üstüne çullanır. Temas hasarı 1. | 1 / 3 tanede | 7 |
+| Kalkanlı | 30 | 1,5 | Önünde oyuncuya dönük bir kalkan var, önden ±55° korur, sadece yandan ve arkadan hasar alır. Kalkan yavaş döner (saniyede 70°): etrafında dolaşan oyuncu arkasını bulur. Kalkanın kendi canı var: önden 30 hasar emince kırılır (kısa sarsıntı), 4 sn sonra geri gelir; hasar aldıkça soluklaşır. Patlamalar kalkanı aşar. | 3 | 8 |
+| Çağıran | 26 | 1 | Oyuncudan 8 birim uzakta durur, 4 sn'de bir 2 küçük koşucu çıkarır. Çağırmadan önce 0,5 sn parlar. | 3 | 10 |
+| Bukalemun | 22 | 2 | 3 sn'de bir rengini değiştirir. Değiştirmeden 0,5 sn önce yeni renginde yanıp söner. Öldüğü andaki renginde orb düşürür. | 2 | 11 |
+| Yörüngeci | 19 | 3 | Oyuncunun etrafında 5 birim mesafede daire çizer, 1,5 sn'de bir mermi atar. | 2 | 12 |
+| Prizma | 45 | 1,2 | Kendi rengindeki silahtan tam hasar alır, diğer her şeyden %20. Üstünde dönen bir prizma parlar. | 4 | 13 |
+| Renk Kalkancısı | 30 | 1 | 4 birim içindeki düşmanlara kendi renginde bir kalkan verir (her biri bir vuruş emer). Ondan önce öldürülmeli. | 3 | 14 |
+| Mayıncı | 22 | 2 | Dolaşıp yere mayın bırakır, mayın 2 sn sonra 1,5 birimde patlar. Mayın yanıp sönerek uyarır. | 2 | 16 |
+| Işınlanan | 19 | — | 3 sn'de bir oyuncunun 4 birim yakınına ışınlanır. Önce yerde 0,6 sn işaret belirir. | 2 | 17 |
+
+Normal düşmanların canı 0.12'de %25 düşürüldü ("süngere sıkıyormuş" hissi olmasın). Bekçi ve final boss'un canı değişmedi.
 
 **Uyarı kuralı:** Ani saldırısı olan her düşman saldırıdan önce görünür bir uyarı verir. Uyarısız hasar yoktur.
 
@@ -347,9 +358,9 @@ Oyunda tek bir boss vardır. Sayılar taslaktır, oynanış testinden sonra ayar
 ## 13. Arayüz
 
 - **Arena HUD:**
-  - Üstte ince, yarı saydam koyu bir şerit; üst HUD'un hepsi bu şeridin içinde aynı kenar boşluğuyla durur.
-  - Sol üstte kalp barı, hemen sağında aynı satırda kalkan simgeleri.
-  - Sol altta atılma dairesi: içinde atılma ikonu. Space'e basınca boşalır, saat yönünde dolar, dolunca kısa bir an beyaz parlayıp büyür.
+  - Üstte 30 piksel, koyu, altında ince çizgi olan bir şerit; üst HUD'un hepsi (can, kalkan, raund, orb'lar) bu şeridin dikey ortasında durur. Odada da aynı şerit var.
+  - Sol üstte kalp ikonu, tek parça can barı ve sayısı; hemen sağında aynı satırda kalkan simgeleri.
+  - Sol altta, köşeden biraz içeride atılma göstergesi: duvar stili koyu daire, ince halka ve beyaz ikon. Space'e basınca halka boşalır, saat yönünde dolar, dolunca kısa bir an parlayıp büyür.
   - Sağ üstte eldeki orb değeri (4 renk, her birinin önünde ikon, sabit aralıklı). Ateş edilen rengin sayısı harcanınca kısa bir an parlar.
   - Üst ortada küçük "DALGA 2 · RAUND 3/5" ve biraz altında, daha küçük ve soluk, kalan düşman sayısı. Bekçi varken şeridin altında onun can barı.
   - Ekran dışı düşman okları üst şeridin, silah kartlarının ve atılma dairesinin üstüne binmez.
@@ -358,11 +369,12 @@ Oyunda tek bir boss vardır. Sayılar taslaktır, oynanış testinden sonra ayar
   - Ekran kenarında ekran dışındaki düşmanların ve kapının okları.
 - **Dalga yazıları:** Sadece dalga başında ("2. DALGA", altında "Orb değeri: 3") ve sonunda ("1. DALGA TAMAM", altında bonus) ekranın ortasında büyük yazı çıkar, 2 sn'de söner. Raund geçişlerinde sadece üstteki sayaç değişir ve kısa bir an parlar. Raund aralarında kalan düşman sayısı gizlenir.
 - **Kombo:** Düşmanları 2 sn'den kısa aralıklarla öldürünce sayaç artar, 3 ve üstünde üst ortada "x5 KOMBO" gibi görünür. 2 sn öldürmeyince ya da hasar alınca sıfırlanır. Sadece görseldir.
-- **Kalp barı:** Sayı yok. Kalp sayısı kadar parçalı bir bar, her hasarda bir parça söner.
+- **Can barı:** Tek parça bar, yanında can sayısı. Hasar alınca azalan kısım açık renkli bir iz olarak kısa süre kalır, sonra yavaşça erir. İyileşince bar kısa bir an yeşil parlar. Can %25'in altındayken bar kırmızı-beyaz yanıp söner.
 - **Silah kartları:** Sağ altta yelpaze şeklinde 3 kart. Seçili silah önde ve büyük. Kartın üstünde tuş numarası, kenarı silahın renginde, altında o rengin eldeki değeri. Orb'u biten kart grileşir.
-- **Oda:** Tüplerin üstünde doluluk sayısı (tüpler yan yana, "/1500" sığmaz). Üst şeritte kutusuz cüzdan: her rengin önünde küçük orb ikonu, sabit aralıklı. En iyi rekor portalın üstünde küçük ve soluk yazar.
+- **Oda:** Tüplerin doluluk sayısı sadece oyuncu o tüpün önündeyken görünür (dolgu zaten anlatıyor). Üst şeritte kutusuz cüzdan: her rengin önünde küçük orb ikonu, sabit aralıklı. En iyi rekor portalın üstünde küçük ve soluk yazar.
 - **Silah standı ekranı:** Sol üstte başlık, sağ üstte ikonlu cüzdan. Solda temel silah satırı, renk başlıkları ve 3x4 silah ızgarası; altında "Tura götürdüklerin" şeridi (4 renkli kart, tıklayınca o silah seçilir). Sağda seçili silahın ayrıntısı: ad, açıklama, çizgi, sayılar, tura götürme ve geliştirme düğmeleri, altta hangi tuşla seçildiği.
-- **Gelişim standı ekranı:** Her satırda ad, seviye kutucukları ve "2/3"; ortada ne işe yaradığı (soluk) ve değer → sonraki değer (örn. "Kalp: 7 → 8"), son seviyede "(en yüksek)"; sağda "Al · fiyat" ya da "TAM". Boss yenildikten sonra arcade masasının üstünde arcade rekoru.
+- **Menü stili:** Arenadaki duvarlar gibi: koyu gövde, ince renkli kenar. Düğmeler de bu stilde.
+- **Gelişim standı ekranı:** Her gelişim, kenarı kendi renginde ince çizgili koyu bir satır (Can kırmızı, Hız yeşil, Çekim sarı, Atılma mavi, Kalkan beyaz). Solda renkli ad, ortada büyük değer ve soluk "→ sonraki değer", sağda fiyat ya da "TAM", satırın altında seviyeyi gösteren ince dolum çizgisi. Satırın kendisine tıklanınca satın alınır. Ne işe yaradığı, satırın üstüne gelince altta tek satır yazar. Boss yenildikten sonra arcade masasının üstünde arcade rekoru.
 - **Stand ekranları:** Silah standında silah kartları (açma, tura götürme, geliştirmeler), gelişim standında yükseltme satırları. Her öğe kilitli (gri), alınabilir (beyaz çerçeve), alındı (dolu). Fiyat, ödenecek rengin renginde yazar. Üzerine gelince etki yazar.
 - **Duraklatma:** Devam et, ses seviyesi, ekran efekti (CRT) aç/kapa, oyunu sıfırla (onay ister).
 - **Font:** m5x7 piksel font.
@@ -370,8 +382,10 @@ Oyunda tek bir boss vardır. Sayılar taslaktır, oynanış testinden sonra ayar
 ### 13.1 Vuruş hissi (cila)
 
 - **Hasar sayıları:** Vurulan düşmanın üstünden hasar yazan küçük bir sayı yükselip söner. Renk bonusuyla vurulanın sayısı onun renginde ve kalın yazar.
-- **Duraklama (hit stop):** Düşman ölünce 0,03 sn, oyuncu hasar alınca 0,08 sn. En fazla 0,15 sn'de bir.
+- **Duraklama (hit stop):** Düşman ölünce 0,045 sn, oyuncu hasar alınca 0,08 sn. En fazla 0,15 sn'de bir.
 - **Namlu parlaması:** Her atışta namlu ucunda 0,05 sn silahın renginde parlama, silah hafifçe geri teper.
+- **Kıvılcım:** Her isabette vurulan düşmandan 4 küçük kare fırlar (renk bonusuyla vurulduysa düşmanın renginde). Düşman ölünce kendi renginde 10 parça ve 4 beyaz parça dağılır (Bekçide 24).
+- **Ses perdesi:** İsabet ve ölüm sesleri her seferinde biraz farklı perdede çalar (%88–%114).
 - **Büyük orb:** 3. dalgadan sonraki orb'lar toplanınca küçük bir ışık patlaması ve daha tok bir ses.
 
 ## 14. Görsel stil

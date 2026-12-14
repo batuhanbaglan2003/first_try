@@ -81,7 +81,8 @@ public class Exploder : Enemy
 
             bool isPlayer = hit.gameObject.layer == LayerMask.NameToLayer("Player");
             Vector2 away = (Vector2)hit.transform.position - center;
-            target.TakeDamage(isPlayer ? Stats.playerDamage : Stats.enemyDamage, away);
+            if (isPlayer && target is PlayerHealth ph) ph.TakeHit(Stats.playerDamage * PlayerHealth.ExplosionHp, away);
+            else target.TakeDamage(isPlayer ? Stats.playerDamage : Stats.enemyDamage, away);
         }
 
         if (explosionFxPrefab != null)

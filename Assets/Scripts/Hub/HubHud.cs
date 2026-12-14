@@ -29,7 +29,8 @@ public class HubHud : MonoBehaviour
     {
         var root = (RectTransform)transform;
         // Üst şeritte, kutusuz, ikonlu cüzdan (GDD 13)
-        wallet = new WalletView(root, orbIcon, new Vector2(0, 1), new Vector2(14, -10), 56f, 13f, 9f);
+        Ui.TopStrip(root);
+        wallet = new WalletView(root, orbIcon, new Vector2(0, 1), new Vector2(14, -7), 60f, 13f, 9f);
         // En iyi rekor portalın üstünde, küçük ve soluk (arenaya oradan girilir)
         bestText = Ui.Text(Ui.Rect(root, "Best", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200, 12)),
             BestText(), 9, TextAlignmentOptions.Center, new Color(0.62f, 0.64f, 0.74f));

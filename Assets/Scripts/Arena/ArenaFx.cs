@@ -26,11 +26,102 @@ public class ArenaFx : MonoBehaviour
         Enemy.RingSprite = ringSprite;
         Enemy.RingMaterial = material;
         Enemy.AuraSprite = auraSprite;
+        Enemy.Died += DropPickups;
+        Enemy.Died += DeathBurst;
+        Enemy.Damaged += HitSparks;
     }
 
     private void OnDestroy()
     {
+        Enemy.Died -= DropPickups;
+        Enemy.Died -= DeathBurst;
+        Enemy.Damaged -= HitSparks;
         if (Instance == this) Instance = null;
+    }
+
+    // ---------- Vuruş hissi (GDD 6): isabette kıvılcım, ölümde parça patlaması ----------
+
+    struct Spark { public SpriteRenderer sr; public Vector2 vel; public float life, max; }
+    private readonly System.Collections.Generic.List<Spark> sparks = new System.Collections.Generic.List<Spark>();
+    private readonly System.Collections.Generic.Stack<SpriteRenderer> sparkPool = new System.Collections.Generic.Stack<SpriteRenderer>();
+
+    private void HitSparks(Enemy e, float amount, bool colorBonus)
+    {
+        if (e == null) return;
+        Sparks(e.transform.position, 4, colorBonus ? e.ColorType.ToColor() : Color.white, 5f, 0.16f, 0.09f);
+    }
+
+    private void DeathBurst(Enemy e)
+    {
+        if (e == null) return;
+        Color c = e.ColorType.ToColor();
+        Sparks(e.transform.position, e.IsGuardian ? 24 : 10, c, e.IsGuardian ? 9f : 7f, 0.35f, 0.14f);
+        Sparks(e.transform.position, 4, Color.white, 4f, 0.2f, 0.1f);
+    }
+
+    // Küçük kareler dışarı fırlar, yavaşlayıp söner
+    public void Sparks(Vector2 pos, int count, Color color, float speed, float life, float size)
+    {
+        if (squareSprite == null) return;
+        for (int i = 0; i < count; i++)
+        {
+            SpriteRenderer sr;
+            if (sparkPool.Count > 0) sr = sparkPool.Pop();
+            else
+            {
+                var go = new GameObject("Spark");
+                go.transform.SetParent(transform, false);
+                sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = squareSprite;
+                if (material != null) sr.sharedMaterial = material;
+                sr.sortingOrder = 12;
+            }
+            sr.gameObject.SetActive(true);
+            sr.transform.position = pos;
+            sr.transform.localScale = Vector3.one * size * Random.Range(0.7f, 1.3f);
+            sr.color = color;
+            float a = Random.Range(0f, Mathf.PI * 2f);
+            float v = speed * Random.Range(0.5f, 1.1f);
+            float l = life * Random.Range(0.7f, 1.2f);
+            sparks.Add(new Spark { sr = sr, vel = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * v, life = l, max = l });
+        }
+    }
+
+    private void Update()
+    {
+        float dt = Time.deltaTime;
+        for (int i = sparks.Count - 1; i >= 0; i--)
+        {
+            var s = sparks[i];
+            s.life -= dt;
+            if (s.life <= 0f || s.sr == null)
+            {
+                if (s.sr != null) { s.sr.gameObject.SetActive(false); sparkPool.Push(s.sr); }
+                sparks.RemoveAt(i);
+                continue;
+            }
+            s.sr.transform.position += (Vector3)(s.vel * dt);
+            s.vel *= 1f - 8f * dt;
+            Color c = s.sr.color;
+            c.a = s.life / s.max;
+            s.sr.color = c;
+            sparks[i] = s;
+        }
+    }
+
+    // Düşmanlardan düşenler (GDD 5): Bekçi her zaman bir can ve bir kalkan, diğerleri %3 ihtimalle can paketi
+    public const float HealthDropChance = 0.03f;
+    private void DropPickups(Enemy e)
+    {
+        if (e == null) return;
+        Vector2 p = e.transform.position;
+        if (e.IsGuardian)
+        {
+            Pickup.Spawn(Pickup.Kind.Health, p + new Vector2(-0.5f, 0f), squareSprite, ringSprite, material);
+            Pickup.Spawn(Pickup.Kind.Shield, p + new Vector2(0.5f, 0f), squareSprite, ringSprite, material);
+        }
+        else if (Random.value < HealthDropChance)
+            Pickup.Spawn(Pickup.Kind.Health, p, squareSprite, ringSprite, material);
     }
 
     // Patlama görüntüsü ve sesi (hasar vermez)
@@ -190,7 +281,7 @@ public class ArenaFx : MonoBehaviour
         }
 
         foreach (var hit in Physics2D.OverlapCircleAll(position, radius, playerMask))
-            if (hit.TryGetComponent(out PlayerHealth p)) p.TakeDamage(damage, (Vector2)hit.transform.position - position);
+            if (hit.TryGetComponent(out PlayerHealth p)) p.TakeHit(damage * PlayerHealth.MineHp, (Vector2)hit.transform.position - position);
         Explosion(position, radius, color, 0.12f);
         Destroy(go);
     }

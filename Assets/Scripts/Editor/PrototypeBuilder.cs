@@ -79,7 +79,7 @@ public static partial class PrototypeBuilder
         var dasherData = EnsureEnemyData<DasherData>("Dasher", d =>
         {
             Stats(d, 30, 2f, 1, 2);
-            d.approachDistance = 7f; d.waitTime = 0.8f; d.warnTime = 0.5f; d.dashTime = 0.4f; d.dashSpeed = 20f;
+            d.approachDistance = 9f; d.waitTime = 0.8f; d.warnTime = 0.5f; d.dashTime = 0.55f; d.dashSpeed = 20f; // 11 birim
         });
         Enemy runnerPrefab = BuildEnemyPrefab<Runner>("Runner", "Circle", runnerData);
         Enemy shooterPrefab = BuildEnemyPrefab<Shooter>("Shooter", "Triangle", shooterData);
@@ -216,7 +216,7 @@ public static partial class PrototypeBuilder
         var hud = CreateLayer(canvas, "HUD").gameObject.AddComponent<ArenaHud>();
         SetRefs(hud, ("player", player.GetComponent<PlayerHealth>()), ("tracker", tracker),
             ("weapons", player.GetComponent<WeaponController>()), ("rounds", rounds), ("spawner", spawner),
-            ("heartSprite", LoadSprite("Heart")), ("orbSprite", GameSprite("IconOrb")), ("shieldSprite", GameSprite("IconShield")), ("dashDisc", GameSprite("DashDisc")), ("dashIcon", GameSprite("IconDash")),
+            ("heartSprite", LoadSprite("Heart")), ("orbSprite", GameSprite("IconOrb")), ("shieldSprite", GameSprite("IconShield")), ("dashDisc", GameSprite("DashDisc")), ("dashIcon", GameSprite("IconDash")), ("dashRing", GameSprite("DashRing")),
             ("cardSprite", LoadSprite("Card")), ("arrowSprite", LoadSprite("Arrow")));
         var hso = new SerializedObject(hud);
         hso.FindProperty("viewHalfSize").vector2Value = ArenaViewHalf;
@@ -461,16 +461,16 @@ public static partial class PrototypeBuilder
         // İkinci ve üçüncü sıra silahlar (GDD 6.3)
         var shotgun = EnsureWeapon("Pompali", w =>
         {
-            w.displayName = "Pompalı"; w.damage = 6f; w.fireInterval = 0.7f; w.bulletSpeed = 13f;
-            w.projectiles = 8; w.spreadAngle = 3f; w.randomSpread = 2f; w.lifetime = 0.4f; w.bulletSize = new Vector2(5f, 5f);
-            w.speedJitter = 0.15f; w.knockback = 3f; w.fireShake = 0.12f; w.playerRecoil = 7f; w.hitStop = 0.03f; w.flashScale = 1.75f;
+            w.displayName = "Pompalı"; w.damage = 6f; w.fireInterval = 0.7f; w.bulletSpeed = 16f;
+            w.projectiles = 8; w.spreadAngle = 3f; w.randomSpread = 2f; w.lifetime = 0.5f; w.bulletSize = new Vector2(5f, 5f);
+            w.speedJitter = 0.15f; w.knockback = 3f; w.fireShake = 0.18f; w.playerRecoil = 9f; w.hitStop = 0.03f; w.flashScale = 1.75f;
             w.description = "8 iri saçma, dar küme. Vurduğunu geri savurur.";
         });
         var ice = EnsureWeapon("BuzTufegi", w =>
         {
             w.displayName = "Buz Tüfeği"; w.damage = 8f; w.fireInterval = 0.3f; w.bulletSpeed = 15f;
             w.slowFactor = 0.5f; w.slowTime = 1.5f;
-            w.icePatchRadius = 1.2f; w.icePatchTime = 3f; w.icePatchSlow = 0.4f;
+            w.icePatchRadius = 1.8f; w.icePatchTime = 3f; w.icePatchSlow = 0.4f;
             w.description = "Çarptığı yere buz bırakır: üstündeki düşmanlar 3 sn %60 yavaşlar.";
         });
         var lightning = EnsureWeapon("Simsek", w =>
@@ -605,9 +605,12 @@ public static partial class PrototypeBuilder
         return data;
     }
 
+    // Normal düşmanların canı (GDD 8): "süngere sıkma" hissi olmasın diye %25 düşük (Bekçi ve boss hariç)
+    const float EnemyHealthScale = 0.75f;
+
     static void Stats(EnemyData d, float hp, float speed, int contact, int orbs)
     {
-        d.maxHealth = hp; d.moveSpeed = speed; d.contactDamage = contact; d.orbCount = orbs; d.orbChance = 1f;
+        d.maxHealth = Mathf.Round(hp * EnemyHealthScale); d.moveSpeed = speed; d.contactDamage = contact; d.orbCount = orbs; d.orbChance = 1f;
     }
 
     static Enemy BuildEnemyPrefab<T>(string name, string spriteName, EnemyData data, float scale = 1f) where T : Enemy

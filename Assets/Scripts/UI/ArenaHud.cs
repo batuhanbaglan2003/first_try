@@ -23,14 +23,17 @@ public class ArenaHud : MonoBehaviour
     [SerializeField] private Sprite arrowSprite;
     [SerializeField] private Sprite dashDisc; // atılma dairesinin zemini ve dolgusu
     [SerializeField] private Sprite dashIcon;
+    [SerializeField] private Sprite dashRing; // ince halka: dolum göstergesi
     [SerializeField] private Vector2 viewHalfSize = new Vector2(15f, 8.4375f); // ekranda görünen dünya alanının yarısı
 
     // Kalp barı: her kalp bir parça
-    const float SegmentW = 12f, SegmentH = 7f, SegmentGap = 2f;
+    const float HealthBarW = 110f;
+    private Image healthFill, healthLag;
+    private TMPro.TextMeshProUGUI healthText;
+    private float lagRatio = 1f, lagHold, healFlash;
 
     private RectTransform barRoot;
     private RectTransform barFrame;
-    private readonly List<Image> segments = new List<Image>();
     private WalletView orbs;
     private readonly int[] shownOrbs = { -1, -1, -1, -1 };
     private readonly float[] orbFlash = new float[4]; // orb harcanınca sayı kısa bir an beyaz parlar
@@ -70,8 +73,7 @@ public class ArenaHud : MonoBehaviour
     {
         var root = (RectTransform)transform;
         // Üst şerit: kalpler, raund yazısı ve orb'lar aynı koyu bandın içinde dursun
-        var strip = Ui.Rect(root, "TopStrip", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(2000, 32));
-        Ui.Image(strip, null, new Color(0.02f, 0.025f, 0.045f, 0.72f));
+        Ui.TopStrip(root);
         // Oklar en altta: HUD parçaları üstlerinde kalsın
         gameObject.AddComponent<OffscreenArrows>().Build(root, arrowSprite, viewHalfSize);
         gameObject.AddComponent<DamageNumbers>().Build(root, viewHalfSize);
@@ -144,6 +146,7 @@ public class ArenaHud : MonoBehaviour
         }
 
         RefreshDash();
+        AnimateHealth();
         RefreshExit();
         RefreshRound();
         RefreshAnnounce();
@@ -157,40 +160,51 @@ public class ArenaHud : MonoBehaviour
         }
     }
 
-    // ---------- Kalp barı ----------
+    // ---------- Can barı ----------
+    // Tek düz bar (GDD 5): hasar alınca beyaz "iz" kalır ve yavaşça erir, iyileşince bar kısa yeşil parlar.
 
     private void BuildHeartBar(RectTransform root)
     {
-        barRoot = Ui.Rect(root, "HeartBar", new Vector2(0, 1), new Vector2(10, -8), new Vector2(200, 16));
+        barRoot = Ui.Rect(root, "HealthBar", new Vector2(0, 1), new Vector2(10, -7), new Vector2(240, 16));
         var heart = Ui.Rect(barRoot, "Heart", new Vector2(0, 0.5f), Vector2.zero, new Vector2(16, 16));
         Ui.Image(heart, heartSprite, Ui.White).preserveAspect = true;
 
-        barFrame = Ui.Rect(barRoot, "Frame", new Vector2(0, 0.5f), new Vector2(18, 0), new Vector2(10, SegmentH + 4));
-        Ui.Image(barFrame, null, Ui.Dark);
-        heart.SetAsLastSibling(); // kalp barın üstünde dursun
+        barFrame = Ui.Rect(barRoot, "Frame", new Vector2(0, 0.5f), new Vector2(20, 0), new Vector2(HealthBarW + 4, 10));
+        Ui.Box(barFrame, Ui.Mid);
+        healthLag = Ui.Image(Ui.Rect(barFrame, "Lag", new Vector2(0, 0.5f), new Vector2(2, 0), new Vector2(HealthBarW, 6)), null, new Color(1f, 0.85f, 0.85f, 0.9f));
+        healthFill = Ui.Image(Ui.Rect(barFrame, "Fill", new Vector2(0, 0.5f), new Vector2(2, 0), new Vector2(HealthBarW, 6)), null, Ui.White);
+        healthText = Ui.Text(Ui.Rect(barRoot, "Value", new Vector2(0, 0.5f), new Vector2(20 + HealthBarW + 10, 1), new Vector2(40, 14)),
+            "100", 11, TMPro.TextAlignmentOptions.Left, Ui.White);
+        if (shieldRoot != null) shieldRoot.anchoredPosition = new Vector2(10 + 20 + HealthBarW + 4 + 40, -11.5f);
+        heart.SetAsLastSibling();
+        player.Healed += _ => healFlash = 0.5f;
+        lagRatio = player.HealthRatio;
     }
 
-    // En fazla kalp değişirse parçaları yeniden kurar, sonra dolu/boş boyar.
     private void RefreshHearts()
     {
-        int max = player.MaxHearts;
-        if (segments.Count != max)
+        float k = player.HealthRatio;
+        if (k > lagRatio) lagRatio = k; // iyileşmede iz beklemez
+        healthFill.rectTransform.sizeDelta = new Vector2(HealthBarW * k, 6);
+        healthText.text = player.Health.ToString();
+        if (shieldRoot != null) shieldRoot.anchoredPosition = new Vector2(10 + 20 + HealthBarW + 4 + 40, -11.5f);
+    }
+
+    private void AnimateHealth()
+    {
+        if (healthFill == null) return;
+        float k = player.HealthRatio;
+        lagHold -= Time.deltaTime;
+        if (lagRatio > k)
         {
-            foreach (var s in segments) Destroy(s.gameObject);
-            segments.Clear();
-            float width = 4 + max * SegmentW + (max - 1) * SegmentGap + 2;
-            barFrame.sizeDelta = new Vector2(width, SegmentH + 4);
-            // Kalkanlar kalp barının hemen sağında, aynı satırda
-            if (shieldRoot != null) shieldRoot.anchoredPosition = new Vector2(10 + 18 + width + 6, -11.5f);
-            for (int i = 0; i < max; i++)
-            {
-                var seg = Ui.Rect(barFrame, "Segment" + i, new Vector2(0, 0.5f),
-                    new Vector2(4 + i * (SegmentW + SegmentGap), 0), new Vector2(SegmentW, SegmentH));
-                segments.Add(Ui.Image(seg, null, Ui.White));
-            }
+            if (lagHold <= 0f) lagRatio = Mathf.MoveTowards(lagRatio, k, Time.deltaTime * 0.5f);
         }
-        for (int i = 0; i < segments.Count; i++)
-            segments[i].color = i < player.Hearts ? Ui.White : new Color(0.08f, 0.09f, 0.13f);
+        else lagHold = 0.35f; // yeni hasarda iz biraz bekler
+        healthLag.rectTransform.sizeDelta = new Vector2(HealthBarW * lagRatio, 6);
+
+        if (healFlash > 0f) healFlash -= Time.deltaTime;
+        Color baseColor = k <= 0.25f ? Color.Lerp(EnemyColor.Red.ToColor(), Ui.White, 0.5f + 0.5f * Mathf.Sin(Time.time * 10f)) : Ui.White;
+        healthFill.color = healFlash > 0f ? Color.Lerp(baseColor, EnemyColor.Green.ToColor(), healFlash / 0.5f) : baseColor;
     }
 
     // ---------- Atılma dairesi ----------
@@ -199,10 +213,14 @@ public class ArenaHud : MonoBehaviour
     private void BuildDashGauge(RectTransform root)
     {
         mover = player.GetComponent<PlayerController>();
-        dashRoot = Ui.Rect(root, "Dash", new Vector2(0, 0), new Vector2(10, 8), new Vector2(26, 26));
-        Ui.Image(dashRoot, dashDisc, new Color(0.06f, 0.07f, 0.11f, 0.9f));
-        var fill = Ui.Rect(dashRoot, "Fill", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(22, 22));
-        dashFillImage = Ui.Image(fill, dashDisc, Ui.Mid);
+        // Duvar stili: koyu daire, ince halka saat yönünde dolar, beyaz ikon
+        dashRoot = Ui.Rect(root, "Dash", new Vector2(0, 0), new Vector2(30, 22), new Vector2(24, 24));
+        dashRoot.pivot = new Vector2(0.5f, 0.5f);
+        dashRoot.anchoredPosition = new Vector2(42, 34);
+        Ui.Image(dashRoot, dashDisc, Ui.RowFill);
+        Ui.Image(Ui.Stretch(dashRoot, "Track"), dashRing, Ui.Dark);
+        var fill = Ui.Stretch(dashRoot, "Fill");
+        dashFillImage = Ui.Image(fill, dashRing, Ui.White);
         dashFillImage.type = Image.Type.Filled;
         dashFillImage.fillMethod = Image.FillMethod.Radial360;
         dashFillImage.fillOrigin = (int)Image.Origin360.Top;
@@ -219,7 +237,7 @@ public class ArenaHud : MonoBehaviour
         if (ready && !dashWasReady) dashPulse = 0.25f; // hak geri geldi
         dashWasReady = ready;
         if (dashPulse > 0f) dashPulse -= Time.deltaTime;
-        dashFillImage.color = dashPulse > 0f ? Ui.White : ready ? new Color(0.45f, 0.75f, 1f) : new Color(0.25f, 0.3f, 0.45f);
+        dashFillImage.color = dashPulse > 0f ? Ui.White : ready ? new Color(0.85f, 0.87f, 0.95f) : new Color(0.45f, 0.48f, 0.6f);
         float s = 1f + Mathf.Max(0f, dashPulse) * 0.8f;
         dashRoot.localScale = new Vector3(s, s, 1f);
     }
@@ -349,6 +367,6 @@ public class ArenaHud : MonoBehaviour
     private void BuildOrbCounters(RectTransform root)
     {
         // İkon ile sayı arasında boşluk, renkler sabit aralıklı: sayı büyüse de yerler kaymaz
-        orbs = new WalletView(root, orbSprite, new Vector2(1, 1), new Vector2(-6, -8), 46f, 11f);
+        orbs = new WalletView(root, orbSprite, new Vector2(1, 1), new Vector2(-8, -7), 48f, 11f);
     }
 }

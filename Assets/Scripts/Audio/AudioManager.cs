@@ -51,6 +51,23 @@ public class AudioManager : MonoBehaviour
         if (clip != null) sfx.PlayOneShot(clip, volume);
     }
 
+    // Her seferinde biraz farklı perde (isabet sesleri tekdüze olmasın)
+    private AudioSource[] varied;
+    private int variedNext;
+    public void PlaySfxVaried(AudioClip clip, float volume = 1f)
+    {
+        if (clip == null) return;
+        if (varied == null)
+        {
+            varied = new AudioSource[4];
+            for (int i = 0; i < varied.Length; i++) varied[i] = gameObject.AddComponent<AudioSource>();
+        }
+        var src = varied[variedNext];
+        variedNext = (variedNext + 1) % varied.Length;
+        src.pitch = Random.Range(0.88f, 1.14f);
+        src.PlayOneShot(clip, volume);
+    }
+
     public void PlaySfxLow(AudioClip clip, float volume = 1f)
     {
         if (clip != null) lowSfx.PlayOneShot(clip, volume);
@@ -82,6 +99,11 @@ public static class Sfx
     public static void Play(AudioClip clip, float volume = 1f)
     {
         if (AudioManager.Instance != null) AudioManager.Instance.PlaySfx(clip, volume);
+    }
+
+    public static void PlayVaried(AudioClip clip, float volume = 1f)
+    {
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySfxVaried(clip, volume);
     }
 
     // Daha kalın (düşük perdeli) çalar: aynı ses dosyasından tok bir ses

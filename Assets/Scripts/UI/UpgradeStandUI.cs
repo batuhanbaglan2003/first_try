@@ -14,7 +14,7 @@ public class UpgradeStandUI : MonoBehaviour
     public static bool IsOpen { get; private set; }
 
     static readonly Color SoftText = new Color(0.8f, 0.82f, 0.9f);
-    const float PanelW = 520f, PanelH = 282f, RowH = 38f;
+    const float PanelW = 480f, PanelH = 300f, RowH = 40f;
 
     private RectTransform root;
     private RectTransform content;
@@ -72,61 +72,75 @@ public class UpgradeStandUI : MonoBehaviour
 
         wallet.SetAll(s.wallet);
 
-        // Her satır: ne işe yaradığı ve şu anki değer -> bir sonraki seviyedeki değer
+        // Her satır duvar stili bir kutu: renkli ince kenar, solda ad, ortada büyük değer, altta seviye çizgisi,
+        // sağda fiyat. Satırın kendisi tıklanır, açıklama üstüne gelince altta yazar.
         int row = 0, h = s.heartLevel, sp = s.speedLevel, m = s.magnetLevel, d = s.dashLevel, sh = s.shieldLevel;
-        Row(row++, "Can", "Arenadaki kalp sayın",
-            Values("Kalp", upgrades.baseHearts + h, upgrades.baseHearts + h + 1, h, upgrades.heartCosts.Length, v => v.ToString()),
+        int hpNow = PlayerHealth.MaxHealthFor(upgrades, h), hpNext = PlayerHealth.MaxHealthFor(upgrades, h + 1);
+        Row(row++, "Can", EnemyColor.Red.ToColor(), $"{hpNow} can", $"{hpNext}", "Arenadaki toplam canın",
             h, upgrades.heartCosts.Length, UpgradeData.LevelPrice(upgrades.heartCosts, h, UpgradeData.HeartColor), x => x.heartLevel++);
-        Row(row++, "Hız", "Yürüme hızın",
-            Values("Hız", sp, sp + 1, sp, upgrades.speedCosts.Length, v => v == 0 ? "normal" : $"+%{Mathf.RoundToInt(v * upgrades.speedPerLevel * 100)}"),
+        Row(row++, "Hız", EnemyColor.Green.ToColor(), Pct(sp * upgrades.speedPerLevel), Pct((sp + 1) * upgrades.speedPerLevel), "Yürüme hızın",
             sp, upgrades.speedCosts.Length, UpgradeData.LevelPrice(upgrades.speedCosts, sp, UpgradeData.SpeedColor), x => x.speedLevel++);
-        Row(row++, "Çekim", "Orb'ları ne kadar uzaktan kendine çektiğin",
-            Values("Mesafe", m, m + 1, m, upgrades.magnetCosts.Length, v => v == 0 ? "normal" : $"+{v * upgrades.magnetPerLevel:0.0} birim"),
+        Row(row++, "Çekim", EnemyColor.Yellow.ToColor(), $"+{m * upgrades.magnetPerLevel:0.0} birim", $"+{(m + 1) * upgrades.magnetPerLevel:0.0}",
+            "Orb'ları ne kadar uzaktan kendine çektiğin",
             m, upgrades.magnetCosts.Length, UpgradeData.LevelPrice(upgrades.magnetCosts, m, UpgradeData.MagnetColor), x => x.magnetLevel++);
-        Row(row++, "Atılma", "Space ile atıldıktan sonra bekleme süresi",
-            Values("Bekleme", d, d + 1, d, upgrades.dashCosts.Length, v => v == 0 ? "normal" : $"-{v * upgrades.dashPerLevel:0.00} sn"),
+        Row(row++, "Atılma", EnemyColor.Blue.ToColor(), $"-{d * upgrades.dashPerLevel:0.00} sn", $"-{(d + 1) * upgrades.dashPerLevel:0.00}",
+            "Space ile atıldıktan sonraki bekleme süresi",
             d, upgrades.dashCosts.Length, UpgradeData.LevelPrice(upgrades.dashCosts, d, UpgradeData.DashColor), x => x.dashLevel++);
-        Row(row++, "Kalkan", "Bir düşman vuruşunu emen kalkan",
-            sh >= upgrades.shieldCosts.Length ? ShieldText(sh) + " (en yüksek)" : $"{ShieldText(sh)} → {ShieldText(sh + 1)}",
+        Row(row++, "Kalkan", Ui.White, ShieldText(sh), ShieldText(sh + 1), "Bir düşman vuruşunu emen kalkan (her renkten ödenir)",
             sh, upgrades.shieldCosts.Length, UpgradeData.EachColorPrice(upgrades.shieldCosts, sh), x => x.shieldLevel++);
     }
 
-    // "Kalp: 7 → 8" ya da son seviyede "Kalp: 8 (en yüksek)"
-    private static string Values(string label, int now, int next, int level, int max, Func<int, string> fmt) =>
-        level >= max ? $"{label}: {fmt(now)} (en yüksek)" : $"{label}: {fmt(now)} → {fmt(next)}";
+    private static string Pct(float v) => v <= 0f ? "normal" : $"+%{Mathf.RoundToInt(v * 100)}";
 
     private static string ShieldText(int level) => level switch
     {
         0 => "yok",
-        1 => "raund başında 1",
-        2 => "1, 15 sn'de yenilenir",
-        _ => "2, 15 sn'de yenilenir",
+        1 => "1 kalkan",
+        2 => "1 · yenilenir",
+        _ => "2 · yenilenir",
     };
 
-    private void Row(int row, string name, string what, string values, int level, int max, Price price, Action<SaveData> apply)
+    private void Row(int row, string name, Color accent, string value, string next, string what, int level, int max, Price price, Action<SaveData> apply)
     {
-        var r = Ui.Rect(content, name, new Vector2(0, 1), new Vector2(12, -38 - row * (RowH + 3)), new Vector2(PanelW - 24, RowH));
-        Ui.Image(r, null, new Color32(0x1C, 0x20, 0x33, 0xFF));
+        float w = PanelW - 24;
+        var r = Ui.Rect(content, name, new Vector2(0, 1), new Vector2(12, -40 - row * (RowH + 6)), new Vector2(w, RowH));
+        var img = Ui.Box(r, accent, raycast: true);
 
-        Ui.Text(Ui.Rect(r, "Name", new Vector2(0, 0.5f), new Vector2(8, 7), new Vector2(90, 14)),
-            name, 11, TextAlignmentOptions.Left).fontStyle = FontStyles.Bold;
-        // Seviye kutucukları ve "2/3"
-        for (int i = 0; i < max; i++)
-            Ui.Image(Ui.Rect(r, "Pip" + i, new Vector2(0, 0.5f), new Vector2(8 + i * 9, -8), new Vector2(7, 5)),
-                null, i < level ? Ui.White : Ui.Dark);
-        Ui.Text(Ui.Rect(r, "Level", new Vector2(0, 0.5f), new Vector2(12 + max * 9, -8), new Vector2(30, 12)),
-            $"{level}/{max}", 9, TextAlignmentOptions.Left, SoftText);
+        Ui.Text(Ui.Rect(r, "Name", new Vector2(0, 0.5f), new Vector2(12, 1), new Vector2(90, 16)),
+            name, 12, TextAlignmentOptions.Left, accent).fontStyle = FontStyles.Bold;
 
-        // Ne işe yaradığı (soluk) ve değerler (beyaz)
-        Ui.Text(Ui.Rect(r, "What", new Vector2(0, 0.5f), new Vector2(100, 7), new Vector2(260, 14)),
-            what, 9, TextAlignmentOptions.Left, SoftText).textWrappingMode = TextWrappingModes.NoWrap;
-        Ui.Text(Ui.Rect(r, "Values", new Vector2(0, 0.5f), new Vector2(100, -7), new Vector2(260, 14)),
-            values, 9, TextAlignmentOptions.Left, Ui.White).textWrappingMode = TextWrappingModes.NoWrap;
+        // Büyük değer ve (varsa) bir sonraki seviyedeki değer
+        bool maxed = level >= max;
+        Ui.Text(Ui.Rect(r, "Value", new Vector2(0, 0.5f), new Vector2(110, 1), new Vector2(240, 20)),
+            maxed ? value : $"{value}  <color=#8C90A8>→ {next}</color>", 15, TextAlignmentOptions.Left, Ui.White).textWrappingMode = TextWrappingModes.NoWrap;
 
-        string label = price.Valid ? "Al · " + price.ToRichText() : "TAM";
-        var b = Ui.Button(r, "Buy", new Vector2(1, 0.5f), new Vector2(-6, 0), new Vector2(112, 24), label, 10,
-            () => GameState.Instance.TryPurchase(price, apply), price.Valid ? $"{name}: {values}" : null, SetTooltip);
-        b.interactable = price.Valid && GameState.Instance.CanAfford(price);
+        // Seviye: satırın altında ince dolum çizgisi
+        var track = Ui.Rect(r, "Level", new Vector2(0, 0), new Vector2(12, 4), new Vector2(w - 24, 2));
+        Ui.Image(track, null, Ui.Dark);
+        Ui.Image(Ui.Rect(track, "Fill", new Vector2(0, 0.5f), Vector2.zero, new Vector2((w - 24) * level / Mathf.Max(1, max), 2)), null, accent);
+
+        string label = maxed ? "TAM" : price.ToRichText();
+        bool affordable = !maxed && GameState.Instance.CanAfford(price);
+        Ui.Text(Ui.Rect(r, "Price", new Vector2(1, 0.5f), new Vector2(-12, 1), new Vector2(130, 16)),
+            label, 12, TextAlignmentOptions.Right, maxed ? Ui.Soft : affordable ? Ui.White : new Color(0.5f, 0.5f, 0.56f));
+
+        var b = r.gameObject.AddComponent<Button>();
+        b.targetGraphic = img;
+        var colors = b.colors;
+        colors.highlightedColor = new Color(1.6f, 1.6f, 1.8f);
+        colors.disabledColor = Color.white;
+        colors.colorMultiplier = 2f;
+        b.colors = colors;
+        b.interactable = affordable;
+        b.onClick.AddListener(() =>
+        {
+            Sfx.Play(Sfx.Lib?.uiClick, 0.6f);
+            GameState.Instance.TryPurchase(price, apply);
+        });
+        var hover = r.gameObject.AddComponent<Hover>();
+        string tip = maxed ? $"{what} · son seviyede" : affordable ? $"{what} · tıkla: satın al" : $"{what} · orb yetmiyor";
+        hover.Enter = () => SetTooltip(tip);
+        hover.Exit = () => SetTooltip("");
     }
 
     private void SetTooltip(string text)

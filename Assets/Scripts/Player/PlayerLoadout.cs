@@ -25,7 +25,7 @@ public class PlayerLoadout : MonoBehaviour
 
         if (TryGetComponent(out PlayerHealth health))
         {
-            health.SetMaxHearts(upgrades.baseHearts + s.heartLevel);
+            health.SetMaxHealth(PlayerHealth.MaxHealthFor(upgrades, s.heartLevel));
             health.SetShieldLevel(s.shieldLevel, upgrades.shieldRegenTime);
         }
 

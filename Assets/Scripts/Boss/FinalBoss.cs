@@ -343,7 +343,7 @@ public class FinalBoss : Enemy
             Vector2 from = center - axis * half, to = center + axis * half;
             if (DistanceToSegment(p, from, to) < width / 2f + 0.35f)
             {
-                playerHealth.TakeDamage(1, p - body.position);
+                playerHealth.TakeHit(PlayerHealth.BossContactHp, p - body.position);
                 return;
             }
         }
