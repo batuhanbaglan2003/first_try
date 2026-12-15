@@ -7,7 +7,7 @@
 #   OrbIcons    9x9   kare sırası renk sırası: kırmızı üçgen, mavi damla, sarı elmas, yeşil kare
 # Kullanım: python hud_gen.py [önizleme.png]
 import sys
-from common import write_aseprite, preview, compose
+from common import write_aseprite, preview, compose, part
 
 def heart():
     rows = [
@@ -146,43 +146,152 @@ def shield(full):
         px = {p: 'S' for p in px if any((p[0] + dx, p[1] + dy) not in px for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
     return compose(10, 10, px)
 
+ORB_SHAPES = [
+    ("red", [  # Kırmızı üçgen
+        ".........",
+        "....W....",
+        "...WWL...",
+        "...WLL...",
+        "..WWLLS..",
+        "..WLLLS..",
+        ".WWLLLLS.",
+        ".SSSSSSS.",
+        "........."]),
+    ("blue", [  # Mavi damla
+        ".........",
+        "....W....",
+        "...WWL...",
+        "..WWLLS..",
+        "..WLLLS..",
+        ".WWLLLLS.",
+        ".WLLLLSS.",
+        "..SSSSS..",
+        "........."]),
+    ("yellow", [  # Sarı elmas
+        ".........",
+        "....W....",
+        "...WWL...",
+        "..WWLLS..",
+        ".WWLLLLS.",
+        "..WLLLS..",
+        "...SLS...",
+        "....S....",
+        "........."]),
+    ("green", [  # Yeşil kare
+        ".........",
+        ".WWWWWWW.",
+        ".WWLLLLS.",
+        ".WLLLLLS.",
+        ".WLLLLLS.",
+        ".WLLLLLS.",
+        ".WLLLLSS.",
+        ".SSSSSSS.",
+        "........."]),
+]
+
+UPGRADE_SHAPES = [
+    ("health", [
+        "................",
+        "................",
+        "...WWW....WWW...",
+        "..WWWWW..WWWWW..",
+        ".WWLLWWWWWWWWWW.",
+        ".WLLWWWWWWWWWWL.",
+        ".WWWWWWWWWWWWLS.",
+        ".WWWWWWWWWWWLLS.",
+        "..WWWWWWWWWWLS..",
+        "...WWWWWWWWLS...",
+        "....WWWWWWLS....",
+        ".....WWWWLS.....",
+        "......WWLS......",
+        ".......SS.......",
+        "................",
+        "................"]),
+    ("speed", [
+        "................",
+        "................",
+        "........WW......",
+        "....WW..WWW.....",
+        "....WWW..WWW....",
+        "..WW.WWW..WWW...",
+        ".....WWWW..WWW..",
+        ".WWWWLLLLW.LLWW.",
+        ".SSSSLLLLS.LLSS.",
+        "..SS.SSSS..SSS..",
+        "....SSS..SSS....",
+        "....SS..SSS.....",
+        "........SS......",
+        "................",
+        "................",
+        "................"]),
+    ("magnet", [
+        "................",
+        ".....W....W.....",
+        "....W......W....",
+        "................",
+        "..WWW......WWW..",
+        "..WLL......WLL..",
+        "..SSS......SSS..",
+        "..WWW......WWW..",
+        "..WLL......LLW..",
+        "..WLL......LLW..",
+        "...WLL....LLS...",
+        "...WWLL..LLSS...",
+        "....WWLLLLSS....",
+        ".....SSSSSS.....",
+        "................",
+        "................"]),
+    ("dash", [
+        "................",
+        "................",
+        ".........WWW....",
+        "........WWLLW...",
+        "........WWLLW...",
+        "....WWWW.WWW....",
+        "..WWLLLLWWWWW...",
+        "....WWWWWWLLWW..",
+        ".WWWWWWWWWWLLW..",
+        "...SS..WWWWW....",
+        "......WWLL......",
+        "....WWLL..WW....",
+        "...WLLS....WW...",
+        "...SS......SS...",
+        "................",
+        "................"]),
+    ("shield", [
+        "................",
+        "......WWWW......",
+        "...WWWWWWWWWW...",
+        "..WWLLWWWWLLWW..",
+        "..WLLWWWWWLLSW..",
+        "..WLLWWWWWLLSW..",
+        "..WLLWWWWWLLSW..",
+        "..WLLWWWWWLLSW..",
+        "...WLLWWWLLSS...",
+        "...WLLWWWLLSS...",
+        "....WLLWLLSS....",
+        ".....WLLLSS.....",
+        "......WLSS......",
+        ".......SS.......",
+        "................",
+        "................"]),
+]
+
 def orb(kind):
-    px = {}
-    if kind == 0:      # üçgen
-        for y in range(1, 8):
-            half = (y - 1) * 0.55 + 0.5
-            for x in range(9):
-                if abs(x + 0.5 - 4.5) <= half: px[(x, y)] = 'L'
-    elif kind == 1:    # damla
-        for y in range(1, 8):
-            for x in range(9):
-                cx, cy = x + 0.5 - 4.5, y + 0.5 - 5.2
-                if cx * cx + cy * cy <= 6.8 or (y < 5 and abs(cx) <= (y - 0.5) * 0.6): px[(x, y)] = 'L'
-    elif kind == 2:    # elmas
-        for y in range(1, 8):
-            for x in range(1, 8):
-                if abs(x - 4) + abs(y - 4) <= 3: px[(x, y)] = 'L'
-    else:              # yuvarlak köşeli kare
-        for y in range(2, 7):
-            for x in range(2, 7):
-                if (x, y) not in ((2, 2), (6, 2), (2, 6), (6, 6)): px[(x, y)] = 'L'
-    for (x, y) in list(px):
-        if (x, y + 1) not in px or (x + 1, y) not in px: px[(x, y)] = 'S'
-    tl = min(px, key=lambda p: (p[0] + p[1], p[1]))
-    for p in [(tl[0] + 1, tl[1] + 1), (tl[0] + 1, tl[1] + 2)]:
-        if p in px and px[p] == 'L': px[p] = 'W'
-    return compose(9, 9, px)
+    return compose(9, 9, part(ORB_SHAPES[kind][1]))
 
 def main():
     hrt = heart()
     sh = [shield(True), shield(False)]
     orbs = [orb(k) for k in range(4)]
+    upgs = [compose(16, 16, part(rows)) for _, rows in UPGRADE_SHAPES]
     tvs = [tv("normal"), tv("blink"), tv("hit", 1), tv("low", 2), tv("low", 3)]
     armors = [armor(0, False), armor(0, True, 5), armor(1, False), armor(1, True, 6)]
     noise = [bar_noise(7), bar_noise(8)]
     write_aseprite("HudHeart", 16, 16, ["Body"], [{"Body": hrt}], [("idle", 0, 0, 100)])
     write_aseprite("HudShield", 10, 10, ["Body"], [{"Body": f} for f in sh], [("full", 0, 0, 100), ("empty", 1, 1, 100)])
     write_aseprite("OrbIcons", 9, 9, ["Body"], [{"Body": f} for f in orbs], [("red", 0, 0, 100), ("blue", 1, 1, 100), ("yellow", 2, 2, 100), ("green", 3, 3, 100)])
+    write_aseprite("UpgradeIcons", 16, 16, ["Body"], [{"Body": f} for f in upgs], [(n, i, i, 100) for i, (n, _) in enumerate(UPGRADE_SHAPES)])
     write_aseprite("HudTV", TVW, TVH, ["Body"], [{"Body": f} for f in tvs], [("normal", 0, 0, 100), ("blink", 1, 1, 100), ("hit", 2, 2, 100), ("low", 3, 4, 120)])
     write_aseprite("HudBarFill", BARW, 6, ["Body"], [{"Body": bar_fill()}], [("idle", 0, 0, 100)])
     write_aseprite("HudBarBack", BARW + 2, 8, ["Body"], [{"Body": bar_back()}], [("idle", 0, 0, 100)])

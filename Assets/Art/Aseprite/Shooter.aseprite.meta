@@ -150,7 +150,7 @@ ScriptedImporter:
     uvTransform: {x: 0, y: 4}
   - name: Body_Frame_1
     originalName: 
-    pivot: {x: 0.4705882, y: 0.6666667}
+    pivot: {x: 0.4705882, y: 0.7058824}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -159,7 +159,7 @@ ScriptedImporter:
       x: 4
       y: 30
       width: 17
-      height: 18
+      height: 17
     spriteID: 2ef41b9d24849b049be7cde4c3268e23
     spriteBone: []
     spriteOutline: []
@@ -171,16 +171,16 @@ ScriptedImporter:
     uvTransform: {x: 0, y: 30}
   - name: Body_Frame_2
     originalName: 
-    pivot: {x: 0.4705882, y: 0.6666667}
+    pivot: {x: 0.57894737, y: 0.75}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 4
-      y: 56
-      width: 17
-      height: 18
+      x: 29
+      y: 4
+      width: 19
+      height: 16
     spriteID: 4815ac7db3b4d6445aacde0e7a2c109f
     spriteBone: []
     spriteOutline: []
@@ -189,7 +189,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 0, y: 56}
+    uvTransform: {x: 28, y: 4}
   - name: Gun_Frame_0
     originalName: 
     pivot: {x: 0.07692306, y: 0.6}
@@ -199,7 +199,7 @@ ScriptedImporter:
     rect:
       serializedVersion: 2
       x: 4
-      y: 82
+      y: 55
       width: 13
       height: 5
     spriteID: ba78ac2900615b044b8a9a0738e97e0c
@@ -210,7 +210,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: -7, y: 73}
+    uvTransform: {x: -7, y: 46}
   - name: Gun_Frame_1
     originalName: 
     pivot: {x: 0.07692306, y: 0.6}
@@ -219,8 +219,8 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 4
-      y: 95
+      x: 29
+      y: 28
       width: 13
       height: 5
     spriteID: cbdfb1878f0197d4da110c89fbc86af4
@@ -231,7 +231,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: -7, y: 86}
+    uvTransform: {x: 18, y: 19}
   - name: Gun_Frame_2
     originalName: 
     pivot: {x: 0.07692306, y: 0.6}
@@ -240,8 +240,8 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 4
-      y: 108
+      x: 29
+      y: 41
       width: 13
       height: 5
     spriteID: b4d952d008f9dc741ab828b119c371d9
@@ -252,7 +252,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: -7, y: 99}
+    uvTransform: {x: 18, y: 32}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:
@@ -346,5 +346,5 @@ ScriptedImporter:
   platformSettings: []
   generatePhysicsShape: 0
   secondarySpriteTextures: []
-  previousTextureSize: {x: 64, y: 128}
+  previousTextureSize: {x: 64, y: 64}
   canvasSize: {x: 24, y: 24}
