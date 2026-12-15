@@ -487,7 +487,7 @@ public static partial class PrototypeBuilder
         {
             // Tepme (GDD 13.1, 0.31)
             w.gunKick = 0.12f; w.cameraKick = 0.035f; w.feel = WeaponFeel.Rapid;
-            w.displayName = "Taramalı"; w.damage = 4f; w.fireInterval = 0.08f; w.bulletSpeed = 16f;
+            w.displayName = "Taramalı"; w.damage = 5f; w.fireInterval = 0.08f; w.bulletSpeed = 16f; // hasar 4 → 5 (GDD 0.45)
             w.randomSpread = 5f;
             w.description = "Çok hızlı, zayıf mermiler.";
         });
@@ -496,7 +496,7 @@ public static partial class PrototypeBuilder
             // Tepme (GDD 13.1, 0.31)
             // Tok atış, patlamada şok dalgası (GDD 0.42); ekran atışta değil, patlamada titrer
             w.gunKick = 0.45f; w.cameraKick = 0.24f; w.fireShake = 0f; w.playerRecoil = 5f; w.flashScale = 1.5f; w.feel = WeaponFeel.Bomb;
-            w.displayName = "Bomba Atar"; w.damage = 25f; w.fireInterval = 0.9f; w.bulletSpeed = 9f;
+            w.displayName = "Bomba Atar"; w.damage = 32f; w.fireInterval = 0.9f; w.bulletSpeed = 9f; // hasar 25 → 32 (GDD 0.45)
             w.bulletSize = new Vector2(6f, 6f); w.fuseTime = 0.8f;
             w.description = "Çarpınca ya da 0,8 sn sonra 2 birimde patlar.";
         });
@@ -516,7 +516,7 @@ public static partial class PrototypeBuilder
         {
             // Tepme (GDD 13.1, 0.31)
             w.gunKick = 0.18f; w.cameraKick = 0.06f;
-            w.displayName = "Buz Tüfeği"; w.damage = 8f; w.fireInterval = 0.3f; w.bulletSpeed = 15f;
+            w.displayName = "Buz Tüfeği"; w.damage = 11f; w.fireInterval = 0.3f; w.bulletSpeed = 15f; // hasar 8 → 11 (GDD 0.45)
             w.slowFactor = 0.5f; w.slowTime = 1.5f;
             w.icePatchRadius = 1.8f; w.icePatchTime = 3f; w.icePatchSlow = 0.4f;
             w.description = "Çarptığı yere buz bırakır: üstündeki düşmanlar 3 sn %60 yavaşlar.";
@@ -558,9 +558,9 @@ public static partial class PrototypeBuilder
             // Tepme (GDD 13.1, 0.31)
             w.gunKick = 0.2f; w.cameraKick = 0.08f;
             w.feel = WeaponFeel.Boomerang;
-            w.displayName = "Bumerang"; w.damage = 12f; w.fireInterval = 0.6f; w.bulletSpeed = 16f;
-            w.returnDistance = 10f; w.lifetime = 3f; w.bulletSize = new Vector2(6f, 6f);
-            w.description = "10 birim gidip döner, gidişte ve dönüşte her şeyi deler.";
+            w.displayName = "Bumerang"; w.damage = 15f; w.fireInterval = 0.55f; w.bulletSpeed = 16f; // 12/0,6 → 15/0,55 (GDD 0.45)
+            w.returnDistance = 10f; w.returnHitDamage = 1.5f; w.lifetime = 3f; w.bulletSize = new Vector2(6f, 6f);
+            w.description = "10 birim gidip döner, her şeyi deler. Dönüşte aynı düşmana 1,5 kat vurur.";
         });
         var rocket = EnsureWeapon("GudumluRoket", w =>
         {
@@ -576,10 +576,10 @@ public static partial class PrototypeBuilder
         SetIdentity(single, false, EnemyColor.Red, 1, 0f);
         SetIdentity(triple, true, EnemyColor.Red, 6, 0f);
         SetIdentity(sniper, true, EnemyColor.Blue, 2, 0f);
-        SetIdentity(auto, true, EnemyColor.Yellow, 10, 0f);
+        SetIdentity(auto, true, EnemyColor.Yellow, 14, 0f);
         SetIdentity(bomb, true, EnemyColor.Green, 2, 2f);
         SetIdentity(shotgun, true, EnemyColor.Red, 3, 0f);
-        SetIdentity(ice, true, EnemyColor.Blue, 5, 0f);
+        SetIdentity(ice, true, EnemyColor.Blue, 7, 0f);
         SetIdentity(lightning, true, EnemyColor.Yellow, 4, 0f);
         SetIdentity(mines, true, EnemyColor.Green, 2, 1.5f);
         SetIdentity(flame, true, EnemyColor.Red, 25, 0f);

@@ -17,6 +17,8 @@ MonoBehaviour:
   contactDamage: 0
   orbCount: 1
   orbChance: 1
+  eliteHealth: 1.6
+  eliteOrbs: 2
   triggerDistance: 1.5
   fuseTime: 0.6
   radius: 2

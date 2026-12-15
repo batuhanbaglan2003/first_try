@@ -33,7 +33,7 @@ public class WaveSpawner : MonoBehaviour
     [SerializeField] private float intervalFactor = 0.92f; // her raundda aralık %8 kısalır
     [SerializeField] private float minInterval = 0.25f;
     [SerializeField] private int strongerAfterRound = 3;  // bu raunddan sonra güçlenme başlar
-    [SerializeField] private float healthPerRound = 0.10f;
+    [SerializeField] private float healthPerRound = 0.06f; // 0,10 → 0,06 (GDD 0.45): zorluğun bir kısmı güçlü türlerde
     [SerializeField] private float speedPerRound = 0.02f;
     [SerializeField] private float newTypeShare = 0.15f;  // bir tip ilk raundunda düşmanların bu kadarı
     [SerializeField] private float runnerShare = 0.25f;   // Koşucu en az bu kadar

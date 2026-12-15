@@ -3272,7 +3272,7 @@ MonoBehaviour:
   intervalFactor: 0.92
   minInterval: 0.25
   strongerAfterRound: 3
-  healthPerRound: 0.1
+  healthPerRound: 0.06
   speedPerRound: 0.02
   newTypeShare: 0.15
   runnerShare: 0.25

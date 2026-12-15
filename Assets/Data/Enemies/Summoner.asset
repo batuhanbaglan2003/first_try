@@ -17,3 +17,5 @@ MonoBehaviour:
   contactDamage: 0
   orbCount: 3
   orbChance: 1
+  eliteHealth: 1.6
+  eliteOrbs: 2

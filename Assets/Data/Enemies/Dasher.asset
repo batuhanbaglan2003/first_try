@@ -17,6 +17,8 @@ MonoBehaviour:
   contactDamage: 1
   orbCount: 2
   orbChance: 1
+  eliteHealth: 1.6
+  eliteOrbs: 2
   approachDistance: 9
   waitTime: 0.8
   warnTime: 0.5

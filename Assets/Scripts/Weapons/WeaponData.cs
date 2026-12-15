@@ -72,6 +72,8 @@ public class WeaponData : ScriptableObject
     public float arcRange = 10f;
     [Tooltip("0'dan büyükse bu kadar gidip oyuncuya geri döner (Bumerang)")]
     public float returnDistance = 0f;
+    [Tooltip("Bumerang: dönüşte gidişte vurduğu düşmana değerse hasar çarpanı (tok vuruş, GDD 0.45)")]
+    public float returnHitDamage = 1f;
     [Tooltip("0'dan büyükse en yakın düşmana bu hızla döner, derece/sn (Güdümlü Roket)")]
     public float homingTurn = 0f;
     [Tooltip("Mayın: aynı anda en fazla bu kadar")]

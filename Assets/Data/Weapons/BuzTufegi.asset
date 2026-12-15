@@ -17,7 +17,7 @@ MonoBehaviour:
   displayNameEn: Ice Rifle
   descriptionEn: 'Leaves ice where it lands: enemies on it are 60% slower for 3 s.'
   kind: 0
-  damage: 8
+  damage: 11
   fireInterval: 0.3
   bulletSpeed: 15
   projectiles: 1
@@ -43,6 +43,7 @@ MonoBehaviour:
   chainRange: 4
   arcRange: 10
   returnDistance: 0
+  returnHitDamage: 1
   homingTurn: 0
   maxMines: 6
   icePatchRadius: 1.8
@@ -50,7 +51,7 @@ MonoBehaviour:
   icePatchSlow: 0.4
   colored: 1
   color: 1
-  shotsPerOrb: 5
+  shotsPerOrb: 7
   explosionRadius: 0
   fuseTime: 0.8
   icon: {fileID: -5134012201309312883, guid: 6df6ac8bf4b21294a882b6e174707916, type: 3}

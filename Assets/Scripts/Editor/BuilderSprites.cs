@@ -277,7 +277,7 @@ public static partial class PrototypeBuilder
                 "Mayın Bırakıcı" => ("Mine Layer", "Drops a mine at your feet that blows up when stepped on. Up to 6."),
                 "Alev Püskürtücü" => ("Flamer", "A stream of fire (~7.5 units), passes through 3 enemies, no knockback."),
                 "Lazer" => ("Laser", "Hold: a beam up to the wall that hits everything it touches."),
-                "Bumerang" => ("Boomerang", "Flies 10 units and comes back, piercing everything both ways."),
+                "Bumerang" => ("Boomerang", "Flies 10 units and comes back, piercing everything. Hits the same enemy 1.5x harder on the way back."),
                 "Güdümlü Roket" => ("Homing Rocket", "Turns toward the nearest enemy, explodes in a 2 unit radius."),
                 _ => (w.displayNameEn, w.descriptionEn),
             };

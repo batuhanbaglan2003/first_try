@@ -17,6 +17,8 @@ MonoBehaviour:
   contactDamage: 0
   orbCount: 2
   orbChance: 1
+  eliteHealth: 1.6
+  eliteOrbs: 2
   keepDistance: 7
   fireInterval: 2.2
   burstCount: 3

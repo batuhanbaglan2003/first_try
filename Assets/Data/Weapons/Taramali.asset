@@ -17,7 +17,7 @@ MonoBehaviour:
   displayNameEn: Machine Gun
   descriptionEn: Very fast, weak bullets.
   kind: 0
-  damage: 4
+  damage: 5
   fireInterval: 0.08
   bulletSpeed: 16
   projectiles: 1
@@ -43,6 +43,7 @@ MonoBehaviour:
   chainRange: 4
   arcRange: 10
   returnDistance: 0
+  returnHitDamage: 1
   homingTurn: 0
   maxMines: 6
   icePatchRadius: 0
@@ -50,7 +51,7 @@ MonoBehaviour:
   icePatchSlow: 0.4
   colored: 1
   color: 2
-  shotsPerOrb: 10
+  shotsPerOrb: 14
   explosionRadius: 0
   fuseTime: 0.8
   icon: {fileID: 7896326059781319635, guid: 6df6ac8bf4b21294a882b6e174707916, type: 3}

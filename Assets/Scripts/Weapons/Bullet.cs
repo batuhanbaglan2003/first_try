@@ -291,7 +291,9 @@ public class Bullet : MonoBehaviour
             int serial = target is Enemy te ? te.SpawnSerial : 0;
             bool second = boomerang && returning && outbound.TryGetValue(other, out int was) && was == serial;
             if (boomerang && !returning) outbound[other] = serial;
+            if (second) Damage *= weapon.returnHitDamage;
             Hit(target, body.linearVelocity);
+            if (second) Damage /= weapon.returnHitDamage;
             if (second && target is Enemy be && WeaponFx.Instance != null) WeaponFx.Instance.BoomerangDouble(be, body.linearVelocity);
             if (weapon != null && weapon.chainCount > 0 && target is Enemy first) Chain(first, weapon, Damage, ShotId);
             // Delici mermi (Sniper, Alev, Bumerang) birkaç düşmandan geçer.

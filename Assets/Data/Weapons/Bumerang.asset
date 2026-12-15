@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: Bumerang
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Bumerang
-  description: "10 birim gidip d\xF6ner, gidi\u015Fte ve d\xF6n\xFC\u015Fte her \u015Feyi deler."
+  description: "10 birim gidip d\xF6ner, her \u015Feyi deler. D\xF6n\xFC\u015Fte ayn\u0131 d\xFC\u015Fmana 1,5 kat vurur."
   displayNameEn: Boomerang
-  descriptionEn: Flies 10 units and comes back, piercing everything both ways.
+  descriptionEn: Flies 10 units and comes back, piercing everything. Hits the same enemy 1.5x harder on the way back.
   kind: 0
-  damage: 12
-  fireInterval: 0.6
+  damage: 15
+  fireInterval: 0.55
   bulletSpeed: 16
   projectiles: 1
   spreadAngle: 0
@@ -43,6 +43,7 @@ MonoBehaviour:
   chainRange: 4
   arcRange: 10
   returnDistance: 10
+  returnHitDamage: 1.5
   homingTurn: 0
   maxMines: 6
   icePatchRadius: 0
