@@ -6,6 +6,7 @@ using UnityEngine.UI;
 // Sağ alttaki silah kartları (GDD 13): yelpaze şeklinde, seçili silah önde ve büyük,
 // diğerleri yanlarda yarı saydam. Üstlerinde tuş numarası. Seçim değişince kayarak yer değiştirir.
 // Renkli kartın kenarı silahın renginde, altında o rengin eldeki orb sayısı yazar. Orb'u biten kart grileşir.
+// Seçili kartın içi silahın rengiyle dolup nabız gibi parlar, seçim değişince kart kısa bir an büyür (0.31).
 public class WeaponCards : MonoBehaviour
 {
     const float CardW = 26f, CardH = 34f;
@@ -20,6 +21,7 @@ public class WeaponCards : MonoBehaviour
         public CanvasGroup group;
         public int slotIndex;
         public Image bg;
+        public Image glow; // seçiliyken içini dolduran renk
         public TextMeshProUGUI ammo; // renkli silahta eldeki orb sayısı
         public int shownAmmo = -1;
         public bool shownEmpty;
@@ -32,6 +34,8 @@ public class WeaponCards : MonoBehaviour
     private RectTransform root;
     private readonly List<Card> cards = new List<Card>();
     private int orderedFor = -1;
+    private int poppedFor = -1;
+    private float pop; // seçim değişince kartın kısa büyümesi
 
     public void Build(RectTransform parent, WeaponController source, Sprite card)
     {
@@ -74,6 +78,13 @@ public class WeaponCards : MonoBehaviour
         bg.type = Image.Type.Sliced;
         bg.pixelsPerUnitMultiplier = 100f / 16f; // sprite pikseli = arayüz pikseli (Canvas 100 birim/piksel, sprite 16 PPU)
 
+        // Kartın içi: seçiliyken silahın renginde parlar (çerçevenin 2 piksel içinde)
+        var glowRt = Ui.Stretch(rt, "Glow");
+        glowRt.offsetMin = new Vector2(2, 2);
+        glowRt.offsetMax = new Vector2(-2, -2);
+        var glow = Ui.Image(glowRt, null, slot.weapon.DisplayColor);
+        glow.raycastTarget = false;
+
         // İkon: silahın kendi ikonu varsa o, yoksa atış şeklini anlatan noktalar
         // 10x10 ikon kartta tam 2 kat (keskin kalsın)
         var iconArea = Ui.Rect(rt, "Icon", new Vector2(0.5f, 0.5f), Vector2.zero, slot.weapon.icon != null ? new Vector2(20, 20) : new Vector2(CardW - 6, CardH - 8));
@@ -92,7 +103,7 @@ public class WeaponCards : MonoBehaviour
             ammo.textWrappingMode = TextWrappingModes.NoWrap;
         }
 
-        return new Card { rt = rt, group = rt.gameObject.AddComponent<CanvasGroup>(), slotIndex = index, bg = bg, ammo = ammo };
+        return new Card { rt = rt, group = rt.gameObject.AddComponent<CanvasGroup>(), slotIndex = index, bg = bg, glow = glow, ammo = ammo };
     }
 
     // Yer tutucu ikon: Tek Atış 1 nokta, Üçlü 3 nokta yelpaze, Taramalı nokta dizisi, Sniper uzun çizgi, Bomba Atar büyük kare
@@ -139,6 +150,13 @@ public class WeaponCards : MonoBehaviour
     {
         float t = instant ? 1f : 1f - Mathf.Exp(-Smooth * Time.unscaledDeltaTime);
         int current = weapons.CurrentIndex;
+        if (current != poppedFor)
+        {
+            if (poppedFor >= 0 && !instant) pop = 0.25f;
+            poppedFor = current;
+        }
+        pop = Mathf.Max(0f, pop - Time.unscaledDeltaTime);
+        float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5f);
 
         foreach (var c in cards)
         {
@@ -153,6 +171,13 @@ public class WeaponCards : MonoBehaviour
             c.rt.localRotation = Quaternion.Slerp(c.rt.localRotation, Quaternion.Euler(0, 0, angle), t);
             c.rt.localScale = Vector3.Lerp(c.rt.localScale, Vector3.one * scale, t);
             c.group.alpha = Mathf.Lerp(c.group.alpha, alpha, t);
+            if (selected && pop > 0f) c.rt.localScale = Vector3.one * scale * (1f + pop * 0.8f);
+
+            // İç parlama: seçili ve mermisi olan kartta nabız gibi; diğerlerinde sönük
+            bool lit = selected && !c.shownEmpty;
+            Color gc = c.bg.color;
+            gc.a = lit ? 0.35f + 0.25f * pulse + pop : 0f;
+            c.glow.color = Color.Lerp(c.glow.color, gc, instant ? 1f : 1f - Mathf.Exp(-20f * Time.unscaledDeltaTime));
         }
 
         // Seçili kart en önde, uzaktakiler en arkada (sadece seçim değişince)

@@ -17,6 +17,9 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     [SerializeField] private float blinkInterval = 0.1f;
     [SerializeField] private Sprite ringSprite; // kalkan halkası
     [SerializeField] private Material ringMaterial;
+    // Kalkan baloncuğu çizimi (0.31): bekleme 2, darbe 1, kırılma 3. Yoksa eski halka kullanılır.
+    [SerializeField] private Sprite[] shieldFrames;
+    const float ShieldCenterY = 5f / 16f; // gövdenin ortası (pivot ayakta; çizim 16x24)
 
     // Can gelişimi seviyesine göre en fazla can (GDD 5, 7.3)
     public static int MaxHealthFor(UpgradeData u, int level) => u.baseHealth + u.healthPerLevel * level;
@@ -132,6 +135,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         SetShields(MaxShields);
     }
 
+    private bool HasBubble => shieldFrames != null && shieldFrames.Length >= 6;
+
     private void SetShields(int n)
     {
         Shields = n;
@@ -139,16 +144,17 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         {
             var go = new GameObject("ShieldRing");
             go.transform.SetParent(transform, false);
-            go.transform.localScale = Vector3.one * 1.9f;
+            go.transform.localPosition = new Vector3(0f, ShieldCenterY, 0f);
+            go.transform.localScale = Vector3.one * (HasBubble ? 1f : 1.9f);
             shieldRing = go.AddComponent<SpriteRenderer>();
-            shieldRing.sprite = ringSprite;
+            shieldRing.sprite = HasBubble ? shieldFrames[0] : ringSprite;
             if (ringMaterial != null) shieldRing.sharedMaterial = ringMaterial;
             shieldRing.sortingOrder = 11;
         }
         if (shieldRing != null)
         {
             shieldRing.enabled = n > 0 || breakTimer > 0f;
-            shieldRing.color = new Color(0.75f, 0.9f, 1f, n >= 2 ? 0.85f : 0.5f);
+            shieldRing.color = HasBubble ? new Color(0.8f, 0.92f, 1f, n >= 2 ? 0.9f : 0.6f) : new Color(0.75f, 0.9f, 1f, n >= 2 ? 0.85f : 0.5f);
         }
         ShieldsChanged?.Invoke();
     }
@@ -167,6 +173,21 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         }
 
         if (shieldRing == null) return;
+        if (HasBubble)
+        {
+            // Baloncuk: beklerken iki kare parıltı; kırılırken parçalanma kareleri
+            if (breakTimer > 0f)
+            {
+                breakTimer -= Time.deltaTime;
+                float kb = 1f - Mathf.Clamp01(breakTimer / 0.25f);
+                shieldRing.sprite = shieldFrames[Mathf.Min(shieldFrames.Length - 1, 3 + Mathf.FloorToInt(kb * 3f))];
+                shieldRing.color = new Color(1f, 1f, 1f, 1f - kb * 0.5f);
+                if (breakTimer <= 0f) SetShields(Shields);
+                return;
+            }
+            shieldRing.sprite = shieldFrames[Mathf.FloorToInt(Time.time / 0.3f) % 2];
+            return;
+        }
         if (breakTimer > 0f)
         {
             // Kırılma: halka büyüyüp söner

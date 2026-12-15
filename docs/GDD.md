@@ -5,6 +5,7 @@
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
+> 0.31: Hikâye yönü seçildi: bozuk konsol (bkz. 1.1). Açılışta resimli anlatım, ardından çocuğun sahte odası, anneyle konuşma ve kapıdan konsol dünyasına çıkış; konuşma kutusu; iki NPC (rehber ve önce düşen çocuk). Kamera eski haline döndü (arena 480 x 270, oda 384 x 216). Düşmanlar yeniden çizilecek: normal düşmanlar 24x24 (karakter boyu), güçlüler 32x32, kalabalık gelenler küçük; Patlayan kalır. Boss'lar da hikâyeye göre yeniden çizilecek. Silah tepmesi sertleşti (keskin nişancıda en çok), Bomba Atar, Güdümlü Roket ve mayın patlarken ekran hafif titrer (atarken değil). Seçili silah kartı renginde dolup parlar; dash ikonu silahın rengini alır. Oyuncunun kalkanı gövdenin ortasında, çizilmiş baloncuk. Sonraki çizim işleri: orb ikonları (renk başına şekil), can barı ve kalkan ikonları, menü panelleri, sade zemin ve duvarlar (göz yormayan, devre kartı deseni yok).
 > 0.30: Beş boss'un Aseprite taslakları oyunda (48x48): Koç (bekleme, hücum, sersemleme), Gözcü (bekleme, nişan), Kovan (bekleme, kapaklar açık), Spor (bekleme, püskürtme), Çekirdek (bekleme, saldırı, aşama değişiminde bozulma). Boss saldırırken saldırı çizimine geçer. Çekirdek'in etrafındaki dönen halka kalır, içteki baklava kalktı.
 > 0.29: Kamera 1,5 kat yakın: arenada, boss'ta ve odada 320 x 180 piksel (karakterler daha büyük görünür). Güdümlü Roket'in çizimi omuzda uzun tüp oldu, silahlara küçük detaylar eklendi. Kalan 10 düşmanın Aseprite taslakları oyunda (Bölünen, Sürü, Kalkanlı, Çağıran, Bukalemun, Yörüngeci, Prizma, Renk Kalkancısı, Mayıncı, Işınlanan). Editörde Play hep odadan başlar.
 > 0.28: Test notlarından: ESC menüsünde CRT ayarı ve oyunu sıfırlama kalktı (CRT hep açık), ses ayarı menünün altında ayrı bölümde. Odada cüzdan üst ortada. Boss arenasında sütun yok. Alev Püskürtücü güçlendi (hasar 4, menzil ~7,5 birim, itmez, 1 orb = 25 atış). Orb değerleri yarıya indi (1/2/5/12). İlk dalgalar zorlaştı (raund 1'de 10 düşman, 0,9 sn aralık, 3. raunddan sonra güçlenme). Çağıran 6 sn'de bir çağırır, aynı anda en fazla 3 küçük koşucusu olur. Küçük koşucu artık Koşucu'nun çiziminde (orb'la karışmaz). 13 silahın ve ilk 4 düşmanın (Koşucu, Nişancı, Patlayan, Atılan) Aseprite taslakları oyunda. Taslak üreticileri `Tools/aseprite/` altında.
@@ -48,21 +49,36 @@
 - **Oyuncu:** Çocuk konsola düşünce oyunun kahramanına dönüşür; çocuğun kendisi sadece giriş ve final çizimlerinde görünür. Oyun içindeki karakter: kısa saçlı, iri kafalı, nokta gözlü, sade ve sevimli bir figür; boynunda koşarken arkada dalgalanan uzun bir atkı. Beyaz ağırlıklı çizilir (bkz. 14.2).
 - **Konsol:** Hayali bir konsol; gerçek marka, isim ve logo kullanılmaz. Adı sonra konacak. Dönemin havası (her konsola "Atari" denmesi, taklit konsollar, bozuk kasetler, karıncalı tüplü TV) ilham olarak alınır, kopyalanmaz.
 
+**Bozuk konsol (0.31):** Konsolun içi bir virüsle bozulmuş. Virüs konsoldaki eski oyunların karakterlerini ve parçalarını ele geçirmiş: yarım çizilmiş, pikselleri dağılmış, rengi kaymış yaratıklar. Bunlar oyunun düşmanlarıdır; sevimli hayvan değil, bozulmuş oyun parçaları ve elektronik "bug"lar. Dört tüp, TV'nin dört tüpüdür; her renk bir tüpün bölgesi, her renk boss'u o tüpü ele geçirmiş virüs parçasıdır.
+
 **Mekaniklerin hikâyedeki karşılığı:**
 
 | Oyunda | Hikâyede |
 |---|---|
-| Oda (hub) | Konsolun içindeki bekleme odası / menü ekranı |
-| Dört tüp | Konsolun dört enerji hattı; orb yükledikçe konsol yeniden canlanır |
-| Renk boss'ları (Koç, Gözcü, Kovan, Spor) | Konsoldaki oyunların bekçileri, her biri bir hattı tutar |
-| Çekirdek | Konsolun kalbi, işlemcisi; yenilince çıkış açılır |
+| Oda (hub) | Çocuğun kendi odasının sahte kopyası; çocuk ilk başta hâlâ evde olduğunu sanır |
+| Odanın kapısı | Konsolun dünyasına çıkış (arena) |
+| Düşmanlar | Virüsün bozduğu oyun karakterleri ve elektronik bug'lar (siluetleri davranışlarını anlatır, bkz. 14.5) |
+| Dört tüp | TV'nin dört tüpü; orb yükledikçe tüpler yeniden yanar |
+| Renk boss'ları (Koç, Gözcü, Kovan, Spor) | Birer tüpü ele geçirmiş virüs parçaları |
+| Çekirdek | Virüsün kendisi, konsolun işlemcisine yerleşmiş; yenilince çıkış açılır |
 | Portal | TV ekranının içi; eve dönüş yolu |
 | Pixel art ve CRT ekran | Oyunun eski bir konsolun içinde geçmesinin doğal sonucu |
 
-**Giriş ve final:**
-- **Giriş:** 3-4 sabit çizim: çocuk konsolu bağlar, ekran parlar, içine çekilir, oyun başlar. Atlanabilir.
-- **Final:** Çekirdek yenilince birkaç sabit çizim: çocuk odasında uyanır, TV kapanır.
-- Giriş ve final çizimleri en sona kalır; önce oyun içi çizimler yapılır.
+**Açılış akışı (0.31):**
+1. **Resimli anlatım:** 4-6 sahne, 320x180 piksel çizim; her sahnede hafif hareket (yavaş yaklaşma, karlanma) ve altında kısa yazı. Çocuk konsolu tüplü TV'ye bağlar, ekran parlar, içine çekilir. Atlanabilir; ilk açılışta kendiliğinden oynar, sonra menüden izlenebilir.
+2. **Sahte oda:** Çocuk kendi odasında uyanır. Her şey normal görünür ama ufak tuhaflıklar vardır: pencere pikselli, TV karlı, bazı eşyalar titrer.
+3. **Anne:** Ekran dışından anne seslenir; çocuk cevap verir, anne duymaz.
+4. **Kapı:** Çocuk kapıyı açar, dışarıda konsolun dünyası vardır. İlk arena aynı zamanda tutorial'dır.
+5. Her koşudan sonra sahte odaya dönülür; hikâye ilerledikçe oda daha çok bozulur.
+6. **Final:** Çekirdek yenilince gerçek odaya dönülür, anne kapıyı açar, TV kapanır.
+
+**Konuşma:** Altta yazı kutusu, konuşanın küçük yüz resmi, tuşla ilerler.
+
+**NPC'ler (0.31, ayrıntıları sonra):**
+- **Rehber:** Konsolun içinde yaşayan, virüsten kaçmış eski bir oyun karakteri (bir kartuşun maskotu). Tutorial'ı anlatır, boss'lar hakkında ipucu verir.
+- **Önce düşen çocuk:** Çocuktan önce konsola düşmüş başka bir çocuk. Hikâyenin duygusal tarafını taşır.
+
+Giriş ve final çizimleri oyun içi çizimlerden sonra yapılır.
 
 ---
 
@@ -274,7 +290,7 @@ Tablodaki can ve hız değerleri temel değerlerdir. 0.16'dan beri düşman say�
 ### 9.1 Arena
 
 - **Boyut:** İç alan 64 x 40 tile, çevresinde 1 tile duvar.
-- **Kamera:** Oyuncuyu hafif gecikmeyle takip eder, nişan yönüne en fazla 2,5 birim kayar, arenanın kenarında durur. Ekranda 320 x 180 piksel (20 x 11 tile) görünür (0.29: 480 x 270'ten yakınlaştı).
+- **Kamera:** Oyuncuyu hafif gecikmeyle takip eder, nişan yönüne en fazla 2,5 birim kayar, arenanın kenarında durur. Ekranda 480 x 270 piksel (30 x 17 tile) görünür (0.29'da 320 x 180'e yaklaşmıştı, 0.31'de geri döndü).
 - **Düzenler:** Tura girişte ve her dalga sonunda (çıkış kapısı kapanıp sonraki dalga başlarken) biri rastgele seçilir; dalga sonunda bir öncekinden farklı olur. Bloklar rastgele aynalanır. Düzen değişince oyuncu yeni bir bloğun içinde kalırsa ortaya alınır, dalga yazısının altında düzenin adı yazar. Orta 10 x 8 tile her düzende boştur, oyuncu orada başlar.
 
 | Düzen | Engeller |
@@ -471,11 +487,11 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 
 - Color Theory tarzında: karanlık zemin, tek renkli basit karakterler, ışıkla verilen atmosfer.
 - **Bakış açısı (0.27):** Hafif önden (3/4). Duvarların üst ve ön yüzü zaten bu açıyla çizili.
-- **Sprite boyutu:** Oyuncu (çocuk) 16x24, çarpışma kutusu ayaklarda 16x16 kalır. Düşmanlar 16x16, boss'lar 48x48.
+- **Sprite boyutu:** Oyuncu (çocuk) 16x24, çarpışma kutusu ayaklarda 16x16 kalır. Düşmanlar 24x24, güçlüler 32x32, kalabalık gelenler (Sürü, minyon) daha küçük (0.31); boss'lar 48x48.
 - **Oyuncu yönleri:** 4 yön (aşağı, yukarı, sağ; sol sağın aynası). Fareye bakan yöne göre seçilir, silah ayrı sprite olarak fareye döner.
 - **Oyuncu animasyonları:** Her yönde bekleme (2 kare, nefes ve atkı sallanır), yürüme (4 kare, atkı arkada dalgalanır), atılma (1 kare, öne eğilir, atkı dümdüz). Vurulma koddan (13.1). Ölüm animasyonu sonra.
 - **Atkının rengi:** Atkı ayrı katman/sprite olarak beyaz çizilir, rengi elindeki silahın renginden gelir: Tek Atış beyaz, kırmızı/mavi/sarı/yeşil silahta o renk.
-- **Çözünürlük:** Arenada, boss'ta ve odada 320x180 iç çözünürlük (0.29), Pixel Perfect Camera, itch.io'da 960x540 pencere (3 kat; 1920x1080 tam ekranda 6 kat).
+- **Çözünürlük:** Arenada ve boss'ta 480x270, odada 384x216 iç çözünürlük (0.31), Pixel Perfect Camera, itch.io'da 960x540 pencere (2 kat; 1920x1080 tam ekranda 4 kat).
 - **Işık:** Oyuncunun etrafında yumuşak bir URP 2D Point Light, orb ve tüplerde hafif parıltı, sahnede düşük bir Global Light.
 - **Ekran:** Oyun eski tüplü bir televizyonun camının arkasından bakılıyormuş gibi görünür (bkz. 14.7).
 
@@ -504,7 +520,7 @@ Düşmanlar, orb'lar ve tüp dolgusu **beyaz ya da açık gri** çizilir. Renk U
 
 ### 14.5 Çizim listesi ve sırası (0.27)
 
-**Ortak tema:** Konsol bozuk; içinde bozulmadan doğmuş "glitch" yaratıkları dolaşır. Hepsi oyuncu gibi sade: nokta gözlü, yuvarlak hatlı, biraz sevimli ama tehlikeli. Hepsi beyaz çizilir, rengi koddan verilir (14.3). Her tipin silueti farklıdır, renksiz de tanınır.
+**Ortak tema (0.31):** Düşmanlar virüsün bozduğu eski oyun karakterleri ve elektronik bug'lardır (bkz. 1.1): yarım çizilmiş, pikselleri dağılmış, rengi kaymış; sevimli hayvan değil. Her düşmanın silueti ne yapacağını anlatır (Patlayan gibi: şişer, patlayacağı anlaşılır). Normal düşmanlar karakter boyunda (24x24), güçlüler karakterden büyük (32x32). 0.31'den önceki taslaklar (Patlayan hariç) yeniden çizilecek. Hepsi beyaz çizilir, rengi koddan verilir (14.3). Her tipin silueti farklıdır, renksiz de tanınır.
 
 **Aşama 1: Oyuncu ve silahlar**
 

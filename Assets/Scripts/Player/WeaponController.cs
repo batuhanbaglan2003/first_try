@@ -39,6 +39,7 @@ public class WeaponController : MonoBehaviour
     const float FlashTime = 0.05f;
     const float RecoilDistance = 0.15f;
     const float RecoilReturn = 12f; // geri tepmeden dönüş hızı
+    private float kickDistance = RecoilDistance; // son atışın silah geri tepmesi (WeaponData.gunKick)
 
     // Elde olan silahlar ya da seçili silah değişince (silah kartları için).
     public event Action WeaponsChanged;
@@ -248,13 +249,13 @@ public class WeaponController : MonoBehaviour
         }
         Sfx.Play(w.fireSound);
 
-        // His: ekran sarsıntısı ve oyuncunun geri tepmesi (Pompalı)
+        // His (GDD 13.1): ekran sarsıntısı, kameranın nişanın tersine itilmesi, oyuncunun geri tepmesi, kısa donma
+        Vector2 aimDir = new Vector2(Mathf.Cos(baseAngle * Mathf.Deg2Rad), Mathf.Sin(baseAngle * Mathf.Deg2Rad));
         if (w.fireShake > 0f) CameraShake.Shake(w.fireShake, 0.12f);
+        if (w.cameraKick > 0f) CameraShake.Kick(-aimDir * w.cameraKick);
+        if (w.fireFreeze > 0f) HitStop.Freeze(w.fireFreeze);
         if (w.playerRecoil > 0f && TryGetComponent(out PlayerController pc))
-        {
-            float a = baseAngle * Mathf.Deg2Rad;
-            pc.Recoil(-new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * w.playerRecoil);
-        }
+            pc.Recoil(-aimDir * w.playerRecoil);
 
         flashTimer = FlashTime;
         if (muzzleFlash != null)
@@ -267,7 +268,8 @@ public class WeaponController : MonoBehaviour
             else
                 muzzleFlash.transform.localRotation = Quaternion.Euler(0, 0, UnityEngine.Random.Range(0f, 90f));
         }
-        if (gun != null) gun.localPosition = gunRest - Vector3.right * RecoilDistance;
+        kickDistance = w.gunKick;
+        if (gun != null) gun.localPosition = gunRest - Vector3.right * kickDistance;
     }
 
     // Mayın Bırakıcı: en fazla 6 mayın, fazlası olunca en eskisi kalkar
@@ -353,7 +355,7 @@ public class WeaponController : MonoBehaviour
             ps.Play();
         }
         Sfx.Play(Sfx.Lib?.explosion, 0.6f);
-        CameraShake.Shake(0.15f, 0.12f);
+        CameraShake.Shake(0.12f, 0.15f); // patlamada küçük titreme (Bomba Atar, Güdümlü Roket, mayın; 0.31)
     }
 
     // Namlu parlamasını söndürür, silahı yerine geri getirir.
@@ -365,6 +367,6 @@ public class WeaponController : MonoBehaviour
             if (flashTimer <= 0f && muzzleFlash != null) muzzleFlash.enabled = false;
         }
         if (gun != null)
-            gun.localPosition = Vector3.MoveTowards(gun.localPosition, gunRest, RecoilReturn * RecoilDistance * Time.deltaTime);
+            gun.localPosition = Vector3.MoveTowards(gun.localPosition, gunRest, RecoilReturn * Mathf.Max(kickDistance, RecoilDistance) * Time.deltaTime);
     }
 }

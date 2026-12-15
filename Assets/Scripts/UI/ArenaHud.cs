@@ -24,7 +24,7 @@ public class ArenaHud : MonoBehaviour
     [SerializeField] private Sprite dashDisc; // atılma dairesinin zemini ve dolgusu
     [SerializeField] private Sprite dashIcon;
     [SerializeField] private Sprite dashRing; // ince halka: dolum göstergesi
-    [SerializeField] private Vector2 viewHalfSize = new Vector2(10f, 5.625f); // ekranda görünen dünya alanının yarısı (320x180)
+    [SerializeField] private Vector2 viewHalfSize = new Vector2(15f, 8.4375f); // ekranda görünen dünya alanının yarısı (480x270)
 
     // Kalp barı: her kalp bir parça
     const float HealthBarW = 84f;
@@ -47,6 +47,7 @@ public class ArenaHud : MonoBehaviour
     private Image dashFillImage;
     private bool dashWasReady = true;
     private float dashPulse;
+    private Image dashIconImage;
     private TextMeshProUGUI exitText;
     private int shownExitSeconds = -1;
 
@@ -230,7 +231,7 @@ public class ArenaHud : MonoBehaviour
         dashFillImage.fillMethod = Image.FillMethod.Radial360;
         dashFillImage.fillOrigin = (int)Image.Origin360.Top;
         dashFillImage.fillClockwise = true;
-        Ui.Image(Ui.Rect(dashRoot, "Icon", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(20, 20)), dashIcon, Ui.White);
+        dashIconImage = Ui.Image(Ui.Rect(dashRoot, "Icon", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(20, 20)), dashIcon, Ui.White);
     }
 
     private void RefreshDash()
@@ -242,7 +243,10 @@ public class ArenaHud : MonoBehaviour
         if (ready && !dashWasReady) dashPulse = 0.25f; // hak geri geldi
         dashWasReady = ready;
         if (dashPulse > 0f) dashPulse -= Time.deltaTime;
-        dashFillImage.color = dashPulse > 0f ? Ui.White : ready ? new Color(0.85f, 0.87f, 0.95f) : new Color(0.45f, 0.48f, 0.6f);
+        // Halka ve ikon elindeki silahın renginde (temel silahta beyaz; 0.31), dolarken sönük
+        Color wc = weapons != null && weapons.Slots.Count > 0 ? weapons.Slots[weapons.CurrentIndex].weapon.DisplayColor : Ui.White;
+        dashFillImage.color = dashPulse > 0f ? Ui.White : ready ? wc : Color.Lerp(wc, new Color(0.3f, 0.32f, 0.4f), 0.55f);
+        if (dashIconImage != null) dashIconImage.color = ready ? wc : Color.Lerp(wc, new Color(0.3f, 0.32f, 0.4f), 0.4f);
         float s = 1f + Mathf.Max(0f, dashPulse) * 0.8f;
         dashRoot.localScale = new Vector3(s, s, 1f);
     }

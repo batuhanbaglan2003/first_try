@@ -25,7 +25,7 @@ public static class DevTools
         Debug.Log("[DevTools] Kayıt silindi.");
     }
 
-    // WebGL ve itch.io ayarları (GDD 17.4): Gzip, sıkıştırma çözülemezse yedek, 960x540 pencere (320x180 görüntünün tam 3 katı).
+    // WebGL ve itch.io ayarları (GDD 17.4): Gzip, sıkıştırma çözülemezse yedek, 960x540 pencere (480x270 arena görüntüsünün tam 2 katı).
     [MenuItem("Dört Tüp/WebGL ayarlarını uygula", priority = 41)]
     public static void ApplyWebGLSettings()
     {

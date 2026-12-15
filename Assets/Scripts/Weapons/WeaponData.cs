@@ -41,6 +41,12 @@ public class WeaponData : ScriptableObject
     public float fireShake = 0f;
     [Tooltip("Oyuncuyu nişanın tersine iten hız (birim/sn, kısa sürede söner)")]
     public float playerRecoil = 0f;
+    [Tooltip("Silah çiziminin geri tepme mesafesi (birim)")]
+    public float gunKick = 0.15f;
+    [Tooltip("Kameranın nişanın tersine itilmesi (birim, hemen geri döner)")]
+    public float cameraKick = 0f;
+    [Tooltip("Atışta çok kısa donma, sn (0: yok; Sniper)")]
+    public float fireFreeze = 0f;
     [Tooltip("Mermi hızına rastgele fark (0,15: ±%15), saçmalar küme halinde gitsin")]
     public float speedJitter = 0f;
     [Tooltip("Düşmanı geri itme çarpanı (1: normal)")]

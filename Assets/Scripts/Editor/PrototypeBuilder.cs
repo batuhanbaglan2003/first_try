@@ -26,8 +26,8 @@ public static partial class PrototypeBuilder
 
     // Arena: iç alan 36x20, çevresinde 1 tile duvar (GDD 9.1)
     const float ArenaW = 64f, ArenaH = 40f;
-    // Arenada ekranda görünen alan: 320x180 piksel = 20 x 11,25 birim (GDD 9.1; 0.29'da 480x270'ten yakınlaştı, karakterler 1,5 kat büyük)
-    const int ArenaViewW = 320, ArenaViewH = 180;
+    // Arenada ekranda görünen alan: 480x270 piksel = 30 x 16,875 birim (GDD 9.1; 0.29'da 320x180'e yaklaşmıştı, 0.31'de geri döndü)
+    const int ArenaViewW = 480, ArenaViewH = 270;
     static readonly Vector2 ArenaViewHalf = new Vector2(ArenaViewW / 32f, ArenaViewH / 32f);
 
     // Arena içindeki duvar blokları (tile, sol alt köşe + boyut). Orta alan boş: oyuncu orada başlar.
@@ -252,10 +252,10 @@ public static partial class PrototypeBuilder
             return;
         }
 
-        // Arenayla aynı 320x180 referans (1920x1080'de tam 6 kat); oda bundan büyük, kamera oyuncuyu izler
+        // 384x216 referansla yakın kamera (1920x1080'de tam 5 kat); oda bundan büyük, kamera oyuncuyu izler
         TileSet tiles = EnsureTiles();
         GenerateHubArt();
-        var camGo = CreatePixelCamera(ArenaViewW, ArenaViewH);
+        var camGo = CreatePixelCamera(384, 216);
         CreateGlobalLight(0.45f);
         CreateTileRoom(tiles, (int)HubW, (int)HubH);
 
@@ -308,7 +308,7 @@ public static partial class PrototypeBuilder
         SetRefs(rig.AddComponent<CameraFollow>(), ("target", player.transform), ("cam", camGo.GetComponent<Camera>()));
         var fso = new SerializedObject(rig.GetComponent<CameraFollow>());
         fso.FindProperty("boundsHalfSize").vector2Value = new Vector2(HubW / 2f + 1f, HubH / 2f + 1f);
-        fso.FindProperty("viewHalfSize").vector2Value = ArenaViewHalf;
+        fso.FindProperty("viewHalfSize").vector2Value = new Vector2(384f / 32f, 216f / 32f);
         fso.FindProperty("lookAhead").floatValue = 0f; // odada fareye kayma yok
         fso.ApplyModifiedPropertiesWithoutUndo();
         player.GetComponent<WeaponController>().enabled = false;
@@ -457,28 +457,38 @@ public static partial class PrototypeBuilder
     {
         var single = EnsureWeapon("TekAtis", w =>
         {
+            // Tepme (GDD 13.1, 0.31)
+            w.gunKick = 0.2f; w.cameraKick = 0.06f;
             w.displayName = "Tek Atış"; w.damage = 10f; w.fireInterval = 0.35f; w.bulletSpeed = 14f;
         });
         var triple = EnsureWeapon("UcluAtis", w =>
         {
+            // Tepme (GDD 13.1, 0.31)
+            w.gunKick = 0.22f; w.cameraKick = 0.08f;
             w.displayName = "Üçlü Atış"; w.damage = 9f; w.fireInterval = 0.4f; w.bulletSpeed = 13f;
             w.projectiles = 3; w.spreadAngle = 8f;
             w.description = "Dar yelpazede 3 mermi. Yakında üçü birden vurur.";
         });
         var sniper = EnsureWeapon("Sniper", w =>
         {
+            // Tepme (GDD 13.1, 0.31)
+            w.gunKick = 0.45f; w.cameraKick = 0.35f; w.fireShake = 0.22f; w.playerRecoil = 7f; w.fireFreeze = 0.04f; w.flashScale = 1.6f;
             w.displayName = "Sniper"; w.damage = 40f; w.fireInterval = 1.2f; w.bulletSpeed = 30f;
             w.maxHits = 3; w.bulletSize = new Vector2(12f, 2f);
             w.description = "Yavaş, güçlü, 3 düşmandan geçer.";
         });
         var auto = EnsureWeapon("Taramali", w =>
         {
+            // Tepme (GDD 13.1, 0.31)
+            w.gunKick = 0.12f; w.cameraKick = 0.035f;
             w.displayName = "Taramalı"; w.damage = 4f; w.fireInterval = 0.08f; w.bulletSpeed = 16f;
             w.randomSpread = 5f;
             w.description = "Çok hızlı, zayıf mermiler.";
         });
         var bomb = EnsureWeapon("BombaAtar", w =>
         {
+            // Tepme (GDD 13.1, 0.31)
+            w.gunKick = 0.35f; w.cameraKick = 0.18f; w.fireShake = 0f; w.playerRecoil = 3f; // ekran atışta değil, patlamada titrer
             w.displayName = "Bomba Atar"; w.damage = 25f; w.fireInterval = 0.9f; w.bulletSpeed = 9f;
             w.bulletSize = new Vector2(6f, 6f); w.fuseTime = 0.8f;
             w.description = "Çarpınca ya da 0,8 sn sonra 1,5 birimde patlar.";
@@ -488,6 +498,8 @@ public static partial class PrototypeBuilder
         // İkinci ve üçüncü sıra silahlar (GDD 6.3)
         var shotgun = EnsureWeapon("Pompali", w =>
         {
+            // Tepme (GDD 13.1, 0.31)
+            w.gunKick = 0.4f; w.cameraKick = 0.25f;
             w.displayName = "Pompalı"; w.damage = 6f; w.fireInterval = 0.7f; w.bulletSpeed = 16f;
             w.projectiles = 8; w.spreadAngle = 3f; w.randomSpread = 2f; w.lifetime = 0.6f; w.bulletSize = new Vector2(5f, 5f);
             w.speedJitter = 0.15f; w.knockback = 3f; w.fireShake = 0.18f; w.playerRecoil = 9f; w.hitStop = 0.03f; w.flashScale = 1.75f;
@@ -495,6 +507,8 @@ public static partial class PrototypeBuilder
         });
         var ice = EnsureWeapon("BuzTufegi", w =>
         {
+            // Tepme (GDD 13.1, 0.31)
+            w.gunKick = 0.18f; w.cameraKick = 0.06f;
             w.displayName = "Buz Tüfeği"; w.damage = 8f; w.fireInterval = 0.3f; w.bulletSpeed = 15f;
             w.slowFactor = 0.5f; w.slowTime = 1.5f;
             w.icePatchRadius = 1.8f; w.icePatchTime = 3f; w.icePatchSlow = 0.4f;
@@ -502,18 +516,24 @@ public static partial class PrototypeBuilder
         });
         var lightning = EnsureWeapon("Simsek", w =>
         {
+            // Tepme (GDD 13.1, 0.31)
+            w.gunKick = 0.2f; w.cameraKick = 0.08f;
             w.displayName = "Şimşek"; w.damage = 9f; w.fireInterval = 0.4f; w.bulletSpeed = 20f;
             w.chainCount = 2; w.chainRange = 4f; w.bulletSize = new Vector2(8f, 2f);
             w.description = "İsabetten sonra 4 birimdeki 2 düşmana sıçrar.";
         });
         var mines = EnsureWeapon("MayinBirakici", w =>
         {
+            // Tepme (GDD 13.1, 0.31)
+            w.gunKick = 0.08f;
             w.displayName = "Mayın Bırakıcı"; w.damage = 30f; w.fireInterval = 0.7f; w.bulletSpeed = 0f;
             w.kind = WeaponKind.Mine; w.maxMines = 6; w.lifetime = 30f; w.bulletSize = new Vector2(6f, 6f);
             w.description = "Ayağının dibine mayın bırakır, düşman basınca patlar. En fazla 6.";
         });
         var flame = EnsureWeapon("AlevPuskurtucu", w =>
         {
+            // Tepme (GDD 13.1, 0.31)
+            w.gunKick = 0.06f; w.cameraKick = 0.015f;
             w.displayName = "Alev Püskürtücü"; w.damage = 4f; w.fireInterval = 0.05f; w.bulletSpeed = 11f;
             w.maxHits = 3; w.lifetime = 0.68f; w.randomSpread = 12f; w.bulletSize = new Vector2(8f, 8f); w.fadeOut = true;
             w.knockback = 0f; // yakın silah: düşmanı itmez, alevin içinde kalır (GDD 0.28)
@@ -527,12 +547,16 @@ public static partial class PrototypeBuilder
         });
         var boomerang = EnsureWeapon("Bumerang", w =>
         {
+            // Tepme (GDD 13.1, 0.31)
+            w.gunKick = 0.2f; w.cameraKick = 0.08f;
             w.displayName = "Bumerang"; w.damage = 12f; w.fireInterval = 0.6f; w.bulletSpeed = 16f;
             w.returnDistance = 10f; w.lifetime = 3f; w.bulletSize = new Vector2(6f, 6f);
             w.description = "10 birim gidip döner, gidişte ve dönüşte her şeyi deler.";
         });
         var rocket = EnsureWeapon("GudumluRoket", w =>
         {
+            // Tepme (GDD 13.1, 0.31)
+            w.gunKick = 0.35f; w.cameraKick = 0.18f; w.fireShake = 0f; w.playerRecoil = 3f; // ekran atışta değil, patlamada titrer
             w.displayName = "Güdümlü Roket"; w.damage = 15f; w.fireInterval = 0.7f; w.bulletSpeed = 8f;
             w.homingTurn = 300f; w.lifetime = 3f; w.bulletSize = new Vector2(8f, 4f);
             w.description = "En yakın düşmana döner, 1 birimde patlar.";
@@ -965,7 +989,11 @@ public static partial class PrototypeBuilder
         so.ApplyModifiedPropertiesWithoutUndo();
         SetSprites(wc, "flashFrames", GameSprites("Flash", 2));
 
-        SetRefs(go.AddComponent<PlayerHealth>(), ("ringSprite", LoadSprite("ThinRing")), ("ringMaterial", UnlitMaterial));
+        var health = go.AddComponent<PlayerHealth>();
+        SetRefs(health, ("ringSprite", LoadSprite("ThinRing")), ("ringMaterial", UnlitMaterial));
+        // Kalkan baloncuğu (0.31): 32x32, ortası pivot
+        var shieldFrames = AsepriteLayer("Shield", "Body", 6, new Vector2(0.5f, 0.5f));
+        if (shieldFrames != null) SetSprites(health, "shieldFrames", shieldFrames);
 
         // Oyuncunun etrafında yumuşak ışık (GDD 14.1)
         AddPointLight(go, Hex("#FFF4E0"), 7f, 1f, 1.5f);

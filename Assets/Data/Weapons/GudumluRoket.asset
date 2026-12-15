@@ -28,7 +28,10 @@ MonoBehaviour:
   lifetime: 3
   fadeOut: 0
   fireShake: 0
-  playerRecoil: 0
+  playerRecoil: 3
+  gunKick: 0.35
+  cameraKick: 0.18
+  fireFreeze: 0
   speedJitter: 0
   knockback: 1
   hitStop: 0

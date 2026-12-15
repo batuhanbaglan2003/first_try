@@ -29,6 +29,9 @@ MonoBehaviour:
   fadeOut: 1
   fireShake: 0
   playerRecoil: 0
+  gunKick: 0.06
+  cameraKick: 0.015
+  fireFreeze: 0
   speedJitter: 0
   knockback: 0
   hitStop: 0

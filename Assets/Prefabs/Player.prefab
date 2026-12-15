@@ -207,7 +207,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 8139510088396701905
+    rid: 8139510088396701928
   m_FalloffIntensity: 0.6
   m_Color: {r: 1, g: 0.95686275, b: 0.8784314, a: 1}
   m_Intensity: 1
@@ -253,7 +253,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 8139510088396701905
+    - rid: 8139510088396701928
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3
@@ -636,6 +636,13 @@ MonoBehaviour:
   blinkInterval: 0.1
   ringSprite: {fileID: 21300000, guid: f674aba6f1cd746488b45c08e361e0c9, type: 3}
   ringMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  shieldFrames:
+  - {fileID: -3685450288511814073, guid: 2fca702440fd82241a2d392e0e1ffa20, type: 3}
+  - {fileID: -850682395872699039, guid: 2fca702440fd82241a2d392e0e1ffa20, type: 3}
+  - {fileID: 923367804713210347, guid: 2fca702440fd82241a2d392e0e1ffa20, type: 3}
+  - {fileID: 6846424736302059989, guid: 2fca702440fd82241a2d392e0e1ffa20, type: 3}
+  - {fileID: 642578429674513504, guid: 2fca702440fd82241a2d392e0e1ffa20, type: 3}
+  - {fileID: 6371069168602324056, guid: 2fca702440fd82241a2d392e0e1ffa20, type: 3}
 --- !u!114 &7015545123946176125
 MonoBehaviour:
   m_ObjectHideFlags: 0
