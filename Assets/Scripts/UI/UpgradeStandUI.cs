@@ -10,6 +10,7 @@ public class UpgradeStandUI : MonoBehaviour
     [SerializeField] private UpgradeData upgrades;
     [SerializeField] private PlayerController player;
     [SerializeField] private Sprite orbIcon;
+    [SerializeField] private Sprite[] orbIcons;
     [SerializeField] private Sprite[] rowIcons; // Can, Hız, Çekim, Atılma, Kalkan
 
     public static bool IsOpen { get; private set; }
@@ -33,7 +34,7 @@ public class UpgradeStandUI : MonoBehaviour
 
         Ui.Text(Ui.Rect(panel, "Title", new Vector2(0, 1), new Vector2(12, -6), new Vector2(220, 24)),
             Loc.T("Gelişim Standı", "Upgrade Stand"), 17, TextAlignmentOptions.Left).fontStyle = FontStyles.Bold;
-        wallet = new WalletView(panel, orbIcon, new Vector2(1, 1), new Vector2(-12, -10), 50f, 12f);
+        wallet = new WalletView(panel, orbIcon, new Vector2(1, 1), new Vector2(-12, -10), 50f, 12f, 8f, orbIcons);
 
         tooltip = Ui.Text(Ui.Rect(panel, "Tooltip", new Vector2(0, 0), new Vector2(12, 10), new Vector2(300, 16)),
             "", 10, TextAlignmentOptions.Left, SoftText);

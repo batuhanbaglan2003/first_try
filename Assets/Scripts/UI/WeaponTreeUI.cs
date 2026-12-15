@@ -13,6 +13,7 @@ public class WeaponTreeUI : MonoBehaviour
     [SerializeField] private UpgradeData upgrades;
     [SerializeField] private PlayerController player; // ekran açıkken oyuncu yürümesin
     [SerializeField] private Sprite orbIcon;
+    [SerializeField] private Sprite[] orbIcons;
     [SerializeField] private Sprite cardSprite; // arenadaki silah kartının çerçevesi
 
     public static bool IsOpen { get; private set; }
@@ -51,7 +52,7 @@ public class WeaponTreeUI : MonoBehaviour
 
         Ui.Text(Ui.Rect(panel, "Title", new Vector2(0, 1), new Vector2(12, -6), new Vector2(250, 24)),
             Loc.T("Silah Standı", "Weapon Stand"), 17, TextAlignmentOptions.Left).fontStyle = FontStyles.Bold;
-        wallet = new WalletView(panel, orbIcon, new Vector2(1, 1), new Vector2(-12, -10), 50f, 12f);
+        wallet = new WalletView(panel, orbIcon, new Vector2(1, 1), new Vector2(-12, -10), 50f, 12f, 8f, orbIcons);
 
         tooltip = Ui.Text(Ui.Rect(panel, "Tooltip", new Vector2(0, 0), new Vector2(12, 12), new Vector2(320, 16)),
             "", 10, TextAlignmentOptions.Left, SoftText);

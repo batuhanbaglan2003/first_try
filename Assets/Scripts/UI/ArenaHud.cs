@@ -16,9 +16,12 @@ public class ArenaHud : MonoBehaviour
     [SerializeField] private WeaponController weapons;
     [SerializeField] private RoundManager rounds;
     [SerializeField] private WaveSpawner spawner;
-    [SerializeField] private Sprite heartSprite;
     [SerializeField] private Sprite orbSprite;
-    [SerializeField] private Sprite shieldSprite; // boşsa orb ikonu kullanılır
+    [SerializeField] private Sprite[] tvSprites;      // küçük TV: normal, göz kırpma, vuruş, az can 1-2 (0.38)
+    [SerializeField] private Sprite barFill, barBack;  // can dolgusu ve zemini
+    [SerializeField] private Sprite[] barNoise;       // hasarda giden kısmın karlanması (2 kare)
+    [SerializeField] private Sprite[] armorSprites;   // kalkan zırhı: iç, iç çatlak, dış, dış çatlak
+    [SerializeField] private Sprite[] orbIcons;       // renk başına orb şekli
     [SerializeField] private Sprite cardSprite;
     [SerializeField] private Sprite arrowSprite;
     [SerializeField] private Sprite dashDisc; // atılma dairesinin zemini ve dolgusu
@@ -26,15 +29,19 @@ public class ArenaHud : MonoBehaviour
     [SerializeField] private Sprite dashRing; // ince halka: dolum göstergesi
     [SerializeField] private Vector2 viewHalfSize = new Vector2(15f, 8.4375f); // ekranda görünen dünya alanının yarısı (480x270)
 
-    // Kalp barı: her kalp bir parça
-    const float HealthBarW = 84f;
-    private Image healthFill, healthLag, healthShine;
-    private static readonly Color HealthColor = new Color(1f, 0.22f, 0.32f);
+    // Can: küçük TV ve zırhlı beyaz bar (0.38)
+    const float BarX = 30f, BarW = 84f;
+    private static readonly Color LowRed = new Color32(0xFF, 0x3B, 0x4E, 0xFF), LowRedLight = new Color32(0xFF, 0x9A, 0xA4, 0xFF);
+    private static readonly Color ArmorColor = new Color(0.85f, 0.93f, 1f);
+    private static readonly Color SlotColor = new Color(0.24f, 0.27f, 0.38f);
     private TMPro.TextMeshProUGUI healthText;
-    private float lagRatio = 1f, lagHold, healFlash;
-
+    private Image tvImage, fillImage, noiseImage;
+    private RectTransform barGroup;
+    private readonly Image[] armor = new Image[2];
+    private readonly float[] armorBreak = new float[2], armorFlash = new float[2];
+    private int lastHealth = -1, shieldsShown = -1;
+    private float lagRatio = 1f, lagHold, tvHit, jitter, blinkTimer = 3f;
     private RectTransform barRoot;
-    private RectTransform barFrame;
     private WalletView orbs;
     private readonly int[] shownOrbs = { -1, -1, -1, -1 };
     private readonly float[] orbFlash = new float[4]; // orb harcanınca sayı kısa bir an beyaz parlar
@@ -51,8 +58,6 @@ public class ArenaHud : MonoBehaviour
     private TextMeshProUGUI exitText;
     private int shownExitSeconds = -1;
 
-    private readonly List<Image> shieldIcons = new List<Image>();
-    private RectTransform shieldRoot;
     private RectTransform guardianRoot;
     private RectTransform guardianFill;
     private Image guardianFillImage;
@@ -81,7 +86,6 @@ public class ArenaHud : MonoBehaviour
         gameObject.AddComponent<DamageNumbers>().Build(root, viewHalfSize);
         BuildHeartBar(root);
         BuildDashGauge(root);
-        shieldRoot = Ui.Rect(root, "Shields", new Vector2(0, 1), new Vector2(120, -11), new Vector2(60, 9));
         player.ShieldsChanged += RefreshShields;
         RefreshShields();
         if (tracker != null && !tracker.Arcade) BuildOrbCounters(root);
@@ -149,6 +153,7 @@ public class ArenaHud : MonoBehaviour
 
         RefreshDash();
         AnimateHealth();
+        AnimateArmor();
         RefreshExit();
         RefreshRound();
         RefreshAnnounce();
@@ -163,54 +168,95 @@ public class ArenaHud : MonoBehaviour
     }
 
     // ---------- Can barı ----------
-    // Tek düz bar (GDD 5): hasar alınca beyaz "iz" kalır ve yavaşça erir, iyileşince bar kısa yeşil parlar.
+    // Sol üstte küçük TV (ekranda çocuğun yüzü) ve beyaz, tarama çizgili, 6 dilimli bar (0.38).
+    // Hasarda giden kısım karlanıp söner, bar bir an sıçrar, TV parazitlenir; can %25'in altında bar kırmızı, TV karlı.
+    // Kalkanlar barı saran zırh katlarıdır: vuruşta dış kat çatlayıp dağılır, dolunca kısa parlar.
+
+    static Sprite Pick(Sprite[] arr, int i) => arr != null && i < arr.Length ? arr[i] : null;
+
+    // Aseprite kareleri boş kenarlarından kırpılır: kareyi kendi boyunda, kanvastaki yerine (ebeveynin ortası) koy
+    static void SetTrimmed(Image img, Sprite s)
+    {
+        if (img.sprite == s) return;
+        img.sprite = s;
+        if (s == null) return;
+        var rt = img.rectTransform;
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = s.rect.size;
+        rt.pivot = new Vector2(s.pivot.x / s.rect.width, s.pivot.y / s.rect.height);
+        rt.anchoredPosition = Vector2.zero;
+    }
+
+    static Image Filled(RectTransform rt, Sprite sprite, Color color)
+    {
+        var img = Ui.Image(rt, sprite, color);
+        img.type = Image.Type.Filled;
+        img.fillMethod = Image.FillMethod.Horizontal;
+        img.fillOrigin = (int)Image.OriginHorizontal.Left;
+        return img;
+    }
 
     private void BuildHeartBar(RectTransform root)
     {
-        barRoot = Ui.Rect(root, "HealthBar", new Vector2(0, 1), new Vector2(10, -7), new Vector2(240, 16));
-        var heart = Ui.Rect(barRoot, "Heart", new Vector2(0, 0.5f), Vector2.zero, new Vector2(16, 16));
-        Ui.Image(heart, heartSprite, HealthColor).preserveAspect = true;
+        barRoot = Ui.Rect(root, "HealthBar", new Vector2(0, 1), new Vector2(8, -4), new Vector2(240, 18));
+        tvImage = Ui.Image(Ui.Rect(barRoot, "TV", new Vector2(0, 0.5f), Vector2.zero, new Vector2(22, 18)), Pick(tvSprites, 0), Ui.White);
 
-        // Canlı kırmızı bar: koyu kırmızı zemin, neon kırmızı dolgu, üstünde ince parlak şerit
-        barFrame = Ui.Rect(barRoot, "Frame", new Vector2(0, 0.5f), new Vector2(20, 0), new Vector2(HealthBarW + 4, 10));
-        Ui.Box(barFrame, HealthColor * 0.7f);
-        Ui.Image(Ui.Rect(barFrame, "Back", new Vector2(0, 0.5f), new Vector2(2, 0), new Vector2(HealthBarW, 6)), null, new Color(0.25f, 0.05f, 0.08f));
-        healthLag = Ui.Image(Ui.Rect(barFrame, "Lag", new Vector2(0, 0.5f), new Vector2(2, 0), new Vector2(HealthBarW, 6)), null, new Color(1f, 0.92f, 0.92f));
-        healthFill = Ui.Image(Ui.Rect(barFrame, "Fill", new Vector2(0, 0.5f), new Vector2(2, 0), new Vector2(HealthBarW, 6)), null, HealthColor);
-        healthShine = Ui.Image(Ui.Rect(barFrame, "Shine", new Vector2(0, 0.5f), new Vector2(2, 2), new Vector2(HealthBarW, 1)), null, new Color(1f, 0.75f, 0.78f));
-        healthText = Ui.Text(Ui.Rect(barRoot, "Value", new Vector2(0, 0.5f), new Vector2(20 + HealthBarW + 10, 1), new Vector2(40, 14)),
+        barGroup = Ui.Rect(barRoot, "Bar", new Vector2(0, 0.5f), new Vector2(BarX - 4f, 0), new Vector2(BarW + 10f, 16));
+        for (int i = 1; i >= 0; i--)   // dış kat altta
+        {
+            var holder = Ui.Rect(barGroup, "Armor" + i, new Vector2(0, 0.5f), Vector2.zero, new Vector2(BarW + 10f, 16));
+            armor[i] = Ui.Image(Ui.Rect(holder, "Frame", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(BarW + 10f, 16)), null, ArmorColor);
+            SetTrimmed(armor[i], Pick(armorSprites, i * 2));
+        }
+        Ui.Image(Ui.Rect(barGroup, "Back", new Vector2(0, 0.5f), new Vector2(4, 0), new Vector2(BarW + 2f, 8)), barBack, new Color(0.52f, 0.52f, 0.56f));
+        noiseImage = Filled(Ui.Rect(barGroup, "Noise", new Vector2(0, 0.5f), new Vector2(5, 0), new Vector2(BarW, 6)), Pick(barNoise, 0), Ui.White);
+        fillImage = Filled(Ui.Rect(barGroup, "Fill", new Vector2(0, 0.5f), new Vector2(5, 0), new Vector2(BarW, 6)), barFill, Ui.White);
+
+        healthText = Ui.Text(Ui.Rect(barRoot, "Value", new Vector2(0, 0.5f), new Vector2(BarX + BarW + 10f, 1), new Vector2(30, 14)),
             "100", 11, TMPro.TextAlignmentOptions.Left, Ui.White);
-        if (shieldRoot != null) shieldRoot.anchoredPosition = new Vector2(10 + 20 + HealthBarW + 4 + 40, -11.5f);
-        heart.SetAsLastSibling();
-        player.Healed += _ => healFlash = 0.5f;
         lagRatio = player.HealthRatio;
     }
 
+    static float Px(float k) => Mathf.Round(Mathf.Clamp01(k) * BarW) / BarW;   // piksel piksel kırp
+
     private void RefreshHearts()
     {
-        float k = player.HealthRatio;
-        if (k > lagRatio) lagRatio = k; // iyileşmede iz beklemez
-        healthFill.rectTransform.sizeDelta = new Vector2(HealthBarW * k, 6);
-        healthShine.rectTransform.sizeDelta = new Vector2(HealthBarW * k, 1);
-        healthText.text = player.Health.ToString();
-        if (shieldRoot != null) shieldRoot.anchoredPosition = new Vector2(10 + 20 + HealthBarW + 4 + 40, -11.5f);
+        int hp = player.Health;
+        if (lastHealth >= 0 && hp < lastHealth) { tvHit = 0.3f; jitter = 0.12f; lagHold = 0.3f; }
+        if (player.HealthRatio > lagRatio) lagRatio = player.HealthRatio;
+        lastHealth = hp;
+        healthText.text = hp.ToString();
     }
 
     private void AnimateHealth()
     {
-        if (healthFill == null) return;
-        float k = player.HealthRatio;
-        lagHold -= Time.deltaTime;
-        if (lagRatio > k)
-        {
-            if (lagHold <= 0f) lagRatio = Mathf.MoveTowards(lagRatio, k, Time.deltaTime * 0.5f);
-        }
-        else lagHold = 0.35f; // yeni hasarda iz biraz bekler
-        healthLag.rectTransform.sizeDelta = new Vector2(HealthBarW * lagRatio, 6);
+        if (fillImage == null) return;
+        float dt = Time.unscaledDeltaTime, t = Time.unscaledTime, k = player.HealthRatio;
+        bool low = k <= 0.25f;
 
-        if (healFlash > 0f) healFlash -= Time.deltaTime;
-        Color baseColor = k <= 0.25f ? Color.Lerp(HealthColor, Ui.White, 0.5f + 0.5f * Mathf.Sin(Time.time * 10f)) : HealthColor;
-        healthFill.color = healFlash > 0f ? Color.Lerp(baseColor, EnemyColor.Green.ToColor(), healFlash / 0.5f) : baseColor;
+        fillImage.fillAmount = Px(k);
+        fillImage.color = low ? Color.Lerp(LowRed, LowRedLight, Mathf.FloorToInt(t * 4f) % 2 == 0 ? 0f : 0.35f) : Ui.White;
+        healthText.color = low ? LowRed : Ui.White;
+
+        // giden kısım: karlanır, kırmızı-beyaz titrer, sonra hızla erir
+        lagHold -= dt;
+        if (lagRatio > k && lagHold <= 0f) lagRatio = Mathf.MoveTowards(lagRatio, k, dt * 1.5f);
+        noiseImage.enabled = lagRatio > k + 0.001f;
+        noiseImage.fillAmount = Px(lagRatio);
+        noiseImage.sprite = Pick(barNoise, Mathf.FloorToInt(t * 20f) % 2);
+        noiseImage.color = Mathf.FloorToInt(t * 30f) % 2 == 0 ? Ui.White : LowRed;
+
+        // sinyal kayması
+        jitter -= dt;
+        barGroup.anchoredPosition = new Vector2(BarX - 4f + (jitter > 0f ? (Mathf.FloorToInt(t * 40f) % 2 == 0 ? 2f : -1f) : 0f), 0);
+
+        // TV: vuruşta parazit, az canda karlı, arada göz kırpar
+        tvHit -= dt;
+        blinkTimer -= dt;
+        if (blinkTimer < -0.12f) blinkTimer = Random.Range(2.5f, 4.5f);
+        int frame = tvHit > 0f ? 2 : low ? 3 + Mathf.FloorToInt(t * 8f) % 2 : blinkTimer < 0f ? 1 : 0;
+        tvImage.sprite = Pick(tvSprites, frame);
+        tvImage.rectTransform.anchoredPosition = new Vector2(tvHit > 0.15f ? 1f : 0f, 0);
     }
 
     // ---------- Atılma dairesi ----------
@@ -299,20 +345,42 @@ public class ArenaHud : MonoBehaviour
 
     private void OnRoundStarted() => roundFlash = 0.3f;
 
-    // Kalkan simgeleri: atılma çubuğunun yanında, kalkan başına bir halka (GDD 13)
+    // Kalkan zırhı (0.38): kalkan başına barı saran bir kat. Boş kat sönük durur (yer gösterir),
+    // kalkan gidince o kat çatlayıp parazitle dağılır, kalkan dolunca kat kısa beyaz parlar.
     private void RefreshShields()
     {
-        if (shieldRoot == null) return;
-        int max = player.MaxShields;
-        while (shieldIcons.Count < max)
+        if (armor[0] == null) return;
+        int n = player.Shields;
+        if (shieldsShown >= 0)
         {
-            var r = Ui.Rect(shieldRoot, "Shield" + shieldIcons.Count, new Vector2(0, 0.5f), new Vector2(shieldIcons.Count * 12, 0), new Vector2(9, 9));
-            shieldIcons.Add(Ui.Image(r, shieldSprite != null ? shieldSprite : orbSprite, Ui.White));
+            for (int i = n; i < shieldsShown && i < 2; i++) armorBreak[i] = 0.35f;
+            for (int i = shieldsShown; i < n && i < 2; i++) armorFlash[i] = 0.15f;
         }
-        for (int i = 0; i < shieldIcons.Count; i++)
+        shieldsShown = n;
+        AnimateArmor();
+    }
+
+    private void AnimateArmor()
+    {
+        if (armor[0] == null || player == null) return;
+        float dt = Time.unscaledDeltaTime;
+        int max = player.MaxShields, n = player.Shields;
+        for (int i = 0; i < 2; i++)
         {
-            shieldIcons[i].gameObject.SetActive(i < max);
-            shieldIcons[i].color = i < player.Shields ? new Color(0.75f, 0.9f, 1f) : new Color(0.2f, 0.22f, 0.3f);
+            var img = armor[i];
+            if (i >= max) { img.enabled = false; continue; }
+            img.enabled = true;
+            if (armorBreak[i] > 0f)
+            {
+                armorBreak[i] -= dt;
+                SetTrimmed(img, Pick(armorSprites, i * 2 + 1));
+                img.color = Mathf.FloorToInt(Time.unscaledTime * 30f) % 2 == 0 ? Ui.White : ArmorColor;
+                img.enabled = armorBreak[i] > 0.08f || Mathf.FloorToInt(Time.unscaledTime * 30f) % 2 == 0;
+                continue;
+            }
+            SetTrimmed(img, Pick(armorSprites, i * 2));
+            if (armorFlash[i] > 0f) armorFlash[i] -= dt;
+            img.color = i < n ? (armorFlash[i] > 0f ? Ui.White : ArmorColor) : new Color(SlotColor.r, SlotColor.g, SlotColor.b, 0.6f);
         }
     }
 
@@ -379,6 +447,6 @@ public class ArenaHud : MonoBehaviour
     private void BuildOrbCounters(RectTransform root)
     {
         // İkon ile sayı arasında boşluk, renkler sabit aralıklı: sayı büyüse de yerler kaymaz
-        orbs = new WalletView(root, orbSprite, new Vector2(1, 1), new Vector2(-8, -7), 48f, 11f);
+        orbs = new WalletView(root, orbSprite, new Vector2(1, 1), new Vector2(-8, -7), 48f, 11f, 8f, orbIcons);
     }
 }

@@ -52,6 +52,25 @@ public static partial class PrototypeBuilder
         return result[0] != null ? result : null;
     }
 
+    // Arayüz çizimleri (GDD 0.36, hud_gen.py). Dosya yoksa null: kurucu eski koddan çizilmiş ikonu kullanır.
+    static Sprite HudSprite(string file, int frame, int frames)
+    {
+        var s = AsepriteLayer(file, "Body", frames, new Vector2(0.5f, 0.5f));
+        return s != null && frame < s.Length ? s[frame] : null;
+    }
+
+    // Can arayüzü (0.38): küçük TV, bar dolgusu, zemini, karlanma ve kalkan zırhı
+    static void SetHealthHudSprites(ArenaHud hud)
+    {
+        Vector2 c = new Vector2(0.5f, 0.5f);
+        SetSprites(hud, "tvSprites", AsepriteLayer("HudTV", "Body", 5, c) ?? new Sprite[0]);
+        SetSprites(hud, "barNoise", AsepriteLayer("HudBarNoise", "Body", 2, c) ?? new Sprite[0]);
+        SetSprites(hud, "armorSprites", AsepriteLayer("HudArmor", "Body", 4, c) ?? new Sprite[0]);
+        SetRefs(hud, ("barFill", HudSprite("HudBarFill", 0, 1)), ("barBack", HudSprite("HudBarBack", 0, 1)));
+    }
+
+    static Sprite[] OrbIconSprites() => AsepriteLayer("OrbIcons", "Body", 4, new Vector2(0.5f, 0.5f)) ?? new Sprite[0];
+
     // Silahların eldeki çizimleri (Weapons.aseprite, kare sırası silah sırası). Dosya yoksa silah beyaz kutu kalır.
     static void AssignHeldSprites(WeaponData[] weapons)
     {

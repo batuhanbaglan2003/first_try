@@ -6,6 +6,7 @@ using UnityEngine;
 public class HubHud : MonoBehaviour
 {
     [SerializeField] private Sprite orbIcon;
+    [SerializeField] private Sprite[] orbIcons;
     [SerializeField] private Transform portal; // en iyi rekor portalın üstünde yazar
 
     private WalletView wallet;
@@ -29,7 +30,7 @@ public class HubHud : MonoBehaviour
         var root = (RectTransform)transform;
         // Üst şeridin ortasında, kutusuz, ikonlu cüzdan (GDD 13)
         Ui.TopStrip(root);
-        wallet = new WalletView(root, orbIcon, new Vector2(0.5f, 1), new Vector2(0, -7), 60f, 13f, 9f);
+        wallet = new WalletView(root, orbIcon, new Vector2(0.5f, 1), new Vector2(0, -7), 60f, 13f, 9f, orbIcons);
         // Şeridin sağı boş: ileride ses/müzik düğmeleri (GDD 13)
         cam = Camera.main;
 
