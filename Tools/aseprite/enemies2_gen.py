@@ -357,6 +357,174 @@ GROUP2 = [
     ("Blinker", [blinker(k) for k in ('float0', 'float1', 'fade0', 'fade1', 'fade2')], [("float", 0, 1, 400), ("fade", 2, 4, 100)]),
 ]
 
+# ================= Önden (aşağı) ve arkadan (yukarı) görünüşler (0.34) =================
+def mirror_x(px, w):
+    """Sol yarıyı sağa aynalar (simetrik ön/arka çizim)."""
+    out = dict(px)
+    for (x, y), c in px.items():
+        if x < w // 2: out[(w - 1 - x, y)] = c
+    return out
+
+def helmet_dome(px, cx, hy, rx=6.3, ry=5.0):
+    for y in range(hy - 4, hy + 2):
+        for x in range(int(cx - rx) - 1, int(cx + rx) + 2):
+            if ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - hy - 1) / ry) ** 2 <= 1: px[(x, y)] = 'W'
+
+def runner_fb(view, step):
+    """Piyon önden (down) ya da arkadan (up), koşu 4 kare."""
+    px = {}
+    bob = 1 if step in (1, 3) else 0
+    lifts = [(1, 0), (0, 0), (0, 1), (0, 0)][step]
+    for (lx, lift) in zip((9, 13), lifts):
+        rect(px, lx, 19 + bob, lx + 1, 22 - lift, 'W')
+        rect(px, lx, 22 - lift, lx + 1, 22 - lift, 'S')
+    # gövde ve kollar (kollar adımla ters sallanır)
+    rect(px, 8, 13 + bob, 15, 18 + bob)
+    rect(px, 8, 18 + bob, 15, 18 + bob, 'S')
+    sw = 1 if step == 0 else -1 if step == 2 else 0
+    rect(px, 6, 14 + bob + sw, 7, 17 + bob + sw, 'W'); rect(px, 16, 14 + bob - sw, 17, 17 + bob - sw, 'W')
+    put(px, [(6, 17 + bob + sw), (17, 17 + bob - sw)], 'S')
+    if view == 'down':
+        rect(px, 11, 14 + bob, 12, 17 + bob, 'L')                 # göğüs çizgisi
+        put(px, [(11, 18 + bob), (12, 18 + bob)], 'L')            # toka
+    else:
+        rect(px, 9, 14 + bob, 14, 17 + bob, 'L')                  # sırt çantası
+        rect(px, 9, 17 + bob, 14, 17 + bob, 'S'); put(px, [(10, 15 + bob), (13, 15 + bob)], 'S')
+    shade_left(px)
+    hy = 6 + bob
+    helmet_dome(px, 11.5, hy)
+    rect(px, 5, hy + 1, 6, hy + 6, 'W'); rect(px, 17, hy + 1, 18, hy + 6, 'W')  # yanaklıklar
+    rect(px, 5, hy + 1, 18, hy + 1, 'S')
+    if view == 'down':
+        rect(px, 7, hy + 2, 16, hy + 6, 'E')
+        put(px, [(9, hy + 4), (10, hy + 4), (13, hy + 4), (14, hy + 4)], 'W')
+        put(px, [(8, hy + 3), (12, hy + 6), (15, hy + 5)], 'S')
+    else:
+        rect(px, 7, hy + 2, 16, hy + 5, 'W')
+        rect(px, 7, hy + 5, 16, hy + 5, 'S')                      # ense koruması
+        put(px, [(8, hy + 3), (15, hy + 3)], 'L')
+    rect(px, 11, hy - 4, 12, hy - 2, 'L')                         # sırt
+    put(px, [(6, hy - 1), (7, hy - 2)], 'L')
+    put(px, [(20, hy + 3), (20, hy + 4)], 'L')                    # bozukluk: kopuk piksel
+    return compose(24, 24, px)
+
+def minion_fb(view, step):
+    px = {}
+    for y in range(0, 4):
+        for x in range(2, 10):
+            if ((x + 0.5 - 6) / 3.8) ** 2 + ((y + 0.5 - 4) / 3.6) ** 2 <= 1: px[(x, y)] = 'W'
+    rect(px, 2, 3, 9, 3, 'S')
+    if view == 'down':
+        rect(px, 3, 4, 8, 5, 'E'); put(px, [(4, 4), (7, 4)], 'W')
+    else:
+        rect(px, 3, 4, 8, 5, 'W'); rect(px, 3, 5, 8, 5, 'S')
+    rect(px, 3, 6, 8, 8)
+    put(px, [(2, 6 + step), (9, 7 - step)], 'W')                  # kollar
+    for lx, lift in zip((4, 7), ((1, 0) if step == 0 else (0, 1))):
+        rect(px, lx, 9, lx, 10 - lift, 'S')
+    return compose(12, 12, px)
+
+def shielder_fb(view, step):
+    """Şövalye önden ya da arkadan, 32x32, yürüme 2."""
+    px = {}
+    bob = step
+    cape = {}
+    if view == 'up':
+        rect(cape, 10, 13 + bob, 21, 25, 'S')                     # pelerin sırtı örter
+        for x in (13, 18): rect(cape, x, 18 + bob, x, 24, 'L')   # pelerin kıvrımları
+        rect(cape, 10, 25, 21, 25, 'E')
+    else:
+        rect(cape, 9, 14 + bob, 22, 23 + bob, 'S')                # omuzların arkasından görünen pelerin
+    for n, lx in enumerate((12, 17)):
+        lift = (n == step)
+        rect(px, lx, 23 + bob, lx + 2, 29 - lift, 'W')
+        rect(px, lx, 29 - lift, lx + 2, 29 - lift, 'S')
+    if view == 'down':
+        rect(px, 11, 13 + bob, 20, 23 + bob)
+        rect(px, 15, 15 + bob, 16, 20 + bob, 'L'); rect(px, 13, 17 + bob, 18, 17 + bob, 'L')  # haç
+        rect(px, 11, 22 + bob, 20, 22 + bob, 'S')
+    shade_left(px)
+    for cx in (10.5, 21.5):
+        disc(px, cx, 14.5 + bob, 3.0, 'W')
+    put(px, [(9, 13 + bob), (20, 13 + bob)], 'L')
+    # miğfer
+    rect(px, 11, 3 + bob, 20, 12 + bob)
+    rect(px, 11, 3 + bob, 11, 12 + bob, 'L')
+    put(px, [(11, 3 + bob), (20, 3 + bob)], 'L')
+    if view == 'down':
+        rect(px, 12, 7 + bob, 19, 8 + bob, 'E')
+        put(px, [(13, 7 + bob), (14, 7 + bob), (17, 7 + bob), (18, 7 + bob)], 'W')
+        for y in (10, 11): put(px, [(14, y + bob), (17, y + bob)], 'S')
+        rect(px, 25, 10 + bob, 25, 24 + bob, 'L'); rect(px, 23, 21 + bob, 27, 21 + bob, 'S')  # yandaki kılıç
+    else:
+        rect(px, 15, 4 + bob, 16, 12 + bob, 'L')                  # arka dikiş
+        rect(px, 11, 11 + bob, 20, 11 + bob, 'S')
+        put(px, [(23, 4 + bob), (24, 3 + bob), (22, 5 + bob)], 'L'); rect(px, 22, 4 + bob, 22, 6 + bob, 'S')  # omuzdan kılıç kabzası
+    # sorguç: ortadan arkaya
+    put(px, [(15, 2 + bob), (16, 2 + bob), (15, 1 + bob), (16, 0 + bob)], 'L')
+    put(px, [(8, 4 + bob), (8, 5 + bob)], 'L')                    # bozukluk
+    return compose(32, 32, cape, px)
+
+def miner_fb(view, step):
+    """Bomba robotu önden ya da arkadan, yürüme 2."""
+    px = {}
+    bob = step
+    for wx in (4, 17):                                            # önden tekerlekler dar görünür
+        rect(px, wx, 15, wx + 2, 21, 'S')
+        for y in range(15 + step, 22, 2): px[(wx + 1, y)] = 'E'
+    rect(px, 6, 8 + bob, 17, 16 + bob)
+    put(px, [(6, 8 + bob), (17, 8 + bob)], 'L')
+    rect(px, 6, 16 + bob, 17, 16 + bob, 'S')
+    shade_left(px)
+    parts = [px]
+    if view == 'down':
+        rect(px, 8, 10 + bob, 15, 14 + bob, 'E')
+        put(px, [(9, 11 + bob), (10, 12 + bob), (14, 11 + bob), (13, 12 + bob)], 'W')
+    else:
+        rect(px, 9, 11 + bob, 14, 15 + bob, 'S')                  # bomba kapağı
+        put(px, [(8, 9 + bob), (15, 9 + bob), (8, 15 + bob), (15, 15 + bob)], 'S')  # vidalar
+        bomb = {}
+        by = 17 + step * 2
+        disc(bomb, 11.5, by, 2.3, 'E'); put(bomb, [(11, by - 1)], 'S'); put(bomb, [(12, by - 3)], 'W')
+        parts.append(bomb)
+    put(px, [(11, 7 + bob), (11, 6 + bob), (11, 5 + bob)], 'S')
+    put(px, [(11, 4 + bob), (12, 4 + bob)], 'W')
+    for x in range(7, 11): px[(x, 12 + bob)] = 'S' if view == 'up' else px.get((x, 12 + bob), 'W')
+    return compose(24, 24, *parts)
+
+def warden_fb(view, step):
+    """Verici önden ya da arkadan, 32x32, yürüme 2."""
+    px = {}
+    bob = step
+    for lx in (6, 21):
+        rect(px, lx, 24, lx + 4, 29, 'S')
+        for y in range(24 + step, 30, 2): px[(lx + 2, y)] = 'E'
+    rect(px, 8, 14 + bob, 23, 25 + bob)
+    rect(px, 8, 14 + bob, 8, 25 + bob, 'L')
+    rect(px, 8, 24 + bob, 23, 25 + bob, 'S')
+    if view == 'down':
+        rect(px, 12, 16 + bob, 19, 21 + bob, 'E')
+        put(px, [(13, 18 + bob), (14, 18 + bob), (17, 18 + bob), (18, 18 + bob)], 'W')
+        put(px, [(14, 20 + bob), (15, 20 + bob), (16, 20 + bob), (17, 20 + bob)], 'S')
+    else:
+        for y in (17, 19, 21): rect(px, 11, y + bob, 20, y + bob, 'S')  # havalandırma
+    rect(px, 15, 10 + bob, 16, 13 + bob, 'S')
+    for y in range(4 + bob, 11 + bob):
+        for x in range(7, 26):
+            outer = ((x + 0.5 - 16) / 8.5) ** 2 + ((y + 0.5 - 6 - bob) / 4.5) ** 2 <= 1
+            inner = ((x + 0.5 - 16) / 7.5) ** 2 + ((y + 0.5 - 4.5 - bob) / 4.0) ** 2 <= 1
+            if outer and not inner and y >= 5 + bob: px[(x, y)] = 'S' if y >= 9 + bob else 'W'
+    rect(px, 16, 3 + bob, 16, 8 + bob, 'S')
+    put(px, [(15, 2 + bob), (16, 2 + bob), (17, 2 + bob), (16, 1 + bob)], 'W')
+    waves = {}
+    r = 4 if step == 0 else 6
+    for dy in range(-2, 3):
+        dx = r - (1 if abs(dy) == 2 else 0)
+        for sx in (-1, 1):
+            y = 1 + bob + dy
+            if y >= 0: waves[(16 + sx * dx, y)] = 'L'
+    return compose(32, 32, px, waves)
+
 # ---------- Kalkanlı: bozuk şövalye, 32x32 (yürüme 2; kalkanı kod çizer) ----------
 def shielder(step):
     px = {}
@@ -482,19 +650,19 @@ def swarm(step):
     return compose(10, 10, px)
 
 GROUP3 = [
-    ("Shielder", [shielder(i) for i in range(2)], [("walk", 0, 1, 300)], 32),
+    ("Shielder", [shielder(i) for i in range(2)] + [shielder_fb(v, i) for v in ("down", "up") for i in range(2)], [("walk", 0, 1, 300), ("walk_down", 2, 3, 300), ("walk_up", 4, 5, 300)], 32),
     ("Prism", [prism(i) for i in range(4)], [("spin", 0, 3, 150)], 32),
-    ("ColorWarden", [warden(i) for i in range(2)], [("walk", 0, 1, 300)], 32),
-    ("Minion", [minion(i) for i in range(2)], [("walk", 0, 1, 90)], 12),
+    ("ColorWarden", [warden(i) for i in range(2)] + [warden_fb(v, i) for v in ("down", "up") for i in range(2)], [("walk", 0, 1, 300), ("walk_down", 2, 3, 300), ("walk_up", 4, 5, 300)], 32),
+    ("Minion", [minion(i) for i in range(2)] + [minion_fb(v, i) for v in ("down", "up") for i in range(2)], [("walk", 0, 1, 90), ("walk_down", 2, 3, 90), ("walk_up", 4, 5, 90)], 12),
     ("Swarm", [swarm(i) for i in range(2)], [("fly", 0, 1, 80)], 10),
 ]
 
 GROUP1 = [
-    ("Runner", [runner(i) for i in range(4)], [("walk", 0, 3, 120)]),
+    ("Runner", [runner(i) for i in range(4)] + [runner_fb(v, i) for v in ("down", "up") for i in range(4)], [("walk", 0, 3, 120), ("walk_down", 4, 7, 120), ("walk_up", 8, 11, 120)]),
     ("Shooter", [shooter(k) for k in ('idle0', 'idle1', 'fire')], [("idle", 0, 1, 400), ("fire", 2, 2, 100)]),
     ("Exploder", [exploder(k) for k in ('walk0', 'walk1', 'swell0', 'swell1', 'swell2')], [("walk", 0, 1, 200), ("swell", 2, 4, 200)]),
     ("Dasher", [dasher(k) for k in ('idle0', 'idle1', 'dash')], [("idle", 0, 1, 400), ("dash", 2, 2, 100)]),
-    ("Miner", [miner(i) for i in range(2)], [("walk", 0, 1, 250)]),
+    ("Miner", [miner(i) for i in range(2)] + [miner_fb(v, i) for v in ("down", "up") for i in range(2)], [("walk", 0, 1, 250), ("walk_down", 2, 3, 250), ("walk_up", 4, 5, 250)]),
 ]
 
 def player_ref():
@@ -522,7 +690,14 @@ def main():
                 write_aseprite(name, size, size, ["Body"], [{"Body": f} for f in frames], tags)
     pngs = [a for a in args if a.endswith('.png')]
     if pngs:
-        if '--g4' in args:
+        if '--g5' in args:
+            pick = lambda n, G: next(fr for g in G for fr in [g[1]] if g[0] == n)
+            ref = player_ref()
+            row24 = [ref] + pick("Runner", GROUP1) + pick("Miner", GROUP1)
+            row32 = [shift(ref, 4, 8)] + [f for g in GROUP3 if g[0] in ("Shielder", "ColorWarden") for f in g[1]]
+            row12 = [f for g in GROUP3 if g[0] == "Minion" for f in g[1]]
+            preview(pngs[0], [(24, 24, row24), (32, 32, row32), (12, 12, row12)], scale=4)
+        elif '--g4' in args:
             def rot(px, deg):
                 out = {}
                 a = math.radians(deg)

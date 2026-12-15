@@ -68,9 +68,9 @@ public static partial class PrototypeBuilder
     // Düşman çizimi (GDD 14.5): dosya varsa sprite'ı ve EnemySprite oynatıcısını ekler. Yoksa yer tutucu şekil kalır.
     // ppu: küçük boyla kurulan düşmanın çizimi o boyda çizilir (Sürü 8x8, boy 0,5 → 8 PPU), pikseller dünyayla aynı kalır.
     static void AddEnemyArt(GameObject go, string file, int loopCount, float loopTime, int actionCount, float ppu = 16f,
-        bool gun = false, bool rotate = false)
+        bool gun = false, bool rotate = false, int directions = 1)
     {
-        var frames = AsepriteLayer(file, "Body", loopCount + actionCount, new Vector2(0.5f, 0.5f), ppu);
+        var frames = AsepriteLayer(file, "Body", (loopCount + actionCount) * directions, new Vector2(0.5f, 0.5f), ppu);
         if (frames == null) return;
         // Ayrı namlu katmanı (0.33): gövdenin ortasından dönen çocuk sprite
         if (gun && AsepriteLayer(file, "Gun", loopCount + actionCount, new Vector2(0.5f, 0.5f), ppu) is { } gunFrames)
@@ -92,6 +92,7 @@ public static partial class PrototypeBuilder
         so.FindProperty("loopTime").floatValue = loopTime;
         so.FindProperty("actionCount").intValue = actionCount;
         so.FindProperty("rotateToFacing").boolValue = rotate;
+        so.FindProperty("directions").intValue = frames.Length >= (loopCount + actionCount) * 3 && frames[frames.Length - 1] != null ? directions : 1;
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 

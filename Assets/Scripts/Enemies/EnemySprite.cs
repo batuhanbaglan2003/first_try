@@ -11,6 +11,7 @@ public class EnemySprite : MonoBehaviour
     [SerializeField] private int loopCount = 1;
     [SerializeField] private float loopTime = 0.2f;
     [SerializeField] private int actionCount;
+    [SerializeField] private int directions = 1;  // 3: yan, ön (aşağı), arka (yukarı) kare takımları sırayla (0.34)
     [SerializeField] private bool rotateToFacing; // yukarıdan çizilmiş araç (Atılan): aynalanmaz, gittiği/baktığı yöne döner (0.33)
     const float TurnSpeed = 540f;
 
@@ -42,6 +43,13 @@ public class EnemySprite : MonoBehaviour
             timer += Time.deltaTime;
             f = Mathf.FloorToInt(timer / loopTime) % Mathf.Max(1, loopCount);
         }
+        // Yön: oyuncuya göre (atılma gibi hızlı harekette gittiği yöne). Dikey ağır basarsa ön ya da arka çizim
+        Vector2 look = Vector2.zero;
+        if (progress >= 0f && body != null && body.linearVelocity.sqrMagnitude > 1f) look = body.linearVelocity;
+        else if (enemy.Target != null) look = (Vector2)enemy.Target.position - (Vector2)transform.position;
+        int dir = 0;
+        if (directions >= 3 && Mathf.Abs(look.y) > Mathf.Abs(look.x) * 1.2f) dir = look.y < 0f ? 1 : 2;
+        f += dir * (loopCount + actionCount);
         if (f < frames.Length && frames[f] != null) sr.sprite = frames[f];
 
         if (rotateToFacing)
@@ -58,6 +66,7 @@ public class EnemySprite : MonoBehaviour
             return;
         }
 
+        if (dir != 0) { sr.flipX = false; return; }   // ön ve arka çizim simetrik
         float x = 0f;
         if (progress >= 0f && body != null && Mathf.Abs(body.linearVelocity.x) > 1f) x = body.linearVelocity.x;
         else if (enemy.Target != null) x = enemy.Target.position.x - transform.position.x;

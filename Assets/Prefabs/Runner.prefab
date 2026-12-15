@@ -189,7 +189,16 @@ MonoBehaviour:
   - {fileID: 2857486057565188180, guid: 30e090da66edbdf418d47d2a24c01e0c, type: 3}
   - {fileID: -9021938315034815877, guid: 30e090da66edbdf418d47d2a24c01e0c, type: 3}
   - {fileID: 1171466771756093224, guid: 30e090da66edbdf418d47d2a24c01e0c, type: 3}
+  - {fileID: 5463149326301188831, guid: 30e090da66edbdf418d47d2a24c01e0c, type: 3}
+  - {fileID: 3289794716214219860, guid: 30e090da66edbdf418d47d2a24c01e0c, type: 3}
+  - {fileID: -3861518077728377517, guid: 30e090da66edbdf418d47d2a24c01e0c, type: 3}
+  - {fileID: -2957076539804082286, guid: 30e090da66edbdf418d47d2a24c01e0c, type: 3}
+  - {fileID: -2718591333960057107, guid: 30e090da66edbdf418d47d2a24c01e0c, type: 3}
+  - {fileID: 2361195138014607806, guid: 30e090da66edbdf418d47d2a24c01e0c, type: 3}
+  - {fileID: -7565504415601575419, guid: 30e090da66edbdf418d47d2a24c01e0c, type: 3}
+  - {fileID: 1861207517584355824, guid: 30e090da66edbdf418d47d2a24c01e0c, type: 3}
   loopCount: 4
   loopTime: 0.12
   actionCount: 0
+  directions: 3
   rotateToFacing: 0

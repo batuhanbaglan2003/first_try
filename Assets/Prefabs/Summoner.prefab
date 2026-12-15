@@ -192,4 +192,5 @@ MonoBehaviour:
   loopCount: 2
   loopTime: 0.4
   actionCount: 2
+  directions: 1
   rotateToFacing: 0

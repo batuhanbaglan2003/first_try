@@ -5,6 +5,7 @@
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
+> 0.34: Yürüyen düşmanların (Koşucu, minyon, Kalkanlı, Mayıncı, Renk Kalkancısı) önden ve arkadan çizimleri eklendi: oyuncuya göre yan, ön ya da arka görünürler (oyuncu gibi 3 yön, sol yan aynası). Kalkanlı arkadan pelerinli görünür, Mayıncı'nın bombası arkadan görünür. Sırada: bütün düşmanlara ayrıntı turu (gölgelendirme, 4 kare yürüme, simetriklerde göz takibi), ardından can barı ve arayüz ikonlarının çizimi.
 > 0.33: Bomba Atar, Güdümlü Roket ve mayın düşmana isabet edince ekran belirgin titrer ve çok kısa donar, patlama biraz büyük ve uzun görünür; boşlukta patlayınca hafif titrer. Nişancı ve Yörüngeci'nin namlusu ayrı çizildi, oyuncuya döner ve ateşte geri teper; mermi namlunun ucundan çıkar. Atılan (uzay gemisi) yukarıdan çizildi, gittiği ya da baktığı yöne döner.
 > 0.32: Düşmanlar bozuk konsol temasıyla yeniden çizildi (bkz. 14.5): piyon, taret, uzay gemisi, bomba robotu, çift görüntü, palet hatası, UFO, tüplü TV, kasma hayaleti, şövalye, kristal, verici, parazit karesi; Patlayan kaldı. Normal düşmanlar 24x24, güçlüler 32x32, minyon 12x12, Sürü 10x10; çarpışma alanları buna göre büyüdü. Böcek teması kullanılmaz.
 > 0.31: Hikâye yönü seçildi: bozuk konsol (bkz. 1.1). Açılışta resimli anlatım, ardından çocuğun sahte odası, anneyle konuşma ve kapıdan konsol dünyasına çıkış; konuşma kutusu; iki NPC (rehber ve önce düşen çocuk). Kamera eski haline döndü (arena 480 x 270, oda 384 x 216). Düşmanlar yeniden çizilecek: normal düşmanlar 24x24 (karakter boyu), güçlüler 32x32, kalabalık gelenler küçük; Patlayan kalır. Boss'lar da hikâyeye göre yeniden çizilecek. Silah tepmesi sertleşti (keskin nişancıda en çok), Bomba Atar, Güdümlü Roket ve mayın patlarken ekran hafif titrer (atarken değil). Seçili silah kartı renginde dolup parlar; dash ikonu silahın rengini alır. Oyuncunun kalkanı gövdenin ortasında, çizilmiş baloncuk. Sonraki çizim işleri: orb ikonları (renk başına şekil), can barı ve kalkan ikonları, menü panelleri, sade zemin ve duvarlar (göz yormayan, devre kartı deseni yok).
@@ -537,20 +538,20 @@ Durum (0.32): 14 düşmanın ve minyonun yeni taslakları oyunda. Kalkanlı'nın
 
 | Tip | Boyut | Kareler | Fikir |
 |---|---|---|---|
-| Koşucu | 24 | Koşu 4 | Bozuk piyon: miğferli, yanaklıklı asker, karanlık yüzde yarık gözler |
-| Küçük koşucu (minyon) | 12 | Yürüme 2 | Piyonun küçüğü; Çağıran ve Bölünen bunu çıkarır |
+| Koşucu | 24 | Koşu 4, 3 yön (0.34) | Bozuk piyon: miğferli, yanaklıklı asker, karanlık yüzde yarık gözler |
+| Küçük koşucu (minyon) | 12 | Yürüme 2, 3 yön | Piyonun küçüğü; Çağıran ve Bölünen bunu çıkarır |
 | Nişancı | 24 | Bekleme 2, ateş 1 + namlu | Bozuk taret: kısa robot bacaklı kubbe, tek göz vizörü; namlu ayrı katman, oyuncuya döner (0.33) |
 | Patlayan | 24 | Yürüme 2, şişme 3 | Fitilli şişkin balon (eski fikir, büyütüldü) |
 | Atılan | 24 | Bekleme 2, atılma 1 | Bozuk uzay gemisi, yukarıdan; gittiği yöne döner, atılırken motorlar parlar (0.33) |
 | Bölünen | 24 | Yürüme 2 | Çift görüntü: ortası çatlak yaratık, arkasında kaymış kopyası |
 | Sürü | 10 | Uçma 2 | Parazit karesi: karlı, köşeleri kırık küçük kare |
-| Kalkanlı | 32 | Yürüme 2 | Bozuk şövalye: kova miğfer, omuzluklar, arkada kılıç |
+| Kalkanlı | 32 | Yürüme 2, 3 yön | Bozuk şövalye: kova miğfer, omuzluklar, arkada kılıç |
 | Çağıran | 24 | Bekleme 2, çağırma 2 | Tüplü TV: ekranı karlanır, piyon belirir |
 | Bukalemun | 24 | Yürüme 2 | Palet hatası: kayan yatay şeritli gövde, maske yüz |
 | Yörüngeci | 24 | Uçma 2 + namlu | UFO: kubbede göz, kenar ışıkları sırayla yanar; öndeki top oyuncuya döner (0.33) |
 | Prizma | 32 | Dönme 4 | Bozuk kristal: dönen baklava, ortada göz, etrafında kırık parçalar |
-| Renk Kalkancısı | 32 | Yürüme 2 | Verici: paletli kutu robot, çanak anten, yayılan dalgalar |
-| Mayıncı | 24 | Yürüme 2 | Tekerlekli bomba robotu, arkasından bomba düşer |
+| Renk Kalkancısı | 32 | Yürüme 2, 3 yön | Verici: paletli kutu robot, çanak anten, yayılan dalgalar |
+| Mayıncı | 24 | Yürüme 2, 3 yön | Tekerlekli bomba robotu, arkasından bomba düşer |
 | Işınlanan | 24 | Süzülme 2, kaybolma 3 | Kasma hayaleti: arkasında eski karesinin izi, piksel piksel dağılır |
 
 Çarpışma yarıçapı: 24 piksel düşman 0,6 birim, 32 piksel 0,8 birim; düşmanın üstündeki halkalar ve Kalkanlı'nın kalkanı gövdeyle büyür.
