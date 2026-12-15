@@ -40,6 +40,13 @@ public class WaveSpawner : MonoBehaviour
     [SerializeField] private float riftTime = 1f;
     [SerializeField] private float guardianHealthPerWave = 300f; // Bekçi canı: 300 x dalga (GDD 8.1)
 
+    [Header("Raund çeşitliliği (GDD 0.43)")]
+    [SerializeField] private float featuredWeight = 3f;   // öne çıkan tip diğerlerinden bu kadar sık gelir
+    [SerializeField] private float invasionShare = 0.8f;  // tip istilasında düşmanların bu kadarı o tip
+    [SerializeField] private float raidNormalShare = 0.35f; // Bekçi baskınında normal düşman sayısı
+    [SerializeField] private float raidHealthShare = 0.35f; // baskın Bekçisinin canı, tek Bekçi'ye göre
+    [SerializeField] private float openFieldInterval = 0.7f; // açık alanda düşmanlar daha sık çıkar
+
     [Header("Yer")]
     [SerializeField] private Vector2 arenaHalfSize = new Vector2(32f, 20f); // iç alanın yarısı
     [SerializeField] private Vector2 viewHalfSize = new Vector2(15f, 8.4375f); // ekranda görünen alanın yarısı (480x270)
@@ -52,12 +59,28 @@ public class WaveSpawner : MonoBehaviour
 
     public static WaveSpawner Instance { get; private set; }
 
-    // Sahnedeki Bekçi (HUD can barı için). Yoksa ya da öldüyse null.
-    public Enemy Guardian => guardian != null && guardian.IsAlive && guardian.IsGuardian ? guardian : null;
+    // Sahnedeki Bekçi (HUD can barı için): yaşayan ilk Bekçi (baskında birden fazla). Yoksa null.
+    public Enemy Guardian
+    {
+        get
+        {
+            foreach (var g in guardians) if (g != null && g.IsAlive && g.IsGuardian) return g;
+            return null;
+        }
+    }
 
     private ObjectPool<Enemy>[] pools;
     private ObjectPool<Enemy> minionPool;
-    private Enemy guardian;
+    private readonly List<Enemy> guardians = new List<Enemy>();
+    // Raund ağırlıkları: öne çıkan ve hiç gelmeyen tipler (GDD 0.43)
+    private readonly List<int> featured = new List<int>();
+    private readonly List<int> excluded = new List<int>();
+    private readonly List<int> lastFeatured = new List<int>();
+    private readonly List<int> mixBuf = new List<int>();
+    private SpecialRound special;
+    private int invasionType = -1;
+    private int guardiansPending; // Bekçi baskınında henüz çıkmamış Bekçiler
+    private Coroutine raid;
     private readonly List<int> oldTypes = new List<int>();
     private readonly List<int> newTypes = new List<int>();
     private int round;
@@ -73,7 +96,7 @@ public class WaveSpawner : MonoBehaviour
     private int wallMask;
 
     // Raundun kalan düşmanı: çıkacaklar + yarıktakiler + yaşayanlar (küçük koşucular ve Bekçi dahil)
-    public int Remaining => toSpawn + pending + ActiveCount() + (GuardianPending ? 1 : 0);
+    public int Remaining => toSpawn + pending + ActiveCount() + (GuardianPending ? 1 : 0) + guardiansPending;
 
     // Bekçi henüz çıkmadıysa raund bitmez
     public bool GuardianPending { get; set; }
@@ -121,37 +144,145 @@ public class WaveSpawner : MonoBehaviour
     }
 
     // Dalganın son raundunda Bekçi çıkar (GDD 8.1): açık tiplerden birinin büyük hâli.
-    public bool SpawnGuardian(int wave)
+    public bool SpawnGuardian(int wave) => SpawnGuardian(wave, 1f, null);
+
+    // healthScale: Bekçi baskınında daha az can. avoid: baskında aynı tip tekrar gelmesin (mümkünse)
+    private bool SpawnGuardian(int wave, float healthScale, List<int> avoid)
     {
         var options = new List<int>();
         for (int i = 0; i < enemies.Length; i++)
             if (enemies[i].canBeGuardian && enemies[i].firstRound <= round) options.Add(i);
+        if (avoid != null && options.Count > avoid.Count) options.RemoveAll(avoid.Contains);
         if (options.Count == 0 || player == null) return false;
         if (!TryPickHiddenPoint(out Vector2 point) && !TryPickRiftPoint(out point)) return false;
 
         int type = options[Random.Range(0, options.Count)];
+        avoid?.Add(type);
         var pool = pools[type];
         GuardianPending = false;
-        guardian = pool.Get();
-        guardian.Spawn(point, EnemyColorExtensions.Random(), player, pool.Release, true, 1f, speedMultiplier, guardianHealthPerWave * wave);
+        Enemy g = pool.Get();
+        g.Spawn(point, EnemyColorExtensions.Random(), player, pool.Release, true, 1f, speedMultiplier, guardianHealthPerWave * wave * healthScale);
+        guardians.Add(g);
         return true;
     }
 
     // RoundManager çağırır: raundun düşman sayısını, hızını ve gücünü ayarlar.
-    public void BeginRound(int number)
+    // special: özel raund (GDD 0.43). invasion: tip istilasında o tipin sırası (PickInvasionType).
+    public void BeginRound(int number, SpecialRound specialRound = SpecialRound.None, int invasion = -1)
     {
         round = number;
-        RoundTotal = toSpawn = baseCount + countPerRound * (number - 1);
+        special = specialRound;
+        invasionType = specialRound == SpecialRound.Invasion ? invasion : -1;
+        guardians.Clear();
+        if (raid != null) { StopCoroutine(raid); raid = null; }
+        guardiansPending = 0;
+
+        int count = baseCount + countPerRound * (number - 1);
+        if (special == SpecialRound.GuardianRaid) count = Mathf.Max(3, Mathf.RoundToInt(count * raidNormalShare));
+        RoundTotal = toSpawn = count;
         interval = Mathf.Max(minInterval, startInterval * Mathf.Pow(intervalFactor, number - 1));
+        if (special == SpecialRound.OpenField) interval *= openFieldInterval;
         int steps = Mathf.Max(0, number - strongerAfterRound);
         healthMultiplier = 1f + healthPerRound * steps;
         speedMultiplier = 1f + speedPerRound * steps;
         spawnTimer = 0.5f; // raund başında kısa bir nefes
-        PickSpawnSides();
+        PickRoundMix();
+        if (special == SpecialRound.OpenField) spawnSides.Clear(); // açık alan: her yönden aynı anda
+        else PickSpawnSides();
+        if (special == SpecialRound.GuardianRaid) raid = StartCoroutine(Raid(RoundManager.WaveOf(number)));
+    }
+
+    // Bekçi baskını: dalgaya göre 3-5 Bekçi, 2 sn sonra başlayıp 1,5 sn arayla, farklı tiplerden
+    private IEnumerator Raid(int wave)
+    {
+        guardiansPending = wave <= 2 ? 3 : wave == 3 ? 4 : 5;
+        var used = new List<int>();
+        yield return new WaitForSeconds(2f);
+        while (guardiansPending > 0)
+        {
+            if (SpawnGuardian(wave, raidHealthShare, used))
+            {
+                guardiansPending--;
+                yield return new WaitForSeconds(1.5f);
+            }
+            else yield return null;
+        }
+        raid = null;
+    }
+
+    // Tip istilası için açık tiplerden biri (Koşucu dahil). Yoksa -1.
+    public int PickInvasionType(int forRound)
+    {
+        mixBuf.Clear();
+        for (int i = 0; i < enemies.Length; i++) if (enemies[i].firstRound < forRound) mixBuf.Add(i);
+        return mixBuf.Count > 0 ? mixBuf[Random.Range(0, mixBuf.Count)] : -1;
+    }
+
+    // Tipin büyük harfli adı (istila duyurusu)
+    public string TypeName(int type)
+    {
+        if (type < 0 || type >= enemies.Length || enemies[type].prefab == null) return "";
+        var (tr, en) = enemies[type].prefab switch
+        {
+            Runner => ("KOŞUCU", "RUNNER"),
+            Shooter => ("NİŞANCI", "SHOOTER"),
+            Exploder => ("PATLAYAN", "EXPLODER"),
+            Dasher => ("ATILAN", "DASHER"),
+            Splitter => ("BÖLÜNEN", "SPLITTER"),
+            Swarm => ("SÜRÜ", "SWARM"),
+            Shielder => ("KALKANLI", "SHIELDER"),
+            Summoner => ("ÇAĞIRAN", "SUMMONER"),
+            Chameleon => ("BUKALEMUN", "CHAMELEON"),
+            Orbiter => ("YÖRÜNGECİ", "ORBITER"),
+            Prism => ("PRİZMA", "PRISM"),
+            ColorWarden => ("RENK KALKANCISI", "COLOR WARDEN"),
+            Miner => ("MAYINCI", "MINER"),
+            Blinker => ("IŞINLANAN", "BLINKER"),
+            _ => ("", ""),
+        };
+        return Loc.T(tr, en);
+    }
+
+    // Raundun tip karışımı: açık tiplerden 2-3'ü öne çıkar, tip çoksa 1-2'si hiç gelmez.
+    // Koşucu (0) taban: ne öne çıkar ne dışlanır. Art arda iki raund aynı öne çıkan kümeyi seçmez.
+    private void PickRoundMix()
+    {
+        lastFeatured.Clear();
+        lastFeatured.AddRange(featured);
+        featured.Clear();
+        excluded.Clear();
+        mixBuf.Clear();
+        for (int i = 1; i < enemies.Length; i++) if (enemies[i].firstRound < round) mixBuf.Add(i);
+        if (mixBuf.Count == 0) return;
+        int nf = Mathf.Min(mixBuf.Count, Random.Range(2, 4));
+        for (int attempt = 0; attempt < 8; attempt++)
+        {
+            for (int i = mixBuf.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); (mixBuf[i], mixBuf[j]) = (mixBuf[j], mixBuf[i]); }
+            if (mixBuf.Count <= nf || !SameSet(mixBuf, nf, lastFeatured)) break;
+        }
+        for (int i = 0; i < nf; i++) featured.Add(mixBuf[i]);
+        int rest = mixBuf.Count - nf;
+        if (rest > 3)
+        {
+            int ne = Random.Range(1, 3);
+            for (int i = 0; i < ne; i++) excluded.Add(mixBuf[nf + i]);
+        }
+    }
+
+    private static bool SameSet(List<int> list, int n, List<int> other)
+    {
+        if (other.Count != n) return false;
+        for (int i = 0; i < n; i++) if (!other.Contains(list[i])) return false;
+        return true;
     }
 
     // Tur bitince (kaçış ya da ölüm) yeni düşman çıkmaz.
-    public void Stop() => toSpawn = 0;
+    public void Stop()
+    {
+        toSpawn = 0;
+        guardiansPending = 0;
+        if (raid != null) { StopCoroutine(raid); raid = null; }
+    }
 
     private void Update()
     {
@@ -164,7 +295,7 @@ public class WaveSpawner : MonoBehaviour
         if (ActiveCount() + pending >= maxEnemies) return;
 
         sideTimer -= interval;
-        if (sideTimer <= 0f) PickSpawnSides();
+        if (sideTimer <= 0f && special != SpecialRound.OpenField) PickSpawnSides();
 
         int type = PickType();
         EnemyColor color = EnemyColorExtensions.Random();
@@ -203,9 +334,11 @@ public class WaveSpawner : MonoBehaviour
         return n;
     }
 
-    // GDD 9.2: bu raundda yeni açılan tipler düşmanların %15'i, Koşucu en az %25, kalanı açık tipler arasında eşit.
+    // GDD 9.2: bu raundda yeni açılan tipler düşmanların %15'i, Koşucu en az %25, kalanı açık tipler arasında
+    // ağırlıklı: öne çıkanlar 3 kat, dışlananlar hiç (0.43). Tip istilasında düşmanların %80'i o tip.
     private int PickType()
     {
+        if (invasionType >= 0 && Random.value < invasionShare) return invasionType;
         oldTypes.Clear();
         newTypes.Clear();
         for (int i = 0; i < enemies.Length; i++)
@@ -218,8 +351,20 @@ public class WaveSpawner : MonoBehaviour
         float r = Random.value;
         if (newTypes.Count > 0 && r < newTypeShare) return newTypes[Random.Range(0, newTypes.Count)];
         if (r < newTypeShare + runnerShare) return 0;
-        return oldTypes[Random.Range(0, oldTypes.Count)];
+        float total = 0f;
+        foreach (int t in oldTypes) total += TypeWeight(t);
+        if (total <= 0f) return 0;
+        float pick = Random.value * total;
+        foreach (int t in oldTypes)
+        {
+            float w = TypeWeight(t);
+            if (w > 0f && pick < w) return t; // dışlanan tip (ağırlık 0) hiç seçilmez
+            pick -= w;
+        }
+        return oldTypes[oldTypes.Count - 1];
     }
+
+    private float TypeWeight(int t) => excluded.Contains(t) ? 0f : featured.Contains(t) ? featuredWeight : 1f;
 
     private void SpawnNow(int type, Vector2 point, EnemyColor color, bool emerge)
     {
@@ -310,8 +455,9 @@ public class WaveSpawner : MonoBehaviour
 
     private Vector2 ClampToArena(Vector2 p)
     {
-        // Duvarın içine girmesin diye bir birim içeriden
-        float maxX = arenaHalfSize.x - 1f, maxY = arenaHalfSize.y - 1f;
+        // Duvarın içine girmesin diye bir birim içeriden. Daralan arenada sınırın içinde (GDD 0.43)
+        Vector2 half = ArenaShrink.Active ? Vector2.Min(arenaHalfSize, ArenaShrink.Half) : arenaHalfSize;
+        float maxX = half.x - 1f, maxY = half.y - 1f;
         return new Vector2(Mathf.Clamp(p.x, -maxX, maxX), Mathf.Clamp(p.y, -maxY, maxY));
     }
 }

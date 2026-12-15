@@ -125,7 +125,18 @@ Silah başına imzalar (yön; kesin sayılar uygulamada, kullanıcı oynayınca 
 | Nişancı | 3'lü seri yerine 5'li yelpaze atar. |
 | Patlayan | Daha uzaktan patlar ve patlama alanı daha geniştir. **Bölünmez.** |
 | Kalkanlı | Kalkanı iki yanı da korur (sadece arkadan hasar alır). |
-| Diğerleri | Uygulayıcı her tip için tek, açık, uyarılı bir özellik önerir; bölünme eklenmez. Kullanıcıya liste olarak gösterilip onay alınır. |
+| Atılan | Arka arkaya 2 kez atılır. İkinci atılmadan önce yeni bir uyarı çizgisi çıkar. |
+| Bölünen | Yavruları birer kalkanla doğar (ilk vuruşu emer). Bölünme sayısı aynı kalır. |
+| Sürü | Grubun biri lider olur (beyaz işaretli). Lider yaşadıkça grup %25 daha hızlıdır, lider ölünce grup bir an duraksar. |
+| Çağıran | 6 yerine 4 sn'de bir çağırır, aynı anda en fazla 5 yavrusu olur (3 yerine). |
+| Bukalemun | Renk değiştirdiği anda 1 sn boyunca %60 hızlanır. |
+| Yörüngeci | Ara sıra dönme yönünü değiştirir, tek mermi yerine 2'li seri atar. |
+| Prizma | 4 sn'de bir, 0,6 sn uyarı çizgisinden sonra kısa bir ışın atar. Hasar kuralı aynı kalır (%20). |
+| Renk Kalkancısı | Kalkan menzili 4 → 6 birim. Kendine de bir kalkan verir, kalkan 5 sn'de yenilenir. |
+| Mayıncı | Tek mayın yerine üçgen dizilişte 3 mayın bırakır. |
+| Işınlanan | Işınlandığı anda 4 yöne mermi atar. Yerdeki işaret zaten uyarı veriyor. |
+
+Diğer on tipin güçlü türleri 15 Aralık 2026'da kullanıcı tarafından onaylandı.
 
 **Can artışı.** Güçlü türler zorluk taşıdığı için düz can artışı azalır (Parça 4'te kesinleşir).
 

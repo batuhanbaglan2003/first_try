@@ -28,6 +28,9 @@ public class ArenaLayout : MonoBehaviour
 
     public Kind Current { get; private set; }
     public static ArenaLayout Instance { get; private set; }
+    // Açık alan özel raundu (GDD 0.43): bloklar geçici olarak kalkar, raund bitince dalganın düzeni geri gelir
+    public bool IsTemporaryOpen { get; private set; }
+    private bool mirroredX, mirroredY;
 
     // Son kurulan düzenin hücreleri: değişince bunlar silinir, çevre duvarlar kalır
     private readonly System.Collections.Generic.List<Vector3Int> placed = new System.Collections.Generic.List<Vector3Int>();
@@ -315,12 +318,10 @@ public class ArenaLayout : MonoBehaviour
     // Dalga sonu (GDD 9.1): bir öncekinden farklı bir düzen kurar. Arenada düşman yokken çağrılır.
     public void Change()
     {
+        RestoreLayout(); // açık alan açık kaldıysa önce dalganın düzenine dön
         int pick = Draw(layoutBag, Names.Length, (int)Current);
         if (pick == (int)Current) pick = Draw(layoutBag, Names.Length, (int)Current);
-        foreach (var cell in placed) walls.SetTile(cell, null);
-        placed.Clear();
-        foreach (var e in edges) if (e != null) Destroy(e.gameObject);
-        edges.Clear();
+        ClearBlocks();
         Build((Kind)pick, Random.value < 0.5f, Random.value < 0.5f);
         int color = Draw(colorBag, 4, (int)WallColor);
         if (color == (int)WallColor) color = Draw(colorBag, 4, (int)WallColor);
@@ -328,17 +329,66 @@ public class ArenaLayout : MonoBehaviour
 
         // Oyuncu yeni bir bloğun içinde kaldıysa her düzende boş olan ortaya alınır
         if (player != null && Physics2D.OverlapCircle(player.position, 0.5f, LayerMask.GetMask("Wall")) != null)
-        {
-            if (player.TryGetComponent(out Rigidbody2D rb)) rb.position = Vector2.zero;
-            player.position = Vector3.zero;
-            ArenaFx.Instance?.Mark(Vector2.zero, Color.white, 0.4f);
-        }
+            MovePlayerToCenter();
         CameraShake.Shake(0.2f, 0.15f);
+    }
+
+    // Açık alan özel raundu: bütün iç bloklar kalkar, oyuncu ortaya alınır (dalga sonundaki gibi)
+    public void ShowOpen()
+    {
+        if (IsTemporaryOpen) return;
+        IsTemporaryOpen = true;
+        ClearBlocks();
+        RefreshColliders();
+        SetWallColor(WallColor, flash: true);
+        MovePlayerToCenter();
+        CameraShake.Shake(0.2f, 0.15f);
+    }
+
+    // Açık alan bitti: dalganın asıl düzeni (aynı aynalamayla) geri kurulur
+    public void RestoreLayout()
+    {
+        if (!IsTemporaryOpen) return;
+        IsTemporaryOpen = false;
+        ClearBlocks();
+        Build(Current, mirroredX, mirroredY);
+        SetWallColor(WallColor, flash: true);
+        int wall = LayerMask.GetMask("Wall");
+        if (player != null && Physics2D.OverlapCircle(player.position, 0.5f, wall) != null)
+            MovePlayerToCenter();
+        // Geri gelen blokların içinde kalan can/kalkan paketleri ortaya alınır (alınamaz olmasınlar)
+        foreach (var p in FindObjectsByType<Pickup>(FindObjectsInactive.Exclude))
+            if (Physics2D.OverlapCircle(p.transform.position, 0.4f, wall) != null)
+                p.transform.position = new Vector3(Random.Range(-1.5f, 1.5f), Random.Range(-1.5f, 1.5f), p.transform.position.z);
+    }
+
+    private void ClearBlocks()
+    {
+        foreach (var cell in placed) walls.SetTile(cell, null);
+        placed.Clear();
+        foreach (var e in edges) if (e != null) Destroy(e.gameObject);
+        edges.Clear();
+    }
+
+    private void MovePlayerToCenter()
+    {
+        if (player == null) return;
+        if (player.TryGetComponent(out Rigidbody2D rb)) rb.position = Vector2.zero;
+        player.position = Vector3.zero;
+        ArenaFx.Instance?.Mark(Vector2.zero, Color.white, 0.4f);
+    }
+
+    private void RefreshColliders()
+    {
+        if (walls.TryGetComponent(out TilemapCollider2D tc)) tc.ProcessTilemapChanges();
+        if (walls.TryGetComponent(out CompositeCollider2D cc)) cc.GenerateGeometry();
     }
 
     public void Build(Kind kind, bool mirrorX, bool mirrorY)
     {
         Current = kind;
+        mirroredX = mirrorX;
+        mirroredY = mirrorY;
         foreach (RectInt r in Blocks(kind))
         {
             RectInt b = r;
@@ -355,7 +405,6 @@ public class ArenaLayout : MonoBehaviour
         }
 
         // Çarpışma şekli hemen yenilensin: düşman çıkarıcı ve kapı ilk karede duvara bakar
-        if (walls.TryGetComponent(out TilemapCollider2D tc)) tc.ProcessTilemapChanges();
-        if (walls.TryGetComponent(out CompositeCollider2D cc)) cc.GenerateGeometry();
+        RefreshColliders();
     }
 }

@@ -6,6 +6,10 @@ using UnityEngine;
 // Raund: düşmanları ölünce biter, 3 sn ara (yerdeki orb'lar oyuncuya çekilir).
 // Dalga: 5 raund. Dalga bitince büyük yazı, dalga bonusu ve 12 sn açık kalan çıkış kapısı.
 // Kapı kapanınca sonraki dalga başlar. Düşen orb'ların değeri dalgayla büyür.
+// Özel raundlar (GDD 0.43): 2. dalgadan itibaren her dalganın 2-4. raundlarından 1-2'si adlı bir özel raund olur.
+
+public enum SpecialRound { None, GuardianRaid, Shrink, OpenField, Invasion }
+
 public class RoundManager : MonoBehaviour
 {
     public const int RoundsPerWave = 5;
@@ -35,6 +39,13 @@ public class RoundManager : MonoBehaviour
     // Bir düşmanın düşürdüğü orb'un değeri (GDD 9.3)
     public int OrbValue => OrbValueOf(Wave);
 
+    // Şu anki özel raund (yoksa None). Özel raundda düşmanlar 1,5 kat orb düşürür.
+    public SpecialRound Special { get; private set; }
+    public const float SpecialOrbBonus = 1.5f;
+    private readonly SpecialRound[] waveSpecials = new SpecialRound[RoundsPerWave + 1]; // raund sırası (1-5) → özel raund
+    private int plannedWave;
+    private ArenaShrink shrink;
+
     private string WaveTitle() => Loc.En ? $"WAVE {Wave}" : $"{Wave}. DALGA";
     private string WaveDoneTitle() => Loc.En ? $"WAVE {Wave} CLEARED" : $"{Wave}. DALGA TAMAM";
     public static int WaveOf(int round) => (Mathf.Max(1, round) - 1) / RoundsPerWave + 1;
@@ -47,7 +58,12 @@ public class RoundManager : MonoBehaviour
     // Dalga bitince (GDD 5: can %20 dolar, kalkan yenilenir)
     public event Action WaveCleared;
 
-    private void Awake() => Current = this;
+    private void Awake()
+    {
+        Current = this;
+        shrink = GetComponent<ArenaShrink>();
+        if (shrink == null) shrink = gameObject.AddComponent<ArenaShrink>();
+    }
     private void OnDestroy() { if (Current == this) Current = null; }
 
     private IEnumerator Start()
@@ -64,7 +80,9 @@ public class RoundManager : MonoBehaviour
         while (!tracker.Ended)
         {
             InBreak = false;
-            spawner.BeginRound(Round);
+            if (plannedWave != Wave) PlanWaveSpecials();
+            int invasion = BeginSpecial();
+            spawner.BeginRound(Round, Special, invasion);
             RoundStarted?.Invoke();
             if (RoundInWave == RoundsPerWave)
             {
@@ -73,9 +91,10 @@ public class RoundManager : MonoBehaviour
             }
             while (!spawner.RoundCleared)
             {
-                if (tracker.Ended) { spawner.Stop(); yield break; }
+                if (tracker.Ended) { spawner.Stop(); EndSpecial(); yield break; }
                 yield return null;
             }
+            EndSpecial();
 
             InBreak = true;
             orbs.AttractAll();
@@ -114,6 +133,71 @@ public class RoundManager : MonoBehaviour
             NextMap();
         }
     }
+
+    // Dalganın özel raundları: 1. dalgada yok; sonra 1-2 tane, 2-4. raundlara, aynı tür tekrar etmez
+    private void PlanWaveSpecials()
+    {
+        plannedWave = Wave;
+        for (int i = 0; i < waveSpecials.Length; i++) waveSpecials[i] = SpecialRound.None;
+        if (Wave < 2) return;
+        var kinds = new System.Collections.Generic.List<SpecialRound> { SpecialRound.GuardianRaid, SpecialRound.Shrink, SpecialRound.OpenField, SpecialRound.Invasion };
+        // Dalganın haritası zaten Açık alan ise "AÇIK ALAN" özel raundu bir şey değiştirmez
+        if (ArenaLayout.Instance != null && ArenaLayout.Instance.Current == ArenaLayout.Kind.OpenField) kinds.Remove(SpecialRound.OpenField);
+        var slots = new System.Collections.Generic.List<int> { 2, 3, 4 };
+        Shuffle(kinds);
+        Shuffle(slots);
+        int n = UnityEngine.Random.value < 0.5f ? 1 : 2;
+        for (int k = 0; k < n; k++) waveSpecials[slots[k]] = kinds[k];
+    }
+
+    private static void Shuffle<T>(System.Collections.Generic.List<T> list)
+    {
+        for (int i = list.Count - 1; i > 0; i--)
+        {
+            int j = UnityEngine.Random.Range(0, i + 1);
+            (list[i], list[j]) = (list[j], list[i]);
+        }
+    }
+
+    // Raundun özel durumunu kurar ve adını duyurur. Tip istilasında istilacı tipin sırasını döner.
+    private int BeginSpecial()
+    {
+        Special = waveSpecials[RoundInWave];
+        int invasion = -1;
+        if (Special == SpecialRound.Invasion)
+        {
+            invasion = spawner.PickInvasionType(Round);
+            if (invasion < 0) Special = SpecialRound.None;
+        }
+        switch (Special)
+        {
+            case SpecialRound.Shrink: shrink.Begin(); break;
+            case SpecialRound.OpenField: ArenaLayout.Instance?.ShowOpen(); break;
+        }
+        if (Special != SpecialRound.None)
+        {
+            Announce(SpecialName(Special, invasion), "");
+            Sfx.Play(Sfx.Lib?.tubeFull);
+        }
+        return invasion;
+    }
+
+    // Raund bitti (ya da tur bitti): sınır açılır, açık alan dalganın düzenine döner
+    private void EndSpecial()
+    {
+        if (Special == SpecialRound.Shrink) shrink.End();
+        if (Special == SpecialRound.OpenField) ArenaLayout.Instance?.RestoreLayout();
+        Special = SpecialRound.None;
+    }
+
+    private string SpecialName(SpecialRound s, int invasion) => s switch
+    {
+        SpecialRound.GuardianRaid => Loc.T("BEKÇİ BASKINI", "WARDEN RAID"),
+        SpecialRound.Shrink => Loc.T("DARALAN ARENA", "CLOSING ARENA"),
+        SpecialRound.OpenField => Loc.T("AÇIK ALAN", "OPEN FIELD"),
+        SpecialRound.Invasion => Loc.En ? $"{spawner.TypeName(invasion)} INVASION" : $"{spawner.TypeName(invasion)} İSTİLASI",
+        _ => "",
+    };
 
     // Her dalga yeni bir haritada (GDD 9.1)
     private void NextMap()

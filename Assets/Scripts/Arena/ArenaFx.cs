@@ -285,7 +285,10 @@ public class ArenaFx : MonoBehaviour
     {
         if (e == null) return;
         Vector2 p = e.transform.position;
-        if (e.IsGuardian)
+        // Bekçi baskınında her Bekçi rastgele tek paket bırakır (GDD 0.43)
+        if (e.IsGuardian && RoundManager.Current != null && RoundManager.Current.Special == SpecialRound.GuardianRaid)
+            Pickup.Spawn(Random.value < 0.5f ? Pickup.Kind.Health : Pickup.Kind.Shield, p, squareSprite, ringSprite, material);
+        else if (e.IsGuardian)
         {
             Pickup.Spawn(Pickup.Kind.Health, p + new Vector2(-0.5f, 0f), squareSprite, ringSprite, material);
             Pickup.Spawn(Pickup.Kind.Shield, p + new Vector2(0.5f, 0f), squareSprite, ringSprite, material);
