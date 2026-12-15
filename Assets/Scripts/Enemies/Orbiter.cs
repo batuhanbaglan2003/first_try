@@ -10,11 +10,16 @@ public class Orbiter : Enemy
     private float angle;
     private float direction;
     private float fireTimer;
+    // Güçlü tür (GDD 0.44): ara sıra dönme yönünü değiştirir, tek mermi yerine 2'li seri atar
+    const float EliteSecondShot = 0.15f;
+    private float turnTimer, secondShot;
 
     protected override void OnSpawn()
     {
         direction = Random.value < 0.5f ? 1f : -1f;
         fireTimer = FireEvery;
+        turnTimer = Random.Range(2f, 4f);
+        secondShot = 0f;
         if (target != null)
         {
             Vector2 d = body.position - (Vector2)target.position;
@@ -25,6 +30,16 @@ public class Orbiter : Enemy
     protected override void Move()
     {
         float speed = data.moveSpeed * SpeedMultiplier;
+        if (IsElite)
+        {
+            turnTimer -= Time.fixedDeltaTime;
+            if (turnTimer <= 0f) { turnTimer = Random.Range(2f, 4f); direction = -direction; }
+            if (secondShot > 0f)
+            {
+                secondShot -= Time.fixedDeltaTime;
+                if (secondShot <= 0f) Shoot();
+            }
+        }
         angle += direction * speed / Radius * Time.fixedDeltaTime;
         Vector2 goal = (Vector2)target.position + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * Radius;
         Vector2 toGoal = goal - body.position;
@@ -37,9 +52,15 @@ public class Orbiter : Enemy
         {
             fireTimer = FireEvery;
             sprite.color = ColorType.ToColor();
-            Vector2 dir = ((Vector2)target.position - body.position).normalized;
-            NotifyFired();
-            EnemyBulletPool.Instance?.Fire(body.position + dir * 0.6f * BodyScale, dir, BulletSpeed, 1, ColorType.ToColor());
+            Shoot();
+            if (IsElite) secondShot = EliteSecondShot;
         }
+    }
+
+    private void Shoot()
+    {
+        Vector2 dir = ((Vector2)target.position - body.position).normalized;
+        NotifyFired();
+        EnemyBulletPool.Instance?.Fire(body.position + dir * 0.6f * BodyScale, dir, BulletSpeed, 1, ColorType.ToColor());
     }
 }

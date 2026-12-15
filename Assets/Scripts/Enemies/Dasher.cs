@@ -42,7 +42,7 @@ public class Dasher : Enemy
                 body.linearVelocity = Steer(toPlayer.normalized) * data.moveSpeed * SpeedMultiplier;
                 if (toPlayer.magnitude <= Stats.approachDistance * (IsGuardian ? 1.3f : 1f))
                 {
-                    dashesLeft = IsGuardian ? 3 : 1;
+                    dashesLeft = IsGuardian ? 3 : IsElite ? 2 : 1; // güçlü tür: arka arkaya 2 kez (GDD 0.44)
                     BeginWarn(toPlayer);
                 }
                 break;

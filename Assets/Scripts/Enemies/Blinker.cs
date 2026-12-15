@@ -46,6 +46,17 @@ public class Blinker : Enemy
         {
             Teleport(destination);
             sprite.color = ColorType.ToColor();
+            // Güçlü tür (GDD 0.44): vardığı anda 4 yöne mermi (yerdeki işaret uyarıdır)
+            if (IsElite && EnemyBulletPool.Instance != null)
+            {
+                NotifyFired();
+                for (int i = 0; i < 4; i++)
+                {
+                    float a = i * 90f * Mathf.Deg2Rad;
+                    Vector2 d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                    EnemyBulletPool.Instance.Fire(destination + d * 0.6f * BodyScale, d, 6f, 1, ColorType.ToColor());
+                }
+            }
             marking = false;
             timer = Every;
         }

@@ -8,6 +8,7 @@ public class Runner : Enemy
 
     private float dashTimer;
     private Vector2 dashDir;
+    private float trailTimer; // güçlü tür: arkasında hasar veren iz (GDD 0.44)
 
     protected override void OnSpawn() => dashTimer = GuardianDashEvery;
 
@@ -15,6 +16,15 @@ public class Runner : Enemy
     {
         Vector2 dir = ((Vector2)target.position - body.position).normalized;
         float speed = data.moveSpeed * SpeedMultiplier;
+        if (IsElite)
+        {
+            trailTimer -= Time.fixedDeltaTime;
+            if (trailTimer <= 0f && ArenaFx.Instance != null)
+            {
+                trailTimer = 0.12f;
+                ArenaFx.Instance.Hazard(body.position, 0.3f, 1f, ColorType.ToColor());
+            }
+        }
 
         if (IsGuardian)
         {

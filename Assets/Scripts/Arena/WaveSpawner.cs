@@ -316,13 +316,15 @@ public class WaveSpawner : MonoBehaviour
                 Vector2 p = i == 0 ? point : ClampToArena(point + Random.insideUnitCircle.normalized * Random.Range(1.3f, 2.5f));
                 if (i > 0 && Physics2D.OverlapCircle(p, 0.5f, wallMask) != null) p = point;
                 int t = i == 0 || enemies[type].groupMax > 1 ? type : PickType(); // paket karışık tiplerden olabilir
-                SpawnNow(t, p, color, false);            // kimse görmüyor: hemen çıkar
+                // Güçlü tür: grupta (Sürü) sadece ilki lider olabilir, paketlerde her biri ayrı zar atar
+                bool elite = (enemies[type].groupMax <= 1 || i == 0) && RollElite();
+                SpawnNow(t, p, color, false, elite);     // kimse görmüyor: hemen çıkar
             }
         }
         else if (TryPickRiftPoint(out point))
         {
             toSpawn--;
-            StartCoroutine(SpawnFromRift(type, point, color)); // ekranda: yarıktan çıkar
+            StartCoroutine(SpawnFromRift(type, point, color, RollElite())); // ekranda: yarıktan çıkar
         }
     }
 
@@ -366,14 +368,18 @@ public class WaveSpawner : MonoBehaviour
 
     private float TypeWeight(int t) => excluded.Contains(t) ? 0f : featured.Contains(t) ? featuredWeight : 1f;
 
-    private void SpawnNow(int type, Vector2 point, EnemyColor color, bool emerge)
+    private void SpawnNow(int type, Vector2 point, EnemyColor color, bool emerge, bool elite = false)
     {
         var pool = pools[type];
         Enemy enemy = pool.Get();
-        enemy.Spawn(point, color, player, pool.Release, emerge, healthMultiplier, speedMultiplier);
+        enemy.Spawn(point, color, player, pool.Release, emerge, healthMultiplier, speedMultiplier, 0f, elite);
     }
 
-    private IEnumerator SpawnFromRift(int type, Vector2 point, EnemyColor color)
+    // Güçlü tür oranı (GDD 0.44): 3. dalgada %5, her dalga +%5, en fazla %30. Arcade'de de aynı.
+    public static float EliteChance(int wave) => wave < 3 ? 0f : Mathf.Min(0.3f, 0.05f * (wave - 2));
+    private bool RollElite() => Random.value < EliteChance(RoundManager.WaveOf(round));
+
+    private IEnumerator SpawnFromRift(int type, Vector2 point, EnemyColor color, bool elite)
     {
         pending++;
         var rift = Instantiate(riftPrefab, point, Quaternion.identity);
@@ -383,7 +389,7 @@ public class WaveSpawner : MonoBehaviour
 
         Destroy(rift.gameObject);
         pending--;
-        SpawnNow(type, point, color, true);
+        SpawnNow(type, point, color, true, elite);
     }
 
     // Ekranın dışında kalan, arenanın içinde, engelde olmayan, oyuncudan uzak bir nokta arar.

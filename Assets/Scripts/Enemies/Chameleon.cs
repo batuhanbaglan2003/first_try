@@ -8,18 +8,23 @@ public class Chameleon : Enemy
 
     private float timer;
     private EnemyColor next;
+    // Güçlü tür (GDD 0.44): renk değiştirdiği anda 1 sn %60 hızlanır
+    const float EliteBoost = 1.6f, EliteBoostTime = 1f;
+    private float boostTimer;
 
     protected override void OnSpawn()
     {
         timer = Every;
         next = ColorType;
+        boostTimer = 0f;
     }
 
     protected override bool CanDodge => !IsGuardian;
 
     protected override void Move()
     {
-        body.linearVelocity = ChaseVelocity(data.moveSpeed * SpeedMultiplier);
+        if (boostTimer > 0f) boostTimer -= Time.fixedDeltaTime;
+        body.linearVelocity = ChaseVelocity(data.moveSpeed * SpeedMultiplier * (boostTimer > 0f ? EliteBoost : 1f));
 
         timer -= Time.fixedDeltaTime;
         if (timer < Warn && timer > 0f)
@@ -31,6 +36,7 @@ public class Chameleon : Enemy
         {
             timer = Every;
             SetColorType(next);
+            if (IsElite) boostTimer = EliteBoostTime;
         }
     }
 }

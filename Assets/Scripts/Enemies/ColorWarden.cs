@@ -6,6 +6,10 @@ public class ColorWarden : Enemy
 {
     const float KeepDistance = 6f, Band = 0.6f;
     const float AuraRadius = 4f, Every = 2f;
+    // Güçlü tür (GDD 0.44): kalkan menzili 6 birim, kendine de kalkan verir (5 sn'de yenilenir)
+    const float EliteAuraRadius = 6f, SelfShieldEvery = 5f;
+    private float Radius => IsElite ? EliteAuraRadius : AuraRadius;
+    private float selfTimer;
 
     private float timer;
     private SpriteRenderer aura;
@@ -13,6 +17,7 @@ public class ColorWarden : Enemy
     protected override void OnSpawn()
     {
         timer = 0.5f;
+        selfTimer = 0f;
         if (aura == null && (AuraSprite != null || RingSprite != null))
         {
             var go = new GameObject("Aura");
@@ -25,7 +30,7 @@ public class ColorWarden : Enemy
         if (aura != null)
         {
             // Halka, ebeveynin ölçeğinden bağımsız 4 birim yarıçap
-            aura.transform.localScale = Vector3.one * AuraRadius * 2f / aura.sprite.bounds.size.x / transform.localScale.x;
+            aura.transform.localScale = Vector3.one * Radius * 2f / aura.sprite.bounds.size.x / transform.localScale.x;
             Color c = ColorType.ToColor();
             c.a = 0.35f;
             aura.color = c;
@@ -42,10 +47,16 @@ public class ColorWarden : Enemy
         else if (distance < KeepDistance - Band) body.linearVelocity = Steer(-dir) * speed;
         else body.linearVelocity = Vector2.zero;
 
+        if (IsElite && !HasShield)
+        {
+            selfTimer -= Time.fixedDeltaTime;
+            if (selfTimer <= 0f) { selfTimer = SelfShieldEvery; GiveShield(ColorType.ToColor()); }
+        }
+
         timer -= Time.fixedDeltaTime;
         if (timer > 0f) return;
         timer = Every;
-        float r2 = AuraRadius * AuraRadius;
+        float r2 = Radius * Radius;
         foreach (var e in Active)
         {
             if (e == this || e is ColorWarden || !e.IsAlive || e.HasShield) continue;

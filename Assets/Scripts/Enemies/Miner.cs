@@ -32,7 +32,19 @@ public class Miner : Enemy
         if (mineTimer <= 0f)
         {
             mineTimer = MineEvery;
-            ArenaFx.Instance?.DropMine(body.position, ColorType.ToColor());
+            if (!IsElite) ArenaFx.Instance?.DropMine(body.position, ColorType.ToColor());
+            else
+            {
+                // Güçlü tür (GDD 0.44): üçgen dizilişte 3 mayın
+                float a0 = Random.Range(0f, 360f);
+                for (int i = 0; i < 3; i++)
+                {
+                    float a = (a0 + i * 120f) * Mathf.Deg2Rad;
+                    Vector2 p = body.position + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 1f;
+                    if (Physics2D.OverlapCircle(p, 0.3f, LayerMask.GetMask("Wall")) != null) p = body.position;
+                    ArenaFx.Instance?.DropMine(p, ColorType.ToColor());
+                }
+            }
         }
     }
 }

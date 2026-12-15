@@ -191,6 +191,40 @@ public class ArenaFx : MonoBehaviour
     public void Scorch(Vector2 pos, float size, float life)
         => AddFx(circleSprite, pos, 0f, Vector2.zero, new Color32(0x1A, 0x1A, 0x1A, 0xFF), Vector3.one * size, Vector3.one * size, life, 0f, 0f, 0.55f, 1);
 
+    // Güçlü Koşucu'nun izi (GDD 0.44): yerde kısa süre kalan, değen oyuncuya hasar veren leke
+    struct HazardSpot { public Vector2 pos; public float radius, until; }
+    private readonly System.Collections.Generic.List<HazardSpot> hazards = new System.Collections.Generic.List<HazardSpot>();
+    private PlayerHealth hazardTarget;
+    private float hazardTick;
+
+    public void Hazard(Vector2 pos, float radius, float life, Color color)
+    {
+        AddFx(circleSprite, pos, 0f, Vector2.zero, color, Vector3.one * radius * 2f, Vector3.one * radius * 1.2f, life, 0f, 0f, 0.6f, 2);
+        hazards.Add(new HazardSpot { pos = pos, radius = radius, until = Time.time + life });
+    }
+
+    private void UpdateHazards()
+    {
+        if (hazards.Count == 0) return;
+        float now = Time.time;
+        hazards.RemoveAll(h => h.until <= now);
+        hazardTick -= Time.deltaTime;
+        if (hazardTick > 0f || hazards.Count == 0) return;
+        hazardTick = 0.1f;
+        if (hazardTarget == null) hazardTarget = FindAnyObjectByType<PlayerHealth>();
+        if (hazardTarget == null) return;
+        Vector2 p = hazardTarget.transform.position;
+        foreach (var h in hazards)
+        {
+            Vector2 d = p - h.pos;
+            if (d.sqrMagnitude < (h.radius + 0.25f) * (h.radius + 0.25f))
+            {
+                hazardTarget.TakeHit(PlayerHealth.SmallContactHp, d);
+                break;
+            }
+        }
+    }
+
     // Şimşek öldürmesi: çizimin kopyası titreyerek kömür rengine döner, sonra koyu parçalara ayrılır
     static readonly Color CharColor = new Color32(0x26, 0x26, 0x26, 0xFF);
     public void Char(SpriteRenderer source, float duration)
@@ -257,6 +291,7 @@ public class ArenaFx : MonoBehaviour
 
     private void Update()
     {
+        UpdateHazards();
         float dt = Time.deltaTime;
         for (int i = sparks.Count - 1; i >= 0; i--)
         {

@@ -11,6 +11,9 @@ public class Exploder : Enemy
     [SerializeField] private ParticleSystem particlesPrefab;    // patlama partikülleri
 
     private ExploderData Stats => (ExploderData)data;
+    // Güçlü tür (GDD 0.44): daha uzaktan patlamaya başlar, alanı daha geniş. Bölünmez.
+    const float EliteReach = 1.6f, EliteRadius = 1.5f;
+    private float Radius => Stats.radius * (IsElite ? EliteRadius : 1f);
     private float fuseTimer;
     private bool lit;
     private int hitMask;
@@ -49,10 +52,12 @@ public class Exploder : Enemy
         if (!lit)
         {
             Vector2 toPlayer = (Vector2)target.position - body.position;
-            if (toPlayer.magnitude <= Stats.triggerDistance)
+            if (toPlayer.magnitude <= Stats.triggerDistance * (IsElite ? EliteReach : 1f))
             {
                 lit = true;
                 fuseTimer = Stats.fuseTime;
+                // Güçlü tür daha geniş patlar: alanı fitil boyunca beyaz halkayla gösterilir (uyarısız hasar yok)
+                if (IsElite) ArenaFx.Instance?.Ring(body.position, new Color(1f, 1f, 1f, 0.8f), Radius * 2f, Radius * 2f, Stats.fuseTime, 3);
             }
             else
             {
@@ -75,7 +80,7 @@ public class Exploder : Enemy
     private void Explode()
     {
         Vector2 center = body.position;
-        foreach (var hit in Physics2D.OverlapCircleAll(center, Stats.radius, hitMask))
+        foreach (var hit in Physics2D.OverlapCircleAll(center, Radius, hitMask))
         {
             if (hit.gameObject == gameObject) continue;
             if (!hit.TryGetComponent(out IDamageable target)) continue;
@@ -90,7 +95,7 @@ public class Exploder : Enemy
         if (explosionFxPrefab != null)
         {
             var fx = Instantiate(explosionFxPrefab, center, Quaternion.identity);
-            fx.transform.localScale = Vector3.one * Stats.radius * 2f;
+            fx.transform.localScale = Vector3.one * Radius * 2f;
             Color c = ColorType.ToColor();
             c.a = 0.85f; // çizimli patlama karelerinin içi zaten seyrek
             fx.color = c;

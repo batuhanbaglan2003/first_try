@@ -44,9 +44,11 @@ public class OrbSpawner : MonoBehaviour
         var special = RoundManager.Current != null ? RoundManager.Current.Special : SpecialRound.None;
         int count = enemy.IsGuardian ? (special == SpecialRound.GuardianRaid ? 8 : 20)
                   : Random.value <= enemy.Data.orbChance ? enemy.Data.orbCount : 0;
-        if (!enemy.IsGuardian && count > 0 && special != SpecialRound.None)
+        // Güçlü tür daha çok orb düşürür (GDD 0.44)
+        float mult = (special != SpecialRound.None ? RoundManager.SpecialOrbBonus : 1f) * (enemy.IsElite ? enemy.Data.eliteOrbs : 1f);
+        if (!enemy.IsGuardian && count > 0 && mult != 1f)
         {
-            float extra = count * RoundManager.SpecialOrbBonus;
+            float extra = count * mult;
             count = Mathf.FloorToInt(extra) + (Random.value < extra - Mathf.Floor(extra) ? 1 : 0);
         }
         int value = RoundManager.Current != null ? RoundManager.Current.OrbValue : 1;

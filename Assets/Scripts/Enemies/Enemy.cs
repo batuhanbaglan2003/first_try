@@ -74,6 +74,8 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     public EnemyColor ColorType { get; private set; }
     public EnemyData Data => data;
     public bool IsGuardian { get; private set; }
+    // Güçlü tür (GDD 0.44): beyaz işaretli, daha fazla canı ve tipine göre fazladan bir özelliği var
+    public bool IsElite { get; private set; }
     public float HealthRatio => maxHealth > 0f ? Mathf.Clamp01(health / maxHealth) : 0f;
     public bool IsAlive => alive;
     public int SpawnSerial { get; private set; } // havuzdan her çıkışta artar (Bumerang: aynı düşman mı)
@@ -110,6 +112,8 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     private SpriteRenderer shieldRing;
     // Bekçi halkası
     private SpriteRenderer guardianRing;
+    // Güçlü tür işareti: ince, nabız gibi atan beyaz halka (oyun rengi değil)
+    private SpriteRenderer eliteRing;
     // Yavaşlatma (Buz Tüfeği)
     private float slowTimer;
     private float slowFactor = 1f;
@@ -166,8 +170,9 @@ public abstract class Enemy : MonoBehaviour, IDamageable
 
     // emerge: yarıktan çıkıyorsa önce kısa sürede belirir (ekranda doğduğunda)
     // healthMultiplier / speedMultiplier: raundun güçlenmesi. guardianHealth > 0: Bekçi olarak çıkar (GDD 8.1)
+    // elite: güçlü tür (Bekçi güçlü tür olmaz)
     public void Spawn(Vector2 position, EnemyColor color, Transform chaseTarget, Action<Enemy> releaseToPool, bool emerge = false,
-        float healthMultiplier = 1f, float speedMultiplier = 1f, float guardianHealth = 0f)
+        float healthMultiplier = 1f, float speedMultiplier = 1f, float guardianHealth = 0f, bool elite = false)
     {
         transform.position = position;
         body.position = position;
@@ -175,6 +180,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         SpawnSerial++;
 
         IsGuardian = guardianHealth > 0f;
+        IsElite = elite && !IsGuardian;
         ColorType = color;
         LastHitWeapon = null;
         LastHitDirection = Vector2.zero;
@@ -182,7 +188,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         sprite.color = color.ToColor();
         target = chaseTarget;
         release = releaseToPool;
-        maxHealth = IsGuardian ? guardianHealth : data.maxHealth * healthMultiplier;
+        maxHealth = IsGuardian ? guardianHealth : data.maxHealth * healthMultiplier * (IsElite ? data.eliteHealth : 1f);
         health = maxHealth;
         roundSpeed = speedMultiplier;
         slowTimer = 0f;
@@ -200,6 +206,8 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         transform.localScale = BaseSize;
         SetShield(0);
         RefreshGuardianRing();
+        if (IsElite && eliteRing == null) eliteRing = MakeRing("EliteRing", 1.3f, 5);
+        if (eliteRing != null) eliteRing.gameObject.SetActive(IsElite);
         OnSpawn();
 
         emergeTimer = emerge ? EmergeTime : 0f;
@@ -369,6 +377,12 @@ public abstract class Enemy : MonoBehaviour, IDamageable
 
         if (guardianRing != null && IsGuardian)
             guardianRing.transform.localScale = Vector3.one * (1.5f + 0.08f * Mathf.Sin(Time.time * 5f));
+        if (eliteRing != null && IsElite)
+        {
+            float k = 0.5f + 0.5f * Mathf.Sin(Time.time * 6f);
+            eliteRing.transform.localScale = Vector3.one * (1.3f + 0.1f * k) * BodyScale;
+            eliteRing.color = new Color(1f, 1f, 1f, 0.45f + 0.4f * k);
+        }
         OnUpdate();
     }
 

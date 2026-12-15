@@ -8,6 +8,8 @@ public class Shielder : Enemy
 {
     const float ShieldDistance = 0.55f;
     const float BlockCos = 0.57f;   // önden ±55°
+    const float EliteBlockCos = -0.5f; // güçlü tür: önden ve iki yandan korur, sadece arkadan (±60°) hasar alır (GDD 0.44)
+    const float EliteSideAngle = 80f;  // yan kalkanların açısı
     const float TurnSpeed = 70f;    // derece/sn (oyuncu 3 birimden dolaşınca ~95°/sn döner)
     const float ShieldHealth = 30f;
     const float ShieldRegrow = 4f;
@@ -17,6 +19,7 @@ public class Shielder : Enemy
     private float shieldFlash;   // kalkan vuruş alınca kısa beyaz
 
     private SpriteRenderer shield;
+    private readonly SpriteRenderer[] sides = new SpriteRenderer[2]; // güçlü türün yan kalkanları
     private Vector2 facing = Vector2.right;
 
     protected override void OnSpawn()
@@ -34,6 +37,13 @@ public class Shielder : Enemy
             shield = ArenaFx.Instance.MakeLine(Color.white, 0.38f, 6);
             shield.transform.SetParent(transform, false);
         }
+        if (IsElite && sides[0] == null && ArenaFx.Instance != null)
+            for (int i = 0; i < 2; i++)
+            {
+                sides[i] = ArenaFx.Instance.MakeLine(Color.white, 0.38f, 6);
+                sides[i].transform.SetParent(transform, false);
+            }
+        foreach (var s in sides) if (s != null) s.gameObject.SetActive(IsElite);
     }
 
     protected override void Move()
@@ -67,13 +77,25 @@ public class Shielder : Enemy
         Color c = Color.Lerp(ColorType.ToColor(), Color.white, 0.6f);
         c.a = Mathf.Lerp(0.35f, 1f, shieldHealth / ShieldHealth);
         shield.color = shieldFlash > 0f ? Color.white : c;
+        if (!IsElite) return;
+        for (int i = 0; i < 2; i++)
+        {
+            if (sides[i] == null) continue;
+            float a = Mathf.Atan2(facing.y, facing.x) * Mathf.Rad2Deg + (i == 0 ? EliteSideAngle : -EliteSideAngle);
+            Vector2 d = new Vector2(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad));
+            sides[i].enabled = shield.enabled;
+            sides[i].transform.localPosition = (Vector3)(d * ShieldDistance * BodyScale);
+            sides[i].transform.localRotation = Quaternion.Euler(0, 0, a);
+            sides[i].transform.localScale = shield.transform.localScale;
+            sides[i].color = shield.color;
+        }
     }
 
     protected override float ModifyDamage(float amount, Vector2 hitDirection, bool colorBonus)
     {
         if (hitDirection.sqrMagnitude < 0.0001f) return amount;
         // Mermi kalkanın önünden geliyorsa (hareket yönü kalkanın baktığı yönün tersi) engellenir
-        bool fromFront = Vector2.Dot(-hitDirection.normalized, facing) > BlockCos;
+        bool fromFront = Vector2.Dot(-hitDirection.normalized, facing) > (IsElite ? EliteBlockCos : BlockCos);
         if (!fromFront || brokenTimer > 0f) return amount;
 
         // Kalkan emer; kırılınca fazlası geçmez, sonraki vuruşlar önden de işler

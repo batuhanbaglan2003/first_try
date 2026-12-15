@@ -8,13 +8,18 @@ public class Summoner : Enemy
     const float KeepDistance = 8f, Band = 0.6f;
     const float Every = 6f, Warn = 0.5f;
     const int MaxMinions = 3;
+    // Güçlü tür (GDD 0.44): 4 sn'de bir çağırır, en fazla 5 yavru
+    const float EliteEvery = 4f;
+    const int EliteMaxMinions = 5;
+    private float Interval => IsElite ? EliteEvery : Every;
+    private int MaxLive => IsElite ? EliteMaxMinions : MaxMinions;
 
     private float timer;
     private readonly List<Enemy> minions = new List<Enemy>();
 
     protected override void OnSpawn()
     {
-        timer = Every * Random.Range(0.5f, 1f);
+        timer = Interval * Random.Range(0.5f, 1f);
         minions.Clear();
     }
 
@@ -38,7 +43,7 @@ public class Summoner : Enemy
         else body.linearVelocity = Vector2.zero;
 
         // Sınır doluysa sayaç parlamadan önce bekler
-        if (timer > Warn || LiveMinions() < MaxMinions) timer -= Time.fixedDeltaTime;
+        if (timer > Warn || LiveMinions() < MaxLive) timer -= Time.fixedDeltaTime;
         if (timer < Warn && timer > 0f)
         {
             // Parlama: büyüyüp yanıp söner
@@ -47,14 +52,14 @@ public class Summoner : Enemy
         }
         if (timer <= 0f)
         {
-            timer = Every;
+            timer = Interval;
             transform.localScale = BaseSize;
             sprite.color = ColorType.ToColor();
             var spawner = WaveSpawner.Instance;
             if (spawner != null)
             {
                 Vector2 side = Vector2.Perpendicular(dir) * 0.8f;
-                int room = MaxMinions - LiveMinions();
+                int room = MaxLive - LiveMinions();
                 if (room >= 1) minions.Add(spawner.SpawnMinion(body.position + side, ColorType));
                 if (room >= 2) minions.Add(spawner.SpawnMinion(body.position - side, ColorType));
                 Sfx.Play(Sfx.Lib?.dashWarning, 0.4f);

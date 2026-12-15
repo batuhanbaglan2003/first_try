@@ -69,7 +69,7 @@ public class Shooter : Enemy
         {
             sprite.color = ColorType.ToColor();
             fireTimer = Stats.fireInterval;
-            burstLeft = Stats.burstCount;
+            burstLeft = IsElite ? 1 : Stats.burstCount; // güçlü tür: 3'lü seri yerine tek 5'li yelpaze (GDD 0.44)
             burstTimer = 0f;
         }
     }
@@ -90,7 +90,7 @@ public class Shooter : Enemy
         NotifyFired();
         var pool = EnemyBulletPool.Instance;
         if (pool == null) return;
-        int n = IsGuardian ? 5 : 1;
+        int n = IsGuardian || IsElite ? 5 : 1;
         float baseAngle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
         for (int i = 0; i < n; i++)
         {
