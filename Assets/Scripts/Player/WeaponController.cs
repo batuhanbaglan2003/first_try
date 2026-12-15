@@ -56,6 +56,12 @@ public class WeaponController : MonoBehaviour
     private readonly Queue<(Bullet bullet, int serial)> mines = new Queue<(Bullet, int)>();
     private SpriteRenderer beam;
     private float beamVisible;
+    private float beamHeld, beamReleased; // Lazer ısınması (LaserMath)
+    private int shotCounter; // her atışa bir kimlik (Üçlü Atış: aynı atışın 3 mermisi)
+    private float flameShake; // Alev: sürekli hafif titreme aralığı
+
+    // Lazerin ısınması 0..1 (görüntü ve titreme için)
+    public float BeamHeat01 => LaserMath.Warmup01(beamHeld);
     private int wallMask, enemyMask;
 
     public IReadOnlyList<Slot> Slots => slots;
@@ -100,6 +106,7 @@ public class WeaponController : MonoBehaviour
         cooldown -= Time.deltaTime;
         if (beamVisible > 0f) beamVisible -= Time.deltaTime;
         if (beam != null) beam.enabled = beamVisible > 0f;
+        UpdateBeamHeat();
         if (attackAction.IsPressed() && cooldown <= 0f && slots.Count > 0)
         {
             Slot s = slots[current];
@@ -110,6 +117,23 @@ public class WeaponController : MonoBehaviour
             }
             Fire();
             cooldown = s.weapon.fireInterval * s.intervalMultiplier;
+        }
+    }
+
+    // Lazer basılı tutuldukça ısınır; bırakınca ReleaseGrace kadar ısısını korur, sonra soğur.
+    private void UpdateBeamHeat()
+    {
+        bool firing = slots.Count > 0 && slots[current].weapon.kind == WeaponKind.Beam
+                      && attackAction.IsPressed() && HasAmmo(slots[current]);
+        if (firing)
+        {
+            beamHeld += Time.deltaTime;
+            beamReleased = 0f;
+        }
+        else
+        {
+            beamReleased += Time.deltaTime;
+            if (beamReleased > LaserMath.ReleaseGrace) beamHeld = 0f;
         }
     }
 
@@ -197,6 +221,7 @@ public class WeaponController : MonoBehaviour
     {
         if (index == current || index < 0 || index >= slots.Count) return;
         current = index;
+        beamHeld = 0f; // silah değişince lazer soğur
         GameState.Instance.RememberWeapon(slots[current].weaponIndex);
         RefreshGunColor();
         WeaponsChanged?.Invoke();
@@ -221,6 +246,7 @@ public class WeaponController : MonoBehaviour
         }
         float baseAngle = gunPivot.eulerAngles.z;
         int n = Mathf.Max(1, w.projectiles);
+        shotCounter++;
         Vector3 size = new Vector3(w.bulletSize.x / 16f, w.bulletSize.y / 16f, 1f);
 
         for (int i = 0; i < n; i++)
@@ -244,10 +270,16 @@ public class WeaponController : MonoBehaviour
             bullet.Launch(w.kind == WeaponKind.Mine ? (Vector2)transform.position : (Vector2)muzzle.position, dir, speed, w.damage * s.damageMultiplier, pool.Release, w.maxHits);
             bullet.SetPayload(w.colored, w.color, w.explosionRadius, w.fuseTime, explodeFx);
             bullet.Configure(w, transform);
+            bullet.ShotId = shotCounter;
             if (bullet.TryGetComponent(out SpriteRenderer sr)) sr.color = w.DisplayColor;
             if (w.kind == WeaponKind.Mine) TrackMine(bullet, w.maxMines);
         }
         Sfx.Play(w.fireSound);
+        if (w.feel == WeaponFeel.Flame && Time.time >= flameShake)
+        {
+            CameraShake.Shake(0.03f, 0.1f);
+            flameShake = Time.time + 0.1f;
+        }
 
         // His (GDD 13.1): ekran sarsıntısı, kameranın nişanın tersine itilmesi, oyuncunun geri tepmesi, kısa donma
         Vector2 aimDir = new Vector2(Mathf.Cos(baseAngle * Mathf.Deg2Rad), Mathf.Sin(baseAngle * Mathf.Deg2Rad));
@@ -290,19 +322,27 @@ public class WeaponController : MonoBehaviour
             mines.Dequeue();
     }
 
-    // Lazer: namludan duvara kadar giden ince ışın, değdiği her düşmana vurur (GDD 6.3)
+    // Lazer: namludan en fazla LaserMath.Range giden ışın (GDD 6.3, 0.41).
+    // İlk 3 düşmana tam, sonrakilere yarı hasar; ısındıkça hasar %40'tan %100'e çıkar.
     private void FireBeam(Slot s)
     {
         WeaponData w = s.weapon;
         Vector2 from = muzzle.position;
         float angle = gunPivot.eulerAngles.z * Mathf.Deg2Rad;
         Vector2 dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-        RaycastHit2D wall = Physics2D.Raycast(from, dir, 40f, wallMask);
-        float length = wall ? wall.distance : 40f;
+        RaycastHit2D wall = Physics2D.Raycast(from, dir, LaserMath.Range, wallMask);
+        float length = wall ? wall.distance : LaserMath.Range;
 
-        foreach (var hit in Physics2D.CircleCastAll(from, 0.15f, dir, length, enemyMask))
+        var hits = Physics2D.CircleCastAll(from, 0.15f, dir, length, enemyMask);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        float dmg = w.damage * s.damageMultiplier * LaserMath.WarmupDamage(beamHeld);
+        int n = 0;
+        foreach (var hit in hits)
             if (hit.collider.TryGetComponent(out IDamageable target))
-                Bullet.ApplyHit(target, w.damage * s.damageMultiplier, w.colored, w.color, dir);
+            {
+                int i = n++;
+                Bullet.ApplyHit(target, dmg * LaserMath.HitFactor(i), w.colored, w.color, dir, w, 0, i);
+            }
 
         if (beam == null)
         {
@@ -313,12 +353,25 @@ public class WeaponController : MonoBehaviour
             beam.sharedMaterial = proto.sharedMaterial;
             beam.sortingOrder = 9;
         }
-        beam.color = Color.Lerp(w.DisplayColor, Color.white, 0.35f);
+        // Isındıkça kalınlaşır ve beyaza doğru parlar (GDD 0.41)
+        float heat = BeamHeat01;
+        beam.color = Color.Lerp(w.DisplayColor, Color.white, Mathf.Lerp(0.2f, 0.6f, heat));
         Vector2 end = from + dir * length;
         beam.transform.position = (from + end) / 2f;
         beam.transform.rotation = Quaternion.Euler(0, 0, angle * Mathf.Rad2Deg);
         // Kare sprite 1 birim: genişlik titrer
-        beam.transform.localScale = new Vector3(length, 0.14f + 0.04f * Mathf.Sin(Time.time * 40f), 1f);
+        float width = Mathf.Lerp(0.08f, 0.2f, heat);
+        beam.transform.localScale = new Vector3(length, width * (1f + 0.25f * Mathf.Sin(Time.time * 40f)), 1f);
+        var fx = ArenaFx.Instance;
+        if (fx != null)
+        {
+            Color spark = Color.Lerp(w.DisplayColor, Color.white, 0.5f);
+            for (int k = 0; k < 2; k++)
+                fx.Sparks(Vector2.Lerp(from, end, UnityEngine.Random.value), 1, spark, 2f, 0.12f, 0.06f);
+            fx.Sparks(end, 2 + Mathf.RoundToInt(2f * heat), Color.white, 4f, 0.1f, 0.08f + 0.05f * heat); // uçtaki çarpma
+        }
+        CameraShake.Shake(0.02f + 0.03f * heat, 0.1f);
+        if (gun != null) gun.localPosition = gunRest + (Vector3)(UnityEngine.Random.insideUnitCircle * 0.02f * (0.5f + heat));
         beamVisible = w.fireInterval * s.intervalMultiplier + 0.03f;
 
         if (Time.frameCount % 6 == 0) Sfx.Play(w.fireSound, 0.4f);

@@ -6,9 +6,22 @@ using UnityEngine;
 public static class DevTools
 {
     const string HubScene = "Assets/Scenes/Hub.unity";
+    const string RebuildFlag = "Tools/aseprite/.rebuild_unity";
 
     // Play'e basınca editörde hangi sahne açık olursa olsun oyun odadan başlar (gerçek oyundaki gibi).
-    static DevTools() => EditorApplication.delayCall += SetStartScene;
+    static DevTools()
+    {
+        EditorApplication.delayCall += () => { SetStartScene(); CheckRebuildFlag(); };
+        EditorApplication.focusChanged += focused => { if (focused) EditorApplication.delayCall += CheckRebuildFlag; };
+    }
+
+    static void CheckRebuildFlag()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode || !System.IO.File.Exists(RebuildFlag)) return;
+        System.IO.File.Delete(RebuildFlag);
+        AssetDatabase.Refresh();
+        PrototypeBuilder.BuildAll();
+    }
 
     static void SetStartScene()
     {

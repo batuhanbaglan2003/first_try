@@ -104,16 +104,21 @@ public static partial class PrototypeBuilder
 
     static Sprite[] OrbIconSprites() => AsepriteLayer("OrbIcons", "Body", 4, new Vector2(0.5f, 0.5f)) ?? new Sprite[0];
 
-    // Silahların eldeki çizimleri (Weapons.aseprite, kare sırası silah sırası). Dosya yoksa silah beyaz kutu kalır.
+    static Sprite[] UpgradeIconSprites() => AsepriteLayer("UpgradeIcons", "Body", 5, new Vector2(0.5f, 0.5f));
+
+    // Silahların eldeki çizimleri (Weapons.aseprite) ve kart ikonları (WeaponIcons.aseprite), kare sırası silah sırası.
     static void AssignHeldSprites(WeaponData[] weapons)
     {
         var sprites = AsepriteLayer("Weapons", "Gun", weapons.Length, new Vector2(0.5f, 0.5f));
+        var icons = AsepriteLayer("WeaponIcons", "Body", weapons.Length, new Vector2(0.5f, 0.5f));
         for (int i = 0; i < weapons.Length; i++)
         {
             var sprite = sprites != null ? sprites[i] : null;
-            if (weapons[i].heldSprite == sprite) continue;
-            weapons[i].heldSprite = sprite;
-            EditorUtility.SetDirty(weapons[i]);
+            var icon = icons != null ? icons[i] : null;
+            bool dirty = false;
+            if (weapons[i].heldSprite != sprite) { weapons[i].heldSprite = sprite; dirty = true; }
+            if (icon != null && weapons[i].icon != icon) { weapons[i].icon = icon; dirty = true; }
+            if (dirty) EditorUtility.SetDirty(weapons[i]);
         }
     }
 

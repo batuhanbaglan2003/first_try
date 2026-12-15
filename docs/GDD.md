@@ -1,10 +1,11 @@
 # Dört Tüp — Oyun Tasarım Belgesi (GDD)
 
-> Çalışma adı. Sürüm 0.10, 14 Aralık 2026.
+> Çalışma adı. Sürüm 0.41, 15 Aralık 2026.
 > Bu belge hem tasarım hem uygulama referansıdır. Sayısal değerler başlangıç değerleridir, oynanış testinden sonra ayarlanacaktır.
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
+> 0.41: Oynanışı derinleştirme turu başladı (tasarım: `docs/superpowers/specs/2026-12-15-oynanis-derinlesme-design.md`; sıra: silah hissi, raund çeşitliliği ve güçlü düşmanlar, denge). Parça 1, kırmızı ve mavi silahların hissi: her silahın kendi isabet ve öldürme efekti var (`WeaponFx`). Üçlü Atış'ın üç mermisi aynı düşmana değince tok vuruş (kısa donma, güçlü savurma), ölen düşman üç parçaya ayrılır. Pompalı'da düşman saçmanın yönünde parçalanır. Alev'de düşman yanarak erir, yerde kısa süre kor kalır, ateş sürerken ekran hafif titrer. Sniper mermisi ince beyaz iz bırakır, deldiği her düşmanda patlama büyür (3.'sünde ekran sarsılır). Buz Tüfeği mermisi buz kristali saçar, yavaşken ölen düşman buz gibi kırılır. Lazer dengesi: menzil ~9 birim (duvara kadar değil), ilk 3 düşmana tam, sonrakilere yarı hasar, basılı tutunca 0,5 sn'de ısınır (başta %40 hasar), ısındıkça kalınlaşıp parlar, ekran ve silah titrer, ölen düşman ışından ikiye ayrılır. Ateş bırakılınca ısı 0,2 sn korunur, silah değişince sıfırlanır.
 > 0.40: Arena duvarları ve zemini çizildi (arena_gen.py: WallBlock, WallFace, WallFrame, FloorA, FloorB), arcade/CRT görünümü. Bloklar dalga renginde çift neon hat, koyu renkli dolgu, yumuşak köşeler ve altında ince ön yüz; çevre duvarı içe bakan üç hatlı bir çerçeve, üstte ön yüzü var. Zemin koyu, 32 piksellik çok sönük dama, karo köşelerinde sönük artı işaretleri. Dalga değişiminde renk geçişi ve parlama eskisi gibi. Boss arenası ve oda henüz eski görünümde. Çizim işleri bundan sonra ayrı bir araçla (Gemini/Antigravity) yapılır, bkz. 14.4.
 > 0.39: Menü panelleri sprite oldu (ui_gen.py: UiBezel, UiScreen, UiButton). Duraklatma menüsü, yükseltme standı, silah standı ve boss yenilgi paneli eski bir CRT monitör gibi: dışta gri plastik kasa (altta üç küçük düğme, hoparlör delikleri, beyaz güç ışığı), içte taramalı koyu ekran. Düğmeler ekran üstü yazısı gibi: koyu kutu, ince gri çerçeve; fare üstündeyken beyaz şerit, yazı koyulaşır; basılıyken açık gri. Kasa ve düğmeler 9 dilimli, her boyutta keskin. Boss yenilgi panelinin çerçevesi artık boss renginde değil. Silah standı paneli kasa ekrana sığsın diye 600 x 340.
 > 0.38: Can arayüzü yeniden (0.37'deki renkli bloklar ve sinyal çubukları kaldırıldı). Arayüz oyunun dört rengini kullanmaz: beyaz ve gri, sadece hasar ve az can kırmızı. Sol üstte küçük bir TV, ekranında çocuğun yüzü: arada göz kırpar, can azalınca parazitlenir, can %25'in altında karlanır. Yanında beyaz, tarama çizgili, 6 dilimli can barı ve sayısı. Hasarda giden kısım kırmızı-beyaz karlanıp erir, bar bir an sıçrar. Kalkanlar barı saran buz beyazı zırh katlarıdır (kalkan başına bir kat): vuruşta dış kat çatlayıp dağılır, boş kat sönük durur, dolunca kısa parlar. Not: oyunun adı henüz yok, "Dört Tüp" çalışma adıdır.
@@ -186,7 +187,7 @@ Unity'nin yeni Input System paketi kullanılır.
 | Pompalı | Kırmızı | 6 x 8 | 0,7 sn | 16 (±%15) | 3 atış | ~20° dar kümede 8 iri saçma (5x5), 0,6 sn ömür (~9,5 birim). Atışta ekran güçlü sarsılır, oyuncu geri teper, büyük namlu parlaması. Vurduğu düşmanı 3 kat geri savurur, isabette çok kısa donma | Var |
 | Alev Püskürtücü | Kırmızı | 4 | 0,05 sn | 11 | 25 atış | Basılı tutunca koni, 3 düşmana kadar deler, 0,68 sn ömür (menzil ~7,5 birim), düşmanı itmez (0.28) | Var |
 | Sniper | Mavi | 40 | 1,2 sn | 30 | 2 atış | 3 düşmanı delip geçer | Var |
-| Lazer | Mavi | 6 / 0,1 sn | sürekli | — | 1 sn = 1 orb | Basılı tutunca duvara kadar giden ince ışın, değdiği her düşmana vurur | Var |
+| Lazer | Mavi | 6 / 0,1 sn | sürekli | — | 1 sn = 1 orb | Basılı tutunca ~9 birimlik ışın (duvarda durur). İlk 3 düşmana tam, sonrakilere yarı hasar. 0,5 sn'de ısınır: başta %40 hasar, ısındıkça kalınlaşır (0.41) | Var |
 | Buz Tüfeği | Mavi | 8 | 0,3 sn | 15 | 5 atış | Çarptığı yere (düşman ya da duvar) 1,8 birim yarıçaplı buz birikintisi bırakır: 3 sn kalır, üstündeki bütün düşmanlar %60 yavaşlar. Vurduğu düşman ayrıca 1,5 sn %50 yavaşlar | Var |
 | Taramalı | Sarı | 4 | 0,08 sn | 16 | 10 atış | ±5° rastgele sapma | Var |
 | Şimşek | Sarı | 9 | 0,4 sn | 20 | 4 atış | İsabet eden düşmandan 2 yakın düşmana sıçrar (4 birim içinde) | Var |
@@ -737,17 +738,16 @@ Assets/
 - Arenada seviye atlama ya da yükseltme seçimi (bütün seçimler odada, tur bittikten sonra)
 - Silahın rengini savaşta değiştirmek (renk silaha bağlıdır)
 - Boss'tan kalıcı güç ya da artı/eksi ödül
-- Birden fazla boss
 - Yetenek ağacı (sadece iki stand ve sınırlı yükseltmeler)
-- Turda 3'ten fazla silah taşımak, büyü sistemi
+- Turda temel silah ve her renkten birden fazla silah taşımak, büyü sistemi
 - Tüpten orb geri almak, bir rengin orb'unu başka renk tüpe yüklemek
-- Hikâye, diyalog, ara sahne
 - Ayrı bir giriş menüsü (oda menünün yerini tutar)
 - Yakın dövüş, taret, arkaya dizilen takipçiler
 - Online skor tablosu, mobil kontrol
 
 ## 20. Belki sonra
 
+- Silahların geliştikçe yeni yetenek kazanması (örneğin 3. seviye Pompalı'nın saçmaları seker, Şimşek bir zincir daha sıçrar). 0.41'de konuşuldu, işi büyütmemek için sonraya kaldı.
 - Elit düşmanlar (Bekçi dışında), nadir eşyalar (kalp, mıknatıs, bomba)
 - Oynanabilir farklı karakterler
 - Yetenek ağacı

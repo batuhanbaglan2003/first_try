@@ -31,6 +31,8 @@ public class ArenaFx : MonoBehaviour
         Enemy.Died += DropPickups;
         Enemy.Died += DeathBurst;
         Enemy.Damaged += HitSparks;
+        // Silaha özel isabet ve öldürme efektleri (GDD 0.41)
+        if (!TryGetComponent<WeaponFx>(out _)) gameObject.AddComponent<WeaponFx>();
     }
 
     private void OnDestroy()
@@ -43,7 +45,7 @@ public class ArenaFx : MonoBehaviour
 
     // ---------- Vuruş hissi (GDD 6): isabette kıvılcım, ölümde parça patlaması ----------
 
-    struct Spark { public SpriteRenderer sr; public Vector2 vel; public float life, max; }
+    struct Spark { public SpriteRenderer sr; public Vector2 vel; public float life, max, spin, drag, alpha; }
     private readonly System.Collections.Generic.List<Spark> sparks = new System.Collections.Generic.List<Spark>();
     private readonly System.Collections.Generic.Stack<SpriteRenderer> sparkPool = new System.Collections.Generic.Stack<SpriteRenderer>();
 
@@ -79,14 +81,90 @@ public class ArenaFx : MonoBehaviour
                 sr.sortingOrder = 12;
             }
             sr.gameObject.SetActive(true);
+            sr.sortingOrder = 12;
+            sr.transform.rotation = Quaternion.identity;
             sr.transform.position = pos;
             sr.transform.localScale = Vector3.one * size * Random.Range(0.7f, 1.3f);
             sr.color = color;
             float a = Random.Range(0f, Mathf.PI * 2f);
             float v = speed * Random.Range(0.5f, 1.1f);
             float l = life * Random.Range(0.7f, 1.2f);
-            sparks.Add(new Spark { sr = sr, vel = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * v, life = l, max = l });
+            sparks.Add(new Spark { sr = sr, vel = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * v, life = l, max = l, drag = 8f, alpha = 1f });
         }
+    }
+
+    // Kıvılcımlar dir yönünde, ±spreadDeg/2 açılı bir koni içinde fırlar (Pompalı, Sniper, Alev)
+    public void SparksDir(Vector2 pos, Vector2 dir, float spreadDeg, int count, Color color, float speed, float life, float size)
+    {
+        if (dir.sqrMagnitude < 0.0001f) { Sparks(pos, count, color, speed, life, size); return; }
+        float baseA = Mathf.Atan2(dir.y, dir.x);
+        float half = spreadDeg * 0.5f * Mathf.Deg2Rad;
+        for (int i = 0; i < count; i++)
+        {
+            float a = baseA + Random.Range(-half, half);
+            float v = speed * Random.Range(0.5f, 1.1f);
+            float l = life * Random.Range(0.7f, 1.2f);
+            AddSpark(pos, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * v, color, size * Random.Range(0.7f, 1.3f), l, 0f, 8f, 1f, 12);
+        }
+    }
+
+    // Öldürmede savrulan büyük parça: döner, yavaşlar, söner. vel sıfırsa yerde kalan iz (kor).
+    public void Chunk(Vector2 pos, Vector2 vel, Color color, float size, float life, float spin = 540f, float drag = 5f, int order = 12, float alpha = 1f)
+    {
+        AddSpark(pos, vel, color, size, life, spin * (Random.value < 0.5f ? -1f : 1f), drag, alpha, order);
+    }
+
+    private void AddSpark(Vector2 pos, Vector2 vel, Color color, float size, float life, float spin, float drag, float alpha, int order)
+    {
+        if (squareSprite == null) return;
+        SpriteRenderer sr;
+        if (sparkPool.Count > 0) sr = sparkPool.Pop();
+        else
+        {
+            var go = new GameObject("Spark");
+            go.transform.SetParent(transform, false);
+            sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = squareSprite;
+            if (material != null) sr.sharedMaterial = material;
+        }
+        sr.sortingOrder = order;
+        sr.gameObject.SetActive(true);
+        sr.transform.position = pos;
+        sr.transform.rotation = Quaternion.identity;
+        sr.transform.localScale = Vector3.one * size;
+        color.a = alpha;
+        sr.color = color;
+        sparks.Add(new Spark { sr = sr, vel = vel, life = life, max = life, spin = spin, drag = drag, alpha = alpha });
+    }
+
+    // Alev: düşmanın çiziminin kopyası yerinde küçülüp söner (yanarak erime)
+    public void Melt(SpriteRenderer source, Color tint, float duration)
+    {
+        if (source == null || source.sprite == null) return;
+        StartCoroutine(MeltRoutine(source.sprite, source.flipX, source.transform.position, source.transform.lossyScale, tint, duration));
+    }
+
+    private IEnumerator MeltRoutine(Sprite s, bool flip, Vector3 pos, Vector3 scale, Color tint, float duration)
+    {
+        var go = new GameObject("Melt");
+        go.transform.position = pos;
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = s;
+        sr.flipX = flip;
+        if (material != null) sr.sharedMaterial = material;
+        sr.sortingOrder = 11;
+        for (float t = 0f; t < duration; t += Time.deltaTime)
+        {
+            float k = t / duration;
+            // Aşağı doğru erir: genişler, boyu kısalır, tabana yapışık kalır
+            go.transform.localScale = new Vector3(scale.x * (1f + 0.3f * k), scale.y * (1f - k), 1f);
+            go.transform.position = pos - new Vector3(0f, s.bounds.extents.y * scale.y * k, 0f);
+            Color c = Color.Lerp(Color.white, tint, k);
+            c.a = 1f - k * k;
+            sr.color = c;
+            yield return null;
+        }
+        Destroy(go);
     }
 
     private void Update()
@@ -103,9 +181,10 @@ public class ArenaFx : MonoBehaviour
                 continue;
             }
             s.sr.transform.position += (Vector3)(s.vel * dt);
-            s.vel *= 1f - 8f * dt;
+            s.vel *= Mathf.Max(0f, 1f - s.drag * dt);
+            if (s.spin != 0f) s.sr.transform.Rotate(0f, 0f, s.spin * dt);
             Color c = s.sr.color;
-            c.a = s.life / s.max;
+            c.a = s.alpha * s.life / s.max;
             s.sr.color = c;
             sparks[i] = s;
         }

@@ -36,6 +36,7 @@ MonoBehaviour:
   knockback: 1
   hitStop: 0
   flashScale: 1.6
+  feel: 4
   slowFactor: 1
   slowTime: 0
   chainCount: 0
@@ -51,7 +52,7 @@ MonoBehaviour:
   shotsPerOrb: 2
   explosionRadius: 0
   fuseTime: 0.8
-  icon: {fileID: 21300000, guid: 91381e21a9346834795bc3fc4c631f51, type: 3}
+  icon: {fileID: -9046884768382278792, guid: 6df6ac8bf4b21294a882b6e174707916, type: 3}
   heldSprite: {fileID: -6477755451293365082, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   bulletSprite: {fileID: 21300000, guid: 1b8e2e0e2c633ad4fa5769b19fd0cb2d, type: 3}
   fireSound: {fileID: 0}

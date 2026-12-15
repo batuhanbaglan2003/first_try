@@ -263,7 +263,7 @@ public static partial class PrototypeBuilder
                 "Güdümlü Roket" => "WIcon_Rocket",
                 _ => null,
             };
-            if (icon != null) w.icon = GameSprite(icon);
+            if (icon != null && w.icon == null) w.icon = GameSprite(icon);
             (w.displayNameEn, w.descriptionEn) = w.displayName switch
             {
                 "Tek Atış" => ("Single Shot", "Your trusty starter gun."),

@@ -182,3 +182,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Bullet
   lifetime: 1.5
   targetLayerName: Enemy
+  ShotId: 0

@@ -3,6 +3,9 @@ using UnityEngine;
 // Silahın atış biçimi: mermi, sürekli ışın (Lazer) ya da yere bırakılan mayın
 public enum WeaponKind { Bullet, Beam, Mine }
 
+// Silahın isabet ve öldürme imzası (WeaponFx, GDD 0.41). Sarı ve yeşil silahlar Parça 2'de eklenir.
+public enum WeaponFeel { None, Triple, Shotgun, Flame, Sniper, Laser, Ice }
+
 // Bir silahın değerleri (GDD 6.3). Denge ayarı kodu değiştirmeden bu varlıktan yapılır.
 [CreateAssetMenu(menuName = "Dört Tüp/Silah", fileName = "NewWeapon")]
 public class WeaponData : ScriptableObject
@@ -55,6 +58,8 @@ public class WeaponData : ScriptableObject
     public float hitStop = 0f;
     [Tooltip("Namlu parlamasının büyüklüğü")]
     public float flashScale = 1f;
+    [Tooltip("İsabet ve öldürme efekti (WeaponFx)")]
+    public WeaponFeel feel = WeaponFeel.None;
 
     [Header("Özel etkiler")]
     [Tooltip("Vurduğu düşmanı yavaşlatır: hız çarpanı (0,5 = yarı hız). 1: yok")]

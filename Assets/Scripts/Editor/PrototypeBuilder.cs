@@ -221,7 +221,7 @@ public static partial class PrototypeBuilder
         var hud = CreateLayer(canvas, "HUD").gameObject.AddComponent<ArenaHud>();
         SetRefs(hud, ("player", player.GetComponent<PlayerHealth>()), ("tracker", tracker),
             ("weapons", player.GetComponent<WeaponController>()), ("rounds", rounds), ("spawner", spawner),
-            ("orbSprite", GameSprite("IconOrb")),  ("dashDisc", GameSprite("DashDisc")), ("dashIcon", GameSprite("IconDash")), ("dashRing", GameSprite("DashRing")),
+            ("orbSprite", GameSprite("IconOrb")),  ("dashDisc", GameSprite("DashDisc")), ("dashIcon", UpgradeIconSprites()?[3] ?? GameSprite("IconDash")), ("dashRing", GameSprite("DashRing")),
             ("cardSprite", LoadSprite("Card")), ("arrowSprite", LoadSprite("Arrow")));
         SetSprites(hud, "orbIcons", OrbIconSprites());
         SetHealthHudSprites(hud);
@@ -334,7 +334,7 @@ public static partial class PrototypeBuilder
         var upgradeUI = CreateLayer(canvas, "UpgradeStand").gameObject.AddComponent<UpgradeStandUI>();
         SetRefs(upgradeUI, ("upgrades", AssetDatabase.LoadAssetAtPath<UpgradeData>("Assets/Data/Upgrades.asset")),
             ("player", player.GetComponent<PlayerController>()), ("orbIcon", GameSprite("IconOrb")));
-        SetSprites(upgradeUI, "rowIcons", new[] { HudSprite("HudHeart", 0, 1) ?? LoadSprite("Heart"), GameSprite("IconSpeed"), GameSprite("IconMagnet"), GameSprite("IconDash"), HudSprite("HudShield", 0, 2) ?? GameSprite("IconShield") });
+        SetSprites(upgradeUI, "rowIcons", UpgradeIconSprites() ?? new[] { HudSprite("HudHeart", 0, 1) ?? LoadSprite("Heart"), GameSprite("IconSpeed"), GameSprite("IconMagnet"), GameSprite("IconDash"), HudSprite("HudShield", 0, 2) ?? GameSprite("IconShield") });
         SetSprites(upgradeUI, "orbIcons", OrbIconSprites());
         SetSprites(treeUI, "orbIcons", OrbIconSprites());
         var pause = CreateLayer(canvas, "Pause").gameObject.AddComponent<PauseMenu>();

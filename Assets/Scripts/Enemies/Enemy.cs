@@ -38,6 +38,19 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     // Vuran silah itmiyorsa (knockback 0, Alev) mermi isabetten hemen önce açar
     public static bool NoKnockback;
 
+    // Şu anki vuruşu yapan silah, atış kimliği ve delme sırası (Bullet.ApplyHit ayarlar, WeaponFx okur)
+    public struct HitInfo { public WeaponData weapon; public int shot; public int pierce; }
+    public static HitInfo HitContext;
+
+    // Bu düşmana en son vuran silah (ölüm efekti için). Spawn'da sıfırlanır.
+    public WeaponData LastHitWeapon { get; private set; }
+    public Vector2 LastHitDirection { get; private set; }
+    public int LastHitShot { get; private set; }
+    public int LastHitPierce { get; private set; }
+
+    // Hasar gerçekten işlediğinde (kalkan emdiyse ya da engellendiyse değil)
+    public static event Action<Enemy> Hit;
+
     // Renkli silah kendi rengindeki düşmana bu kadar fazla vurur (GDD 6.1).
     public const float ColorBonus = 1.5f;
 
@@ -75,6 +88,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     protected Rigidbody2D body;
     protected Transform target;
     protected SpriteRenderer sprite;
+    public SpriteRenderer BodySprite => sprite; // Alev erime efekti
     private Action<Enemy> release;
     private float health;
     private float maxHealth;
@@ -117,6 +131,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
 
     // Raundlarla güçlenme (GDD 9.2) ve yavaşlatma: hareket ve atılma hızı bununla çarpılır.
     private float roundSpeed = 1f;
+    public bool IsSlowed => slowTimer > 0f; // Buz Tüfeği öldürme efekti
     protected float SpeedMultiplier => roundSpeed * (slowTimer > 0f ? slowFactor : 1f);
 
     // Boy: Bekçi 2 kat (tipler kendi ölçek değişikliklerinde bunu kullanır)
@@ -159,6 +174,9 @@ public abstract class Enemy : MonoBehaviour, IDamageable
 
         IsGuardian = guardianHealth > 0f;
         ColorType = color;
+        LastHitWeapon = null;
+        LastHitDirection = Vector2.zero;
+        LastHitShot = LastHitPierce = 0;
         sprite.color = color.ToColor();
         target = chaseTarget;
         release = releaseToPool;
@@ -213,6 +231,11 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     {
         if (!alive || !hitbox.enabled) return;
 
+        LastHitWeapon = HitContext.weapon;
+        LastHitDirection = hitDirection;
+        LastHitShot = HitContext.shot;
+        LastHitPierce = HitContext.pierce;
+
         // Kalkan bir vuruşu tamamen emer
         if (shieldCharges > 0)
         {
@@ -240,6 +263,8 @@ public abstract class Enemy : MonoBehaviour, IDamageable
             knockbackVelocity = hitDirection.normalized * KnockbackSpeed;
             knockbackTimer = KnockbackTime;
         }
+        // Normal itmeden sonra: WeaponFx'in güçlü savurması (Üçlü Atış) ezilmesin
+        Hit?.Invoke(this);
 
         if (health <= 0f && !SurviveLethalHit()) Die();
         else Sfx.PlayVaried(Sfx.Lib?.hit, 0.5f);

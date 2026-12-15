@@ -46,6 +46,8 @@ public class Bullet : MonoBehaviour
     public static readonly List<Bullet> LivePlayer = new List<Bullet>();
     public Vector2 Velocity => body.linearVelocity;
     public int Serial { get; private set; } // havuzdan her çıkışta artar (mayın sınırı için)
+    public int ShotId; // aynı atıştaki mermiler aynı kimliği taşır (WeaponController verir)
+    private int hitCount; // delme sırası (WeaponFx: Sniper patlaması)
     public bool IsActive => active;
 
     private void Awake()
@@ -69,6 +71,9 @@ public class Bullet : MonoBehaviour
         release = releaseToPool;
         timer = life = lifetime;
         hitsLeft = Mathf.Max(1, maxHits);
+        hitCount = 0;
+        ShotId = 0;
+        trailFrom = Vector2.zero;
         active = true;
         Serial++;
         if (targetLayerName == "Enemy" && !LivePlayer.Contains(this)) LivePlayer.Add(this);
@@ -166,11 +171,33 @@ public class Bullet : MonoBehaviour
             }
             if (weapon.returnDistance > 0f) UpdateBoomerang();
             if (weapon.homingTurn > 0f) UpdateHoming();
+            UpdateTrail();
         }
 
         if (timer > 0f) return;
         if (explosionRadius > 0f && !isMine) Explode();
         else Despawn();
+    }
+
+    // Silaha özel iz (GDD 0.41): Sniper ince beyaz çizgi, Buz Tüfeği seyrek buz kristalleri
+    private Vector2 trailFrom;
+    private void UpdateTrail()
+    {
+        var fx = ArenaFx.Instance;
+        Vector2 now = body.position;
+        if (fx != null && trailFrom != Vector2.zero)
+        {
+            if (weapon.feel == WeaponFeel.Sniper)
+            {
+                Vector2 d = now - trailFrom;
+                int steps = Mathf.Min(8, Mathf.CeilToInt(d.magnitude / 0.12f));
+                for (int i = 0; i < steps; i++)
+                    fx.Chunk(trailFrom + d * (i / (float)steps), Vector2.zero, Color.white, 0.06f, 0.12f, 0f, 0f, 9, 0.8f);
+            }
+            else if (weapon.feel == WeaponFeel.Ice && UnityEngine.Random.value < 0.35f)
+                fx.Chunk(now, UnityEngine.Random.insideUnitCircle * 0.6f, new Color32(0xD8, 0xEC, 0xFF, 0xFF), 0.07f, 0.3f, 360f, 2f, 9);
+        }
+        trailFrom = now;
     }
 
     private void UpdateBoomerang()
@@ -243,7 +270,7 @@ public class Bullet : MonoBehaviour
     {
         // Alev: düşmanı itmez (knockback 0), alevin içinde kalır
         Enemy.NoKnockback = weapon != null && weapon.knockback <= 0f;
-        ApplyHit(target, Damage, colored, color, direction);
+        ApplyHit(target, Damage, colored, color, direction, weapon, ShotId, hitCount++);
         Enemy.NoKnockback = false;
         if (weapon == null) return;
         if (weapon.slowFactor < 1f && target is Enemy e) e.ApplySlow(weapon.slowFactor, weapon.slowTime);
@@ -261,6 +288,18 @@ public class Bullet : MonoBehaviour
 
     // Lazer ve sıçrama da kullanır
     public static void ApplyHit(IDamageable target, float damage, bool colored, EnemyColor color, Vector2 direction)
+        => ApplyHit(target, damage, colored, color, direction, null, 0, 0);
+
+    // weapon/shotId/pierceIndex: düşmana kimin vurduğunu yazar (WeaponFx efektleri)
+    public static void ApplyHit(IDamageable target, float damage, bool colored, EnemyColor color, Vector2 direction,
+        WeaponData weapon, int shotId, int pierceIndex)
+    {
+        Enemy.HitContext = new Enemy.HitInfo { weapon = weapon, shot = shotId, pierce = pierceIndex };
+        ApplyHitCore(target, damage, colored, color, direction);
+        Enemy.HitContext = default;
+    }
+
+    private static void ApplyHitCore(IDamageable target, float damage, bool colored, EnemyColor color, Vector2 direction)
     {
         if (colored && target is Enemy enemy && enemy.ColorType == color)
             enemy.TakeDamage(damage * Enemy.ColorBonus, direction, true);
@@ -285,7 +324,7 @@ public class Bullet : MonoBehaviour
             hit.Add(next);
             Vector2 dir = next.transform.position - from.transform.position;
             ArenaFx.Instance?.Flash(from.transform.position, next.transform.position, Color.Lerp(color.ToColor(), Color.white, 0.4f));
-            ApplyHit(next, Damage, colored, color, dir);
+            ApplyHit(next, Damage, colored, color, dir, weapon, ShotId, 0);
             from = next;
         }
     }
