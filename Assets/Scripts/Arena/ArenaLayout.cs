@@ -15,6 +15,10 @@ public class ArenaLayout : MonoBehaviour
     [SerializeField] private Transform player;   // düzen değişince yeni bloğun içinde kalırsa ortaya alınır
     [SerializeField] private Sprite edgeSprite;     // duvar kenarlarındaki ince renkli çizgi
     [SerializeField] private Material edgeMaterial; // ışıksız: karanlıkta da parlar
+    [Header("Çizim (GDD 0.40, arena_gen.py): varsa eski neon çizgiler yerine bunlar")]
+    [SerializeField] private Sprite blockSprite; // iç blok üst yüzü (9 dilim)
+    [SerializeField] private Sprite faceSprite;  // iç bloğun ön yüzü
+    [SerializeField] private Sprite frameSprite; // çevre duvarı halkası (ortası saydam)
     [SerializeField] private Vector2Int arenaMin = new Vector2Int(-32, -20); // iç alan (çevre duvarın kenar çizgisi için)
     [SerializeField] private Vector2Int arenaSize = new Vector2Int(64, 40);
 
@@ -153,9 +157,15 @@ public class ArenaLayout : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
+    bool Drawn => blockSprite != null && faceSprite != null && frameSprite != null;
+    const float FaceH = 6f / 16f;          // ön yüz yüksekliği (3/4 bakış)
+    const float WallGlowBoost = 1.35f;     // çizgiler ışımaya girsin diye renk biraz yükseltilir
+
     private void Awake()
     {
         Instance = this;
+        // Çizimli duvarda tile'lar sadece çarpışma için kalır
+        if (Drawn && walls.TryGetComponent(out TilemapRenderer tr)) tr.enabled = false;
         int pick = Draw(layoutBag, Names.Length, -1);
 #if UNITY_EDITOR
         if (editorLayout >= 0 && editorLayout < Names.Length) pick = editorLayout;
@@ -209,6 +219,15 @@ public class ArenaLayout : MonoBehaviour
         if (e == null) return;
         switch (e.name)
         {
+            case "WallBlock":
+            case "WallFace":
+            case "WallFrame":
+            {
+                // Gri çizim dalga rengiyle boyanır; geçişte beyaza yaklaşıp parlar
+                Color c = core * WallGlowBoost; c.a = 1f;
+                e.color = c;
+                return;
+            }
             case "WallFill": e.color = fill; return;
             case "WallGlow": SetEdge(e, glow, w * GlowScale); return;
             default: SetEdge(e, core, w); return;
@@ -225,6 +244,11 @@ public class ArenaLayout : MonoBehaviour
     // Bir dikdörtgenin dört kenarına çekirdek çizgi ve hale, istenirse içine soluk dolgu (tile koordinatı = dünya birimi)
     private void AddRectEdges(RectInt r, System.Collections.Generic.List<SpriteRenderer> list, bool fill = true)
     {
+        if (Drawn)
+        {
+            AddDrawn(r, list, fill);
+            return;
+        }
         if (edgeSprite == null) return;
         void Quad(string name, Vector2 center, Vector2 size, int order)
         {
@@ -250,6 +274,35 @@ public class ArenaLayout : MonoBehaviour
         Line(new Vector2((x0 + x1) / 2f, y0), new Vector2(sx, EdgeWidth));
         Line(new Vector2(x0, (y0 + y1) / 2f), new Vector2(EdgeWidth, sy));
         Line(new Vector2(x1, (y0 + y1) / 2f), new Vector2(EdgeWidth, sy));
+    }
+
+    // Çizimli duvar: iç blokta üst yüz + ön yüz, çevrede bir karo kalınlığında halka (hepsi 9 dilimli)
+    private void AddDrawn(RectInt r, System.Collections.Generic.List<SpriteRenderer> list, bool block)
+    {
+        SpriteRenderer Part(string name, Sprite s, Vector4 border, Vector2 center, Vector2 size)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);
+            go.transform.position = center;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = Ui.Sliced(s, border);
+            sr.drawMode = SpriteDrawMode.Sliced;
+            sr.size = size;
+            if (edgeMaterial != null) sr.sharedMaterial = edgeMaterial;
+            sr.sortingOrder = 2;
+            list.Add(sr);
+            return sr;
+        }
+        float x0 = r.xMin, x1 = r.xMax, y0 = r.yMin, y1 = r.yMax, cx = (x0 + x1) / 2f;
+        if (block)
+        {
+            Part("WallBlock", blockSprite, new Vector4(8, 8, 8, 8), new Vector2(cx, (y0 + FaceH + y1) / 2f), new Vector2(r.width, r.height - FaceH));
+            Part("WallFace", faceSprite, new Vector4(4, 0, 4, 0), new Vector2(cx, y0 + FaceH / 2f), new Vector2(r.width, FaceH));
+        }
+        else
+        {
+            Part("WallFrame", frameSprite, new Vector4(16, 16, 16, 16), new Vector2(cx, (y0 + y1) / 2f), new Vector2(r.width + 2, r.height + 2));
+        }
     }
 
     private void Update()

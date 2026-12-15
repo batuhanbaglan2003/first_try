@@ -5,6 +5,7 @@
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
+> 0.40: Arena duvarları ve zemini çizildi (arena_gen.py: WallBlock, WallFace, WallFrame, FloorA, FloorB), arcade/CRT görünümü. Bloklar dalga renginde çift neon hat, koyu renkli dolgu, yumuşak köşeler ve altında ince ön yüz; çevre duvarı içe bakan üç hatlı bir çerçeve, üstte ön yüzü var. Zemin koyu, 32 piksellik çok sönük dama, karo köşelerinde sönük artı işaretleri. Dalga değişiminde renk geçişi ve parlama eskisi gibi. Boss arenası ve oda henüz eski görünümde. Çizim işleri bundan sonra ayrı bir araçla (Gemini/Antigravity) yapılır, bkz. 14.4.
 > 0.39: Menü panelleri sprite oldu (ui_gen.py: UiBezel, UiScreen, UiButton). Duraklatma menüsü, yükseltme standı, silah standı ve boss yenilgi paneli eski bir CRT monitör gibi: dışta gri plastik kasa (altta üç küçük düğme, hoparlör delikleri, beyaz güç ışığı), içte taramalı koyu ekran. Düğmeler ekran üstü yazısı gibi: koyu kutu, ince gri çerçeve; fare üstündeyken beyaz şerit, yazı koyulaşır; basılıyken açık gri. Kasa ve düğmeler 9 dilimli, her boyutta keskin. Boss yenilgi panelinin çerçevesi artık boss renginde değil. Silah standı paneli kasa ekrana sığsın diye 600 x 340.
 > 0.38: Can arayüzü yeniden (0.37'deki renkli bloklar ve sinyal çubukları kaldırıldı). Arayüz oyunun dört rengini kullanmaz: beyaz ve gri, sadece hasar ve az can kırmızı. Sol üstte küçük bir TV, ekranında çocuğun yüzü: arada göz kırpar, can azalınca parazitlenir, can %25'in altında karlanır. Yanında beyaz, tarama çizgili, 6 dilimli can barı ve sayısı. Hasarda giden kısım kırmızı-beyaz karlanıp erir, bar bir an sıçrar. Kalkanlar barı saran buz beyazı zırh katlarıdır (kalkan başına bir kat): vuruşta dış kat çatlayıp dağılır, boş kat sönük durur, dolunca kısa parlar. Not: oyunun adı henüz yok, "Dört Tüp" çalışma adıdır.
 > 0.36: Arayüz çizimleri Aseprite'a geçti (hud_gen.py): kalp ikonu parıltılı, can barının çizilmiş çerçevesi dolgunun üstünde ve barı 6 dilime bölen çentikleri var; kalkanlar dolu ve boş çizimli; orb sayaçlarında her rengin kendi şekli var (kırmızı üçgen, mavi damla, sarı elmas, yeşil kare), odada ve standlarda da.
@@ -519,6 +520,7 @@ Düşmanlar, orb'lar ve tüp dolgusu **beyaz ya da açık gri** çizilir. Renk U
 ### 14.4 Çizim sorumluluğu ve iş akışı (0.27)
 
 - **Aseprite'ta çizilenler:** Oyuncu, silahlar, düşmanlar, boss'lar, oda eşyaları ve arayüz ikonları (liste 14.5).
+- **İş bölümü (0.40):** Çizimler (Aseprite dosyaları ve üreticileri) Gemini/Antigravity'ye geçti, devir notu `docs/ART_HANDOFF.md`. Claude Code kod, Unity kurulumu ve çizimlerin oyuna bağlanmasıyla uğraşır. Aşağıdaki akış 0.39'a kadar geçerliydi.
 - **İş akışı:** Claude Code taslağı Aseprite'ın Lua betiğiyle `.aseprite` dosyası olarak çizer (palet, boyut ve animasyon etiketleri hazır). Kullanıcı Aseprite'ta açıp düzeltir. Claude Code Unity'ye bağlar (Aseprite Importer, etiketlerden animasyon), kullanıcı oyunda dener. Her aşama bitince sıradakine geçilir.
 - **Dokunma kuralı:** Kullanıcının düzelttiği dosyanın üstüne yazılmaz; değişiklik gerekirse önce önerilir.
 - **Dosyalar:** `Assets/Art/Aseprite/` altında, ortak palet 14.2.
@@ -588,6 +590,8 @@ Bekçi, tipinin sprite'ının 2 katı büyütülmüş hâlidir (ayrı çizim yok
 **Aşama 7: Giriş ve final sahneleri** (bkz. 1.1).
 
 ### 14.6 Zemin ve duvar tileset'i (kod tarafı üretir)
+
+> 0.40 itibarıyla arenada bu tablo yerine `arena_gen.py` çizimleri kullanılır (bkz. 0.40 satırı). Bu tablo eski plandır.
 
 Görünüm, Color Theory'deki gibi hafif yukarıdan bakış: kuzey (üst) duvarın ön yüzü görünür, diğer duvarların sadece üst kenarı görünür. Tile'lar koddan (ör. bir editör betiğiyle PNG olarak) ya da elle basitçe üretilebilir.
 

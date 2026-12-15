@@ -77,6 +77,31 @@ public static partial class PrototypeBuilder
             ("button", b?[0]), ("buttonOn", b?[1]), ("buttonDown", b?[2]));
     }
 
+    // Arena duvar ve zemini (0.40, arena_gen.py): çizimli duvar parçaları ve 32 px'lik damalı zemin. Dosya yoksa eski görünüm.
+    static void SetArenaArt(ArenaLayout layout, UnityEngine.Tilemaps.Tilemap floor, int w, int h)
+    {
+        SetRefs(layout, ("blockSprite", HudSprite("WallBlock", 0, 1)), ("faceSprite", HudSprite("WallFace", 0, 1)),
+            ("frameSprite", HudSprite("WallFrame", 0, 1)));
+        var a = HudSprite("FloorA", 0, 1);
+        var b = HudSprite("FloorB", 0, 1);
+        if (a == null || b == null) return;
+        UnityEngine.Tilemaps.Tile Make(string name, Sprite s)
+        {
+            string path = $"{TileDir}/{name}.asset";
+            var t = AssetDatabase.LoadAssetAtPath<UnityEngine.Tilemaps.Tile>(path);
+            if (t == null) { t = ScriptableObject.CreateInstance<UnityEngine.Tilemaps.Tile>(); AssetDatabase.CreateAsset(t, path); }
+            t.sprite = s;
+            t.colliderType = UnityEngine.Tilemaps.Tile.ColliderType.None;
+            EditorUtility.SetDirty(t);
+            return t;
+        }
+        var ta = Make("ArenaFloorA", a);
+        var tb = Make("ArenaFloorB", b);
+        for (int y = -h / 2; y < h / 2; y++)
+            for (int x = -w / 2; x < w / 2; x++)
+                floor.SetTile(new Vector3Int(x, y, 0), (((x >> 1) + (y >> 1)) & 1) == 0 ? ta : tb);
+    }
+
     static Sprite[] OrbIconSprites() => AsepriteLayer("OrbIcons", "Body", 4, new Vector2(0.5f, 0.5f)) ?? new Sprite[0];
 
     // Silahların eldeki çizimleri (Weapons.aseprite, kare sırası silah sırası). Dosya yoksa silah beyaz kutu kalır.

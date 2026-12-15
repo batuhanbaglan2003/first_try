@@ -138,6 +138,7 @@ public static partial class PrototypeBuilder
         SetRefs(arenaWalls.transform.parent.gameObject.AddComponent<ArenaLayout>(),
             ("walls", arenaWalls), ("frontTile", tiles.northWall), ("topTile", tiles.northTop),
             ("edgeSprite", LoadSprite("Square")), ("edgeMaterial", UnlitMaterial));
+        SetArenaArt(arenaWalls.transform.parent.GetComponent<ArenaLayout>(), arenaWalls.transform.parent.Find("Floor").GetComponent<UnityEngine.Tilemaps.Tilemap>(), (int)ArenaW, (int)ArenaH);
 
         // Oyuncu ortada
         var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);

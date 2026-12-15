@@ -26,7 +26,7 @@ public static class Ui
     static readonly Dictionary<Sprite, Sprite> slicedCache = new Dictionary<Sprite, Sprite>();
 
     // Aseprite içe aktarıcısı kenar bilgisi vermez: aynı pikselleri kenarlı yeni bir sprite olarak sararız
-    static Sprite Sliced(Sprite s, Vector4 border)
+    public static Sprite Sliced(Sprite s, Vector4 border)
     {
         if (s == null) return null;
         if (slicedCache.TryGetValue(s, out var c) && c != null) return c;
