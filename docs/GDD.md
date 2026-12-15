@@ -5,6 +5,8 @@
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
+> 0.33: Bomba Atar, Güdümlü Roket ve mayın düşmana isabet edince ekran belirgin titrer ve çok kısa donar, patlama biraz büyük ve uzun görünür; boşlukta patlayınca hafif titrer. Nişancı ve Yörüngeci'nin namlusu ayrı çizildi, oyuncuya döner ve ateşte geri teper; mermi namlunun ucundan çıkar. Atılan (uzay gemisi) yukarıdan çizildi, gittiği ya da baktığı yöne döner.
+> 0.32: Düşmanlar bozuk konsol temasıyla yeniden çizildi (bkz. 14.5): piyon, taret, uzay gemisi, bomba robotu, çift görüntü, palet hatası, UFO, tüplü TV, kasma hayaleti, şövalye, kristal, verici, parazit karesi; Patlayan kaldı. Normal düşmanlar 24x24, güçlüler 32x32, minyon 12x12, Sürü 10x10; çarpışma alanları buna göre büyüdü. Böcek teması kullanılmaz.
 > 0.31: Hikâye yönü seçildi: bozuk konsol (bkz. 1.1). Açılışta resimli anlatım, ardından çocuğun sahte odası, anneyle konuşma ve kapıdan konsol dünyasına çıkış; konuşma kutusu; iki NPC (rehber ve önce düşen çocuk). Kamera eski haline döndü (arena 480 x 270, oda 384 x 216). Düşmanlar yeniden çizilecek: normal düşmanlar 24x24 (karakter boyu), güçlüler 32x32, kalabalık gelenler küçük; Patlayan kalır. Boss'lar da hikâyeye göre yeniden çizilecek. Silah tepmesi sertleşti (keskin nişancıda en çok), Bomba Atar, Güdümlü Roket ve mayın patlarken ekran hafif titrer (atarken değil). Seçili silah kartı renginde dolup parlar; dash ikonu silahın rengini alır. Oyuncunun kalkanı gövdenin ortasında, çizilmiş baloncuk. Sonraki çizim işleri: orb ikonları (renk başına şekil), can barı ve kalkan ikonları, menü panelleri, sade zemin ve duvarlar (göz yormayan, devre kartı deseni yok).
 > 0.30: Beş boss'un Aseprite taslakları oyunda (48x48): Koç (bekleme, hücum, sersemleme), Gözcü (bekleme, nişan), Kovan (bekleme, kapaklar açık), Spor (bekleme, püskürtme), Çekirdek (bekleme, saldırı, aşama değişiminde bozulma). Boss saldırırken saldırı çizimine geçer. Çekirdek'in etrafındaki dönen halka kalır, içteki baklava kalktı.
 > 0.29: Kamera 1,5 kat yakın: arenada, boss'ta ve odada 320 x 180 piksel (karakterler daha büyük görünür). Güdümlü Roket'in çizimi omuzda uzun tüp oldu, silahlara küçük detaylar eklendi. Kalan 10 düşmanın Aseprite taslakları oyunda (Bölünen, Sürü, Kalkanlı, Çağıran, Bukalemun, Yörüngeci, Prizma, Renk Kalkancısı, Mayıncı, Işınlanan). Editörde Play hep odadan başlar.
@@ -49,7 +51,7 @@
 - **Oyuncu:** Çocuk konsola düşünce oyunun kahramanına dönüşür; çocuğun kendisi sadece giriş ve final çizimlerinde görünür. Oyun içindeki karakter: kısa saçlı, iri kafalı, nokta gözlü, sade ve sevimli bir figür; boynunda koşarken arkada dalgalanan uzun bir atkı. Beyaz ağırlıklı çizilir (bkz. 14.2).
 - **Konsol:** Hayali bir konsol; gerçek marka, isim ve logo kullanılmaz. Adı sonra konacak. Dönemin havası (her konsola "Atari" denmesi, taklit konsollar, bozuk kasetler, karıncalı tüplü TV) ilham olarak alınır, kopyalanmaz.
 
-**Bozuk konsol (0.31):** Konsolun içi bir virüsle bozulmuş. Virüs konsoldaki eski oyunların karakterlerini ve parçalarını ele geçirmiş: yarım çizilmiş, pikselleri dağılmış, rengi kaymış yaratıklar. Bunlar oyunun düşmanlarıdır; sevimli hayvan değil, bozulmuş oyun parçaları ve elektronik "bug"lar. Dört tüp, TV'nin dört tüpüdür; her renk bir tüpün bölgesi, her renk boss'u o tüpü ele geçirmiş virüs parçasıdır.
+**Bozuk konsol (0.31):** Konsolun içi bir virüsle bozulmuş. Virüs konsoldaki eski oyunların karakterlerini ve parçalarını ele geçirmiş: yarım çizilmiş, pikselleri dağılmış, rengi kaymış yaratıklar. Bunlar oyunun düşmanlarıdır; sevimli hayvan değil, bozulmuş oyun karakterleri, robotlar ve donanım parçaları. Böcek, örümcek ve benzeri yaratık temaları hiçbir yerde kullanılmaz. Dört tüp, TV'nin dört tüpüdür; her renk bir tüpün bölgesi, her renk boss'u o tüpü ele geçirmiş virüs parçasıdır.
 
 **Mekaniklerin hikâyedeki karşılığı:**
 
@@ -57,7 +59,7 @@
 |---|---|
 | Oda (hub) | Çocuğun kendi odasının sahte kopyası; çocuk ilk başta hâlâ evde olduğunu sanır |
 | Odanın kapısı | Konsolun dünyasına çıkış (arena) |
-| Düşmanlar | Virüsün bozduğu oyun karakterleri ve elektronik bug'lar (siluetleri davranışlarını anlatır, bkz. 14.5) |
+| Düşmanlar | Virüsün bozduğu oyun karakterleri, robotlar ve donanım parçaları (siluetleri davranışlarını anlatır, bkz. 14.5) |
 | Dört tüp | TV'nin dört tüpü; orb yükledikçe tüpler yeniden yanar |
 | Renk boss'ları (Koç, Gözcü, Kovan, Spor) | Birer tüpü ele geçirmiş virüs parçaları |
 | Çekirdek | Virüsün kendisi, konsolun işlemcisine yerleşmiş; yenilince çıkış açılır |
@@ -520,7 +522,7 @@ Düşmanlar, orb'lar ve tüp dolgusu **beyaz ya da açık gri** çizilir. Renk U
 
 ### 14.5 Çizim listesi ve sırası (0.27)
 
-**Ortak tema (0.31):** Düşmanlar virüsün bozduğu eski oyun karakterleri ve elektronik bug'lardır (bkz. 1.1): yarım çizilmiş, pikselleri dağılmış, rengi kaymış; sevimli hayvan değil. Her düşmanın silueti ne yapacağını anlatır (Patlayan gibi: şişer, patlayacağı anlaşılır). Normal düşmanlar karakter boyunda (24x24), güçlüler karakterden büyük (32x32). 0.31'den önceki taslaklar (Patlayan hariç) yeniden çizilecek. Hepsi beyaz çizilir, rengi koddan verilir (14.3). Her tipin silueti farklıdır, renksiz de tanınır.
+**Ortak tema (0.31):** Düşmanlar virüsün bozduğu eski oyun karakterleri, robotlar ve donanım parçalarıdır; böcek teması yoktur (bkz. 1.1): yarım çizilmiş, pikselleri dağılmış, rengi kaymış; sevimli hayvan değil. Her düşmanın silueti ne yapacağını anlatır (Patlayan gibi: şişer, patlayacağı anlaşılır). Normal düşmanlar karakter boyunda (24x24), güçlüler karakterden büyük (32x32). 0.31'den önceki taslaklar (Patlayan hariç) yeniden çizilecek. Hepsi beyaz çizilir, rengi koddan verilir (14.3). Her tipin silueti farklıdır, renksiz de tanınır.
 
 **Aşama 1: Oyuncu ve silahlar**
 
@@ -529,26 +531,29 @@ Düşmanlar, orb'lar ve tüp dolgusu **beyaz ya da açık gri** çizilir. Renk U
 | Oyuncu | 16x24 | 4 yön (sol, sağın aynası): bekleme 2, yürüme 4, atılma 1 | Kısa saçlı, iri kafalı, nokta gözlü; atkı ayrı katmanda beyaz, rengi silahtan (14.1) |
 | 13 silah | 16x8 | 1'er | Oyuncudan ayrı, fareye döner. Beyaz çizilir, renk koddan. Taslak oyunda (`Weapons.aseprite`, 0.28) |
 
-**Aşama 2: İlk düşmanlar** ve **Aşama 3: Kalan düşmanlar** (16x16, aksi yazmıyorsa)
+**Aşama 2: İlk düşmanlar** ve **Aşama 3: Kalan düşmanlar** (0.32'de bozuk konsol temasıyla yeniden çizildi; üretici `Tools/aseprite/enemies2_gen.py`)
 
-Durum (0.30): Aşama 1-4'ün taslakları oyunda (oyuncu, 13 silah, 14 düşman, 5 boss). Kalkanlı'nın kalkanı, Mayıncı'nın mayını kodda kalır; Bölünen'in ikiye ayrılınca çıkan parçaları küçük koşucudur (ayrı jöle çizilmedi).
+Durum (0.32): 14 düşmanın ve minyonun yeni taslakları oyunda. Kalkanlı'nın kalkanı, Mayıncı'nın mayını kodda kalır.
 
-| Tip | Aşama | Kareler | Fikir |
+| Tip | Boyut | Kareler | Fikir |
 |---|---|---|---|
-| Koşucu | 2 | Yürüme 4 | Kısa bacaklı yuvarlak böcek, paytak koşar. Küçük koşucu da bu çizimi taşır (0,6 boy) |
-| Nişancı | 2 | Bekleme 2, ateş 1 | Dik kutu gövde, ağzında küçük namlu |
-| Patlayan | 2 | Yürüme 2, şişme 3 | Tepesinde fitil olan şişkin balon |
-| Atılan | 2 | Bekleme 2, atılma 1 | Ok başı biçimli, öne eğik sivri gövde |
-| Bölünen / küçük jöle | 3 | Yürüme 2'şer (küçük 10x10) | Ortasında çatlak olan jöle, ikiye ayrılır |
-| Sürü | 3 | Uçma 2 (8x8) | Minik, kanat çırpan piksel sineği |
-| Kalkanlı | 3 | Yürüme 2, kalkan 6x14 ayrı | Küçük şövalye kutusu, önünde kalkan |
-| Çağıran | 3 | Bekleme 2, çağırma 2 | Tüplü TV kafalı, ekranından Koşucu "yayınlar" |
-| Bukalemun | 3 | Yürüme 2 | Kıvrık kuyruklu kertenkele |
-| Yörüngeci | 3 | Uçma 2 | Antenli, halkalı küçük uydu |
-| Prizma | 3 | Dönme 4 | Üçgen kristal gövde, ortasında göz |
-| Renk Kalkancısı | 3 | Yürüme 2 | Şemsiye gibi kubbe başlıklı kısa yaratık |
-| Mayıncı / mayın | 3 | Yürüme 2 / yanıp sönme 2 (8x8) | Kabuklu kaplumbağa, kabuğundan mayın düşürür |
-| Işınlanan / işaret | 3 | Kaybolma 3, belirme 3 / 2 | Alt kısmı piksel piksel dağılmış hayalet |
+| Koşucu | 24 | Koşu 4 | Bozuk piyon: miğferli, yanaklıklı asker, karanlık yüzde yarık gözler |
+| Küçük koşucu (minyon) | 12 | Yürüme 2 | Piyonun küçüğü; Çağıran ve Bölünen bunu çıkarır |
+| Nişancı | 24 | Bekleme 2, ateş 1 + namlu | Bozuk taret: kısa robot bacaklı kubbe, tek göz vizörü; namlu ayrı katman, oyuncuya döner (0.33) |
+| Patlayan | 24 | Yürüme 2, şişme 3 | Fitilli şişkin balon (eski fikir, büyütüldü) |
+| Atılan | 24 | Bekleme 2, atılma 1 | Bozuk uzay gemisi, yukarıdan; gittiği yöne döner, atılırken motorlar parlar (0.33) |
+| Bölünen | 24 | Yürüme 2 | Çift görüntü: ortası çatlak yaratık, arkasında kaymış kopyası |
+| Sürü | 10 | Uçma 2 | Parazit karesi: karlı, köşeleri kırık küçük kare |
+| Kalkanlı | 32 | Yürüme 2 | Bozuk şövalye: kova miğfer, omuzluklar, arkada kılıç |
+| Çağıran | 24 | Bekleme 2, çağırma 2 | Tüplü TV: ekranı karlanır, piyon belirir |
+| Bukalemun | 24 | Yürüme 2 | Palet hatası: kayan yatay şeritli gövde, maske yüz |
+| Yörüngeci | 24 | Uçma 2 + namlu | UFO: kubbede göz, kenar ışıkları sırayla yanar; öndeki top oyuncuya döner (0.33) |
+| Prizma | 32 | Dönme 4 | Bozuk kristal: dönen baklava, ortada göz, etrafında kırık parçalar |
+| Renk Kalkancısı | 32 | Yürüme 2 | Verici: paletli kutu robot, çanak anten, yayılan dalgalar |
+| Mayıncı | 24 | Yürüme 2 | Tekerlekli bomba robotu, arkasından bomba düşer |
+| Işınlanan | 24 | Süzülme 2, kaybolma 3 | Kasma hayaleti: arkasında eski karesinin izi, piksel piksel dağılır |
+
+Çarpışma yarıçapı: 24 piksel düşman 0,6 birim, 32 piksel 0,8 birim; düşmanın üstündeki halkalar ve Kalkanlı'nın kalkanı gövdeyle büyür.
 
 Bekçi, tipinin sprite'ının 2 katı büyütülmüş hâlidir (ayrı çizim yok).
 

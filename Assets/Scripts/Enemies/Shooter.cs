@@ -83,8 +83,11 @@ public class Shooter : Enemy
         return d.sqrMagnitude > 0.001f ? d.normalized : Vector2.right;
     }
 
+    public override Vector2 AimPoint => target != null ? body.position + AimDirection() * 5f : base.AimPoint;
+
     private void FireAt(Vector2 dir)
     {
+        NotifyFired();
         var pool = EnemyBulletPool.Instance;
         if (pool == null) return;
         int n = IsGuardian ? 5 : 1;
@@ -92,7 +95,7 @@ public class Shooter : Enemy
         for (int i = 0; i < n; i++)
         {
             float a = (baseAngle + (i - (n - 1) / 2f) * GuardianFan) * Mathf.Deg2Rad;
-            pool.Fire(body.position, new Vector2(Mathf.Cos(a), Mathf.Sin(a)), Stats.bulletSpeed, Stats.bulletDamage, ColorType.ToColor());
+            pool.Fire(body.position + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 0.7f * BodyScale, new Vector2(Mathf.Cos(a), Mathf.Sin(a)), Stats.bulletSpeed, Stats.bulletDamage, ColorType.ToColor());
         }
     }
 }

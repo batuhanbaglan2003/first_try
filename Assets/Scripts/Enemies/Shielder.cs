@@ -53,16 +53,16 @@ public class Shielder : Enemy
             if (brokenTimer <= 0f)
             {
                 shieldHealth = ShieldHealth;
-                ArenaFx.Instance?.Mark((Vector2)transform.position + facing * ShieldDistance, Color.white, 0.25f, 0.8f);
+                ArenaFx.Instance?.Mark((Vector2)transform.position + facing * ShieldDistance * BodyScale, Color.white, 0.25f, 0.8f);
             }
         }
         shield.enabled = brokenTimer <= 0f;
         if (shieldFlash > 0f) shieldFlash -= Time.deltaTime;
         // Kalkan: 6x14 piksel, oyuncuya dönük
         float scale = transform.localScale.x;
-        shield.transform.localPosition = (Vector3)(facing * ShieldDistance);
+        shield.transform.localPosition = (Vector3)(facing * ShieldDistance * BodyScale);
         shield.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(facing.y, facing.x) * Mathf.Rad2Deg);
-        shield.transform.localScale = new Vector3(0.38f, 0.9f, 1f);
+        shield.transform.localScale = new Vector3(0.38f, 0.9f * BodyScale, 1f); // boyu gövdeyle büyür (0.31)
         // Hasar aldıkça soluklaşır, vuruşta kısa beyaz parlar
         Color c = Color.Lerp(ColorType.ToColor(), Color.white, 0.6f);
         c.a = Mathf.Lerp(0.35f, 1f, shieldHealth / ShieldHealth);
@@ -82,7 +82,7 @@ public class Shielder : Enemy
         if (shieldHealth <= 0f)
         {
             brokenTimer = ShieldRegrow;
-            Vector2 at = (Vector2)transform.position + facing * ShieldDistance;
+            Vector2 at = (Vector2)transform.position + facing * ShieldDistance * BodyScale;
             ArenaFx.Instance?.Mark(at, Color.Lerp(ColorType.ToColor(), Color.white, 0.6f), 0.3f, 1.1f);
             CameraShake.Shake(0.08f, 0.08f);
             Sfx.Play(Sfx.Lib?.hit, 0.8f);

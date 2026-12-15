@@ -129,16 +129,16 @@ ScriptedImporter:
   animatedSpriteImportData:
   - name: Body_Frame_0
     originalName: 
-    pivot: {x: 0.3846154, y: 0.5}
+    pivot: {x: 0.4705882, y: 0.6666667}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 26
+      x: 4
       y: 4
-      width: 13
-      height: 14
+      width: 17
+      height: 18
     spriteID: 46532f00575ceec42ad181de9edf0786
     spriteBone: []
     spriteOutline: []
@@ -147,19 +147,19 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 23, y: 3}
+    uvTransform: {x: 0, y: 4}
   - name: Body_Frame_1
     originalName: 
-    pivot: {x: 0.3846154, y: 0.53846157}
+    pivot: {x: 0.4705882, y: 0.6666667}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 47
-      y: 4
-      width: 13
-      height: 13
+      x: 4
+      y: 30
+      width: 17
+      height: 18
     spriteID: 2ef41b9d24849b049be7cde4c3268e23
     spriteBone: []
     spriteOutline: []
@@ -168,19 +168,19 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 44, y: 3}
+    uvTransform: {x: 0, y: 30}
   - name: Body_Frame_2
     originalName: 
-    pivot: {x: 0.42857146, y: 0.5}
+    pivot: {x: 0.4705882, y: 0.6666667}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
       x: 4
-      y: 4
-      width: 14
-      height: 14
+      y: 56
+      width: 17
+      height: 18
     spriteID: 4815ac7db3b4d6445aacde0e7a2c109f
     spriteBone: []
     spriteOutline: []
@@ -189,7 +189,70 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 2, y: 3}
+    uvTransform: {x: 0, y: 56}
+  - name: Gun_Frame_0
+    originalName: 
+    pivot: {x: 0.07692306, y: 0.6}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 82
+      width: 13
+      height: 5
+    spriteID: ba78ac2900615b044b8a9a0738e97e0c
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -7, y: 73}
+  - name: Gun_Frame_1
+    originalName: 
+    pivot: {x: 0.07692306, y: 0.6}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 95
+      width: 13
+      height: 5
+    spriteID: cbdfb1878f0197d4da110c89fbc86af4
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -7, y: 86}
+  - name: Gun_Frame_2
+    originalName: 
+    pivot: {x: 0.07692306, y: 0.6}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 108
+      width: 13
+      height: 5
+    spriteID: b4d952d008f9dc741ab828b119c371d9
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -7, y: 99}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:
@@ -211,8 +274,8 @@ ScriptedImporter:
       cellRect:
         x: 0
         y: 0
-        width: 16
-        height: 16
+        width: 24
+        height: 24
       spriteId: 46532f00575ceec42ad181de9edf0786
     - name: Body_Frame_1
       frameIndex: 1
@@ -220,8 +283,8 @@ ScriptedImporter:
       cellRect:
         x: 0
         y: 0
-        width: 16
-        height: 16
+        width: 24
+        height: 24
       spriteId: 2ef41b9d24849b049be7cde4c3268e23
     - name: Body_Frame_2
       frameIndex: 2
@@ -229,9 +292,52 @@ ScriptedImporter:
       cellRect:
         x: 0
         y: 0
-        width: 16
-        height: 16
+        width: 24
+        height: 24
       spriteId: 4815ac7db3b4d6445aacde0e7a2c109f
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 1
+    uuid:
+      value0: 2309168476
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Gun
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: Gun_Frame_0
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 24
+        height: 24
+      spriteId: ba78ac2900615b044b8a9a0738e97e0c
+    - name: Gun_Frame_1
+      frameIndex: 1
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 24
+        height: 24
+      spriteId: cbdfb1878f0197d4da110c89fbc86af4
+    - name: Gun_Frame_2
+      frameIndex: 2
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 24
+        height: 24
+      spriteId: b4d952d008f9dc741ab828b119c371d9
     linkedCells: []
     tileCells: []
     tileSetIndex: 0
@@ -240,5 +346,5 @@ ScriptedImporter:
   platformSettings: []
   generatePhysicsShape: 0
   secondarySpriteTextures: []
-  previousTextureSize: {x: 64, y: 32}
-  canvasSize: {x: 16, y: 16}
+  previousTextureSize: {x: 64, y: 128}
+  canvasSize: {x: 24, y: 24}

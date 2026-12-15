@@ -38,7 +38,8 @@ public class Orbiter : Enemy
             fireTimer = FireEvery;
             sprite.color = ColorType.ToColor();
             Vector2 dir = ((Vector2)target.position - body.position).normalized;
-            EnemyBulletPool.Instance?.Fire(body.position, dir, BulletSpeed, 1, ColorType.ToColor());
+            NotifyFired();
+            EnemyBulletPool.Instance?.Fire(body.position + dir * 0.6f * BodyScale, dir, BulletSpeed, 1, ColorType.ToColor());
         }
     }
 }

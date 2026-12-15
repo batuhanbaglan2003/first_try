@@ -65,6 +65,10 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     public bool IsAlive => alive;
     public bool HasShield => shieldCharges > 0;
     public Transform Target => target;
+    // Nişan noktası ve ateş anı (EnemyGun namluyu buna çevirir ve geri teptirir; 0.33)
+    public virtual Vector2 AimPoint => target != null ? (Vector2)target.position : (Vector2)transform.position + Vector2.right;
+    public event Action Fired;
+    protected void NotifyFired() => Fired?.Invoke();
     // Çizim (EnemySprite) için: özel hareketin ilerlemesi 0-1 (ateş, şişme, atılma); o sırada değilse -1
     public virtual float ActionProgress => -1f;
 
@@ -94,6 +98,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     // Yavaşlatma (Buz Tüfeği)
     private float slowTimer;
     private float slowFactor = 1f;
+    protected float BodyScale { get; private set; } = 1f;
 
     protected virtual void Awake()
     {
@@ -101,6 +106,8 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         sprite = GetComponent<SpriteRenderer>();
         hitbox = GetComponent<Collider2D>();
         baseScale = transform.localScale;
+        // Gövdenin eski 16 piksellik düşmana göre büyüklüğü (0.31: düşmanlar 24 ve 32 piksel); halkalar buna göre büyür
+        BodyScale = hitbox is CircleCollider2D cc ? cc.radius / 0.45f : 1f;
         if (wallMask == 0) wallMask = LayerMask.GetMask("Wall");
         preferredSide = UnityEngine.Random.value < 0.5f ? 1f : -1f;
     }
@@ -287,7 +294,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         if (RingSprite == null) return null;
         var go = new GameObject(name);
         go.transform.SetParent(transform, false);
-        go.transform.localScale = Vector3.one * size;
+        go.transform.localScale = Vector3.one * size * BodyScale;
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = RingSprite;
         if (RingMaterial != null) sr.sharedMaterial = RingMaterial;

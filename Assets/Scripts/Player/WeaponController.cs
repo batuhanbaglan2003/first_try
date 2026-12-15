@@ -52,7 +52,7 @@ public class WeaponController : MonoBehaviour
     private int current;
     private float flashTimer;
     private Vector3 gunRest;
-    private Action<Vector2, float, Color> explodeFx;
+    private Action<Vector2, float, Color, int> explodeFx;
     private readonly Queue<(Bullet bullet, int serial)> mines = new Queue<(Bullet, int)>();
     private SpriteRenderer beam;
     private float beamVisible;
@@ -335,8 +335,9 @@ public class WeaponController : MonoBehaviour
         if (beam != null) Destroy(beam.gameObject);
     }
 
-    // Bomba Atar patlaması: kısa süre görünen daire ve parçacıklar
-    private void ShowExplosion(Vector2 center, float radius, Color color)
+    // Bomba Atar, Güdümlü Roket ve mayın patlaması: kısa süre görünen daire ve parçacıklar.
+    // Düşmana isabet ettiyse belirgin titreme ve çok kısa donma, boşlukta hafif titreme (0.33)
+    private void ShowExplosion(Vector2 center, float radius, Color color, int hits)
     {
         if (explosionFxPrefab != null)
         {
@@ -345,7 +346,8 @@ public class WeaponController : MonoBehaviour
             Color c = color;
             c.a = 0.85f; // çizimli patlama karelerinin içi zaten seyrek
             fx.color = c;
-            Destroy(fx.gameObject, 0.15f);
+            Destroy(fx.gameObject, hits > 0 ? 0.24f : 0.15f);
+            if (hits > 0) fx.transform.localScale *= 1.15f;
         }
         if (explosionParticles != null)
         {
@@ -355,7 +357,12 @@ public class WeaponController : MonoBehaviour
             ps.Play();
         }
         Sfx.Play(Sfx.Lib?.explosion, 0.6f);
-        CameraShake.Shake(0.12f, 0.15f); // patlamada küçük titreme (Bomba Atar, Güdümlü Roket, mayın; 0.31)
+        if (hits > 0)
+        {
+            CameraShake.Shake(Mathf.Min(0.32f, 0.22f + 0.03f * hits), 0.2f);
+            HitStop.Freeze(0.05f);
+        }
+        else CameraShake.Shake(0.08f, 0.12f);
     }
 
     // Namlu parlamasını söndürür, silahı yerine geri getirir.

@@ -11,6 +11,8 @@ public class EnemySprite : MonoBehaviour
     [SerializeField] private int loopCount = 1;
     [SerializeField] private float loopTime = 0.2f;
     [SerializeField] private int actionCount;
+    [SerializeField] private bool rotateToFacing; // yukarıdan çizilmiş araç (Atılan): aynalanmaz, gittiği/baktığı yöne döner (0.33)
+    const float TurnSpeed = 540f;
 
     private Enemy enemy;
     private SpriteRenderer sr;
@@ -41,6 +43,20 @@ public class EnemySprite : MonoBehaviour
             f = Mathf.FloorToInt(timer / loopTime) % Mathf.Max(1, loopCount);
         }
         if (f < frames.Length && frames[f] != null) sr.sprite = frames[f];
+
+        if (rotateToFacing)
+        {
+            Vector2 face = Vector2.zero;
+            if (body != null && body.linearVelocity.sqrMagnitude > 4f) face = body.linearVelocity;
+            else if (enemy.Target != null) face = (Vector2)enemy.Target.position - (Vector2)transform.position;
+            if (face.sqrMagnitude > 0.01f && body != null)
+            {
+                float want = Mathf.Atan2(face.y, face.x) * Mathf.Rad2Deg;
+                body.rotation = Mathf.MoveTowardsAngle(body.rotation, want, TurnSpeed * Time.deltaTime);
+            }
+            sr.flipX = false;
+            return;
+        }
 
         float x = 0f;
         if (progress >= 0f && body != null && Mathf.Abs(body.linearVelocity.x) > 1f) x = body.linearVelocity.x;

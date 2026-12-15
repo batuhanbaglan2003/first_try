@@ -129,7 +129,7 @@ ScriptedImporter:
   animatedSpriteImportData:
   - name: Body_Frame_0
     originalName: 
-    pivot: {x: 0.5, y: 0.5}
+    pivot: {x: 0.5217391, y: 0.48387095}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -137,8 +137,8 @@ ScriptedImporter:
       serializedVersion: 2
       x: 4
       y: 4
-      width: 10
-      height: 14
+      width: 23
+      height: 31
     spriteID: 38706c8dd18d65f4aa36a29609447895
     spriteBone: []
     spriteOutline: []
@@ -147,19 +147,19 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 1, y: 3}
+    uvTransform: {x: 0, y: 3}
   - name: Body_Frame_1
     originalName: 
-    pivot: {x: 0.5, y: 0.53846157}
+    pivot: {x: 0.5217391, y: 0.5}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 4
-      y: 26
-      width: 10
-      height: 13
+      x: 35
+      y: 4
+      width: 23
+      height: 30
     spriteID: 23b3052eafa9aeb4dbbe33f3dba25b46
     spriteBone: []
     spriteOutline: []
@@ -168,7 +168,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 1, y: 25}
+    uvTransform: {x: 31, y: 3}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:
@@ -190,8 +190,8 @@ ScriptedImporter:
       cellRect:
         x: 0
         y: 0
-        width: 16
-        height: 16
+        width: 32
+        height: 32
       spriteId: 38706c8dd18d65f4aa36a29609447895
     - name: Body_Frame_1
       frameIndex: 1
@@ -199,8 +199,8 @@ ScriptedImporter:
       cellRect:
         x: 0
         y: 0
-        width: 16
-        height: 16
+        width: 32
+        height: 32
       spriteId: 23b3052eafa9aeb4dbbe33f3dba25b46
     linkedCells: []
     tileCells: []
@@ -210,5 +210,5 @@ ScriptedImporter:
   platformSettings: []
   generatePhysicsShape: 0
   secondarySpriteTextures: []
-  previousTextureSize: {x: 32, y: 64}
-  canvasSize: {x: 16, y: 16}
+  previousTextureSize: {x: 64, y: 64}
+  canvasSize: {x: 32, y: 32}

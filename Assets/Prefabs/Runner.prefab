@@ -158,7 +158,7 @@ CircleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Radius: 0.45
+  m_Radius: 0.6
 --- !u!114 &3291138433986028188
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -192,3 +192,4 @@ MonoBehaviour:
   loopCount: 4
   loopTime: 0.12
   actionCount: 0
+  rotateToFacing: 0

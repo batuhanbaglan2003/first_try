@@ -67,10 +67,23 @@ public static partial class PrototypeBuilder
 
     // Düşman çizimi (GDD 14.5): dosya varsa sprite'ı ve EnemySprite oynatıcısını ekler. Yoksa yer tutucu şekil kalır.
     // ppu: küçük boyla kurulan düşmanın çizimi o boyda çizilir (Sürü 8x8, boy 0,5 → 8 PPU), pikseller dünyayla aynı kalır.
-    static void AddEnemyArt(GameObject go, string file, int loopCount, float loopTime, int actionCount, float ppu = 16f)
+    static void AddEnemyArt(GameObject go, string file, int loopCount, float loopTime, int actionCount, float ppu = 16f,
+        bool gun = false, bool rotate = false)
     {
         var frames = AsepriteLayer(file, "Body", loopCount + actionCount, new Vector2(0.5f, 0.5f), ppu);
         if (frames == null) return;
+        // Ayrı namlu katmanı (0.33): gövdenin ortasından dönen çocuk sprite
+        if (gun && AsepriteLayer(file, "Gun", loopCount + actionCount, new Vector2(0.5f, 0.5f), ppu) is { } gunFrames)
+        {
+            var g = new GameObject("Gun");
+            g.transform.SetParent(go.transform, false);
+            var gsr = g.AddComponent<SpriteRenderer>();
+            gsr.sprite = gunFrames[0];
+            var bodySr = go.GetComponent<SpriteRenderer>();
+            gsr.sortingOrder = bodySr.sortingOrder + 1;
+            gsr.sharedMaterial = bodySr.sharedMaterial;
+            SetRefs(go.AddComponent<EnemyGun>(), ("gun", gsr));
+        }
         go.GetComponent<SpriteRenderer>().sprite = frames[0];
         var player = go.AddComponent<EnemySprite>();
         SetSprites(player, "frames", frames);
@@ -78,6 +91,7 @@ public static partial class PrototypeBuilder
         so.FindProperty("loopCount").intValue = loopCount;
         so.FindProperty("loopTime").floatValue = loopTime;
         so.FindProperty("actionCount").intValue = actionCount;
+        so.FindProperty("rotateToFacing").boolValue = rotate;
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 

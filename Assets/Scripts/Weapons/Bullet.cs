@@ -28,7 +28,7 @@ public class Bullet : MonoBehaviour
     private bool colored;
     private EnemyColor color;
     private float explosionRadius;
-    private Action<Vector2, float, Color> onExplode; // patlama görüntüsü
+    private Action<Vector2, float, Color, int> onExplode; // patlama görüntüsü (son sayı: vurduğu düşman sayısı)
 
     // Özel etkiler (Configure ile)
     private WeaponData weapon;
@@ -87,7 +87,7 @@ public class Bullet : MonoBehaviour
     }
 
     // Silahın rengi ve patlaması. fuse: patlayan merminin ömrü.
-    public void SetPayload(bool isColored, EnemyColor bulletColor, float radius, float fuse, Action<Vector2, float, Color> explodeFx)
+    public void SetPayload(bool isColored, EnemyColor bulletColor, float radius, float fuse, Action<Vector2, float, Color, int> explodeFx)
     {
         colored = isColored;
         color = bulletColor;
@@ -307,11 +307,15 @@ public class Bullet : MonoBehaviour
     {
         if (!active) return;
         Vector2 center = body.position;
+        int hits = 0;
         foreach (var col in Physics2D.OverlapCircleAll(center, explosionRadius, targetMask))
             if (col.TryGetComponent(out IDamageable target))
+            {
                 Hit(target, (Vector2)col.transform.position - center);
+                hits++;
+            }
 
-        onExplode?.Invoke(center, explosionRadius, colored ? color.ToColor() : Color.white);
+        onExplode?.Invoke(center, explosionRadius, colored ? color.ToColor() : Color.white, hits);
         Despawn();
     }
 

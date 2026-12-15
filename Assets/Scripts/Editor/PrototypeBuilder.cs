@@ -84,24 +84,24 @@ public static partial class PrototypeBuilder
             Stats(d, 30, 2f, 1, 2);
             d.approachDistance = 9f; d.waitTime = 0.8f; d.warnTime = 0.5f; d.dashTime = 0.55f; d.dashSpeed = 20f; // 11 birim
         });
-        Enemy runnerPrefab = BuildEnemyPrefab<Runner>("Runner", "Circle", runnerData, art: ("Runner", 4, 0.12f, 0));
-        Enemy shooterPrefab = BuildEnemyPrefab<Shooter>("Shooter", "Triangle", shooterData, art: ("Shooter", 2, 0.4f, 1));
-        Enemy exploderPrefab = BuildEnemyPrefab<Exploder>("Exploder", "Ring", exploderData, art: ("Exploder", 2, 0.2f, 3));
-        Enemy dasherPrefab = BuildEnemyPrefab<Dasher>("Dasher", "Diamond", dasherData, art: ("Dasher", 2, 0.4f, 1));
+        Enemy runnerPrefab = BuildEnemyPrefab<Runner>("Runner", "Circle", runnerData, art: ("Runner", 4, 0.12f, 0), radius: R24);
+        Enemy shooterPrefab = BuildEnemyPrefab<Shooter>("Shooter", "Triangle", shooterData, art: ("Shooter", 2, 0.4f, 1), radius: R24, gun: true);
+        Enemy exploderPrefab = BuildEnemyPrefab<Exploder>("Exploder", "Ring", exploderData, art: ("Exploder", 2, 0.2f, 3), radius: R24);
+        Enemy dasherPrefab = BuildEnemyPrefab<Dasher>("Dasher", "Diamond", dasherData, art: ("Dasher", 2, 0.4f, 1), radius: R24, rotate: true);
 
         // Yeni düşmanlar (GDD 8). Şekiller yer tutucu; ekip çizecek.
         // Küçük koşucu Koşucu'nun çizimini taşır: orb'larla karışmasın (GDD 0.28)
-        Enemy minionPrefab = BuildEnemyPrefab<Runner>("Minion", "Circle", EnsureEnemyData<EnemyData>("Minion", d => Stats(d, 8, 3.5f, 1, 0)), 0.6f, ("Runner", 4, 0.09f, 0));
-        Enemy splitterPrefab = BuildEnemyPrefab<Splitter>("Splitter", "Square", EnsureEnemyData<EnemyData>("Splitter", d => Stats(d, 30, 2f, 1, 1)), art: ("Splitter", 2, 0.25f, 0));
-        Enemy swarmPrefab = BuildEnemyPrefab<Swarm>("Swarm", "Circle", EnsureEnemyData<EnemyData>("Swarm", d => { Stats(d, 5, 4f, 1, 1); d.orbChance = 0.34f; }), 0.5f, ("Swarm", 2, 0.08f, 0), 8f);
-        Enemy shielderPrefab = BuildEnemyPrefab<Shielder>("Shielder", "Square", EnsureEnemyData<EnemyData>("Shielder", d => Stats(d, 40, 1.5f, 1, 3)), art: ("Shielder", 2, 0.3f, 0));
-        Enemy summonerPrefab = BuildEnemyPrefab<Summoner>("Summoner", "Diamond", EnsureEnemyData<EnemyData>("Summoner", d => Stats(d, 35, 1f, 0, 3)), art: ("Summoner", 2, 0.4f, 2));
-        Enemy chameleonPrefab = BuildEnemyPrefab<Chameleon>("Chameleon", "Circle", EnsureEnemyData<EnemyData>("Chameleon", d => Stats(d, 30, 2f, 1, 2)), art: ("Chameleon", 2, 0.2f, 0));
-        Enemy orbiterPrefab = BuildEnemyPrefab<Orbiter>("Orbiter", "Triangle", EnsureEnemyData<EnemyData>("Orbiter", d => Stats(d, 25, 3f, 0, 2)), art: ("Orbiter", 2, 0.25f, 0));
-        Enemy prismPrefab = BuildEnemyPrefab<Prism>("Prism", "Diamond", EnsureEnemyData<EnemyData>("Prism", d => Stats(d, 60, 1.2f, 1, 4)), 1.2f, ("Prism", 4, 0.15f, 0));
-        Enemy wardenPrefab = BuildEnemyPrefab<ColorWarden>("ColorWarden", "Ring", EnsureEnemyData<EnemyData>("ColorWarden", d => Stats(d, 40, 1f, 0, 3)), art: ("ColorWarden", 2, 0.3f, 0));
-        Enemy minerPrefab = BuildEnemyPrefab<Miner>("Miner", "Square", EnsureEnemyData<EnemyData>("Miner", d => Stats(d, 30, 2f, 1, 2)), art: ("Miner", 2, 0.25f, 0));
-        Enemy blinkerPrefab = BuildEnemyPrefab<Blinker>("Blinker", "Triangle", EnsureEnemyData<EnemyData>("Blinker", d => Stats(d, 25, 1f, 1, 2)), art: ("Blinker", 2, 0.4f, 3));
+        Enemy minionPrefab = BuildEnemyPrefab<Runner>("Minion", "Circle", EnsureEnemyData<EnemyData>("Minion", d => Stats(d, 8, 3.5f, 1, 0)), art: ("Minion", 2, 0.09f, 0), radius: 0.32f);
+        Enemy splitterPrefab = BuildEnemyPrefab<Splitter>("Splitter", "Square", EnsureEnemyData<EnemyData>("Splitter", d => Stats(d, 30, 2f, 1, 1)), art: ("Splitter", 2, 0.25f, 0), radius: R24);
+        Enemy swarmPrefab = BuildEnemyPrefab<Swarm>("Swarm", "Circle", EnsureEnemyData<EnemyData>("Swarm", d => { Stats(d, 5, 4f, 1, 1); d.orbChance = 0.34f; }), art: ("Swarm", 2, 0.08f, 0), radius: 0.28f);
+        Enemy shielderPrefab = BuildEnemyPrefab<Shielder>("Shielder", "Square", EnsureEnemyData<EnemyData>("Shielder", d => Stats(d, 40, 1.5f, 1, 3)), art: ("Shielder", 2, 0.3f, 0), radius: R32);
+        Enemy summonerPrefab = BuildEnemyPrefab<Summoner>("Summoner", "Diamond", EnsureEnemyData<EnemyData>("Summoner", d => Stats(d, 35, 1f, 0, 3)), art: ("Summoner", 2, 0.4f, 2), radius: R24);
+        Enemy chameleonPrefab = BuildEnemyPrefab<Chameleon>("Chameleon", "Circle", EnsureEnemyData<EnemyData>("Chameleon", d => Stats(d, 30, 2f, 1, 2)), art: ("Chameleon", 2, 0.2f, 0), radius: R24);
+        Enemy orbiterPrefab = BuildEnemyPrefab<Orbiter>("Orbiter", "Triangle", EnsureEnemyData<EnemyData>("Orbiter", d => Stats(d, 25, 3f, 0, 2)), art: ("Orbiter", 2, 0.25f, 0), radius: R24, gun: true);
+        Enemy prismPrefab = BuildEnemyPrefab<Prism>("Prism", "Diamond", EnsureEnemyData<EnemyData>("Prism", d => Stats(d, 60, 1.2f, 1, 4)), art: ("Prism", 4, 0.15f, 0), radius: R32);
+        Enemy wardenPrefab = BuildEnemyPrefab<ColorWarden>("ColorWarden", "Ring", EnsureEnemyData<EnemyData>("ColorWarden", d => Stats(d, 40, 1f, 0, 3)), art: ("ColorWarden", 2, 0.3f, 0), radius: R32);
+        Enemy minerPrefab = BuildEnemyPrefab<Miner>("Miner", "Square", EnsureEnemyData<EnemyData>("Miner", d => Stats(d, 30, 2f, 1, 2)), art: ("Miner", 2, 0.25f, 0), radius: R24);
+        Enemy blinkerPrefab = BuildEnemyPrefab<Blinker>("Blinker", "Triangle", EnsureEnemyData<EnemyData>("Blinker", d => Stats(d, 25, 1f, 1, 2)), art: ("Blinker", 2, 0.4f, 3), radius: R24);
 
         // Patlama efekti (yer tutucu): kısa süre görünen yarı saydam daire
         var fxGo = new GameObject("ExplosionFx");
@@ -666,8 +666,12 @@ public static partial class PrototypeBuilder
         d.maxHealth = Mathf.Round(hp * EnemyHealthScale); d.moveSpeed = speed * EnemySpeedScale; d.contactDamage = contact; d.orbCount = orbs; d.orbChance = 1f;
     }
 
+    // Düşman çarpışma yarıçapları (GDD 0.31): 24 piksel çizim ~0,6 birim, 32 piksel ~0,8 birim
+    const float R24 = 0.6f, R32 = 0.8f;
+
     static Enemy BuildEnemyPrefab<T>(string name, string spriteName, EnemyData data, float scale = 1f,
-        (string file, int loop, float loopTime, int action)? art = null, float artPpu = 16f) where T : Enemy
+        (string file, int loop, float loopTime, int action)? art = null, float artPpu = 16f, float radius = 0.45f,
+        bool gun = false, bool rotate = false) where T : Enemy
     {
         var go = new GameObject(name);
         go.transform.localScale = new Vector3(scale, scale, 1f);
@@ -685,13 +689,13 @@ public static partial class PrototypeBuilder
         rb.interpolation = RigidbodyInterpolation2D.Interpolate;
 
         var col = go.AddComponent<CircleCollider2D>();
-        col.radius = 0.45f;
+        col.radius = radius;
 
         var enemy = go.AddComponent<T>();
         var so = new SerializedObject(enemy);
         so.FindProperty("data").objectReferenceValue = data;
         so.ApplyModifiedPropertiesWithoutUndo();
-        if (art is { } a) AddEnemyArt(go, a.file, a.loop, a.loopTime, a.action, artPpu);
+        if (art is { } a) AddEnemyArt(go, a.file, a.loop, a.loopTime, a.action, artPpu, gun, rotate);
 
         return SavePrefab(go, name).GetComponent<Enemy>();
     }
