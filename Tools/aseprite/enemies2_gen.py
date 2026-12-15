@@ -43,6 +43,39 @@ def shade_left(px, col=1):
     for y, xs in rows.items():
         for x in sorted(xs)[:col]: px[(x, y)] = 'L'
 
+# ---------- ayrıntı turu (0.35) ----------
+LOOK = 0   # göz takibi: +1 aşağı (oyuncu altta), -1 yukarı; simetrik düşmanların gözleri buna göre kayar
+
+def looking(dy, fn):
+    """fn()'i gözler dy kadar kaymış olarak çizer."""
+    global LOOK
+    old, LOOK = LOOK, dy
+    try: return fn()
+    finally: LOOK = old
+
+def volume(img):
+    """Hacim: gövdenin alt kenarındaki beyazlar açık gölge, alttan ikinci sıra yer yer ara ton; üst kenar parlak kalır."""
+    out = dict(img)
+    body = lambda q: q in img and img[q] != 'O'
+    for (x, y), c in img.items():
+        if c != 'W': continue
+        if not body((x, y + 1)): out[(x, y)] = 'L'                       # alt kenar
+        elif not body((x, y + 2)) and (x + y) % 2 == 0: out[(x, y)] = 'L'  # yumuşak geçiş (dither)
+        elif not body((x + 1, y)) and body((x, y - 1)): out[(x, y)] = 'L'  # sağ kenar
+    return out
+
+def walk4(f0, f1, split):
+    """2 karelik yürüyüşü 4 kareye çıkarır: araya üst gövdesi 1 piksel çökmüş (adım basma) kareler girer."""
+    def squash(f):
+        out = {k: v for k, v in f.items() if k[1] >= split}
+        for (x, y), c in f.items():
+            if y < split: out[(x, y + 1)] = c
+        return out
+    return [f0, squash(f0), f1, squash(f1)]
+
+def dirs3(side, down, up):
+    return side + down + up
+
 # ---------- Koşucu: bozuk piyon (yürüme 4) ----------
 def runner(step):
     px = {}
@@ -123,7 +156,7 @@ def exploder(kind):
     bob = 1 if kind == 'walk1' else 0
     cy = 13.0 + bob
     body = ellipse(12.0, cy, 7.0 + swell, 6.5 + swell)
-    ey = int(cy) - 2
+    ey = int(cy) - 2 + LOOK
     if kind in ('swell1', 'swell2'):
         put(body, [(12, ey + 1), (13, ey), (16, ey), (17, ey + 1)], 'E')          # sıkılmış gözler
         rect(body, 13, ey + 4, 16, ey + 4, 'E')                                   # dişler
@@ -225,8 +258,9 @@ def splitter(step):
         if (y + step) % 3 != 0: px[(12 + (y // 2) % 2, y)] = 'E'   # ortadan geçen çatlak
     rect(px, 5, 17 + bob, 19, 18 + bob, 'S')
     # her yarıda bir göz, ortada sırıtan ağız
-    rect(px, 9, 10 + bob, 10, 11 + bob, 'E'); rect(px, 15, 10 + bob, 16, 11 + bob, 'E')
-    put(px, [(9, 14 + bob), (10, 15 + bob), (11, 15 + bob), (14, 15 + bob), (15, 15 + bob), (16, 14 + bob)], 'E')
+    e = bob + LOOK
+    rect(px, 9, 10 + e, 10, 11 + e, 'E'); rect(px, 15, 10 + e, 16, 11 + e, 'E')
+    put(px, [(9, 14 + e), (10, 15 + e), (11, 15 + e), (14, 15 + e), (15, 15 + e), (16, 14 + e)], 'E')
     feet = {}
     for fx in ((8, 15) if step == 0 else (9, 14)):
         rect(feet, fx, 19 + bob, fx + 1, 21, 'S')
@@ -244,8 +278,8 @@ def chameleon(step):
                 px[(x, y)] = 'WLS'[band]
     shade_left(px)
     # yüz: koyu maske şeridi ve parlak gözler
-    rect(px, 9, 8 + bob, 17, 10 + bob, 'E')
-    put(px, [(12, 9 + bob), (13, 9 + bob), (15, 9 + bob), (16, 9 + bob)], 'W')
+    rect(px, 9, 8 + bob + LOOK, 17, 10 + bob + LOOK, 'E')
+    put(px, [(12, 9 + bob + LOOK), (13, 9 + bob + LOOK), (15, 9 + bob + LOOK), (16, 9 + bob + LOOK)], 'W')
     # kısa kollar
     rect(px, 4, 13 + bob, 4, 15 + bob, 'S'); rect(px, 19, 12 + bob, 20, 13 + bob, 'W')
     # bacaklar
@@ -297,8 +331,9 @@ def summoner(kind):
     # ekran
     rect(px, 5, 9 + bob, 15, 17 + bob, 'E')
     if kind.startswith('idle'):
-        put(px, [(8, 12 + bob), (9, 13 + bob), (13, 12 + bob), (12, 13 + bob)], 'W')  # çatık gözler
-        rect(px, 9, 15 + bob, 12, 15 + bob, 'S')
+        e = bob + LOOK
+        put(px, [(8, 12 + e), (9, 13 + e), (13, 12 + e), (12, 13 + e)], 'W')  # çatık gözler
+        rect(px, 9, 15 + e, 12, 15 + e, 'S')
     elif kind == 'call0':
         for y in range(9 + bob, 18 + bob):                         # karlanma
             for x in range(5, 16):
@@ -336,8 +371,9 @@ def blinker_base(step):
                 px[(x, y)] = 'W'
     shade_left(px)
     # oyuk gözler ve ağız
-    rect(px, 12, 8 + bob, 13, 10 + bob, 'E'); rect(px, 15, 8 + bob, 16, 10 + bob, 'E')
-    rect(px, 13, 13 + bob, 15, 14 + bob, 'E')
+    e = bob + LOOK
+    rect(px, 12, 8 + e, 13, 10 + e, 'E'); rect(px, 15, 8 + e, 16, 10 + e, 'E')
+    rect(px, 13, 13 + e, 15, 14 + e, 'E')
     return trail, px
 
 def blinker(kind):
@@ -349,12 +385,28 @@ def blinker(kind):
     px = {(x, y): c for (x, y), c in px.items() if ((x * 37 + y * 91 + x * y * 7) % 13) >= k * 4 - (20 - y) // 4}
     return compose(24, 24, px)
 
+
+# ---------- Kare listeleri (0.35): 3 yön (yan, ön, arka), yürüyüşler 4 kare, gövdelere hacim ----------
+def eyes3(fn_list):
+    """Simetrik düşman: yan, gözler aşağı (ön), gözler yukarı (arka)."""
+    return fn_list() + looking(1, fn_list) + looking(-1, fn_list)
+
+def V(frames): return [volume(f) for f in frames]
+
+def tags3(parts, ms):
+    """parts: [(ad, adet)] bir yönün kareleri; üç yön için etiketler."""
+    out, i = [], 0
+    for suffix in ("", "_down", "_up"):
+        for name, n in parts:
+            out.append((name + suffix, i, i + n - 1, ms)); i += n
+    return out
+
 GROUP2 = [
-    ("Splitter", [splitter(i) for i in range(2)], [("walk", 0, 1, 250)]),
-    ("Chameleon", [chameleon(i) for i in range(2)], [("walk", 0, 1, 200)]),
-    ("Orbiter", [orbiter(i) for i in range(2)], [("fly", 0, 1, 250)]),
-    ("Summoner", [summoner(k) for k in ('idle0', 'idle1', 'call0', 'call1')], [("idle", 0, 1, 400), ("call", 2, 3, 250)]),
-    ("Blinker", [blinker(k) for k in ('float0', 'float1', 'fade0', 'fade1', 'fade2')], [("float", 0, 1, 400), ("fade", 2, 4, 100)]),
+    ("Splitter", V(eyes3(lambda: walk4(splitter(0), splitter(1), 19))), tags3([("walk", 4)], 125)),
+    ("Chameleon", V(eyes3(lambda: walk4(chameleon(0), chameleon(1), 19))), tags3([("walk", 4)], 100)),
+    ("Orbiter", V([orbiter(i) for i in range(2)]), [("fly", 0, 1, 250)]),
+    ("Summoner", V(eyes3(lambda: [summoner(k) for k in ('idle0', 'idle1', 'call0', 'call1')])), tags3([("idle", 2), ("call", 2)], 300)),
+    ("Blinker", V(eyes3(lambda: [blinker(k) for k in ('float0', 'float1', 'fade0', 'fade1', 'fade2')])), tags3([("float", 2), ("fade", 3)], 200)),
 ]
 
 # ================= Önden (aşağı) ve arkadan (yukarı) görünüşler (0.34) =================
@@ -574,7 +626,7 @@ def prism(step):
     for y in range(12, 19):
         for x in range(11, 22):
             if ((x + 0.5 - 16.5) / 5.0) ** 2 + ((y + 0.5 - 15.5) / 3.0) ** 2 <= 1: px[(x, y)] = 'E'
-    rect(px, 15 + (step == 1) - (step == 3), 14, 17 + (step == 1) - (step == 3), 16, 'W')
+    rect(px, 15 + (step == 1) - (step == 3), 14 + LOOK, 17 + (step == 1) - (step == 3), 16 + LOOK, 'W')
     # etrafında dönen kırık parçalar
     shards = {}
     for k in range(2):
@@ -650,19 +702,19 @@ def swarm(step):
     return compose(10, 10, px)
 
 GROUP3 = [
-    ("Shielder", [shielder(i) for i in range(2)] + [shielder_fb(v, i) for v in ("down", "up") for i in range(2)], [("walk", 0, 1, 300), ("walk_down", 2, 3, 300), ("walk_up", 4, 5, 300)], 32),
-    ("Prism", [prism(i) for i in range(4)], [("spin", 0, 3, 150)], 32),
-    ("ColorWarden", [warden(i) for i in range(2)] + [warden_fb(v, i) for v in ("down", "up") for i in range(2)], [("walk", 0, 1, 300), ("walk_down", 2, 3, 300), ("walk_up", 4, 5, 300)], 32),
-    ("Minion", [minion(i) for i in range(2)] + [minion_fb(v, i) for v in ("down", "up") for i in range(2)], [("walk", 0, 1, 90), ("walk_down", 2, 3, 90), ("walk_up", 4, 5, 90)], 12),
+    ("Shielder", V(walk4(shielder(0), shielder(1), 23) + walk4(shielder_fb("down", 0), shielder_fb("down", 1), 23) + walk4(shielder_fb("up", 0), shielder_fb("up", 1), 23)), tags3([("walk", 4)], 150), 32),
+    ("Prism", V(eyes3(lambda: [prism(i) for i in range(4)])), tags3([("spin", 4)], 150), 32),
+    ("ColorWarden", V(walk4(warden(0), warden(1), 24) + walk4(warden_fb("down", 0), warden_fb("down", 1), 24) + walk4(warden_fb("up", 0), warden_fb("up", 1), 24)), tags3([("walk", 4)], 150), 32),
+    ("Minion", V(walk4(minion(0), minion(1), 9) + walk4(minion_fb("down", 0), minion_fb("down", 1), 9) + walk4(minion_fb("up", 0), minion_fb("up", 1), 9)), tags3([("walk", 4)], 60), 12),
     ("Swarm", [swarm(i) for i in range(2)], [("fly", 0, 1, 80)], 10),
 ]
 
 GROUP1 = [
-    ("Runner", [runner(i) for i in range(4)] + [runner_fb(v, i) for v in ("down", "up") for i in range(4)], [("walk", 0, 3, 120), ("walk_down", 4, 7, 120), ("walk_up", 8, 11, 120)]),
-    ("Shooter", [shooter(k) for k in ('idle0', 'idle1', 'fire')], [("idle", 0, 1, 400), ("fire", 2, 2, 100)]),
-    ("Exploder", [exploder(k) for k in ('walk0', 'walk1', 'swell0', 'swell1', 'swell2')], [("walk", 0, 1, 200), ("swell", 2, 4, 200)]),
-    ("Dasher", [dasher(k) for k in ('idle0', 'idle1', 'dash')], [("idle", 0, 1, 400), ("dash", 2, 2, 100)]),
-    ("Miner", [miner(i) for i in range(2)] + [miner_fb(v, i) for v in ("down", "up") for i in range(2)], [("walk", 0, 1, 250), ("walk_down", 2, 3, 250), ("walk_up", 4, 5, 250)]),
+    ("Runner", V([runner(i) for i in range(4)] + [runner_fb(v, i) for v in ("down", "up") for i in range(4)]), tags3([("walk", 4)], 120)),
+    ("Shooter", V([shooter(k) for k in ('idle0', 'idle1', 'fire')]), [("idle", 0, 1, 400), ("fire", 2, 2, 100)]),
+    ("Exploder", V(eyes3(lambda: walk4(exploder('walk0'), exploder('walk1'), 19) + [exploder(k) for k in ('swell0', 'swell1', 'swell2')])), tags3([("walk", 4), ("swell", 3)], 100)),
+    ("Dasher", V([dasher(k) for k in ('idle0', 'idle1', 'dash')]), [("idle", 0, 1, 400), ("dash", 2, 2, 100)]),
+    ("Miner", V(walk4(miner(0), miner(1), 18) + walk4(miner_fb("down", 0), miner_fb("down", 1), 18) + walk4(miner_fb("up", 0), miner_fb("up", 1), 18)), tags3([("walk", 4)], 125)),
 ]
 
 def player_ref():
@@ -690,7 +742,15 @@ def main():
                 write_aseprite(name, size, size, ["Body"], [{"Body": f} for f in frames], tags)
     pngs = [a for a in args if a.endswith('.png')]
     if pngs:
-        if '--g5' in args:
+        if '--g6' in args:
+            ref = player_ref()
+            sheets = []
+            for name, fr, _ in GROUP1 + GROUP2:
+                sheets.append((24, 24, [ref] + fr))
+            for name, fr, _, sz in GROUP3:
+                sheets.append((sz, sz, fr))
+            preview(pngs[0], sheets, scale=3)
+        elif '--g5' in args:
             pick = lambda n, G: next(fr for g in G for fr in [g[1]] if g[0] == n)
             ref = player_ref()
             row24 = [ref] + pick("Runner", GROUP1) + pick("Miner", GROUP1)
