@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: BombaAtar
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Bomba Atar
-  description: "\xC7arp\u0131nca ya da 0,8 sn sonra 1,5 birimde patlar."
+  description: "\xC7arp\u0131nca ya da 0,8 sn sonra 2 birimde patlar."
   displayNameEn: Grenade Launcher
-  descriptionEn: Explodes on impact or after 0.8 s, 1.5 unit radius.
+  descriptionEn: Explodes on impact or after 0.8 s, 2 unit radius.
   kind: 0
   damage: 25
   fireInterval: 0.9
@@ -28,19 +28,20 @@ MonoBehaviour:
   lifetime: 0
   fadeOut: 0
   fireShake: 0
-  playerRecoil: 3
-  gunKick: 0.35
-  cameraKick: 0.18
+  playerRecoil: 5
+  gunKick: 0.45
+  cameraKick: 0.24
   fireFreeze: 0
   speedJitter: 0
   knockback: 1
   hitStop: 0
-  flashScale: 1
-  feel: 0
+  flashScale: 1.5
+  feel: 11
   slowFactor: 1
   slowTime: 0
   chainCount: 0
   chainRange: 4
+  arcRange: 10
   returnDistance: 0
   homingTurn: 0
   maxMines: 6
@@ -50,7 +51,7 @@ MonoBehaviour:
   colored: 1
   color: 3
   shotsPerOrb: 2
-  explosionRadius: 1.5
+  explosionRadius: 2
   fuseTime: 0.8
   icon: {fileID: 4354745658244796413, guid: 6df6ac8bf4b21294a882b6e174707916, type: 3}
   heldSprite: {fileID: -3948414120144660959, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}

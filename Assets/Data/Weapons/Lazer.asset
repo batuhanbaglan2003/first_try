@@ -41,6 +41,7 @@ MonoBehaviour:
   slowTime: 0
   chainCount: 0
   chainRange: 4
+  arcRange: 10
   returnDistance: 0
   homingTurn: 0
   maxMines: 6

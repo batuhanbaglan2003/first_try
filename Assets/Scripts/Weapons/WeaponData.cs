@@ -1,10 +1,10 @@
 using UnityEngine;
 
-// Silahın atış biçimi: mermi, sürekli ışın (Lazer) ya da yere bırakılan mayın
-public enum WeaponKind { Bullet, Beam, Mine }
+// Silahın atış biçimi: mermi, sürekli ışın (Lazer), yere bırakılan mayın ya da anında giden ark (Şimşek, GDD 0.42)
+public enum WeaponKind { Bullet, Beam, Mine, Arc }
 
-// Silahın isabet ve öldürme imzası (WeaponFx, GDD 0.41). Sarı ve yeşil silahlar Parça 2'de eklenir.
-public enum WeaponFeel { None, Triple, Shotgun, Flame, Sniper, Laser, Ice }
+// Silahın isabet ve öldürme imzası (WeaponFx, GDD 0.41-0.42). Sayı olarak kaydedilir: yeni değerler sona eklenir.
+public enum WeaponFeel { None, Triple, Shotgun, Flame, Sniper, Laser, Ice, Basic, Rapid, Lightning, Boomerang, Bomb, Mine, Rocket }
 
 // Bir silahın değerleri (GDD 6.3). Denge ayarı kodu değiştirmeden bu varlıktan yapılır.
 [CreateAssetMenu(menuName = "Dört Tüp/Silah", fileName = "NewWeapon")]
@@ -68,6 +68,8 @@ public class WeaponData : ScriptableObject
     [Tooltip("İsabetten sonra kaç yakın düşmana sıçrar (Şimşek)")]
     public int chainCount = 0;
     public float chainRange = 4f;
+    [Tooltip("Ark menzili, birim (Şimşek). Duvarda durur.")]
+    public float arcRange = 10f;
     [Tooltip("0'dan büyükse bu kadar gidip oyuncuya geri döner (Bumerang)")]
     public float returnDistance = 0f;
     [Tooltip("0'dan büyükse en yakın düşmana bu hızla döner, derece/sn (Güdümlü Roket)")]

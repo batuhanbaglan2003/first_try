@@ -45,7 +45,7 @@ public class ArenaFx : MonoBehaviour
 
     // ---------- Vuruş hissi (GDD 6): isabette kıvılcım, ölümde parça patlaması ----------
 
-    struct Spark { public SpriteRenderer sr; public Vector2 vel; public float life, max, spin, drag, alpha; }
+    struct Spark { public SpriteRenderer sr; public Vector2 vel; public float life, max, spin, drag, alpha; public bool grow; public Vector3 scale0, scale1; }
     private readonly System.Collections.Generic.List<Spark> sparks = new System.Collections.Generic.List<Spark>();
     private readonly System.Collections.Generic.Stack<SpriteRenderer> sparkPool = new System.Collections.Generic.Stack<SpriteRenderer>();
 
@@ -81,6 +81,7 @@ public class ArenaFx : MonoBehaviour
                 sr.sortingOrder = 12;
             }
             sr.gameObject.SetActive(true);
+            sr.sprite = squareSprite; // havuzdan halka ya da daire olarak dönmüş olabilir
             sr.sortingOrder = 12;
             sr.transform.rotation = Quaternion.identity;
             sr.transform.position = pos;
@@ -115,8 +116,13 @@ public class ArenaFx : MonoBehaviour
     }
 
     private void AddSpark(Vector2 pos, Vector2 vel, Color color, float size, float life, float spin, float drag, float alpha, int order)
+        => AddFx(squareSprite, pos, 0f, vel, color, Vector3.one * size, Vector3.one * size, life, spin, drag, alpha, order);
+
+    // Havuzdan bir parça: sprite'ı, dönüşü ve ömrü boyunca scale0'dan scale1'e büyümesi verilir. Her atışta yeni GameObject yok.
+    private void AddFx(Sprite sprite, Vector2 pos, float angleDeg, Vector2 vel, Color color, Vector3 scale0, Vector3 scale1,
+        float life, float spin, float drag, float alpha, int order)
     {
-        if (squareSprite == null) return;
+        if (sprite == null || life <= 0f) return;
         SpriteRenderer sr;
         if (sparkPool.Count > 0) sr = sparkPool.Pop();
         else
@@ -124,17 +130,99 @@ public class ArenaFx : MonoBehaviour
             var go = new GameObject("Spark");
             go.transform.SetParent(transform, false);
             sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = squareSprite;
             if (material != null) sr.sharedMaterial = material;
         }
+        sr.sprite = sprite;
         sr.sortingOrder = order;
         sr.gameObject.SetActive(true);
         sr.transform.position = pos;
-        sr.transform.rotation = Quaternion.identity;
-        sr.transform.localScale = Vector3.one * size;
+        sr.transform.rotation = Quaternion.Euler(0f, 0f, angleDeg);
+        sr.transform.localScale = scale0;
         color.a = alpha;
         sr.color = color;
-        sparks.Add(new Spark { sr = sr, vel = vel, life = life, max = life, spin = spin, drag = drag, alpha = alpha });
+        sparks.Add(new Spark { sr = sr, vel = vel, life = life, max = life, spin = spin, drag = drag, alpha = alpha,
+            grow = scale0 != scale1, scale0 = scale0, scale1 = scale1 });
+    }
+
+    // ---------- Parça 2 efektleri (GDD 0.42): çizgi, zikzak, halka, duman, yanık, kömürleşme ----------
+
+    // İki nokta arası sönen çizgi (havuzlu)
+    public void Line(Vector2 from, Vector2 to, Color color, float width, float life, int order = 12)
+    {
+        Vector2 d = to - from;
+        float len = d.magnitude;
+        if (len < 0.001f) return;
+        Vector3 sc = new Vector3(len, width, 1f);
+        AddFx(squareSprite, (from + to) * 0.5f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, Vector2.zero, color, sc, sc, life, 0f, 0f, color.a, order);
+    }
+
+    // Şimşek: uçları sabit, ara noktaları yana kırılan zikzak. Altında aynı yoldan kalın, soluk hale.
+    private readonly System.Collections.Generic.List<Vector2> zigzag = new System.Collections.Generic.List<Vector2>();
+    public void Zigzag(Vector2 from, Vector2 to, Color core, Color halo, float width, float life, float jitter = 0.3f)
+    {
+        Vector2 d = to - from;
+        float len = d.magnitude;
+        if (len < 0.001f) return;
+        Vector2 perp = new Vector2(-d.y, d.x) / len;
+        int n = Mathf.Clamp(Mathf.CeilToInt(len / 0.6f), 1, 24);
+        zigzag.Clear();
+        zigzag.Add(from);
+        for (int i = 1; i < n; i++)
+            zigzag.Add(from + d * (i / (float)n) + perp * Random.Range(-jitter, jitter));
+        zigzag.Add(to);
+        Color h = halo;
+        h.a *= 0.35f;
+        for (int i = 0; i < zigzag.Count - 1; i++)
+        {
+            Line(zigzag[i], zigzag[i + 1], h, width * 2.5f, life, 11);
+            Line(zigzag[i], zigzag[i + 1], core, width, life, 12);
+        }
+    }
+
+    // Büyüyerek sönen halka (şok dalgası, mayının kurulma tıkı). Boyutlar çap (birim).
+    public void Ring(Vector2 pos, Color color, float fromSize, float toSize, float life, int order = 11)
+        => AddFx(ringSprite, pos, 0f, Vector2.zero, color, Vector3.one * fromSize, Vector3.one * toSize, life, 0f, 0f, 1f, order);
+
+    // Büyüyerek sönen daire (roket dumanı)
+    public void Puff(Vector2 pos, Vector2 vel, Color color, float fromSize, float toSize, float life, float alpha = 0.6f)
+        => AddFx(circleSprite, pos, 0f, vel, color, Vector3.one * fromSize, Vector3.one * toSize, life, 0f, 3f, alpha, 10);
+
+    // Yerde yavaşça sönen yanık izi (düşmanların altında)
+    public void Scorch(Vector2 pos, float size, float life)
+        => AddFx(circleSprite, pos, 0f, Vector2.zero, new Color32(0x1A, 0x1A, 0x1A, 0xFF), Vector3.one * size, Vector3.one * size, life, 0f, 0f, 0.55f, 1);
+
+    // Şimşek öldürmesi: çizimin kopyası titreyerek kömür rengine döner, sonra koyu parçalara ayrılır
+    static readonly Color CharColor = new Color32(0x26, 0x26, 0x26, 0xFF);
+    public void Char(SpriteRenderer source, float duration)
+    {
+        if (source == null || source.sprite == null) return;
+        StartCoroutine(CharRoutine(source.sprite, source.flipX, source.transform.position, source.transform.lossyScale, duration));
+    }
+
+    private IEnumerator CharRoutine(Sprite s, bool flip, Vector3 pos, Vector3 scale, float duration)
+    {
+        var go = new GameObject("Char");
+        go.transform.position = pos;
+        go.transform.localScale = scale;
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = s;
+        sr.flipX = flip;
+        if (material != null) sr.sharedMaterial = material;
+        sr.sortingOrder = 11;
+        for (float t = 0f; t < duration; t += Time.deltaTime)
+        {
+            float k = t / duration;
+            // Elektrikle titrer: beyaz ve kömür arasında yanıp söner, gittikçe kömürde kalır
+            bool flash = Mathf.FloorToInt(t * 30f) % 2 == 0 && k < 0.6f;
+            sr.color = flash ? Color.white : Color.Lerp(Color.white, CharColor, Mathf.Min(1f, k * 1.6f));
+            go.transform.position = pos + (Vector3)(Random.insideUnitCircle * 0.04f * (1f - k));
+            yield return null;
+        }
+        Destroy(go);
+        Vector2 p = pos;
+        for (int i = 0; i < 6; i++)
+            AddSpark(p + Random.insideUnitCircle * 0.2f, Random.insideUnitCircle.normalized * Random.Range(2f, 4.5f), CharColor, Random.Range(0.12f, 0.22f), 0.5f, 360f, 5f, 1f, 12);
+        Sparks(p, 4, Color.white, 4f, 0.15f, 0.07f);
     }
 
     // Alev: düşmanın çiziminin kopyası yerinde küçülüp söner (yanarak erime)
@@ -181,6 +269,7 @@ public class ArenaFx : MonoBehaviour
                 continue;
             }
             s.sr.transform.position += (Vector3)(s.vel * dt);
+            if (s.grow) s.sr.transform.localScale = Vector3.Lerp(s.scale0, s.scale1, 1f - s.life / s.max);
             s.vel *= Mathf.Max(0f, 1f - s.drag * dt);
             if (s.spin != 0f) s.sr.transform.Rotate(0f, 0f, s.spin * dt);
             Color c = s.sr.color;

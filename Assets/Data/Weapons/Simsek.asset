@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Simsek
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "\u015Eim\u015Fek"
-  description: "\u0130sabetten sonra 4 birimdeki 2 d\xFC\u015Fmana s\u0131\xE7rar."
+  description: "An\u0131nda giden ark (~10 birim), 4 birimdeki 2 d\xFC\u015Fmana s\u0131\xE7rar."
   displayNameEn: Lightning
-  descriptionEn: After a hit, jumps to 2 enemies within 4 units.
-  kind: 0
+  descriptionEn: An instant arc (~10 units) that jumps to 2 enemies within 4 units.
+  kind: 3
   damage: 9
   fireInterval: 0.4
   bulletSpeed: 20
@@ -27,7 +27,7 @@ MonoBehaviour:
   bulletSize: {x: 8, y: 2}
   lifetime: 0
   fadeOut: 0
-  fireShake: 0
+  fireShake: 0.05
   playerRecoil: 0
   gunKick: 0.2
   cameraKick: 0.08
@@ -35,12 +35,13 @@ MonoBehaviour:
   speedJitter: 0
   knockback: 1
   hitStop: 0
-  flashScale: 1
-  feel: 0
+  flashScale: 1.3
+  feel: 9
   slowFactor: 1
   slowTime: 0
   chainCount: 2
   chainRange: 4
+  arcRange: 10
   returnDistance: 0
   homingTurn: 0
   maxMines: 6

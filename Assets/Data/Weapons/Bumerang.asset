@@ -36,11 +36,12 @@ MonoBehaviour:
   knockback: 1
   hitStop: 0
   flashScale: 1
-  feel: 0
+  feel: 10
   slowFactor: 1
   slowTime: 0
   chainCount: 0
   chainRange: 4
+  arcRange: 10
   returnDistance: 10
   homingTurn: 0
   maxMines: 6

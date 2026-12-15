@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Silaha özel isabet ve öldürme imzaları (GDD 0.41, tasarım: docs/superpowers/specs/2026-12-15-oynanis-derinlesme-design.md 5.1).
+// Silaha özel atış, isabet, öldürme ve patlama imzaları (GDD 0.41-0.42, tasarım: docs/superpowers/specs/2026-12-15-oynanis-derinlesme-design.md 5.1).
 // Hangi silahın vurduğunu Enemy.LastHitWeapon söyler; efekt WeaponData.feel'e göre seçilir.
 // Silah efekti düşmanın kendi parçalanmasının (ArenaFx.DeathBurst) üstüne eklenir. Boss'ta ve Bekçi'de öldürme efekti yok.
 [RequireComponent(typeof(ArenaFx))]
@@ -9,6 +9,11 @@ public class WeaponFx : MonoBehaviour
 {
     static readonly Color IceWhite = new Color32(0xD8, 0xEC, 0xFF, 0xFF);
     static readonly Color FlameWhite = new Color32(0xFF, 0xE6, 0xB0, 0xFF);
+    static readonly Color Casing = new Color32(0xCC, 0xCC, 0xC4, 0xFF); // Taramalı kovanı (açık gri)
+    static readonly Color Smoke = new Color(0.62f, 0.62f, 0.62f);
+
+    public static WeaponFx Instance { get; private set; }
+    private int enemyMask;
 
     const float TripleWindow = 0.15f; // Üçlü Atış: 3 mermi bu sürede aynı düşmana değerse tok vuruş
 
@@ -18,6 +23,8 @@ public class WeaponFx : MonoBehaviour
     private void Awake()
     {
         fx = GetComponent<ArenaFx>();
+        Instance = this;
+        enemyMask = LayerMask.GetMask("Enemy");
         Enemy.Hit += OnHit;
         Enemy.Died += OnKill;
     }
@@ -26,6 +33,85 @@ public class WeaponFx : MonoBehaviour
     {
         Enemy.Hit -= OnHit;
         Enemy.Died -= OnKill;
+        if (Instance == this) Instance = null;
+    }
+
+    // ---------- Atış anı (WeaponController.Fire çağırır) ----------
+
+    public void OnFire(WeaponData w, Vector2 muzzle, Vector2 aim, Vector2 player)
+    {
+        if (w == null || fx == null) return;
+        switch (w.feel)
+        {
+            case WeaponFeel.Rapid:
+            {
+                // Kovan: namlunun gerisinden yana (hep yukarı tarafa) sıçrar, dönerek düşer
+                Vector2 side = new Vector2(-aim.y, aim.x);
+                if (side.y < 0f) side = -side;
+                Vector2 v = side * Random.Range(3f, 5f) - aim * Random.Range(0.5f, 1.5f);
+                fx.Chunk(muzzle - aim * 0.35f, v, Casing, 0.07f, 0.35f, 900f, 4f, 13);
+                break;
+            }
+            case WeaponFeel.Mine:
+                // Kurulma tıkı: küçük beyaz halka ve kıvılcım
+                fx.Ring(player, Color.white, 0.2f, 0.9f, 0.18f, 4);
+                fx.Sparks(player, 3, Color.white, 3f, 0.12f, 0.06f);
+                break;
+            case WeaponFeel.Bomb:
+            case WeaponFeel.Rocket:
+                // Ağır atış: namludan duman
+                fx.Puff(muzzle, aim * 1.5f, Smoke, 0.2f, 0.7f, 0.3f, 0.55f);
+                fx.Puff(muzzle - aim * 0.2f, aim * 0.6f + Random.insideUnitCircle * 0.5f, Smoke, 0.15f, 0.5f, 0.35f, 0.4f);
+                break;
+        }
+    }
+
+    // ---------- Patlama (Bullet.Explode, hasardan sonra çağırır) ----------
+
+    public void Explosion(Vector2 center, float radius, Color color, int hits, WeaponData w)
+    {
+        if (w == null || fx == null) return;
+        float knock, shake;
+        bool scorch;
+        switch (w.feel)
+        {
+            case WeaponFeel.Bomb: knock = 2.5f; shake = 0.3f; scorch = true; break;
+            case WeaponFeel.Mine: knock = 2.5f; shake = 0.25f; scorch = false; break;
+            case WeaponFeel.Rocket: knock = 3f; shake = 0.35f; scorch = true; break;
+            default: return;
+        }
+        // Şok dalgası: patlamadan dışarı büyüyen halka
+        fx.Ring(center, Color.Lerp(color, Color.white, 0.5f), radius * 0.4f, radius * 2.6f, 0.28f);
+        if (w.feel == WeaponFeel.Rocket)
+        {
+            fx.Ring(center, Color.white, radius * 0.2f, radius * 1.8f, 0.18f, 12);
+            fx.Sparks(center, 12, Color.Lerp(color, Color.white, 0.3f), 9f, 0.3f, 0.12f);
+        }
+        if (scorch) fx.Scorch(center, radius * 1.1f, 4f);
+        // Yarıçapın 1,5 katındaki düşmanlar dışarı savrulur (hasar almayanlar da). Boss ve Bekçi savrulmaz (Knock bakar).
+        foreach (var col in Physics2D.OverlapCircleAll(center, radius * 1.5f, enemyMask))
+            if (col.TryGetComponent(out Enemy e) && e.IsAlive)
+                e.Knock((Vector2)e.transform.position - center, knock);
+        CameraShake.Shake(shake, 0.22f);
+    }
+
+    // ---------- Bumerang ----------
+
+    // Oyuncunun eline dönünce küçük parlama
+    public void BoomerangCatch(Vector2 pos, WeaponData w)
+    {
+        if (w == null || fx == null) return;
+        fx.Ring(pos, Color.Lerp(w.DisplayColor, Color.white, 0.5f), 0.3f, 1f, 0.15f, 13);
+        fx.Sparks(pos, 4, Color.white, 3f, 0.12f, 0.06f);
+    }
+
+    // Dönüşte, gidişte vurduğu düşmana ikinci kez değince tok vuruş
+    public void BoomerangDouble(Enemy e, Vector2 dir)
+    {
+        if (e == null) return;
+        HitStop.Freeze(0.035f);
+        e.Knock(dir, 2.2f);
+        if (fx != null) fx.Sparks(e.transform.position, 8, Color.white, 6f, 0.18f, 0.1f);
     }
 
     private static Vector2 Dir(Enemy e)
@@ -59,6 +145,11 @@ public class WeaponFx : MonoBehaviour
                 break;
             case WeaponFeel.Ice:
                 fx.Sparks(pos, 3, IceWhite, 4f, 0.2f, 0.08f);
+                break;
+            case WeaponFeel.Lightning:
+                // Cızırtı: beyaz ve silah renginde kısa, hızlı kıvılcımlar
+                fx.Sparks(pos, 4, Color.white, 7f, 0.1f, 0.06f);
+                fx.Sparks(pos, 3, Color.Lerp(w.DisplayColor, Color.white, 0.3f), 5f, 0.14f, 0.07f);
                 break;
         }
     }
@@ -138,6 +229,45 @@ public class WeaponFx : MonoBehaviour
                 // Buz Tüfeği'yle ölen düşman her zaman kırılır (tek atışta ölse de)
                 IceShatter(pos);
                 break;
+
+            case WeaponFeel.Basic:
+                // Hafif: atış yönünde birkaç kıvılcım ve küçük beyaz parça
+                fx.SparksDir(pos, dir, 35f, 6, c, 7f, 0.2f, 0.08f);
+                fx.Chunk(pos, dir * 5f, Color.white, 0.18f, 0.3f);
+                break;
+
+            case WeaponFeel.Rapid:
+                // Delik deşik: çok sayıda küçük parça her yöne, atış yönünde beyaz kıvılcım
+                for (int i = 0; i < 10; i++)
+                    fx.Chunk(pos + Random.insideUnitCircle * 0.2f, Random.insideUnitCircle.normalized * Random.Range(3f, 6f),
+                        c, Random.Range(0.08f, 0.14f), 0.4f, 540f, 6f);
+                fx.SparksDir(pos, dir, 50f, 8, Color.white, 9f, 0.2f, 0.06f);
+                break;
+
+            case WeaponFeel.Lightning:
+                // Kömürleşip dağılır
+                fx.Char(e.BodySprite, 0.22f);
+                fx.Sparks(pos, 6, Color.Lerp(w.DisplayColor, Color.white, 0.4f), 6f, 0.15f, 0.07f);
+                break;
+
+            case WeaponFeel.Boomerang:
+                // Bıçağın dönme yönünde iki parça savrulur
+                fx.Chunk(pos, Rotate(dir, 20f) * 7f, c, 0.3f, 0.45f, 900f);
+                fx.Chunk(pos, Rotate(dir, -20f) * 7f, c, 0.3f, 0.45f, 900f);
+                fx.SparksDir(pos, dir, 40f, 6, Color.white, 7f, 0.2f, 0.07f);
+                break;
+
+            case WeaponFeel.Bomb:
+            case WeaponFeel.Mine:
+            case WeaponFeel.Rocket:
+            {
+                // Patlamadan dışarı savrulan parçalar (yön: patlama merkezinden düşmana)
+                bool big = w.feel == WeaponFeel.Rocket;
+                for (int i = 0; i < 3; i++)
+                    fx.Chunk(pos, Rotate(dir, Random.Range(-35f, 35f)) * Random.Range(6f, 9f) * (big ? 1.3f : 1f), c, big ? 0.35f : 0.3f, 0.5f);
+                fx.SparksDir(pos, dir, 60f, big ? 12 : 8, Color.Lerp(c, Color.white, 0.4f), 9f, 0.3f, 0.1f);
+                break;
+            }
         }
     }
 

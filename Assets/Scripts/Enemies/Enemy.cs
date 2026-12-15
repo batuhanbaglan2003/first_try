@@ -76,6 +76,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     public bool IsGuardian { get; private set; }
     public float HealthRatio => maxHealth > 0f ? Mathf.Clamp01(health / maxHealth) : 0f;
     public bool IsAlive => alive;
+    public int SpawnSerial { get; private set; } // havuzdan her çıkışta artar (Bumerang: aynı düşman mı)
     public bool HasShield => shieldCharges > 0;
     public Transform Target => target;
     // Nişan noktası ve ateş anı (EnemyGun namluyu buna çevirir ve geri teptirir; 0.33)
@@ -171,6 +172,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         transform.position = position;
         body.position = position;
         body.linearVelocity = Vector2.zero;
+        SpawnSerial++;
 
         IsGuardian = guardianHealth > 0f;
         ColorType = color;

@@ -38,6 +38,7 @@ public class Bullet : MonoBehaviour
     private bool isMine;
     private float speed;
     private readonly HashSet<Collider2D> hitOnce = new HashSet<Collider2D>(); // Bumerang: gidişte ve dönüşte birer kez
+    private readonly Dictionary<Collider2D, int> outbound = new Dictionary<Collider2D, int>(); // Bumerang: gidişte vurdukları ve canlanma sayıları (dönüşte tok vuruş)
     private float homingRetarget;
     private Transform homingTarget;
 
@@ -74,6 +75,7 @@ public class Bullet : MonoBehaviour
         hitCount = 0;
         ShotId = 0;
         trailFrom = Vector2.zero;
+        trailTick = 0f;
         active = true;
         Serial++;
         if (targetLayerName == "Enemy" && !LivePlayer.Contains(this)) LivePlayer.Add(this);
@@ -89,6 +91,7 @@ public class Bullet : MonoBehaviour
         isMine = false;
         homingTarget = null;
         hitOnce.Clear();
+        outbound.Clear();
     }
 
     // Silahın rengi ve patlaması. fuse: patlayan merminin ömrü.
@@ -162,6 +165,14 @@ public class Bullet : MonoBehaviour
                 c.a = 1f - k * k;
                 sprite.color = c;
             }
+            if (weapon.feel == WeaponFeel.Bomb && sprite != null)
+            {
+                // Bomba fitili: silah rengi ile beyaz arasında yanıp söner, patlamaya yaklaştıkça hızlanır (GDD 0.42)
+                float rate = Mathf.Lerp(5f, 18f, 1f - Mathf.Clamp01(timer / life));
+                Color c = Mathf.FloorToInt((life - timer) * rate) % 2 == 0 ? weapon.DisplayColor : Color.white;
+                c.a = sprite.color.a;
+                sprite.color = c;
+            }
             if (isMine && sprite != null)
             {
                 // Mayın yanıp söner
@@ -179,12 +190,35 @@ public class Bullet : MonoBehaviour
         else Despawn();
     }
 
-    // Silaha özel iz (GDD 0.41): Sniper ince beyaz çizgi, Buz Tüfeği seyrek buz kristalleri
+    // Silaha özel iz (GDD 0.41-0.42): Sniper ince beyaz çizgi, Buz Tüfeği seyrek buz kristalleri,
+    // Bumerang dönen iz, Bomba fitil kıvılcımı, Roket duman izi
+    private static readonly Color Smoke = new Color(0.62f, 0.62f, 0.62f);
     private Vector2 trailFrom;
+    private float trailTick; // Bumerang ve Roket izi kare hızından bağımsız: sabit aralıkla
     private void UpdateTrail()
     {
         var fx = ArenaFx.Instance;
         Vector2 now = body.position;
+        trailTick -= Time.deltaTime;
+        if (fx != null && trailTick <= 0f)
+        {
+            trailTick = 1f / 60f;
+            Vector2 back = body.linearVelocity.sqrMagnitude > 0.01f ? -body.linearVelocity.normalized : Vector2.zero;
+            switch (weapon.feel)
+            {
+                case WeaponFeel.Boomerang:
+                    fx.Chunk(now, Vector2.zero, weapon.DisplayColor, 0.3f, 0.15f, 900f, 0f, 9, 0.45f);
+                    break;
+                case WeaponFeel.Bomb:
+                    if (UnityEngine.Random.value < 0.5f)
+                        fx.Sparks(now + back * 0.2f, 1, Color.white, 2.5f, 0.12f, 0.05f);
+                    break;
+                case WeaponFeel.Rocket:
+                    if (UnityEngine.Random.value < 0.8f)
+                        fx.Puff(now + back * 0.3f, back * 0.6f + UnityEngine.Random.insideUnitCircle * 0.3f, Smoke, 0.15f, 0.5f, 0.45f, 0.5f);
+                    break;
+            }
+        }
         if (fx != null && trailFrom != Vector2.zero)
         {
             if (weapon.feel == WeaponFeel.Sniper)
@@ -206,7 +240,12 @@ public class Bullet : MonoBehaviour
         if (!returning && Vector2.Distance(body.position, origin) >= weapon.returnDistance) StartReturn();
         if (!returning || owner == null) return;
         Vector2 toOwner = (Vector2)owner.position - body.position;
-        if (toOwner.magnitude < 0.5f) { Despawn(); return; }
+        if (toOwner.magnitude < 0.5f)
+        {
+            if (WeaponFx.Instance != null) WeaponFx.Instance.BoomerangCatch(owner.position, weapon);
+            Despawn();
+            return;
+        }
         body.linearVelocity = toOwner.normalized * speed * 1.2f;
     }
 
@@ -245,9 +284,16 @@ public class Bullet : MonoBehaviour
                 Explode();
                 return;
             }
-            if (weapon != null && weapon.returnDistance > 0f && !hitOnce.Add(other)) return;
+            bool boomerang = weapon != null && weapon.returnDistance > 0f;
+            if (boomerang && !hitOnce.Add(other)) return;
+            // Bumerang dönüşte gidişte vurduğu düşmana değerse tok vuruş (GDD 0.42)
+            // Havuzdan aynı collider'la yeniden çıkan başka bir düşman sayılmaz (SpawnSerial)
+            int serial = target is Enemy te ? te.SpawnSerial : 0;
+            bool second = boomerang && returning && outbound.TryGetValue(other, out int was) && was == serial;
+            if (boomerang && !returning) outbound[other] = serial;
             Hit(target, body.linearVelocity);
-            if (weapon != null && weapon.chainCount > 0 && target is Enemy first) Chain(first);
+            if (second && target is Enemy be && WeaponFx.Instance != null) WeaponFx.Instance.BoomerangDouble(be, body.linearVelocity);
+            if (weapon != null && weapon.chainCount > 0 && target is Enemy first) Chain(first, weapon, Damage, ShotId);
             // Delici mermi (Sniper, Alev, Bumerang) birkaç düşmandan geçer.
             if (--hitsLeft <= 0) Despawn();
         }
@@ -312,21 +358,25 @@ public class Bullet : MonoBehaviour
         }
     }
 
-    // Şimşek: isabetten sonra en yakın düşmanlara sırayla sıçrar
-    private void Chain(Enemy first)
+    // Şimşek: isabetten sonra en yakın düşmanlara sırayla sıçrar. Sıçramalar da zikzak çizgi (GDD 0.42).
+    private static readonly HashSet<Enemy> chainHit = new HashSet<Enemy>();
+    public static void Chain(Enemy first, WeaponData w, float damage, int shotId)
     {
-        var hit = new HashSet<Enemy> { first };
-        Enemy from = first;
-        for (int i = 0; i < weapon.chainCount; i++)
+        chainHit.Clear();
+        chainHit.Add(first);
+        Vector2 from = first.transform.position;
+        var fx = ArenaFx.Instance;
+        for (int i = 0; i < w.chainCount; i++)
         {
-            Enemy next = Nearest(from.transform.position, weapon.chainRange, hit);
+            Enemy next = Nearest(from, w.chainRange, chainHit);
             if (next == null) break;
-            hit.Add(next);
-            Vector2 dir = next.transform.position - from.transform.position;
-            ArenaFx.Instance?.Flash(from.transform.position, next.transform.position, Color.Lerp(color.ToColor(), Color.white, 0.4f));
-            ApplyHit(next, Damage, colored, color, dir, weapon, ShotId, 0);
-            from = next;
+            chainHit.Add(next);
+            Vector2 to = next.transform.position;
+            if (fx != null) fx.Zigzag(from, to, Color.white, w.DisplayColor, 0.06f, 0.1f, 0.25f);
+            ApplyHit(next, damage, w.colored, w.color, to - from, w, shotId, i + 1);
+            from = to;
         }
+        chainHit.Clear();
     }
 
     private static Enemy Nearest(Vector2 point, float range, HashSet<Enemy> skip)
@@ -353,6 +403,8 @@ public class Bullet : MonoBehaviour
                 Hit(target, (Vector2)col.transform.position - center);
                 hits++;
             }
+        // Silaha göre patlama imzası: şok dalgası, dışarı savurma, yanık izi (GDD 0.42)
+        if (WeaponFx.Instance != null) WeaponFx.Instance.Explosion(center, explosionRadius, colored ? color.ToColor() : Color.white, hits, weapon);
 
         onExplode?.Invoke(center, explosionRadius, colored ? color.ToColor() : Color.white, hits);
         Despawn();

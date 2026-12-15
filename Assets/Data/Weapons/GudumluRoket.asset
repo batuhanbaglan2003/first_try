@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: GudumluRoket
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "G\xFCd\xFCml\xFC Roket"
-  description: "En yak\u0131n d\xFC\u015Fmana d\xF6ner, 1 birimde patlar."
+  description: "En yak\u0131n d\xFC\u015Fmana d\xF6ner, 2 birimde patlar."
   displayNameEn: Homing Rocket
-  descriptionEn: Turns toward the nearest enemy, explodes in a 1 unit radius.
+  descriptionEn: Turns toward the nearest enemy, explodes in a 2 unit radius.
   kind: 0
-  damage: 15
+  damage: 30
   fireInterval: 0.7
   bulletSpeed: 8
   projectiles: 1
@@ -27,20 +27,21 @@ MonoBehaviour:
   bulletSize: {x: 8, y: 4}
   lifetime: 3
   fadeOut: 0
-  fireShake: 0
-  playerRecoil: 3
-  gunKick: 0.35
-  cameraKick: 0.18
+  fireShake: 0.08
+  playerRecoil: 5
+  gunKick: 0.45
+  cameraKick: 0.26
   fireFreeze: 0
   speedJitter: 0
   knockback: 1
   hitStop: 0
-  flashScale: 1
-  feel: 0
+  flashScale: 1.6
+  feel: 13
   slowFactor: 1
   slowTime: 0
   chainCount: 0
   chainRange: 4
+  arcRange: 10
   returnDistance: 0
   homingTurn: 300
   maxMines: 6
@@ -50,7 +51,7 @@ MonoBehaviour:
   colored: 1
   color: 3
   shotsPerOrb: 3
-  explosionRadius: 1
+  explosionRadius: 2
   fuseTime: 0.8
   icon: {fileID: 1692588880133498364, guid: 6df6ac8bf4b21294a882b6e174707916, type: 3}
   heldSprite: {fileID: -6564699800201370031, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}

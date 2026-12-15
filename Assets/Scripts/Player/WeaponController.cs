@@ -56,6 +56,8 @@ public class WeaponController : MonoBehaviour
     private readonly Queue<(Bullet bullet, int serial)> mines = new Queue<(Bullet, int)>();
     private SpriteRenderer beam;
     private float beamVisible;
+    private SpriteRenderer arcLine; // Şimşek arkının yedek çizgisi (ArenaFx olmayan odada)
+    private float arcVisible;
     private float beamHeld, beamReleased; // Lazer ısınması (LaserMath)
     private int shotCounter; // her atışa bir kimlik (Üçlü Atış: aynı atışın 3 mermisi)
     private float flameShake; // Alev: sürekli hafif titreme aralığı
@@ -106,6 +108,8 @@ public class WeaponController : MonoBehaviour
         cooldown -= Time.deltaTime;
         if (beamVisible > 0f) beamVisible -= Time.deltaTime;
         if (beam != null) beam.enabled = beamVisible > 0f;
+        if (arcVisible > 0f) arcVisible -= Time.deltaTime;
+        if (arcLine != null) arcLine.enabled = arcVisible > 0f;
         UpdateBeamHeat();
         if (attackAction.IsPressed() && cooldown <= 0f && slots.Count > 0)
         {
@@ -245,9 +249,11 @@ public class WeaponController : MonoBehaviour
             return;
         }
         float baseAngle = gunPivot.eulerAngles.z;
-        int n = Mathf.Max(1, w.projectiles);
+        Vector2 aimDir = new Vector2(Mathf.Cos(baseAngle * Mathf.Deg2Rad), Mathf.Sin(baseAngle * Mathf.Deg2Rad));
+        int n = w.kind == WeaponKind.Arc ? 0 : Mathf.Max(1, w.projectiles);
         shotCounter++;
         Vector3 size = new Vector3(w.bulletSize.x / 16f, w.bulletSize.y / 16f, 1f);
+        if (w.kind == WeaponKind.Arc) FireArc(s, muzzle.position, aimDir);
 
         for (int i = 0; i < n; i++)
         {
@@ -275,6 +281,7 @@ public class WeaponController : MonoBehaviour
             if (w.kind == WeaponKind.Mine) TrackMine(bullet, w.maxMines);
         }
         Sfx.Play(w.fireSound);
+        if (WeaponFx.Instance != null) WeaponFx.Instance.OnFire(w, muzzle.position, aimDir, transform.position);
         if (w.feel == WeaponFeel.Flame && Time.time >= flameShake)
         {
             CameraShake.Shake(0.03f, 0.1f);
@@ -282,7 +289,6 @@ public class WeaponController : MonoBehaviour
         }
 
         // His (GDD 13.1): ekran sarsıntısı, kameranın nişanın tersine itilmesi, oyuncunun geri tepmesi, kısa donma
-        Vector2 aimDir = new Vector2(Mathf.Cos(baseAngle * Mathf.Deg2Rad), Mathf.Sin(baseAngle * Mathf.Deg2Rad));
         if (w.fireShake > 0f) CameraShake.Shake(w.fireShake, 0.12f);
         if (w.cameraKick > 0f) CameraShake.Kick(-aimDir * w.cameraKick);
         if (w.fireFreeze > 0f) HitStop.Freeze(w.fireFreeze);
@@ -383,9 +389,65 @@ public class WeaponController : MonoBehaviour
         }
     }
 
+    // Şimşek (GDD 0.42): mermi yerine anında giden zikzak ark. En fazla arcRange gider, duvarda durur.
+    // Yoldaki ilk düşmana vurur, oradan chainRange içindeki chainCount düşmana sıçrar.
+    private void FireArc(Slot s, Vector2 from, Vector2 dir)
+    {
+        WeaponData w = s.weapon;
+        float range = w.arcRange > 0f ? w.arcRange : 10f;
+        RaycastHit2D wall = Physics2D.Raycast(from, dir, range, wallMask);
+        float length = wall ? wall.distance : range;
+
+        IDamageable target = null;
+        Collider2D targetCol = null;
+        float best = float.MaxValue;
+        foreach (var hit in Physics2D.CircleCastAll(from, 0.25f, dir, length, enemyMask))
+            if (hit.distance < best && hit.collider.TryGetComponent(out IDamageable d))
+            {
+                best = hit.distance;
+                target = d;
+                targetCol = hit.collider;
+            }
+        Vector2 end = targetCol != null ? (Vector2)targetCol.bounds.center : from + dir * length;
+
+        Color c = w.DisplayColor;
+        var fx = ArenaFx.Instance;
+        if (fx != null)
+        {
+            fx.Zigzag(from, end, Color.white, c, 0.07f, 0.1f, 0.35f);
+            if (target == null) fx.Sparks(end, 5, Color.Lerp(c, Color.white, 0.5f), 4f, 0.15f, 0.07f); // boşlukta ya da duvarda söner
+        }
+        else ShowArcFallback(from, end, c);
+
+        if (target == null) return;
+        float dmg = w.damage * s.damageMultiplier;
+        Bullet.ApplyHit(target, dmg, w.colored, w.color, dir, w, shotCounter, 0);
+        if (w.chainCount > 0 && target is Enemy e) Bullet.Chain(e, w, dmg, shotCounter);
+    }
+
+    // Odada ArenaFx yok: ark düz bir çizgi olarak kısa süre görünür
+    private void ShowArcFallback(Vector2 from, Vector2 end, Color c)
+    {
+        if (arcLine == null)
+        {
+            arcLine = new GameObject("ArcLine").AddComponent<SpriteRenderer>();
+            var proto = bulletPrefab.GetComponent<SpriteRenderer>();
+            arcLine.sprite = proto.sprite;
+            arcLine.sharedMaterial = proto.sharedMaterial;
+            arcLine.sortingOrder = 9;
+        }
+        arcLine.color = Color.Lerp(c, Color.white, 0.5f);
+        Vector2 d = end - from;
+        arcLine.transform.position = (from + end) / 2f;
+        arcLine.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+        arcLine.transform.localScale = new Vector3(d.magnitude, 0.08f, 1f);
+        arcVisible = 0.06f;
+    }
+
     private void OnDestroy()
     {
         if (beam != null) Destroy(beam.gameObject);
+        if (arcLine != null) Destroy(arcLine.gameObject);
     }
 
     // Bomba Atar, Güdümlü Roket ve mayın patlaması: kısa süre görünen daire ve parçacıklar.
