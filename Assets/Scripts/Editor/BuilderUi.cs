@@ -23,6 +23,7 @@ public static partial class PrototypeBuilder
         scaler.matchWidthOrHeight = 0.5f;
 
         go.AddComponent<GraphicRaycaster>();
+        SetUiSkin(go.AddComponent<UiSkin>());
 
         var es = new GameObject("EventSystem");
         es.AddComponent<EventSystem>();

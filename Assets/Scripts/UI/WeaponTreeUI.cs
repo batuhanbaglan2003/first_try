@@ -28,7 +28,7 @@ public class WeaponTreeUI : MonoBehaviour
     const float CardW = 98f, CardH = 136f, CardGap = 8f;      // sekmedeki büyük silah kartları
     const float SmallCardW = 44f, SmallCardH = 48f, SmallGap = 8f; // üstteki tura götürülenler (arena kartı gibi)
     const float TabsY = GridY, CardsY = TabsY - 28f, LoadoutY = CardsY - CardH - 16f;
-    const float DetailX = 344f, DetailW = 244f, DetailH = 262f;
+    const float DetailX = 344f, DetailW = 244f, DetailH = 256f;
 
     // Izgaradaki yerler: [sıra, renk sütunu] -> silah sırası (SaveData ile aynı)
     static readonly int[,] Grid = { { 1, 2, 3, 4 }, { 5, 6, 7, 8 }, { 9, 10, 11, 12 } };
@@ -46,9 +46,8 @@ public class WeaponTreeUI : MonoBehaviour
         root = Ui.Stretch(transform, "WeaponTree");
         Ui.Image(root, null, Ui.Dim, raycast: true);
 
-        var panel = Ui.Rect(root, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(600, 348));
-        Ui.Image(panel, null, Ui.Panel);
-        Ui.Border(panel.GetComponent<Image>(), Ui.Mid);
+        var panel = Ui.Rect(root, "Panel", new Vector2(0.5f, 0.5f), new Vector2(0, (Ui.BezelBottom - Ui.BezelSide) / 2f), new Vector2(600, 340));
+        Ui.Monitor(panel); // kasa dışa taşar: 340 + 18 ekrana sığsın diye panel biraz kısa ve yukarıda
 
         Ui.Text(Ui.Rect(panel, "Title", new Vector2(0, 1), new Vector2(12, -6), new Vector2(250, 24)),
             Loc.T("Silah Standı", "Weapon Stand"), 17, TextAlignmentOptions.Left).fontStyle = FontStyles.Bold;

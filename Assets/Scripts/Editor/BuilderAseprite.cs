@@ -69,6 +69,14 @@ public static partial class PrototypeBuilder
         SetRefs(hud, ("barFill", HudSprite("HudBarFill", 0, 1)), ("barBack", HudSprite("HudBarBack", 0, 1)));
     }
 
+    // Menü kaplaması (0.39, ui_gen.py): monitör kasası, ekran zemini, düğmenin üç hali. Dosya yoksa düz renkli eski görünüm.
+    static void SetUiSkin(UiSkin skin)
+    {
+        var b = AsepriteLayer("UiButton", "Body", 3, new Vector2(0.5f, 0.5f));
+        SetRefs(skin, ("bezel", HudSprite("UiBezel", 0, 1)), ("screen", HudSprite("UiScreen", 0, 1)),
+            ("button", b?[0]), ("buttonOn", b?[1]), ("buttonDown", b?[2]));
+    }
+
     static Sprite[] OrbIconSprites() => AsepriteLayer("OrbIcons", "Body", 4, new Vector2(0.5f, 0.5f)) ?? new Sprite[0];
 
     // Silahların eldeki çizimleri (Weapons.aseprite, kare sırası silah sırası). Dosya yoksa silah beyaz kutu kalır.

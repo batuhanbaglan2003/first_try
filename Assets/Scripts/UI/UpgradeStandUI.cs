@@ -29,8 +29,7 @@ public class UpgradeStandUI : MonoBehaviour
         Ui.Image(root, null, Ui.Dim, raycast: true);
 
         var panel = Ui.Rect(root, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(PanelW, PanelH));
-        Ui.Image(panel, null, Ui.Panel);
-        Ui.Border(panel.GetComponent<Image>(), Ui.Mid);
+        Ui.Monitor(panel);
 
         Ui.Text(Ui.Rect(panel, "Title", new Vector2(0, 1), new Vector2(12, -6), new Vector2(220, 24)),
             Loc.T("Gelişim Standı", "Upgrade Stand"), 17, TextAlignmentOptions.Left).fontStyle = FontStyles.Bold;

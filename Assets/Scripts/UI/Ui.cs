@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -15,6 +16,61 @@ public static class Ui
     public static readonly Color Dim = new Color(0f, 0f, 0f, 0.6f);
     public static readonly Color Soft = new Color(0.72f, 0.74f, 0.82f);
     public static readonly Color RowFill = new Color32(0x16, 0x19, 0x27, 0xFF); // duvar gibi koyu gövde
+
+    // Menü kaplaması (GDD 0.39, ui_gen.py): CRT monitör kasası, taramalı ekran, ekran üstü düğmeler.
+    // UiSkin sahne açılırken doldurur; boşsa eski düz renkli görünüm kullanılır.
+    public static Sprite BezelSprite, ScreenSprite, ButtonSprite, ButtonOnSprite, ButtonDownSprite;
+    static readonly Vector4 BezelBorder = new Vector4(30, 13, 30, 7); // sol, alt, sağ, üst
+    static readonly Vector4 ButtonBorder = new Vector4(3, 3, 3, 3);
+    public const float BezelSide = 6f, BezelBottom = 12f; // kasa panelin dışına taşar
+    static readonly Dictionary<Sprite, Sprite> slicedCache = new Dictionary<Sprite, Sprite>();
+
+    // Aseprite içe aktarıcısı kenar bilgisi vermez: aynı pikselleri kenarlı yeni bir sprite olarak sararız
+    static Sprite Sliced(Sprite s, Vector4 border)
+    {
+        if (s == null) return null;
+        if (slicedCache.TryGetValue(s, out var c) && c != null) return c;
+        c = Sprite.Create(s.texture, s.textureRect, new Vector2(0.5f, 0.5f), s.pixelsPerUnit, 0, SpriteMeshType.FullRect, border);
+        c.name = s.name + "_Sliced";
+        slicedCache[s] = c;
+        return c;
+    }
+
+    // Sprite'ın bir pikseli arayüzde bir birim olsun (kenarlar ve döşeme keskin kalır)
+    static void PixelScale(Image img)
+    {
+        if (img.sprite == null) return;
+        var canvas = img.canvas;
+        float refPpu = canvas != null ? canvas.referencePixelsPerUnit : 100f;
+        img.pixelsPerUnitMultiplier = refPpu / img.sprite.pixelsPerUnit;
+    }
+
+    // Paneli monitöre çevirir: kendisi taramalı ekran, dışında plastik kasa
+    public static Image Monitor(RectTransform panel, bool raycast = false)
+    {
+        var img = panel.GetComponent<Image>();
+        if (img == null) img = Image(panel, null, Panel, raycast);
+        img.raycastTarget = raycast;
+        if (ScreenSprite == null || BezelSprite == null)
+        {
+            img.color = Panel;
+            Border(img, Mid);
+            return img;
+        }
+        img.sprite = Sliced(ScreenSprite, Vector4.zero);
+        img.type = UnityEngine.UI.Image.Type.Tiled;
+        img.color = Color.white;
+        PixelScale(img);
+
+        var bezel = Stretch(panel, "Bezel");
+        bezel.offsetMin = new Vector2(-BezelSide, -BezelBottom);
+        bezel.offsetMax = new Vector2(BezelSide, BezelSide);
+        bezel.SetAsFirstSibling();
+        var b = Image(bezel, Sliced(BezelSprite, BezelBorder), Color.white);
+        b.type = UnityEngine.UI.Image.Type.Sliced;
+        PixelScale(b);
+        return img;
+    }
 
     // Duvar stili kutu: koyu gövde, ince renkli kenar
     public static Image Box(RectTransform rt, Color edge, bool raycast = false)
@@ -86,16 +142,34 @@ public static class Ui
     {
         var rt = Rect(parent, name, anchor, pos, size);
         var img = Image(rt, null, new Color32(0x22, 0x26, 0x3A, 0xFF), raycast: true);
-        Border(img, Mid);
         var button = rt.gameObject.AddComponent<Button>();
         button.targetGraphic = img;
-        var colors = button.colors;
-        colors.normalColor = Color.white;
-        colors.highlightedColor = new Color(1.35f, 1.35f, 1.35f);
-        colors.pressedColor = new Color(0.8f, 0.8f, 0.8f);
-        colors.disabledColor = new Color(0.45f, 0.45f, 0.5f, 0.6f);
-        colors.colorMultiplier = 1.5f;
-        button.colors = colors;
+        bool skinned = ButtonSprite != null && ButtonOnSprite != null;
+        if (skinned)
+        {
+            // Ekran üstü düğme: koyu kutu, fare üstündeyken beyaz şerit (yazı koyulaşır), basılıyken açık gri
+            img.sprite = Sliced(ButtonSprite, ButtonBorder);
+            img.type = UnityEngine.UI.Image.Type.Sliced;
+            img.color = Color.white;
+            PixelScale(img);
+            button.transition = Selectable.Transition.SpriteSwap;
+            button.spriteState = new SpriteState
+            {
+                highlightedSprite = Sliced(ButtonOnSprite, ButtonBorder),
+                pressedSprite = Sliced(ButtonDownSprite != null ? ButtonDownSprite : ButtonOnSprite, ButtonBorder),
+            };
+        }
+        else
+        {
+            Border(img, Mid);
+            var colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.35f, 1.35f, 1.35f);
+            colors.pressedColor = new Color(0.8f, 0.8f, 0.8f);
+            colors.disabledColor = new Color(0.45f, 0.45f, 0.5f, 0.6f);
+            colors.colorMultiplier = 1.5f;
+            button.colors = colors;
+        }
         button.onClick.AddListener(() =>
         {
             Sfx.Play(Sfx.Lib?.uiClick, 0.6f);
@@ -104,6 +178,13 @@ public static class Ui
 
         var text = Text(Stretch(rt, "Label"), label, fontSize, TextAlignmentOptions.Center);
         text.textWrappingMode = TextWrappingModes.NoWrap;
+        if (skinned)
+        {
+            var look = rt.gameObject.AddComponent<OsdButton>();
+            look.button = button;
+            look.image = img;
+            look.label = text;
+        }
 
         if (tooltip != null && showTooltip != null)
         {
@@ -121,6 +202,28 @@ public static class Ui
         o.effectColor = color;
         o.effectDistance = new Vector2(width, -width);
         o.useGraphicAlpha = false;
+    }
+}
+
+// Ekran üstü düğmenin yazısı: fare üstündeyken koyu (beyaz şeritte okunsun), kapalıyken sönük
+public class OsdButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+{
+    public Button button;
+    public Image image;
+    public TextMeshProUGUI label;
+    static readonly Color Dark = new Color32(0x14, 0x16, 0x1F, 0xFF);
+    static readonly Color Off = new Color(0.45f, 0.46f, 0.52f);
+    bool over;
+
+    public void OnPointerEnter(PointerEventData e) => over = true;
+    public void OnPointerExit(PointerEventData e) => over = false;
+    private void OnDisable() => over = false;
+
+    private void LateUpdate()
+    {
+        bool on = button.IsInteractable();
+        label.color = !on ? Off : over ? Dark : Ui.White;
+        image.color = on ? Color.white : new Color(1f, 1f, 1f, 0.55f);
     }
 }
 

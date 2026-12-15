@@ -136,8 +136,7 @@ public class BossArena : MonoBehaviour
 
         var canvas = hud.transform.parent;
         var panel = Ui.Rect(canvas, "DeathChoice", new Vector2(0.5f, 0.5f), new Vector2(0, -20), new Vector2(220, 90));
-        Ui.Image(panel, null, Ui.Panel, raycast: true);
-        Ui.Border(panel.GetComponent<UnityEngine.UI.Image>(), boss.StartColor.ToColor());
+        Ui.Monitor(panel, raycast: true);
         Ui.Text(Ui.Rect(panel, "Title", new Vector2(0.5f, 1f), new Vector2(0, -10), new Vector2(200, 18)),
             Loc.En ? $"{boss.DisplayName} won" : $"{boss.DisplayName} kazandı", 12, TMPro.TextAlignmentOptions.Center).fontStyle = TMPro.FontStyles.Bold;
 

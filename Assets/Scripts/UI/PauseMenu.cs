@@ -61,8 +61,7 @@ public class PauseMenu : MonoBehaviour
         // Ana panel: üstte butonlar alt alta, en altta ayrı bölümde ses ayarı
         float height = canQuit ? 196 : 162;
         mainPanel = Ui.Rect(root, "Main", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200, height));
-        Ui.Image(mainPanel, null, Ui.Panel);
-        Ui.Border(mainPanel.GetComponent<Image>(), Ui.Mid);
+        Ui.Monitor(mainPanel);
         Ui.Text(Ui.Rect(mainPanel, "Title", new Vector2(0.5f, 1f), new Vector2(0, -10), new Vector2(180, 22)),
             Loc.T("Duraklatıldı", "Paused"), 16, TextAlignmentOptions.Center).fontStyle = FontStyles.Bold;
 
