@@ -12,6 +12,8 @@ Durumu güncel tut: `[ ]` yapılacak, `[~]` devam ediyor, `[x]` bitti.
 | 4 | Çizim | Aseprite sprite'ları ve animasyonlar | Kutuların yerini çizimler aldı | [~] |
 | 5 | İçerik | GDD 0.6-0.7 yeniden tasarımı: renk ekonomisi, raund ve dalga ekonomisi, oda standları, içerik (haritalar, Bekçi, düşmanlar, silahlar), CRT ekranı | Oyun baştan sona oynanıyor | [x] |
 | 5b | Final boss ve arcade | GDD 0.9: oda düzeni ve çıkış masası, tüp 1500 ve boss kapısı, tek final boss, arcade modu | Boss yenilebiliyor, arcade açılıyor | [~] |
+| 5c | İçerik genişletme | Aşağıdaki "5c yol haritası": boss'lar, Bekçiler, ara boss, özel raundlar, şekilli haritalar, harita parçaları, denge | Taze kayıtla oynanınca her dalga farklı hissettiriyor, hiçbir şey üst üste yığılmıyor | [~] |
+| 5d | Oda ve hikâye | Odanın yeni eşyalarla kurulması, açılış anlatımı, NPC'ler | Oyun açılıştan bitişe hikâyesiyle oynanıyor | [ ] |
 | 6 | Ses | Müzik ve efektler | Sesler oyunda | [ ] |
 | 7 | Cila ve test | Arkadaşlara oynat, hataları düzelt | Başkası açıklamasız oynayabiliyor | [ ] |
 | 8 | Yayın | WebGL build, itch.io sayfası, README'ye GIF | Link herkese açık | [ ] |
@@ -41,3 +43,52 @@ Durumu güncel tut: `[ ]` yapılacak, `[~]` devam ediyor, `[x]` bitti.
 - 15 Aralık: Parça 4 (GDD 0.45): denge. Can artışı raund başına %6, Bumerang/Taramalı/Buz/Bomba güçlendi. Kullanıcı testi bekliyor.
 - 16 Aralık: Renk boss'ları yenilendi (GDD 0.55): Dev, Vezir (+piyon), Yarışçı, Mantar; her birinde 3 saldırı ve öfke. Kod hazır, kullanıcı testi bekliyor. Çizimler Antigravity'den gelince bağlanacak. Sıradaki: oda (hub), sonra ses.
 - 16 Aralık: Bekçiler daha sık ve kendi numaralarıyla (GDD 0.56), dört yeni özel raund: elektrik kesintisi, tek renk, kuşatma, bomba yağmuru (GDD 0.57), gizli dalga kuralları: hızlı, elit, kalabalık (GDD 0.58). Kod yazıldı, Unity'de derleme ve test bekliyor (kullanıcının şarjı yoktu). Sıradaki: Kalkanlı/Çağıran/Prizma Bekçileri (çizim gelince), ara boss (eski boss'ların hafif hâlleri).
+
+## 5c yol haritası (16 Aralık)
+Kural: **5c'nin 4. parçasından sonra yeni özellik eklenmez** (özellik dondurma). Yeni fikir gelirse GDD "Belki sonra" listesine yazılır.
+Her parça: kod → Unity'de derleme ve otomatik deneme → kullanıcı oynar → "commit at".
+
+| Parça | İçerik | Durum |
+|---|---|---|
+| 1. Sağlamlaştırma | Bekleyen kodu derle ve dene (Bekçi numaraları ve sıklığı, 4 yeni özel raund, dalga kuralları); yeni boss ve Bekçi çizimlerini bağla | [~] kod yazıldı |
+| 2. Bekçi ve ara boss | Kalkanlı, Çağıran, Prizma Bekçileri ve numaraları; ara boss (eski 4 boss'un hafif hâli) | [ ] |
+| 3. Şekilli haritalar | Çukur kuralı; Artı, Çerçeve, Halter, Köprüler, Göller | [ ] |
+| 4. Harita parçaları | Renk bariyeri ve neon kapılar → hız şeritleri → kayan bloklar ve elektrikli zemin; düzenlere dağıtım (GDD 9.4) | [ ] |
+| 5. Denge turu | Taze kayıtla baştan oyna; sayıları ayarla, sıkıcı ya da fazla olanı çıkar. Yeni özellik yok | [ ] |
+
+### 5c kontrol listesi (Unity açılınca buradan başla, hiçbir madde atlanmaz)
+
+**Parça 1: Sağlamlaştırma** (kod yazıldı, Unity kapalıyken; derlenmedi, denenmedi)
+- [ ] Unity açılınca `.meta` dosyaları oluşur: Antigravity'nin yeni dosyalarının (BossBrawler/Queen/Pawn/Racer/Shroom, GuardianShielder/Summoner/Prism/Shard) `.meta`'ları sonraki commit'e girer.
+- [ ] Derle, hataları düzelt. Bekleyen kod: Runner/Shooter/Exploder/Dasher Bekçi numaraları, RoundManager+WaveSpawner Bekçi sıklığı (GuardianPending artık int), Blackout.cs, Bombardment.cs, Tek renk ve Kuşatma (WaveSpawner), gizli dalga kuralları (RoundManager.Rule, OrbSpawner), yeni özel raundlar 3. dalgadan itibaren.
+- [ ] Otomatik dene (oyuncu dokunulmaz, kayıt yedeği al ve geri yükle): her Bekçi tipi numarasını yapıyor; dalga sonu 2 Bekçi; gezgin Bekçi; 4 yeni özel raundun her biri (editorStartRound ile) hatasız başlıyor ve bitiyor; Blackout/Bomba raund bitince temizleniyor; 3 dalga kuralı; konsolda hata yok.
+- [ ] Yeni boss çizimlerini bağla: BossBrawler, BossQueen, BossPawn, BossRacer (8 yönlü `drive`/`boost`, kod Heading'den kare seçer; geçici `transform.rotation` kalkar), BossShroom. Etiketler ART_HANDOFF "Yeni renk boss'ları" tablosunda. Kod pozları: Dev charge/jump/land/punch/stun, Vezir aim/cast/vanish, Mantar crouch/air/land/spit/roots.
+- [ ] Yeni Bekçi çizimlerini bağla: GuardianShielder, GuardianSummoner, GuardianPrism (BuilderAseprite "Guardian"+ad kuralı, yön satırları dahil) ve GuardianShard (Patlayan Bekçisi parçası; şu an ArenaFx.Chunk ile düz kare).
+- [ ] Antigravity "Karakterlere yeni hareketler" teslim ettiyse: `hit`, `death`, `warn` ve özel etiketleri EnemySprite/PlayerSprite'a bağla (gelmediyse sonraki parçaya kaydır, unutma).
+- [ ] Kullanıcı oynar → "commit at".
+
+**Parça 2: Bekçi ve ara boss** (GDD 9.4)
+- [ ] Kalkanlı, Çağıran, Prizma `canBeGuardian`; numaraları: Kalkanlı kalkanını yavaşça döndürür, Çağıran yavrularını halka hâlinde çağırır (yavrular kalkan), Prizma yavaş dönen 3 kollu ışın.
+- [ ] Ara boss: eski Koç/Gözcü/Kovan/Spor'un hafif hâli (kodları git geçmişinde: f736bea öncesi FinalBoss.cs'te RamCycle, WatcherCycle, HiveCycle, SporeCycle). Normal arenada çalışacak şekilde uyarla (büyük arena + takip kamerası: ışınlanma/hücum yerleri oyuncunun çevresiyle sınırlı). Can Bekçi'nin 2 katı, öfke yok, saldırılar %30 seyrek, Koç 2 hücum, Kovan en fazla 2 dron, Gözcü tek atış. Dalganın renginde olan gelir. 4. dalgadan itibaren; Bekçi baskınında %50, dalga sonunda %25, dalga başına en fazla 1. Ölünce 12 orb + can + kalkan paketi. Ortada adı, şeridin altında can barı. Eski çizimler (BossKoc vb.) biraz küçültülmüş.
+
+**Parça 3: Şekilli haritalar** (GDD 9.1)
+- [ ] Çukur kuralı: yeni katman; oyuncu ve düşman geçemez, mermiler geçer (fizik matrisi). Görünüm daralan arenadaki boşluk + düz neon kenar. Düşman çıkışı, Steer/yön bulma, ClampToArena, kamera çukuru tanır.
+- [ ] Düzenler: Artı, Çerçeve, Halter, Köprüler, Göller (köşeli, daire yok). Havuzu 15'e çıkar.
+- [ ] Çakışma: şekilli düzende daralan arena ve açık alan özel raundu gelmez.
+
+**Parça 4: Harita parçaları** (GDD 9.1 ve 9.4 tablosu)
+- [ ] Renk bariyeri, neon kapılar (3. dalga) → hız şeritleri (3. dalga) → kayan bloklar, elektrikli zemin (4. dalga).
+- [ ] Düzen-parça eşleşmesi 9.4 tablosundaki gibi; çakışma yasakları (elektrikli zeminde elektrik kesintisi yok; ağır parçalı düzende kuşatma, bomba yağmuru, dalga kuralı yok, tek özel raund).
+- [ ] Bundan sonra özellik dondurma.
+
+**Parça 5: Denge turu**
+- [ ] Kullanıcı için taze kayıt test düğmesi (gerçek kaydı yedekleyip boş kayıtla başlatan), sonra geri yükleme.
+- [ ] Taze kayıtla baştan oyna, sayıları ayarla. GDD "Belki sonra" listesini temizle.
+
+**5c'den sonra (unutulmasın)**
+- 5d: Antigravity'nin oda taslaklarından (docs/mockups/) seçilen yerleşimi sahneye kur; açılış anlatımı (IntroPanel1-5) ve NPC'leri (NpcGuide, NpcPrevKid, NpcPortraits) bağla.
+- Cila: boss can barı (öfke işareti %50'de), CRT ekran bombesi ve kenar kararması (kendi tarzımız).
+- 6 ses, 7 test, 8 WebGL/itch.io.
+
+Sonra: 5d oda ve hikâye → cila (boss can barı, ekran bombesi) → 6 ses → 7 test → 8 yayın.
+

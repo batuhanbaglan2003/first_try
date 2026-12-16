@@ -77,6 +77,44 @@ Küçük efekt:
 |---|---|---|---|
 | GuardianShard | 8x8 | `spin` (2) | Patlayan Bekçisi ölünce saçılan parça: köşeli metal kıymık |
 
+## Karakterlere yeni hareketler (16 Aralık)
+Şu an çoğu düşmanda sadece yürüme var. Her karaktere aşağıdaki **yeni etiketler mevcut dosyanın içine eklenir**.
+- **Var olan etiketlere ve karelere dokunma** (ad, sıra, kare sayısı aynı kalsın); yeni kareler dosyanın sonuna, yeni etiketlerle.
+- Yön satırı olan dosyalarda (`_down`, `_up` etiketleri olanlar) yeni etiketlerin de `_down` ve `_up` sürümleri yapılır.
+- Ortak etiketler:
+  - `hit` (1 kare): vurulunca geri sarsılma, gövde sıkışmış/yamulmuş.
+  - `death` (4 kare): ölüm; her tip kendi tarzında dağılır (aşağıda). Son kare neredeyse boş.
+  - `warn` (2 kare): saldırıdan hemen önceki hazırlık (aşağıda yazanlarda).
+
+| Dosya | Var olan | Eklenecek | Not |
+|---|---|---|---|
+| Player | idle_side, walk_side, dash_side | `hit_side` (1), `shoot_side` (2) | Ölüm zaten PlayerDeath'te |
+| Runner | walk | hit, death, `lunge` (2) | Ölüm: öne yuvarlanıp parçalanır; lunge: saldırıya dalış |
+| Shooter | idle, fire | hit, death, warn | warn: namlu parlar; ölüm: silahı düşer, gövde çöker |
+| Exploder | walk, swell | hit | Ölümü zaten patlama |
+| Dasher | idle, dash | hit, death, warn | warn: yere çömelip titreme |
+| Splitter | walk | hit, death | Ölüm: ortadan ikiye yarılır |
+| Swarm | fly | death (2) | Küçük, kısa sönme |
+| Shielder | walk | hit, death, `block` (1) | block: kalkana mermi çarpınca kalkan parlar |
+| Summoner | idle, call | hit, death | |
+| Chameleon | walk | hit, death, `shift` (2) | shift: renk değiştirirken titreşip bozulma |
+| Orbiter | fly | hit, death, warn | |
+| Prism | spin | hit, death, warn | warn: ışından önce ön yüz parlar |
+| ColorWarden | walk | hit, death, `cast` (2) | cast: renk kalkanı verirken |
+| Miner | walk | hit, death, `drop` (2) | drop: mayın bırakırken eğilir |
+| Minion | walk | death (2) | |
+| Blinker | float, fade | hit, death | |
+| Guardian* (7 dosya) | normal dosyanın etiketleri | hit, death | Bekçi ölümü daha büyük ve gösterişli (6 kare) |
+
+Öncelik sırası: Player, Runner, Shooter, Dasher, Exploder (en sık görülenler) → kalan düşmanlar → Bekçiler.
+
+## Oda (hub) yeniden düzeni (16 Aralık)
+Odanın eşyaları hazır (HubTV, HubDesk, HubBed, HubBookshelf, HubArcade, HubDoor, HubTubeBack), ama sahnedeki yerleşim eski ve kullanıcı beğenmiyor.
+- **İş:** Odanın 480x270 ekran boyutunda **2-3 farklı yerleşim taslağı** (PNG). Eşyaların yerleri, zemin, duvar, ışık. Oyuncu figürü ölçek için bir köşede.
+- Odada olması gerekenler (GDD 12): TV (portal, arenaya giriş), dört tüp, silah standı, gelişim standı, boss kapısı (arka duvar), arcade masası, yatak, masa, kitaplık.
+- Kurallar: oyuncu ortada rahat dolaşabilmeli; etkileşimli eşyalar (TV, standlar, tüpler, boss kapısı, arcade) kolay seçilmeli ve birbirine çok yakın olmamalı.
+- Taslaklar `docs/mockups/` altına. Kullanıcı seçince Claude Code sahneye kurar.
+
 ## Teslim
 1. Dosyayı `Assets/Art/Aseprite/` altına kaydet.
 2. Kullanıcı Claude Code'a "şu dosya hazır, bağla" der. Claude Code dosyayı Unity'ye bağlar, kullanıcı oyunda dener.

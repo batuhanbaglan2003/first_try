@@ -170,8 +170,9 @@ public class RoundManager : MonoBehaviour
         }
         for (int i = 0; i < waveSpecials.Length; i++) waveSpecials[i] = SpecialRound.None;
         if (Wave < 2) return;
-        var kinds = new System.Collections.Generic.List<SpecialRound> { SpecialRound.GuardianRaid, SpecialRound.Shrink, SpecialRound.OpenField, SpecialRound.Invasion,
-            SpecialRound.Blackout, SpecialRound.Mono, SpecialRound.Siege, SpecialRound.Bombard };
+        var kinds = new System.Collections.Generic.List<SpecialRound> { SpecialRound.GuardianRaid, SpecialRound.Shrink, SpecialRound.OpenField, SpecialRound.Invasion };
+        // Yeni özel raundlar 3. dalgadan itibaren (GDD 9.4: dalga başına en fazla 1-2 yeni şey)
+        if (Wave >= 3) kinds.AddRange(new[] { SpecialRound.Blackout, SpecialRound.Mono, SpecialRound.Siege, SpecialRound.Bombard });
         // Dalganın haritası zaten Açık alan ise "AÇIK ALAN" özel raundu bir şey değiştirmez
         if (ArenaLayout.Instance != null && ArenaLayout.Instance.Current == ArenaLayout.Kind.OpenField) kinds.Remove(SpecialRound.OpenField);
         var slots = new System.Collections.Generic.List<int> { 2, 3, 4 };

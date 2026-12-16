@@ -1,10 +1,13 @@
 # Dört Tüp — Oyun Tasarım Belgesi (GDD)
 
-> Çalışma adı. Sürüm 0.58, 16 Aralık 2026.
+> Çalışma adı. Sürüm 0.61, 16 Aralık 2026.
 > Bu belge hem tasarım hem uygulama referansıdır. Sayısal değerler başlangıç değerleridir, oynanış testinden sonra ayarlanacaktır.
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
+> 0.61: İçerik dağılımı ve tanıtım sırası (9.4): dalga başına yeni şey sınırı, düzen-parça eşleşmesi, çakışma yasakları; 5c yol haritası ve özellik dondurma (PLAN).
+> 0.60: Harita parçaları kararlaştırıldı (9.1, yapılacak): kayan bloklar, neon kapılar, renk bariyeri, hız şeritleri, elektrikli zemin.
+> 0.59: Şekilli düzenler kararlaştırıldı (9.1, yapılacak): çukur kuralı ve Artı, Çerçeve, Halter, Köprüler, Göller.
 > 0.58: Gizli dalga kuralları (9.2): hızlı, elit, kalabalık dalga. Ekranda hiçbir yerde yazmaz, oyuncu hisseder.
 > 0.57: Dört yeni özel raund (9.2): elektrik kesintisi, tek renk, kuşatma, bomba yağmuru. Özel raund havuzu 8 türe çıktı.
 > 0.56: Bekçiler daha sık ve kendi numaralarıyla (8.1): dalga sonunda 2. dalgadan itibaren 2 Bekçi (her biri %70 can, 6 sn arayla); 3. dalgadan itibaren özel olmayan raundlarda %20 ihtimalle tek Bekçi (%60 can, raundun 6. sn'sinde). Koşucu Bekçisi yavru bırakır, Nişancı Bekçisi tarama ışını atar, Patlayan Bekçisi ölünce patlayan parçalar saçar, Atılan Bekçisi duvardan seker. Kalkanlı, Çağıran ve Prizma'nın Bekçi çizimleri istendi.
@@ -334,6 +337,20 @@ Tablodaki can ve hız değerleri temel değerlerdir. 0.16'dan beri düşman say�
 | Kum saati | Sol ve sağ kenardan ortaya uzanan kalın dilimler: arena ortada daralır, geçiş üstten ve alttan; köşelerde 4 küçük blok |
 | Kale | Ortada dört kapılı kare sur, köşelerde 4 kule |
 
+- **Şekilli düzenler (0.59, yapılacak):** Arena yine 64 x 40, ama bazı yerleri **çukur** olur: yürünemeyen ama üstünden mermi geçen karanlık alan (daralan arenadaki boşluk gibi görünür, kenarında dalga renginde düz neon çizgi). Oyuncu ve düşmanlar giremez, etrafından dolaşır; siper vermez. Düşmanlar her zaman çukur dışında çıkar. Şekiller hep köşeli kalır (daire ve çapraz yok, kullanıcı kararı). İlk set 5 düzen, mevcut 10'a eklenir (toplam 15):
+  - **Artı:** ortada kare meydan, dört kol; kollar çıkmaz sokak gibi.
+  - **Çerçeve:** ortası büyük bir kare çukur, etrafında geniş yol; çukurun karşısına mermi geçer.
+  - **Halter:** iki kare oda, aralarında tek kalın koridor.
+  - **Köprüler:** arena ortadan bir çukurla ikiye ayrılır, 3 dar köprü bağlar.
+  - **Göller:** normal dikdörtgen, içinde 2-3 köşeli çukur.
+  - Sonra eklenebilir: L, T, U.
+- **Harita parçaları (0.60, yapılacak):** Bazı düzenlere kalıcı oyun parçaları eklenir (her haritada değil). Hepsi köşeli, neon, koddan çizilir. Daha cezalandırıcı olanlar (kayan bloklar, elektrikli zemin) ileriki dalgalarda gelir; dağılım ve sayılar yapılırken belirlenecek.
+  - **Kayan bloklar:** bazı bloklar birkaç saniyede bir yanıp söner, sonra 2-3 karo kayar; koridorlar açılıp kapanır.
+  - **Neon kapılar:** koridorlarda belli aralıkla açılıp kapanan ışık bariyeri, kapanmadan önce yanıp söner.
+  - **Renk bariyeri:** dalganın renginde ışık duvarı; o renkteki mermiler ve düşmanlar geçer, diğerleri geçemez.
+  - **Hız şeritleri:** yerde ok işaretli şeritler, üstündeki herkesi o yöne iter.
+  - **Elektrikli zemin:** bazı karolar sırayla önce yanıp söner, sonra kısa süre hasar verir.
+  - Işınlanma kapıları istenmedi.
 - **Sıra:** Düzenler karışık bir sırayla gelir: 10'unun hepsi gelmeden aynısı tekrar gelmez (sıra, oyun açık kaldıkça turlar arasında da sürer). Yeni sıranın ilki bir öncekinin aynısı olmaz. Bloklar her seferinde rastgele aynalanır (10 düzen x 4 = 40 görünüm).
 - **Duvar rengi:** Duvarlar her dalgada dört renkten birine bürünür, renkler de aynı şekilde karışık sırayla gelir (4'ü bitmeden tekrar yok). Neon görünüm: duvar rengi düşman renginin daha doygun ve parlak hâlidir. Gövde bu rengin %75'ine bürünür; iç blokların üstünde soluk renkli ışıksız bir dolgu, bütün duvarların (çevre duvarlar dahil) kenarında ışıksız parlak bir çekirdek çizgi ve onun etrafında geniş soluk bir hale vardır, karanlıkta da seçilir. Renk değişirken çizgiler 0,7 sn kalınlaşıp beyaza yakın parlar, hale ve dolgu güçlenir, gövde parlak yanıp yavaşça yeni rengine oturur. Renk şimdilik sadece görüntüdür, oynanışa etkisi yoktur.
 
@@ -350,6 +367,39 @@ Tablodaki can ve hız değerleri temel değerlerdir. 0.16'dan beri düşman say�
 - **Özel raundlar (0.43):** 2. dalgadan itibaren her dalganın 2-4. raundlarından 1-2'si özel raund olur (dalga içinde aynı tür tekrar etmez). Raund başında ortada sadece adı yazar. Düşmanlar 1,5 kat orb düşürür. Bekçi baskını: 3/4/5 Bekçi (2./3./4.+ dalga), canları tek Bekçi'nin %35'i, her biri 8 orb ve tek paket (can ya da kalkan), normal düşman sayısı %35. Daralan arena (0.47): arenanın neon çevre duvarı yerinde 1,5 sn beyaz yanıp söner, sonra dalganın renginde 4 sn'de içeri kayar, alan ~%60'a iner (her kenar %77,5). Duvarın ötesi karanlık boşluk. Duvar zararsız ama katı: oyuncuyu ve düşmanları içeri süpürür, kimse dışarı çıkamaz. Yeni düşmanlar duvarın içinde çıkar, raund bitince duvar 1 sn'de açılır. Açık alan: iç bloklar kalkar, oyuncu ortaya alınır, düşmanlar her yönden ve %30 daha sık çıkar, raund bitince dalganın düzeni geri gelir. Tip istilası: düşmanların %80'i açık tiplerden biri, adı tipe göre ("Nişancı istilası"). **Elektrik kesintisi (0.57):** ekran 0,6 sn'de kararır, oyuncunun çevresinde ~4,5 birimlik yumuşak kenarlı aydınlık kalır; düşmanlar karanlıkta kendi renklerinde iki küçük parlayan göz olarak görünür, mermiler ve oyuncu karanlığın üstündedir. **Tek renk (0.57):** raundun bütün düşmanları tek bir renkte (adı: "TEK RENK: MAVİ"). **Kuşatma (0.57):** düşmanlar tek tek değil, 3 büyük grup hâlinde gelir: her grup ekranın hemen dışında oyuncuyu çevreleyen bir halkada aynı anda çıkar; grup neredeyse bitince (3 ya da daha az düşman) ya da 14 sn sonra sıradaki gelir. **Bomba yağmuru (0.57):** normal düşmanlara ek olarak ~1,1 sn'de bir bomba düşer: yerde gölgesi 1,2 sn büyür, halkası hızlanarak yanıp söner, sonra 1,4 birimlik alanda patlar (18 hasar). Bombaların üçte biri oyuncunun gideceği yere, kalanı 3-6 birim çevresine. Arcade'de de aynı.
 - **Dalga kuralı (0.58):** 3. dalgadan itibaren her dalga %35 ihtimalle bir kural alır; art arda iki dalga aynı kuralı almaz. **Ekranda hiçbir yerde yazmaz** (kullanıcı kararı). Hızlı dalga: düşmanlar %20 hızlı, orb +%25. Elit dalga: güçlü tür oranı 2 katı. Kalabalık dalga: düşman sayısı +%30, canları -%20. Arcade'de de aynı.
 - **Renk dağılımı:** Eşittir (her renk %25).
+
+### 9.4 İçerik dağılımı ve tanıtım sırası (0.61)
+
+Amaç: her dalga farklı hissettirsin ama hiçbir şey üst üste yığılmasın ("çorba olmasın"). Kurallar:
+
+- **Bir dalgada en fazla bir "baharat" katmanı ağır olur.** Bir dalga şunlardan oluşur: düzen (+ varsa parçası), 1-2 özel raund, belki gizli dalga kuralı, Bekçiler. Ağır parçalı (kayan blok, elektrikli zemin) bir düzende dalga kuralı gelmez ve sadece 1 özel raund olur.
+- **Yeni şeyler dalgalara yayılarak tanıtılır**, oyuncu her dalgada en fazla 1-2 yeni şey öğrenir:
+
+| Dalga | İlk kez gelenler |
+|---|---|
+| 1 | Sade: eski 10 düzen, özel raund yok, 1 Bekçi |
+| 2 | Özel raundlar (eski 4: Bekçi baskını, daralan arena, açık alan, tip istilası), dalga sonunda 2 Bekçi |
+| 3 | Şekilli düzenler, hafif harita parçaları (renk bariyeri, neon kapı, hız şeridi), yeni özel raundlar (elektrik kesintisi, tek renk, kuşatma, bomba yağmuru), gezgin Bekçi, gizli dalga kuralları |
+| 4+ | Ağır harita parçaları (kayan blok, elektrikli zemin), ara boss |
+
+- **Parçalar düzene sabit bağlıdır** (rastgele dağılmaz): bir düzen hep aynı parçayla gelir, böylece düzenin kimliği olur. Parçanın dalgası gelmediyse düzen sade oynanır; aynı düzen ileride parçasıyla döner.
+
+| Düzen | Parça | En erken dalga |
+|---|---|---|
+| Koridorlar | Neon kapılar (3 geçitte) | 3 |
+| Kale | Neon kapılar (4 sur kapısında) | 3 |
+| Dört oda | Renk bariyeri (oda kapılarında) | 3 |
+| Halter | Renk bariyeri (koridorda) | 3 |
+| Açık alan | Hız şeritleri | 3 |
+| Çerçeve | Hız şeritleri (yol boyunca, tur attırır) | 3 |
+| Sütunlar | Kayan bloklar (sütunlar kayar) | 4 |
+| Siperler | Kayan bloklar | 4 |
+| Göller | Elektrikli zemin (göl kenarlarında) | 4 |
+| Artı, Köprüler, Halka, Çarpı, Adalar, Kum saati | Yok (şekli yeter) | - |
+
+- **Çakışma yasakları:** Daralan arena ve açık alan özel raundu şekilli düzenlerde gelmez (dikdörtgene göre yazıldılar). Elektrik kesintisi elektrikli zeminli düzende gelmez (uyarı görünmez). Kuşatma ve bomba yağmuru ağır parçalı düzende gelmez.
+- **Ara boss:** 4. dalgadan itibaren; Bekçi baskınında %50, dalga sonunda %25 ihtimalle bir Bekçinin yerine. Bir dalgada en fazla bir tane.
+- **Yeni Bekçi numaraları (öneri, 5c-2'de kesinleşir):** Kalkanlı Bekçisi kalkanını yavaşça döndürür (açık yönü sürekli değişir). Çağıran Bekçisi yavrularını halka hâlinde çağırır ve yavrular ona kalkan olur. Prizma Bekçisi yavaş dönen 3 kollu ışın atar.
 
 ### 9.3 Orb değeri
 
