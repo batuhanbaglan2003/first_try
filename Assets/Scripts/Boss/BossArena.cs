@@ -86,7 +86,7 @@ public class BossArena : MonoBehaviour
         ? (Loc.En ? $"{ColorName(color)} weapons and Single Shot hurt it" : $"{ColorName(color)} silah ve Tek Atış vurur")
         : Loc.T("Bu renkte silahın yok: her şey %50 vurur", "No weapon of this color: everything deals 50%");
 
-    private static string ColorName(EnemyColor c) => c switch
+    public static string ColorName(EnemyColor c) => c switch
     {
         EnemyColor.Red => Loc.T("KIRMIZI", "RED"),
         EnemyColor.Blue => Loc.T("MAVİ", "BLUE"),

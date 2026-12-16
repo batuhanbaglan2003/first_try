@@ -8,7 +8,10 @@ using UnityEngine;
 // Kapı kapanınca sonraki dalga başlar. Düşen orb'ların değeri dalgayla büyür.
 // Özel raundlar (GDD 0.43): 2. dalgadan itibaren her dalganın 2-4. raundlarından 1-2'si adlı bir özel raund olur.
 
-public enum SpecialRound { None, GuardianRaid, Shrink, OpenField, Invasion }
+public enum SpecialRound { None, GuardianRaid, Shrink, OpenField, Invasion, Blackout, Mono, Siege, Bombard }
+
+// Dalga kuralı (GDD 0.58): bütün dalgaya etki eder, ekranda yazmaz
+public enum WaveRule { None, Fast, Elite, Crowded }
 
 public class RoundManager : MonoBehaviour
 {
@@ -41,6 +44,12 @@ public class RoundManager : MonoBehaviour
 
     // Şu anki özel raund (yoksa None). Özel raundda düşmanlar 1,5 kat orb düşürür.
     public SpecialRound Special { get; private set; }
+    private Blackout blackout;
+    // Dalga kuralı (GDD 0.58): 3. dalgadan itibaren %35 ihtimalle; art arda iki dalga aynı kuralı almaz. Ekranda yazmaz.
+    public WaveRule Rule { get; private set; }
+    const float WaveRuleChance = 0.35f;
+    public const float FastSpeed = 1.2f, FastOrbBonus = 1.25f, EliteFactor = 2f, CrowdedCount = 1.3f, CrowdedHealth = 0.8f;
+    private Bombardment bombs;
     public const float SpecialOrbBonus = 1.5f;
     private readonly SpecialRound[] waveSpecials = new SpecialRound[RoundsPerWave + 1]; // raund sırası (1-5) → özel raund
     private int plannedWave;
@@ -64,6 +73,10 @@ public class RoundManager : MonoBehaviour
         shrink = GetComponent<ArenaShrink>();
         if (shrink == null) shrink = gameObject.AddComponent<ArenaShrink>();
         if (GetComponent<ColorStreak>() == null) gameObject.AddComponent<ColorStreak>(); // renk serisi (GDD 0.48)
+        blackout = GetComponent<Blackout>();                                                // GDD 0.57
+        if (blackout == null) blackout = gameObject.AddComponent<Blackout>();
+        bombs = GetComponent<Bombardment>();
+        if (bombs == null) bombs = gameObject.AddComponent<Bombardment>();
     }
     private void OnDestroy() { if (Current == this) Current = null; }
 
@@ -85,10 +98,18 @@ public class RoundManager : MonoBehaviour
             int invasion = BeginSpecial();
             spawner.BeginRound(Round, Special, invasion);
             RoundStarted?.Invoke();
+            // Bekçiler (GDD 0.56): dalga sonunda 1 (2. dalgadan itibaren 2, her biri %70 can);
+            // 3. dalgadan itibaren özel olmayan raundlarda %20 ihtimalle tek Bekçi (%60 can)
             if (RoundInWave == RoundsPerWave)
             {
-                spawner.GuardianPending = true;
-                StartCoroutine(SpawnGuardian());
+                int n = Wave >= 2 ? 2 : 1;
+                spawner.GuardianPending = n;
+                StartCoroutine(SpawnGuardians(n, n > 1 ? WaveEndPairHealth : 1f, guardianDelay));
+            }
+            else if (Wave >= 3 && Special == SpecialRound.None && UnityEngine.Random.value < StrayGuardianChance)
+            {
+                spawner.GuardianPending = 1;
+                StartCoroutine(SpawnGuardians(1, StrayGuardianHealth, StrayGuardianDelay));
             }
             while (!spawner.RoundCleared)
             {
@@ -139,9 +160,18 @@ public class RoundManager : MonoBehaviour
     private void PlanWaveSpecials()
     {
         plannedWave = Wave;
+        WaveRule last = Rule;
+        Rule = WaveRule.None;
+        if (Wave >= 3 && UnityEngine.Random.value < WaveRuleChance)
+        {
+            var rules = new System.Collections.Generic.List<WaveRule> { WaveRule.Fast, WaveRule.Elite, WaveRule.Crowded };
+            rules.Remove(last);
+            Rule = rules[UnityEngine.Random.Range(0, rules.Count)];
+        }
         for (int i = 0; i < waveSpecials.Length; i++) waveSpecials[i] = SpecialRound.None;
         if (Wave < 2) return;
-        var kinds = new System.Collections.Generic.List<SpecialRound> { SpecialRound.GuardianRaid, SpecialRound.Shrink, SpecialRound.OpenField, SpecialRound.Invasion };
+        var kinds = new System.Collections.Generic.List<SpecialRound> { SpecialRound.GuardianRaid, SpecialRound.Shrink, SpecialRound.OpenField, SpecialRound.Invasion,
+            SpecialRound.Blackout, SpecialRound.Mono, SpecialRound.Siege, SpecialRound.Bombard };
         // Dalganın haritası zaten Açık alan ise "AÇIK ALAN" özel raundu bir şey değiştirmez
         if (ArenaLayout.Instance != null && ArenaLayout.Instance.Current == ArenaLayout.Kind.OpenField) kinds.Remove(SpecialRound.OpenField);
         var slots = new System.Collections.Generic.List<int> { 2, 3, 4 };
@@ -174,6 +204,9 @@ public class RoundManager : MonoBehaviour
         {
             case SpecialRound.Shrink: shrink.Begin(); break;
             case SpecialRound.OpenField: ArenaLayout.Instance?.ShowOpen(); break;
+            case SpecialRound.Blackout: blackout.Begin(); break;
+            case SpecialRound.Mono: spawner.PickMonoColor(); break;
+            case SpecialRound.Bombard: bombs.Begin(); break;
         }
         if (Special != SpecialRound.None)
         {
@@ -188,6 +221,8 @@ public class RoundManager : MonoBehaviour
     {
         if (Special == SpecialRound.Shrink) shrink.End();
         if (Special == SpecialRound.OpenField) ArenaLayout.Instance?.RestoreLayout();
+        if (Special == SpecialRound.Blackout) blackout.End();
+        if (Special == SpecialRound.Bombard) bombs.End();
         Special = SpecialRound.None;
     }
 
@@ -196,6 +231,10 @@ public class RoundManager : MonoBehaviour
         SpecialRound.GuardianRaid => Loc.T("BEKÇİ BASKINI", "WARDEN RAID"),
         SpecialRound.Shrink => Loc.T("DARALAN ARENA", "CLOSING ARENA"),
         SpecialRound.OpenField => Loc.T("AÇIK ALAN", "OPEN FIELD"),
+        SpecialRound.Blackout => Loc.T("ELEKTRİK KESİNTİSİ", "BLACKOUT"),
+        SpecialRound.Mono => Loc.En ? $"ALL {BossArena.ColorName(spawner.MonoColor)}" : $"TEK RENK: {BossArena.ColorName(spawner.MonoColor)}",
+        SpecialRound.Siege => Loc.T("KUŞATMA", "SIEGE"),
+        SpecialRound.Bombard => Loc.T("BOMBA YAĞMURU", "BOMB RAIN"),
         SpecialRound.Invasion => Loc.En ? $"{spawner.TypeName(invasion)} INVASION" : $"{spawner.TypeName(invasion)} İSTİLASI",
         _ => "",
     };
@@ -209,12 +248,19 @@ public class RoundManager : MonoBehaviour
         Announce(WaveTitle(), tracker.Arcade ? $"Arcade · {map}" : Loc.T("Orb değeri: ", "Orb value: ") + OrbValue + (map != "" ? " · " + map : ""));
     }
 
-    // Dalganın son raundunda, raund başladıktan biraz sonra Bekçi çıkar (GDD 8.1)
-    private IEnumerator SpawnGuardian()
+    const float StrayGuardianChance = 0.2f, StrayGuardianHealth = 0.6f, StrayGuardianDelay = 6f;
+    const float WaveEndPairHealth = 0.7f, PairGap = 6f;
+
+    // Raund başladıktan biraz sonra Bekçi(ler) çıkar (GDD 8.1, 0.56); ikincisi 6 sn sonra
+    private IEnumerator SpawnGuardians(int count, float healthScale, float delay)
     {
-        yield return Wait(guardianDelay);
-        while (!tracker.Ended && !spawner.SpawnGuardian(Wave)) yield return null;
-        if (!tracker.Ended) Announce(Loc.T("BEKÇİ", "WARDEN"), "");
+        yield return Wait(delay);
+        for (int i = 0; i < count && !tracker.Ended; i++)
+        {
+            if (i > 0) yield return Wait(PairGap);
+            while (!tracker.Ended && !spawner.SpawnGuardian(Wave, healthScale)) yield return null;
+            if (!tracker.Ended && i == 0) Announce(count > 1 ? Loc.T("İKİ BEKÇİ", "TWO WARDENS") : Loc.T("BEKÇİ", "WARDEN"), "");
+        }
     }
 
     private IEnumerator Wait(float seconds)

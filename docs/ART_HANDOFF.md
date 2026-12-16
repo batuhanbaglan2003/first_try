@@ -62,6 +62,21 @@ Hepsi **beyaz/açık gri** çizilir (renk koddan), 3/4 bakış (araba hariç), a
 | BossRacer | 48x48 | `drive` (8: yön başına 1 kare; sağ, sağ-üst, üst, sol-üst, sol, sol-alt, alt, sağ-alt sırasıyla), `boost` (8, aynı yön sırası, egzoz alevli), `stun` (1) | Tam üstten görünüş (tek istisna). Drift ayrı çizim değil, kod `drive` karelerini döndürür |
 | BossShroom | 48x48 | `idle` (2), `crouch` (1), `air` (1), `land` (1), `spit` (2), `roots` (2) | `crouch` zıplamaya hazırlık; `air` havada; `spit` şapka yarığından spor püskürtme; `roots` kökleri yere saplamış (sarmaşık duvarı) |
 
+## Yeni Bekçi çizimleri (GDD 0.56, 16 Aralık)
+Kalkanlı, Çağıran ve Prizma da Bekçi olabilecek. Mevcut `GuardianRunner` vb. gibi: tipin büyük, daha zırhlı/tehditkâr hâli, beyaz çizilir.
+**Etiket adları, kare sayıları, yön satırları ve katmanlar normal dosyasıyla birebir aynı olmalı** (kod normal dosyanın düzenini bekler).
+
+| Dosya | Boyut | Normal dosya | Fikir |
+|---|---|---|---|
+| GuardianShielder | 48x48 | Shielder (32x32) | Kalkanı iki katı genişlikte, ön ve yanları saran duvar gibi; kalkan kenarında perçinler |
+| GuardianSummoner | 36x36 | Summoner (24x24) | Etrafında yarım halka hâlinde 3 küçük yavru yuvası, çağırma karesinde yuvalar açık |
+| GuardianPrism | 48x48 | Prism (32x32) | Çok yüzlü, içinde kırılan ışık çizgileri; atak karesinde ön yüzü parlıyor |
+
+Küçük efekt:
+| Dosya | Boyut | Etiketler | Fikir |
+|---|---|---|---|
+| GuardianShard | 8x8 | `spin` (2) | Patlayan Bekçisi ölünce saçılan parça: köşeli metal kıymık |
+
 ## Teslim
 1. Dosyayı `Assets/Art/Aseprite/` altına kaydet.
 2. Kullanıcı Claude Code'a "şu dosya hazır, bağla" der. Claude Code dosyayı Unity'ye bağlar, kullanıcı oyunda dener.

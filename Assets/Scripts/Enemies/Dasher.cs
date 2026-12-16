@@ -4,6 +4,7 @@ using UnityEngine;
 // ince bir çizgiyle gösterir, sonra o yöne 0,4 sn 20 hızla atılır (8 birim). Ardından 0,8 sn durur (GDD 8).
 // Yön uyarının başında kilitlenir: oyuncu yana kaçarak kurtulabilir.
 // Bekçi hâli: arka arkaya 3 kez atılır, her birinde yeniden nişan alır (GDD 8.1).
+// Bekçi numarası (0.56): atılırken duvara çarparsa sekip yön değiştirir ve atılmaya devam eder (atılma başına 2 sekme).
 public class Dasher : Enemy
 {
     enum State { Approach, Warn, Dash, Wait }
@@ -19,6 +20,8 @@ public class Dasher : Enemy
     private int step;
     private int dashesLeft;
     private SpriteRenderer line;
+    private int bounces;
+    private static int wallMaskD;
 
     public override float ActionProgress => state == State.Dash ? 0f : -1f;
 
@@ -60,11 +63,13 @@ public class Dasher : Enemy
                 {
                     sprite.color = ColorType.ToColor();
                     HideLine();
+                    bounces = 2;
                     Enter(State.Dash, Stats.dashTime);
                 }
                 break;
 
             case State.Dash:
+                if (IsGuardian && bounces > 0) Bounce();
                 body.linearVelocity = dashDir * Stats.dashSpeed * SpeedMultiplier;
                 if (timer <= 0f)
                 {
@@ -79,6 +84,21 @@ public class Dasher : Enemy
                 if (timer <= 0f) Enter(State.Approach, 0f);
                 break;
         }
+    }
+
+    // Önü duvarsa yansıyıp atılmayı tazeler
+    private void Bounce()
+    {
+        if (wallMaskD == 0) wallMaskD = LayerMask.GetMask("Wall");
+        float ahead = Stats.dashSpeed * SpeedMultiplier * Time.fixedDeltaTime + 0.2f;
+        RaycastHit2D hit = Physics2D.CircleCast(body.position, 0.4f * BodyScale, dashDir, ahead, wallMaskD);
+        if (!hit) return;
+        bounces--;
+        dashDir = Vector2.Reflect(dashDir, hit.normal).normalized;
+        timer = Mathf.Max(timer, Stats.dashTime * 0.7f);
+        CameraShake.Shake(0.12f, 0.15f);
+        ArenaFx.Instance?.Sparks(hit.point, 10, ColorType.ToColor(), 5f, 0.3f, 0.18f);
+        Sfx.Play(Sfx.Lib?.dashWarning, 0.4f);
     }
 
     private void BeginWarn(Vector2 toPlayer, float warn = -1f)

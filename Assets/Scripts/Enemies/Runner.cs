@@ -2,6 +2,7 @@ using UnityEngine;
 
 // Koşucu: düz oyuncuya koşar (GDD 8).
 // Bekçi hâli: 3 sn'de bir 0,3 sn beyaz yanıp söner, sonra kısa bir atılma yapar (GDD 8.1).
+// Bekçi numarası (0.56): 3,5 sn'de bir arkasına yavru Koşucu bırakır (aynı anda en fazla 4).
 public class Runner : Enemy
 {
     const float GuardianDashEvery = 3f, GuardianWarn = 0.3f, GuardianDashTime = 0.3f, GuardianDashSpeed = 3.2f;
@@ -9,8 +10,30 @@ public class Runner : Enemy
     private float dashTimer;
     private Vector2 dashDir;
     private float trailTimer; // güçlü tür: arkasında hasar veren iz (GDD 0.44)
+    const float BroodEvery = 3.5f; const int BroodMax = 4;
+    private float broodTimer;
+    private readonly System.Collections.Generic.List<Enemy> brood = new System.Collections.Generic.List<Enemy>();
 
-    protected override void OnSpawn() => dashTimer = GuardianDashEvery;
+    protected override void OnSpawn()
+    {
+        dashTimer = GuardianDashEvery;
+        broodTimer = BroodEvery * 0.5f;
+        brood.Clear();
+    }
+
+    private void DropBrood(Vector2 dir)
+    {
+        broodTimer -= Time.fixedDeltaTime;
+        if (broodTimer > 0f) return;
+        broodTimer = BroodEvery;
+        brood.RemoveAll(m => m == null || !m.IsAlive);
+        if (brood.Count >= BroodMax || WaveSpawner.Instance == null) return;
+        Vector2 at = body.position - dir * 0.9f * BodyScale;
+        var m = WaveSpawner.Instance.SpawnMinion(at, ColorType);
+        if (m == null) return;
+        brood.Add(m);
+        ArenaFx.Instance?.Sparks(at, 6, ColorType.ToColor(), 3f, 0.3f, 0.15f);
+    }
 
     protected override void Move()
     {
@@ -28,6 +51,7 @@ public class Runner : Enemy
 
         if (IsGuardian)
         {
+            DropBrood(dir);
             dashTimer -= Time.fixedDeltaTime;
             if (dashTimer <= 0f && dashTimer > -GuardianDashTime)
             {

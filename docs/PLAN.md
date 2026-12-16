@@ -40,3 +40,4 @@ Durumu güncel tut: `[ ]` yapılacak, `[~]` devam ediyor, `[x]` bitti.
 - 15 Aralık: Parça 3b (GDD 0.44): 14 tipin güçlü türü (oran, beyaz halka, 1,6 kat can, 2 kat orb, tip başına özellik). Kullanıcı test etti, commit'lendi.
 - 15 Aralık: Parça 4 (GDD 0.45): denge. Can artışı raund başına %6, Bumerang/Taramalı/Buz/Bomba güçlendi. Kullanıcı testi bekliyor.
 - 16 Aralık: Renk boss'ları yenilendi (GDD 0.55): Dev, Vezir (+piyon), Yarışçı, Mantar; her birinde 3 saldırı ve öfke. Kod hazır, kullanıcı testi bekliyor. Çizimler Antigravity'den gelince bağlanacak. Sıradaki: oda (hub), sonra ses.
+- 16 Aralık: Bekçiler daha sık ve kendi numaralarıyla (GDD 0.56), dört yeni özel raund: elektrik kesintisi, tek renk, kuşatma, bomba yağmuru (GDD 0.57), gizli dalga kuralları: hızlı, elit, kalabalık (GDD 0.58). Kod yazıldı, Unity'de derleme ve test bekliyor (kullanıcının şarjı yoktu). Sıradaki: Kalkanlı/Çağıran/Prizma Bekçileri (çizim gelince), ara boss (eski boss'ların hafif hâlleri).

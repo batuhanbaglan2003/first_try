@@ -3,6 +3,7 @@ using UnityEngine;
 // Patlayan: oyuncuya koşar, 1,5 birim yaklaşınca durur, 0,6 sn şişip yanıp söner,
 // sonra 2 birim yarıçapta patlar. Patlama oyuncuya ve diğer düşmanlara hasar verir (GDD 8).
 // Bekçi hâli: patlamaz, oyuncuyu kovalarken 2 sn'de bir arkasına mayın bırakır (GDD 8.1).
+// Bekçi numarası (0.56): ölünce etrafına 6 parça saçar; parçalar düştükleri yerde 1 sn yanıp söner ve patlar.
 public class Exploder : Enemy
 {
     const float BlinkInterval = 0.08f;
@@ -75,6 +76,26 @@ public class Exploder : Enemy
         sprite.color = white ? Color.white : ColorType.ToColor();
 
         if (fuseTimer <= 0f) Explode();
+    }
+
+    protected override void OnDeath()
+    {
+        if (!IsGuardian || ArenaFx.Instance == null) return;
+        var fx = ArenaFx.Instance;
+        Color c = ColorType.ToColor();
+        int walls = LayerMask.GetMask("Wall");
+        float off = Random.Range(0f, 360f);
+        for (int i = 0; i < 6; i++)
+        {
+            float a = (off + i * 60f + Random.Range(-15f, 15f)) * Mathf.Deg2Rad;
+            Vector2 dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            float dist = Random.Range(2.5f, 4f);
+            RaycastHit2D hit = Physics2D.Raycast(body.position, dir, dist, walls);
+            if (hit) dist = Mathf.Max(0.5f, hit.distance - 0.5f);
+            Vector2 land = body.position + dir * dist;
+            fx.Chunk(body.position, dir * dist * 5f, c, 0.3f, 0.25f, 720f, 5f);
+            fx.DropMine(land, c, 1f, 1.3f);
+        }
     }
 
     private void Explode()

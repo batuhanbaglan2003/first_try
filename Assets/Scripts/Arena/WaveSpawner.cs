@@ -79,6 +79,13 @@ public class WaveSpawner : MonoBehaviour
     private readonly List<int> mixBuf = new List<int>();
     private SpecialRound special;
     private int invasionType = -1;
+    // Tek renk raundu: bütün düşmanlar bu renkte (GDD 0.57)
+    public EnemyColor MonoColor { get; private set; }
+    public void PickMonoColor() => MonoColor = EnemyColorExtensions.Random();
+    // Kuşatma raundu: düşmanlar 3 büyük grup hâlinde, oyuncunun çevresinde halka gibi çıkar (GDD 0.57)
+    const int SiegeGroups = 3; const float SiegeNext = 14f;
+    private int siegeGroupSize;
+    private float siegeTimer;
     private int guardiansPending; // Bekçi baskınında henüz çıkmamış Bekçiler
     private Coroutine raid;
     private readonly List<int> oldTypes = new List<int>();
@@ -96,10 +103,10 @@ public class WaveSpawner : MonoBehaviour
     private int wallMask;
 
     // Raundun kalan düşmanı: çıkacaklar + yarıktakiler + yaşayanlar (küçük koşucular ve Bekçi dahil)
-    public int Remaining => toSpawn + pending + ActiveCount() + (GuardianPending ? 1 : 0) + guardiansPending;
+    public int Remaining => toSpawn + pending + ActiveCount() + GuardianPending + guardiansPending;
 
     // Bekçi henüz çıkmadıysa raund bitmez
-    public bool GuardianPending { get; set; }
+    public int GuardianPending { get; set; } // RoundManager'ın çıkaracağı, henüz çıkmamış Bekçi sayısı
     public bool RoundCleared => round > 0 && Remaining == 0;
     public int RoundTotal { get; private set; }
 
@@ -145,6 +152,7 @@ public class WaveSpawner : MonoBehaviour
 
     // Dalganın son raundunda Bekçi çıkar (GDD 8.1): açık tiplerden birinin büyük hâli.
     public bool SpawnGuardian(int wave) => SpawnGuardian(wave, 1f, null);
+    public bool SpawnGuardian(int wave, float healthScale) => SpawnGuardian(wave, healthScale, null);
 
     // healthScale: Bekçi baskınında daha az can. avoid: baskında aynı tip tekrar gelmesin (mümkünse)
     private bool SpawnGuardian(int wave, float healthScale, List<int> avoid)
@@ -159,7 +167,7 @@ public class WaveSpawner : MonoBehaviour
         int type = options[Random.Range(0, options.Count)];
         avoid?.Add(type);
         var pool = pools[type];
-        GuardianPending = false;
+        if (avoid == null) GuardianPending = Mathf.Max(0, GuardianPending - 1);
         Enemy g = pool.Get();
         g.Spawn(point, EnemyColorExtensions.Random(), player, pool.Release, true, 1f, speedMultiplier, guardianHealthPerWave * wave * healthScale);
         guardians.Add(g);
@@ -178,6 +186,8 @@ public class WaveSpawner : MonoBehaviour
         guardiansPending = 0;
 
         int count = baseCount + countPerRound * (number - 1);
+        var rule = RoundManager.Current != null ? RoundManager.Current.Rule : WaveRule.None;
+        if (rule == WaveRule.Crowded) count = Mathf.RoundToInt(count * RoundManager.CrowdedCount);
         if (special == SpecialRound.GuardianRaid) count = Mathf.Max(3, Mathf.RoundToInt(count * raidNormalShare));
         RoundTotal = toSpawn = count;
         interval = Mathf.Max(minInterval, startInterval * Mathf.Pow(intervalFactor, number - 1));
@@ -185,12 +195,50 @@ public class WaveSpawner : MonoBehaviour
         int steps = Mathf.Max(0, number - strongerAfterRound);
         healthMultiplier = 1f + healthPerRound * steps;
         speedMultiplier = 1f + speedPerRound * steps;
+        if (rule == WaveRule.Crowded) healthMultiplier *= RoundManager.CrowdedHealth;
+        if (rule == WaveRule.Fast) speedMultiplier *= RoundManager.FastSpeed;
         spawnTimer = 0.5f; // raund başında kısa bir nefes
         PickRoundMix();
         if (special == SpecialRound.OpenField) spawnSides.Clear(); // açık alan: her yönden aynı anda
         else PickSpawnSides();
         if (special == SpecialRound.GuardianRaid) raid = StartCoroutine(Raid(RoundManager.WaveOf(number)));
+        if (special == SpecialRound.Siege)
+        {
+            siegeGroupSize = Mathf.CeilToInt(count / (float)SiegeGroups);
+            siegeTimer = 1.5f;
+        }
     }
+
+    // Kuşatma: grup ölünce (ya da 14 sn sonra) sıradaki grup, ekranın hemen dışında oyuncuyu çevreleyen halkada çıkar
+    private void SiegeUpdate()
+    {
+        siegeTimer -= Time.deltaTime;
+        if (ActiveCount() + pending <= 3) siegeTimer = Mathf.Min(siegeTimer, 1.2f);
+        if (siegeTimer > 0f) return;
+        siegeTimer = SiegeNext;
+        int n = Mathf.Min(toSpawn, siegeGroupSize, maxEnemies - ActiveCount() - pending);
+        if (n <= 0) return;
+        Vector2 center = player.position;
+        Vector2 radius = viewHalfSize + new Vector2(1.5f, 1.5f);
+        float off = Random.Range(0f, 360f);
+        Sfx.Play(Sfx.Lib?.dashWarning, 0.7f);
+        for (int i = 0; i < n; i++)
+        {
+            float a = (off + i * 360f / n + Random.Range(-6f, 6f)) * Mathf.Deg2Rad;
+            Vector2 dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            Vector2 p = ClampToArena(center + new Vector2(dir.x * radius.x, dir.y * radius.y));
+            // Duvardaysa oyuncuya doğru kaydır
+            for (int k = 0; k < 8 && Physics2D.OverlapCircle(p, 0.5f, wallMask) != null; k++)
+                p = Vector2.MoveTowards(p, center, 1f);
+            if (Physics2D.OverlapCircle(p, 0.5f, wallMask) != null) continue;
+            toSpawn--;
+            int type = PickType();
+            if (IsVisible(p, CameraCenter())) StartCoroutine(SpawnFromRift(type, p, RoundColor(), RollElite()));
+            else SpawnNow(type, p, RoundColor(), false, RollElite());
+        }
+    }
+
+    private EnemyColor RoundColor() => special == SpecialRound.Mono ? MonoColor : EnemyColorExtensions.Random();
 
     // Bekçi baskını: dalgaya göre 3-5 Bekçi, 2 sn sonra başlayıp 1,5 sn arayla, farklı tiplerden
     private IEnumerator Raid(int wave)
@@ -287,6 +335,7 @@ public class WaveSpawner : MonoBehaviour
     private void Update()
     {
         if (player == null || toSpawn <= 0) return;
+        if (special == SpecialRound.Siege) { SiegeUpdate(); return; }
 
         spawnTimer -= Time.deltaTime;
         if (spawnTimer > 0f) return;
@@ -298,7 +347,7 @@ public class WaveSpawner : MonoBehaviour
         if (sideTimer <= 0f && special != SpecialRound.OpenField) PickSpawnSides();
 
         int type = PickType();
-        EnemyColor color = EnemyColorExtensions.Random();
+        EnemyColor color = RoundColor();
         if (TryPickHiddenPoint(out Vector2 point))
         {
             // Grup (Sürü): aynı yerde 6-8 tane, hepsi raundun sayısından düşer.
@@ -377,7 +426,8 @@ public class WaveSpawner : MonoBehaviour
 
     // Güçlü tür oranı (GDD 0.44): 3. dalgada %5, her dalga +%5, en fazla %30. Arcade'de de aynı.
     public static float EliteChance(int wave) => wave < 3 ? 0f : Mathf.Min(0.3f, 0.05f * (wave - 2));
-    private bool RollElite() => Random.value < EliteChance(RoundManager.WaveOf(round));
+    private bool RollElite() => Random.value < EliteChance(RoundManager.WaveOf(round))
+        * (RoundManager.Current != null && RoundManager.Current.Rule == WaveRule.Elite ? RoundManager.EliteFactor : 1f);
 
     private IEnumerator SpawnFromRift(int type, Vector2 point, EnemyColor color, bool elite)
     {

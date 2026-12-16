@@ -46,7 +46,8 @@ public class OrbSpawner : MonoBehaviour
                   : Random.value <= enemy.Data.orbChance ? enemy.Data.orbCount : 0;
         // Güçlü tür daha çok orb düşürür (GDD 0.44)
         float mult = (special != SpecialRound.None ? RoundManager.SpecialOrbBonus : 1f) * (enemy.IsElite ? enemy.Data.eliteOrbs : 1f)
-                   * ColorStreak.Multiplier(enemy.ColorType); // renk serisi (GDD 0.49)
+                   * ColorStreak.Multiplier(enemy.ColorType) // renk serisi (GDD 0.49)
+                   * (RoundManager.Current != null && RoundManager.Current.Rule == WaveRule.Fast ? RoundManager.FastOrbBonus : 1f); // hızlı dalga (0.58)
         if (!enemy.IsGuardian && count > 0 && mult != 1f)
         {
             float extra = count * mult;

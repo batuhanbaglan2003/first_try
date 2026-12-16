@@ -3,6 +3,8 @@ using UnityEngine;
 // Nişancı: oyuncuyla 7 birim mesafe korur. 2,2 sn'de bir 0,3 sn beyaz yanıp söner,
 // sonra oyuncunun gideceği yere 3 mermilik seri atar (GDD 8).
 // Bekçi hâli: her mermi 5'li yelpaze (GDD 8.1).
+// Bekçi numarası (0.56): 6 sn'de bir durur, gideceğin yerin bir yanından öbür yanına 80° tarayan ışın atar
+// (0,7 sn başlangıç çizgisi yanıp söner, 0,9 sn tarar, duvarda durur).
 public class Shooter : Enemy
 {
     const float DistanceBand = 0.5f; // bu aralıkta yerinde durur, titremesin diye
@@ -15,6 +17,11 @@ public class Shooter : Enemy
     private Rigidbody2D targetBody;
     private float strafeSide = 1f, strafeTimer;
     private static int wallMaskS;
+    const float SweepEvery = 6f, SweepWarn = 0.7f, SweepTime = 0.9f, SweepArc = 80f, SweepWidth = 0.35f;
+    private float sweepTimer, sweepT = -1f, sweepFrom, sweepDir;
+    private bool sweepHit;
+    private SpriteRenderer sweepLine;
+    private PlayerHealth playerHealth;
 
     public override float ActionProgress => burstLeft > 0 ? 0f : -1f;
 
@@ -23,6 +30,83 @@ public class Shooter : Enemy
         fireTimer = Stats.fireInterval * Random.Range(0.6f, 1f);
         burstLeft = 0;
         targetBody = target != null ? target.GetComponent<Rigidbody2D>() : null;
+        playerHealth = target != null ? target.GetComponent<PlayerHealth>() : null;
+        sweepTimer = SweepEvery * 0.6f;
+        EndSweep();
+    }
+
+    protected override void OnDeath() => EndSweep();
+    private void OnDestroy() => EndSweep();
+
+    private void EndSweep()
+    {
+        sweepT = -1f;
+        if (sweepLine != null) Destroy(sweepLine.gameObject);
+        sweepLine = null;
+    }
+
+    // Tarama ışını (Bekçi). true dönerse bu karede başka hareket yok.
+    private bool Sweep()
+    {
+        if (sweepT < 0f)
+        {
+            sweepTimer -= Time.fixedDeltaTime;
+            if (sweepTimer > 0f || burstLeft > 0 || ArenaFx.Instance == null) return false;
+            if (Physics2D.Linecast(body.position, target.position, wallMaskS).collider != null) return false;
+            // Gideceğin yerin bir yanından başlar, öbür yanına geçer
+            Vector2 aim = AimDirection();
+            float center = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
+            sweepDir = Random.value < 0.5f ? 1f : -1f;
+            sweepFrom = center - sweepDir * SweepArc / 2f;
+            sweepT = 0f;
+            sweepHit = false;
+            sweepLine = ArenaFx.Instance.MakeLine(ColorType.ToColor(), 0.06f, 7);
+            Sfx.Play(Sfx.Lib?.dashWarning, 0.6f);
+        }
+        sweepT += Time.fixedDeltaTime;
+        body.linearVelocity = Vector2.zero;
+        Color c = ColorType.ToColor();
+        float angle, width;
+        if (sweepT < SweepWarn)
+        {
+            angle = sweepFrom;
+            width = 0.06f;
+            c.a = Mathf.FloorToInt(sweepT * 14f) % 2 == 0 ? 0.85f : 0.3f;
+            sprite.color = Mathf.FloorToInt(sweepT * 16f) % 2 == 0 ? Color.white : ColorType.ToColor();
+        }
+        else
+        {
+            float k = (sweepT - SweepWarn) / SweepTime;
+            if (k >= 1f)
+            {
+                EndSweep();
+                sprite.color = ColorType.ToColor();
+                sweepTimer = SweepEvery;
+                fireTimer = Mathf.Max(fireTimer, 0.8f);
+                return false;
+            }
+            angle = sweepFrom + sweepDir * SweepArc * k;
+            width = SweepWidth;
+            c = Color.Lerp(c, Color.white, 0.4f);
+            sprite.color = ColorType.ToColor();
+        }
+        float r = angle * Mathf.Deg2Rad;
+        Vector2 d = new Vector2(Mathf.Cos(r), Mathf.Sin(r));
+        RaycastHit2D wall = Physics2D.Raycast(body.position, d, 30f, wallMaskS);
+        Vector2 end = body.position + d * (wall ? wall.distance : 30f);
+        ArenaFx.PlaceLine(sweepLine, body.position, end, width);
+        sweepLine.color = c;
+        if (width > 0.1f && !sweepHit && playerHealth != null)
+        {
+            Vector2 p = target.position, ab = end - body.position;
+            float t = Mathf.Clamp01(Vector2.Dot(p - body.position, ab) / Mathf.Max(ab.sqrMagnitude, 0.0001f));
+            if (Vector2.Distance(p, body.position + ab * t) < width / 2f + 0.3f)
+            {
+                sweepHit = true; // tarama başına bir kez
+                playerHealth.TakeHit(PlayerHealth.ExplosionHp, p - body.position);
+            }
+        }
+        return true;
     }
 
     protected override void Move()
@@ -33,6 +117,7 @@ public class Shooter : Enemy
         float speed = data.moveSpeed * SpeedMultiplier;
 
         if (wallMaskS == 0) wallMaskS = LayerMask.GetMask("Wall");
+        if (IsGuardian && Sweep()) return;
         // Görüş hattı duvarla kapalıysa oyuncuyu görebileceği yere yürür, o sırada ateş etmez
         bool blocked = Physics2D.Linecast(body.position, target.position, wallMaskS).collider != null;
         strafeTimer -= Time.fixedDeltaTime;
