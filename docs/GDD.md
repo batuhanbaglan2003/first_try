@@ -1,10 +1,11 @@
 # Dört Tüp — Oyun Tasarım Belgesi (GDD)
 
-> Çalışma adı. Sürüm 0.61, 16 Aralık 2026.
+> Çalışma adı. Sürüm 0.62, 16 Aralık 2026.
 > Bu belge hem tasarım hem uygulama referansıdır. Sayısal değerler başlangıç değerleridir, oynanış testinden sonra ayarlanacaktır.
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
+> 0.62: Ev ve renk odaları kararlaştırıldı (12.0): tüplerin yerine renkli kablolar ve 1500 orb'luk oda kapıları, her odada tek renkli görev ve boss, anahtarlar, son boss, çocuğun ruhunun kurtarılması; tekrar oynama arcade gibi.
 > 0.61: İçerik dağılımı ve tanıtım sırası (9.4): dalga başına yeni şey sınırı, düzen-parça eşleşmesi, çakışma yasakları; 5c yol haritası ve özellik dondurma (PLAN).
 > 0.60: Harita parçaları kararlaştırıldı (9.1, yapılacak): kayan bloklar, neon kapılar, renk bariyeri, hız şeritleri, elektrikli zemin.
 > 0.59: Şekilli düzenler kararlaştırıldı (9.1, yapılacak): çukur kuralı ve Artı, Çerçeve, Halter, Köprüler, Göller.
@@ -508,6 +509,18 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 - **Arcade rekoru:** Ulaşılan en yüksek raund kayda yazılır ama şimdilik hiçbir yerde gösterilmez (rekor ve istatistiklerin yeri henüz belli değil). Masanın ipucu sadece "E: Arcade".
 
 ---
+
+## 12.0 Ev ve renk odaları (0.62, karar; 5d'de yapılacak, aşağıdaki eski oda tasarımının yerine geçer)
+
+- **Ev:** Tek oda yerine konsolun içindeki evin kopyası. Başlangıç çocuğun odası; ortasında TV.
+- **Kablolar:** TV'den dört renkli kablo çıkar, her biri kendi renginin odasının kapısına kadar uzanır (oyuncu nereye gideceğini kablodan görür).
+- **Kapılar:** Her renk odasının kapısı o rengin 1500 orb'u verilince açılır (eski dört tüpün yerine).
+- **Genel arena:** TV'den girilen bugünkü arena (bütün renkler, dalgalar, raundlar) orb toplamak için kalır.
+- **Renk odası görevi:** Kapı açılınca odada bir obje (portal, tüp vb.) olur; onunla etkileşince o rengin görevi başlar: bugünkü dalga/raund düzeni, ama **düşmanların hepsi o renkte ve sadece o rengin silahlarıyla savaşılır** (karışık renk yok, odaya özel ek kural yok; kullanıcı kararı). Sonunda o rengin boss'u.
+- **Anahtar:** Renk boss'u yenilince o odanın anahtarı alınır. Dört anahtar toplanınca son boss açılır.
+- **Son:** Son boss yenilince içeride kalan çocuğun ruhu kurtarılır, konsol normale döner, bitiş.
+- **Tekrar oynama:** Bir rengin boss'u yenildikten sonra (ya da oyun bitince) o odadan "sadece boss", "sadece o rengin dalgaları" ve o rengin arcade'i oynanabilir. Bunlar arcade gibi çalışır: orb ya da ilerleme vermez.
+- **Açık sorular:** Renk görevinde boss'tan önce kaç dalga? Son boss Çekirdek mi, çocukla bağlantılı yeni bir şey mi? Ev kaç odalı, odalar nasıl dizilir? Standlar (silah, gelişim) nerede durur?
 
 ## 12. Oda (hub)
 

@@ -86,7 +86,8 @@ Her parça: kod → Unity'de derleme ve otomatik deneme → kullanıcı oynar �
 - [ ] Taze kayıtla baştan oyna, sayıları ayarla. GDD "Belki sonra" listesini temizle.
 
 **5c'den sonra (unutulmasın)**
-- 5d: Antigravity'nin oda taslaklarından (docs/mockups/) seçilen yerleşimi sahneye kur; açılış anlatımı (IntroPanel1-5) ve NPC'leri (NpcGuide, NpcPrevKid, NpcPortraits) bağla.
+- 5d: **Ev ve renk odaları (GDD 12.0)**: önce açık sorular kullanıcıyla konuşulur (görev uzunluğu, son boss, evin planı, standların yeri), sonra Antigravity'ye ev çizimleri verilir, sonra kodlanır.
+- 5d: **Oda baştan tasarlanacak, kullanıcıyla birlikte** (16 Aralık: Antigravity'nin 3 taslağı reddedildi: TV halının ortasında dev ve anlamsız, tüpler duvarda sıralı neon çubuk gibi, eşyalar kenarlara saçılmış, oda boş ve ruhsuz). Önce konuşarak oda fikri ve yerleşimi kararlaştırılır (TV, tüpler, standlar, boss kapısı neden orada, hikâyeye nasıl bağlı), sonra Antigravity'ye yeni çizim/taslak işi verilir, sonra sahneye kurulur; açılış anlatımı (IntroPanel1-5) ve NPC'leri (NpcGuide, NpcPrevKid, NpcPortraits) bağla.
 - Cila: boss can barı (öfke işareti %50'de), CRT ekran bombesi ve kenar kararması (kendi tarzımız).
 - 6 ses, 7 test, 8 WebGL/itch.io.
 

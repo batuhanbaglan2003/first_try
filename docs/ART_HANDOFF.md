@@ -109,6 +109,8 @@ Küçük efekt:
 Öncelik sırası: Player, Runner, Shooter, Dasher, Exploder (en sık görülenler) → kalan düşmanlar → Bekçiler.
 
 ## Oda (hub) yeniden düzeni (16 Aralık)
+**DURDURULDU:** 3 taslak kullanıcı tarafından reddedildi. Oda kullanıcı ve Claude Code tarafından baştan tasarlanacak; yeni iş tarifi gelene kadar oda üzerinde çalışma yapma.
+
 Odanın eşyaları hazır (HubTV, HubDesk, HubBed, HubBookshelf, HubArcade, HubDoor, HubTubeBack), ama sahnedeki yerleşim eski ve kullanıcı beğenmiyor.
 - **İş:** Odanın 480x270 ekran boyutunda **2-3 farklı yerleşim taslağı** (PNG). Eşyaların yerleri, zemin, duvar, ışık. Oyuncu figürü ölçek için bir köşede.
 - Odada olması gerekenler (GDD 12): TV (portal, arenaya giriş), dört tüp, silah standı, gelişim standı, boss kapısı (arka duvar), arcade masası, yatak, masa, kitaplık.
