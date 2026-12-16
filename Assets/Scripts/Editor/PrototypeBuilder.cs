@@ -17,7 +17,7 @@ public static partial class PrototypeBuilder
     static readonly Color White = Hex("#F2F2F2");
 
     // GDD 17.3 katmanları (6. sıradan itibaren, ilk 6 Unity'nin)
-    static readonly string[] Layers = { "Player", "Enemy", "PlayerBullet", "EnemyBullet", "Orb", "Wall" };
+    static readonly string[] Layers = { "Player", "Enemy", "PlayerBullet", "EnemyBullet", "Orb", "Wall", "Pit" };
 
     const string PlaceholderDir = "Assets/Art/Placeholder";
     const string PrefabDir = "Assets/Prefabs";
@@ -122,7 +122,7 @@ public static partial class PrototypeBuilder
         // Ortak efektler (düşman mayını, şimşek çizgisi, ışınlanma işareti, kalkan halkası)
         var pickups = AsepriteLayer("Pickups", "Body", 2, new Vector2(0.5f, 0.5f));
         SetRefs(new GameObject("ArenaFx").AddComponent<ArenaFx>(), ("explosionPrefab", fxPrefab), ("particlesPrefab", particles),
-            ("squareSprite", LoadSprite("Square")), ("ringSprite", LoadSprite("ThinRing")), ("circleSprite", LoadSprite("Circle")),
+            ("squareSprite", LoadSprite("Square")), ("ringSprite", LoadSprite("ThinRing")), ("shardSprite", ShardSprite()), ("circleSprite", LoadSprite("Circle")),
             ("auraSprite", LoadSprite("AuraRing")), ("mineSprite", GameSprite("Mine")),
             ("healthPackSprite", pickups != null ? pickups[0] : null), ("shieldPackSprite", pickups != null && pickups.Length > 1 ? pickups[1] : null));
         // Bomba Atar da aynı patlama görüntüsünü kullanır
@@ -137,9 +137,12 @@ public static partial class PrototypeBuilder
         CreateGlobalLight(0.35f);
         // Engeller tur başında rastgele düzenden yazılır (GDD 9.1)
         var arenaWalls = CreateTileRoom(tiles, (int)ArenaW, (int)ArenaH);
+        var pitMap = CreatePitMap(arenaWalls.transform.parent);
         SetRefs(arenaWalls.transform.parent.gameObject.AddComponent<ArenaLayout>(),
             ("walls", arenaWalls), ("frontTile", tiles.northWall), ("topTile", tiles.northTop),
+            ("pits", pitMap), ("pitTile", tiles.northTop),
             ("edgeSprite", LoadSprite("Square")), ("edgeMaterial", UnlitMaterial));
+        arenaWalls.transform.parent.gameObject.AddComponent<ArenaPieces>(); // harita parçaları (GDD 9.1)
         SetArenaArt(arenaWalls.transform.parent.GetComponent<ArenaLayout>(), arenaWalls.transform.parent.Find("Floor").GetComponent<UnityEngine.Tilemaps.Tilemap>(), (int)ArenaW, (int)ArenaH);
 
         // Oyuncu ortada
@@ -162,7 +165,7 @@ public static partial class PrototypeBuilder
         var spawnerGo = new GameObject("WaveSpawner");
         var spawner = spawnerGo.AddComponent<WaveSpawner>();
         var sso = new SerializedObject(spawner);
-        // İlk raundlar (GDD 8). Koşucu ilk eleman olmalı. İlk dördü Bekçi olabilir.
+        // İlk raundlar (GDD 8). Koşucu ilk eleman olmalı.
         var entries = sso.FindProperty("enemies");
         var waves = new (Enemy prefab, int start)[]
         {
@@ -179,9 +182,12 @@ public static partial class PrototypeBuilder
             bool swarm = waves[i].prefab == swarmPrefab;
             e.FindPropertyRelative("groupMin").intValue = swarm ? 6 : 1;
             e.FindPropertyRelative("groupMax").intValue = swarm ? 8 : 1;
-            e.FindPropertyRelative("canBeGuardian").boolValue = i < 4;
+            // İlk dördü ve Kalkanlı, Çağıran, Prizma (GDD 9.4) Bekçi olabilir
+            var gp = waves[i].prefab;
+            e.FindPropertyRelative("canBeGuardian").boolValue = i < 4 || gp == shielderPrefab || gp == summonerPrefab || gp == prismPrefab;
         }
         sso.FindProperty("minionPrefab").objectReferenceValue = minionPrefab;
+        sso.FindProperty("miniBossPrefab").objectReferenceValue = BuildMiniBossPrefab();
         sso.FindProperty("riftPrefab").objectReferenceValue = riftPrefab;
         sso.FindProperty("player").objectReferenceValue = player.transform;
         sso.FindProperty("arenaHalfSize").vector2Value = new Vector2(ArenaW / 2f, ArenaH / 2f);
@@ -678,6 +684,23 @@ public static partial class PrototypeBuilder
         d.maxHealth = Mathf.Round(hp * EnemyHealthScale); d.moveSpeed = speed * EnemySpeedScale; d.contactDamage = contact; d.orbCount = orbs; d.orbChance = 1f;
     }
 
+    // Ara boss (GDD 9.4): eski renk boss çizimleri (48 piksel), Bekçi boyuyla 2 birim
+    static MiniBoss BuildMiniBossPrefab()
+    {
+        var data = EnsureEnemyData<EnemyData>("MiniBoss", d => Stats(d, 200, 1.6f, 2, 0));
+        var boss = (MiniBoss)BuildEnemyPrefab<MiniBoss>("MiniBoss", "Circle", data, radius: 0.45f);
+        var c = new Vector2(0.5f, 0.5f);
+        SetSprites(boss, "ramFrames", AsepriteLayer("BossKoc", "Body", 4, c, 48f) ?? new Sprite[0]);
+        SetSprites(boss, "watcherFrames", AsepriteLayer("BossGozcu", "Body", 3, c, 48f) ?? new Sprite[0]);
+        SetSprites(boss, "hiveFrames", AsepriteLayer("BossKovan", "Body", 3, c, 48f) ?? new Sprite[0]);
+        SetSprites(boss, "sporeFrames", AsepriteLayer("BossSpor", "Body", 3, c, 48f) ?? new Sprite[0]);
+        var first = AsepriteLayer("BossKoc", "Body", 4, c, 48f);
+        if (first != null) boss.GetComponent<SpriteRenderer>().sprite = first[0];
+        EditorUtility.SetDirty(boss.gameObject);
+        AssetDatabase.SaveAssets();
+        return AssetDatabase.LoadAssetAtPath<MiniBoss>(PrefabDir + "/MiniBoss.prefab");
+    }
+
     // Düşman çarpışma yarıçapları (GDD 0.31): 24 piksel çizim ~0,6 birim, 32 piksel ~0,8 birim
     const float R24 = 0.6f, R32 = 0.8f;
 
@@ -921,8 +944,11 @@ public static partial class PrototypeBuilder
 
         // Çizim Aseprite'tan (GDD 14.4): 16x24, ayaklar çarpışma dairesinin altında (pivot 7. pikselde)
         var pivotPos = new Vector2(0.5f, 7f / 24f);
-        var bodyFrames = AsepriteLayer("Player", "Body", 21, pivotPos);
-        var scarfFrames = bodyFrames != null ? AsepriteLayer("Player", "Scarf", 21, pivotPos) : null;
+        // 30 kare: yeni vurulma ve ateş etme kareleriyle (16 Aralık); dosya eskiyse 21
+        var bodyFrames = AsepriteLayer("Player", "Body", 30, pivotPos);
+        if (bodyFrames != null && bodyFrames[29] == null) bodyFrames = AsepriteLayer("Player", "Body", 21, pivotPos);
+        int pf = bodyFrames != null ? bodyFrames.Length : 21;
+        var scarfFrames = bodyFrames != null ? AsepriteLayer("Player", "Scarf", pf, pivotPos) : null;
 
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = bodyFrames != null ? bodyFrames[0] : LoadSprite("Square");
@@ -1066,6 +1092,7 @@ public static partial class PrototypeBuilder
         ("Player", "Enemy"), ("Player", "EnemyBullet"), ("Player", "Orb"), ("Player", "Wall"),
         ("Enemy", "Enemy"), ("Enemy", "PlayerBullet"), ("Enemy", "Wall"),
         ("PlayerBullet", "Wall"), ("EnemyBullet", "Wall"),
+        ("Player", "Pit"), ("Enemy", "Pit"), // çukur: yürünmez, mermi geçer (GDD 9.1)
     };
 
     static void ConfigurePhysics()

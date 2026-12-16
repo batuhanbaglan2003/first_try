@@ -207,7 +207,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 8139510106807599272
+    rid: 8139510136442454227
   m_FalloffIntensity: 0.6
   m_Color: {r: 1, g: 0.95686275, b: 0.8784314, a: 1}
   m_Intensity: 1
@@ -253,7 +253,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 8139510106807599272
+    - rid: 8139510136442454227
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3
@@ -489,6 +489,15 @@ MonoBehaviour:
   - {fileID: -4900925460208928305, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
   - {fileID: -6391255904145730760, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
   - {fileID: 7238163631260860507, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
+  - {fileID: 2411911722316565785, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
+  - {fileID: 3921620083684032269, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
+  - {fileID: -853246030735807640, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
+  - {fileID: 2652703803159673693, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
+  - {fileID: -5899212187045125692, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
+  - {fileID: 8356611965647996678, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
+  - {fileID: -8276662975282894254, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
+  - {fileID: -5931112390026017331, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
+  - {fileID: 4423461980932129378, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
   scarfFrames:
   - {fileID: 6523933743097522293, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
   - {fileID: 4652616120699114099, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
@@ -511,6 +520,15 @@ MonoBehaviour:
   - {fileID: 6839811309576000171, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
   - {fileID: -6744814833055211928, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
   - {fileID: -6841217121657237143, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
+  - {fileID: 4652189939301485212, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
+  - {fileID: 8336594992496254029, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
+  - {fileID: -1183738613541384032, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
+  - {fileID: -8625256865036973005, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
+  - {fileID: -2646360984107076773, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
+  - {fileID: 5590118915195658277, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
+  - {fileID: 8279958782563975379, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
+  - {fileID: 6729062465796593513, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
+  - {fileID: -8656470762717624120, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
   deathBodyFrames:
   - {fileID: -6583374762777450579, guid: 1f5becf256ef0174ca37a8249af9b65b, type: 3}
   - {fileID: -6632818818632634825, guid: 1f5becf256ef0174ca37a8249af9b65b, type: 3}

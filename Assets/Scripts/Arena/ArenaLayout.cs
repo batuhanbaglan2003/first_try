@@ -7,9 +7,50 @@ using UnityEngine.Tilemaps;
 // Engeller duvar tilemap'ine yazılır. Orta 10 x 8 tile her düzende boştur.
 public class ArenaLayout : MonoBehaviour
 {
-    public enum Kind { OpenField, Pillars, Cover, Corridors, Ring, Cross, FourRooms, Islands, Hourglass, Fort }
+    public enum Kind { OpenField, Pillars, Cover, Corridors, Ring, Cross, FourRooms, Islands, Hourglass, Fort, Plus, Frame, Dumbbell, Bridges, Lakes }
 
     [SerializeField] private Tilemap walls;
+    // Çukurlar (GDD 9.1, 0.59): oyuncu ve düşman geçemez, mermiler geçer. Ayrı katman ("Pit"), görünmez tilemap;
+    // görüntüsü karanlık boşluk ve kenarında dalga renginde düz neon çizgi.
+    [SerializeField] private Tilemap pits;
+    [SerializeField] private TileBase pitTile;
+    public Tilemap PitMap => pits;
+    public Sprite EdgeSprite => edgeSprite;
+    public Material EdgeMaterial => edgeMaterial;
+    public bool MirroredX => mirroredX;
+    public bool MirroredY => mirroredY;
+    // Düzen her kurulduğunda (değişim, açık alan, geri gelme): harita parçaları kendini yeniden kurar
+    public event System.Action Built;
+    // Bloğun tile'ları ve çizimi (kayan bloklar için): Build'deki sırayla
+    public readonly System.Collections.Generic.List<(RectInt rect, System.Collections.Generic.List<SpriteRenderer> parts)> BlockParts =
+        new System.Collections.Generic.List<(RectInt, System.Collections.Generic.List<SpriteRenderer>)>();
+
+    // Parçaların duvar hücreleri (neon kapı kapanınca): duvar tilemap'ine yazılır, çarpışma yenilenir
+    public void SetWallCells(System.Collections.Generic.IEnumerable<Vector3Int> cells, bool solid)
+    {
+        foreach (var c in cells) walls.SetTile(c, solid ? topTile : null);
+        RefreshColliders();
+    }
+
+    // Kayan blok: tile'lar ve çizim delta kadar kayar (çizimin animasyonu parçada)
+    public void MoveBlockCells(RectInt from, Vector2Int delta)
+    {
+        for (int y = from.yMin; y < from.yMax; y++)
+            for (int x = from.xMin; x < from.xMax; x++)
+            {
+                var c = new Vector3Int(x, y, 0);
+                walls.SetTile(c, null);
+                placed.Remove(c);
+            }
+        for (int y = from.yMin; y < from.yMax; y++)
+            for (int x = from.xMin; x < from.xMax; x++)
+            {
+                var c = new Vector3Int(x + delta.x, y + delta.y, 0);
+                walls.SetTile(c, y == from.yMin ? frontTile : topTile);
+                placed.Add(c);
+            }
+        RefreshColliders();
+    }
     [SerializeField] private TileBase frontTile; // bloğun alt sırası (ön yüz)
     [SerializeField] private TileBase topTile;   // üst sıralar (üst yüz)
     [SerializeField] private Transform player;   // düzen değişince yeni bloğun içinde kalırsa ortaya alınır
@@ -23,7 +64,7 @@ public class ArenaLayout : MonoBehaviour
     [SerializeField] private Vector2Int arenaSize = new Vector2Int(64, 40);
 
     [Header("Test (sadece Editor'de)")]
-    [Tooltip("-1: rastgele. 0-9: Açık alan, Sütunlar, Siperler, Koridorlar, Halka, Çarpı, Dört oda, Adalar, Kum saati, Kale")]
+    [Tooltip("-1: rastgele. 0-14: Açık alan, Sütunlar, Siperler, Koridorlar, Halka, Çarpı, Dört oda, Adalar, Kum saati, Kale, Artı, Çerçeve, Halter, Köprüler, Göller")]
     [SerializeField] private int editorLayout = -1;
 
     public Kind Current { get; private set; }
@@ -38,8 +79,10 @@ public class ArenaLayout : MonoBehaviour
     private readonly System.Collections.Generic.List<SpriteRenderer> outerEdges = new System.Collections.Generic.List<SpriteRenderer>();
     const float EdgeWidth = 1.5f / 16f, EdgeFlashWidth = 3f / 16f, GlowScale = 4f;
 
-    public static readonly string[] Names = { "Açık alan", "Sütunlar", "Siperler", "Koridorlar", "Halka", "Çarpı", "Dört oda", "Adalar", "Kum saati", "Kale" };
-    public static readonly string[] NamesEn = { "Open field", "Pillars", "Cover", "Corridors", "Ring", "Cross", "Four rooms", "Islands", "Hourglass", "Fort" };
+    public static readonly string[] Names = { "Açık alan", "Sütunlar", "Siperler", "Koridorlar", "Halka", "Çarpı", "Dört oda", "Adalar", "Kum saati", "Kale",
+        "Artı", "Çerçeve", "Halter", "Köprüler", "Göller" };
+    public static readonly string[] NamesEn = { "Open field", "Pillars", "Cover", "Corridors", "Ring", "Cross", "Four rooms", "Islands", "Hourglass", "Fort",
+        "Plus", "Frame", "Dumbbell", "Bridges", "Lakes" };
     public static string NameOf(Kind k) => Loc.En ? NamesEn[(int)k] : Names[(int)k];
 
     // Karışık sıralar: düzenler ve duvar renkleri. Statik: oyun açık kaldıkça turlar arasında sürer.
@@ -58,6 +101,20 @@ public class ArenaLayout : MonoBehaviour
         int v = bag[bag.Count - 1];
         bag.RemoveAt(bag.Count - 1);
         return v;
+    }
+
+    // Şekilli düzenler 3. dalgadan önce gelmez; çekilen geri konup bir sonraki denenir (sıra bozulmaz)
+    const int ShapedFromWave = 3;
+    static int DrawLayout(int avoid, int wave)
+    {
+        for (int tries = 0; tries < 40; tries++)
+        {
+            int pick = Draw(layoutBag, Names.Length, avoid);
+            bool early = wave < ShapedFromWave && IsShaped((Kind)pick);
+            if (pick != avoid && !early) return pick;
+            layoutBag.Insert(0, pick);
+        }
+        return 0;
     }
 
     public EnemyColor WallColor { get; private set; }
@@ -141,8 +198,67 @@ public class ArenaLayout : MonoBehaviour
         new RectInt(-22, 12, 3, 3), new RectInt(19, 12, 3, 3), new RectInt(-22, -15, 3, 3), new RectInt(19, -15, 3, 3),
     };
 
+    // ----- Şekilli düzenler (GDD 9.1, 0.59): çukurlar ve az sayıda blok. Hepsi köşeli. -----
+    static readonly RectInt[] None = new RectInt[0];
+
+    // Artı: ortada meydan, dört kol duvara kadar uzanır (çıkmaz sokak); köşeler çukur
+    static readonly RectInt[] PlusPits =
+    {
+        new RectInt(-32, 6, 24, 14), new RectInt(8, 6, 24, 14), new RectInt(-32, -20, 24, 14), new RectInt(8, -20, 24, 14),
+    };
+
+    // Çerçeve: ortası büyük kare çukur, etrafında geniş yol
+    static readonly RectInt[] FramePits = { new RectInt(-18, -10, 36, 20) };
+
+    // Halter: iki oda, aralarında tek kalın koridor
+    static readonly RectInt[] DumbbellPits = { new RectInt(-12, 4, 24, 16), new RectInt(-12, -20, 24, 16) };
+    static readonly RectInt[] DumbbellBlocks =
+    {
+        new RectInt(-24, 8, 2, 2), new RectInt(-24, -10, 2, 2), new RectInt(22, 8, 2, 2), new RectInt(22, -10, 2, 2),
+    };
+
+    // Köprüler: ortadan dikey çukur, 3 dar köprü (ortadaki oyuncunun başladığı yer)
+    static readonly RectInt[] BridgesPits =
+    {
+        new RectInt(-4, 14, 8, 6), new RectInt(-4, 2, 8, 9), new RectInt(-4, -11, 8, 9), new RectInt(-4, -20, 8, 6),
+    };
+    static readonly RectInt[] BridgesBlocks =
+    {
+        new RectInt(-20, 8, 2, 2), new RectInt(18, 8, 2, 2), new RectInt(-20, -10, 2, 2), new RectInt(18, -10, 2, 2),
+    };
+
+    // Göller: normal arena, içinde 4 köşeli çukur
+    static readonly RectInt[] LakesPits =
+    {
+        new RectInt(-25, 5, 10, 7), new RectInt(14, -13, 10, 7), new RectInt(5, 8, 9, 5), new RectInt(-15, -15, 9, 5),
+    };
+    static readonly RectInt[] LakesBlocks = { new RectInt(-28, -6, 2, 2), new RectInt(26, 4, 2, 2) };
+
+    static RectInt[] Pits(Kind k) => k switch
+    {
+        Kind.Plus => PlusPits,
+        Kind.Frame => FramePits,
+        Kind.Dumbbell => DumbbellPits,
+        Kind.Bridges => BridgesPits,
+        Kind.Lakes => LakesPits,
+        _ => None,
+    };
+
+    // Çukurlu düzen mi (daralan arena ve açık alan özel raundu gelmez, GDD 9.4)
+    public bool HasPits => !IsTemporaryOpen && Pits(Current).Length > 0;
+    public static bool IsShaped(Kind k) => Pits(k).Length > 0;
+    public static RectInt[] PitRects(Kind k) => Pits(k);
+
+    // Oyuncunun başladığı/alındığı yer: ortası çukursa çukurun altındaki yol
+    public Vector2 SafeCenter => !IsTemporaryOpen && Current == Kind.Frame ? new Vector2(0f, mirroredY ? 15f : -15f) : Vector2.zero;
+
     static RectInt[] Blocks(Kind k) => k switch
     {
+        Kind.Plus => None,
+        Kind.Frame => None,
+        Kind.Dumbbell => DumbbellBlocks,
+        Kind.Bridges => BridgesBlocks,
+        Kind.Lakes => LakesBlocks,
         Kind.OpenField => OpenField,
         Kind.Pillars => Pillars,
         Kind.Cover => Cover,
@@ -205,12 +321,13 @@ public class ArenaLayout : MonoBehaviour
         Instance = this;
         // Çizimli duvarda tile'lar sadece çarpışma için kalır
         if (Drawn && walls.TryGetComponent(out TilemapRenderer tr)) tr.enabled = false;
-        int pick = Draw(layoutBag, Names.Length, -1);
+        int pick = DrawLayout(-1, 1);
 #if UNITY_EDITOR
         if (editorLayout >= 0 && editorLayout < Names.Length) pick = editorLayout;
 #endif
         Build((Kind)pick, Random.value < 0.5f, Random.value < 0.5f);
         SetWallColor((EnemyColor)Draw(colorBag, 4, -1), flash: false);
+        if (SafeCenter != Vector2.zero) MovePlayerToCenter();
     }
 
     // Duvarlar yeni rengine bürünür; flash ise önce parlak yanıp yavaşça oturur
@@ -269,6 +386,7 @@ public class ArenaLayout : MonoBehaviour
                 return;
             }
             case "WallFill": e.color = fill; return;
+            case "PitVoid": return; // çukur hep karanlık
             case "WallGlow": SetEdge(e, glow, w * GlowScale); return;
             default: SetEdge(e, core, w); return;
         }
@@ -353,11 +471,11 @@ public class ArenaLayout : MonoBehaviour
     }
 
     // Dalga sonu (GDD 9.1): bir öncekinden farklı bir düzen kurar. Arenada düşman yokken çağrılır.
-    public void Change()
+    // wave: başlayacak dalga (şekilli düzenler 3. dalgadan itibaren, GDD 9.4)
+    public void Change(int wave = 99)
     {
         RestoreLayout(); // açık alan açık kaldıysa önce dalganın düzenine dön
-        int pick = Draw(layoutBag, Names.Length, (int)Current);
-        if (pick == (int)Current) pick = Draw(layoutBag, Names.Length, (int)Current);
+        int pick = DrawLayout((int)Current, wave);
         ClearBlocks();
         Build((Kind)pick, Random.value < 0.5f, Random.value < 0.5f);
         int color = Draw(colorBag, 4, (int)WallColor);
@@ -365,9 +483,19 @@ public class ArenaLayout : MonoBehaviour
         SetWallColor((EnemyColor)color, flash: true);
 
         // Oyuncu yeni bir bloğun içinde kaldıysa her düzende boş olan ortaya alınır
-        if (player != null && Physics2D.OverlapCircle(player.position, 0.5f, LayerMask.GetMask("Wall")) != null)
+        if (player != null && Physics2D.OverlapCircle(player.position, 0.5f, LayerMask.GetMask("Wall", "Pit")) != null)
             MovePlayerToCenter();
+        // Çukura düşen paketler yola alınır
+        MovePickupsOut();
         CameraShake.Shake(0.2f, 0.15f);
+    }
+
+    private void MovePickupsOut()
+    {
+        int mask = LayerMask.GetMask("Wall", "Pit");
+        foreach (var p in FindObjectsByType<Pickup>(FindObjectsInactive.Exclude))
+            if (Physics2D.OverlapCircle(p.transform.position, 0.4f, mask) != null)
+                p.transform.position = new Vector3(SafeCenter.x + Random.Range(-1.5f, 1.5f), SafeCenter.y + Random.Range(-1.5f, 1.5f), p.transform.position.z);
     }
 
     // Açık alan özel raundu: bütün iç bloklar kalkar, oyuncu ortaya alınır (dalga sonundaki gibi)
@@ -376,7 +504,9 @@ public class ArenaLayout : MonoBehaviour
         if (IsTemporaryOpen) return;
         IsTemporaryOpen = true;
         ClearBlocks();
+        BlockParts.Clear();
         RefreshColliders();
+        Built?.Invoke();
         SetWallColor(WallColor, flash: true);
         MovePlayerToCenter();
         CameraShake.Shake(0.2f, 0.15f);
@@ -390,19 +520,19 @@ public class ArenaLayout : MonoBehaviour
         ClearBlocks();
         Build(Current, mirroredX, mirroredY);
         SetWallColor(WallColor, flash: true);
-        int wall = LayerMask.GetMask("Wall");
+        int wall = LayerMask.GetMask("Wall", "Pit");
         if (player != null && Physics2D.OverlapCircle(player.position, 0.5f, wall) != null)
             MovePlayerToCenter();
         // Geri gelen blokların içinde kalan can/kalkan paketleri ortaya alınır (alınamaz olmasınlar)
-        foreach (var p in FindObjectsByType<Pickup>(FindObjectsInactive.Exclude))
-            if (Physics2D.OverlapCircle(p.transform.position, 0.4f, wall) != null)
-                p.transform.position = new Vector3(Random.Range(-1.5f, 1.5f), Random.Range(-1.5f, 1.5f), p.transform.position.z);
+        MovePickupsOut();
     }
 
     private void ClearBlocks()
     {
         foreach (var cell in placed) walls.SetTile(cell, null);
         placed.Clear();
+        if (pits != null) foreach (var cell in pitPlaced) pits.SetTile(cell, null);
+        pitPlaced.Clear();
         foreach (var e in edges) if (e != null) Destroy(e.gameObject);
         edges.Clear();
     }
@@ -410,15 +540,53 @@ public class ArenaLayout : MonoBehaviour
     private void MovePlayerToCenter()
     {
         if (player == null) return;
-        if (player.TryGetComponent(out Rigidbody2D rb)) rb.position = Vector2.zero;
-        player.position = Vector3.zero;
-        ArenaFx.Instance?.Mark(Vector2.zero, Color.white, 0.4f);
+        Vector2 c = SafeCenter;
+        if (player.TryGetComponent(out Rigidbody2D rb)) rb.position = c;
+        player.position = new Vector3(c.x, c.y, player.position.z);
+        ArenaFx.Instance?.Mark(c, Color.white, 0.4f);
     }
 
     private void RefreshColliders()
     {
         if (walls.TryGetComponent(out TilemapCollider2D tc)) tc.ProcessTilemapChanges();
         if (walls.TryGetComponent(out CompositeCollider2D cc)) cc.GenerateGeometry();
+        if (pits == null) return;
+        if (pits.TryGetComponent(out TilemapCollider2D ptc)) ptc.ProcessTilemapChanges();
+        if (pits.TryGetComponent(out CompositeCollider2D pcc)) pcc.GenerateGeometry();
+    }
+
+    private readonly System.Collections.Generic.List<Vector3Int> pitPlaced = new System.Collections.Generic.List<Vector3Int>();
+    static readonly Color PitColor = new Color(0.01f, 0.01f, 0.02f, 1f);
+
+    // Çukurun görüntüsü: karanlık boşluk ve dört kenarında neon çizgi (duvar kenarlarıyla aynı boyanır)
+    private void AddPit(RectInt r)
+    {
+        if (edgeSprite == null) return;
+        void Quad(string name, Vector2 center, Vector2 size, int order, Color? color = null)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);
+            go.transform.position = center;
+            go.transform.localScale = new Vector3(size.x, size.y, 1f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = edgeSprite;
+            if (edgeMaterial != null) sr.sharedMaterial = edgeMaterial;
+            sr.sortingOrder = order;
+            if (color is { } c) sr.color = c;
+            edges.Add(sr);
+        }
+        float x0 = r.xMin, x1 = r.xMax, y0 = r.yMin, y1 = r.yMax;
+        Quad("PitVoid", new Vector2((x0 + x1) / 2f, (y0 + y1) / 2f), new Vector2(r.width, r.height), 1, PitColor);
+        float sx = r.width + EdgeWidth, sy = r.height + EdgeWidth;
+        void Line(Vector2 center, Vector2 size)
+        {
+            Quad("WallGlow", center, size, 3);
+            Quad("WallEdge", center, size, 4);
+        }
+        Line(new Vector2((x0 + x1) / 2f, y1), new Vector2(sx, EdgeWidth));
+        Line(new Vector2((x0 + x1) / 2f, y0), new Vector2(sx, EdgeWidth));
+        Line(new Vector2(x0, (y0 + y1) / 2f), new Vector2(EdgeWidth, sy));
+        Line(new Vector2(x1, (y0 + y1) / 2f), new Vector2(EdgeWidth, sy));
     }
 
     public void Build(Kind kind, bool mirrorX, bool mirrorY)
@@ -426,12 +594,15 @@ public class ArenaLayout : MonoBehaviour
         Current = kind;
         mirroredX = mirrorX;
         mirroredY = mirrorY;
+        BlockParts.Clear();
         foreach (RectInt r in Blocks(kind))
         {
             RectInt b = r;
             if (mirrorX) b.x = -(r.x + r.width);
             if (mirrorY) b.y = -(r.y + r.height);
+            int before = edges.Count;
             AddRectEdges(b, edges);
+            BlockParts.Add((b, edges.GetRange(before, edges.Count - before)));
             for (int y = b.yMin; y < b.yMax; y++)
                 for (int x = b.xMin; x < b.xMax; x++)
                 {
@@ -441,7 +612,24 @@ public class ArenaLayout : MonoBehaviour
                 }
         }
 
+        foreach (RectInt r in Pits(kind))
+        {
+            RectInt b = r;
+            if (mirrorX) b.x = -(r.x + r.width);
+            if (mirrorY) b.y = -(r.y + r.height);
+            AddPit(b);
+            if (pits == null || pitTile == null) continue;
+            for (int y = b.yMin; y < b.yMax; y++)
+                for (int x = b.xMin; x < b.xMax; x++)
+                {
+                    var cell = new Vector3Int(x, y, 0);
+                    pits.SetTile(cell, pitTile);
+                    pitPlaced.Add(cell);
+                }
+        }
+
         // Çarpışma şekli hemen yenilensin: düşman çıkarıcı ve kapı ilk karede duvara bakar
         RefreshColliders();
+        Built?.Invoke();
     }
 }

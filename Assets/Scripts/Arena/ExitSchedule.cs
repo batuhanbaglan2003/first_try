@@ -16,7 +16,7 @@ public class ExitSchedule : MonoBehaviour
 
     private void Awake()
     {
-        wallMask = LayerMask.GetMask("Wall");
+        wallMask = LayerMask.GetMask("Wall", "Pit");
         portal.gameObject.SetActive(false);
     }
 

@@ -25,6 +25,10 @@ public class WaveSpawner : MonoBehaviour
     [SerializeField] private Enemy minionPrefab;   // Bölünen ve Çağıran'ın küçük koşucusu
     [SerializeField] private SpawnRift riftPrefab; // ekranda çıkan düşmanın yarığı
     [SerializeField] private Transform player;
+    [SerializeField] private MiniBoss miniBossPrefab; // ara boss (GDD 9.4)
+    private MiniBoss miniBoss;
+    // Sahnedeki ara boss (HUD can barı ve adı için). Yoksa null.
+    public MiniBoss MiniBoss => miniBoss != null && miniBoss.IsAlive ? miniBoss : null;
 
     [Header("Raund (GDD 9.2)")]
     [SerializeField] private int baseCount = 10;         // 1. raundun düşman sayısı (GDD 0.28: ilk dalgalar daha zor)
@@ -119,7 +123,7 @@ public class WaveSpawner : MonoBehaviour
     {
         Instance = this;
         cam = Camera.main;
-        wallMask = LayerMask.GetMask("Wall");
+        wallMask = LayerMask.GetMask("Wall", "Pit"); // düşman çukurda çıkmaz (GDD 9.1)
         pools = new ObjectPool<Enemy>[enemies.Length];
         for (int i = 0; i < enemies.Length; i++)
         {
@@ -155,6 +159,22 @@ public class WaveSpawner : MonoBehaviour
     public bool SpawnGuardian(int wave, float healthScale) => SpawnGuardian(wave, healthScale, null);
 
     // healthScale: Bekçi baskınında daha az can. avoid: baskında aynı tip tekrar gelmesin (mümkünse)
+    // Ara boss (GDD 9.4): dalganın renginde, Bekçi canının 2 katı. Bir Bekçinin yerine çıkar.
+    // fromPending: RoundManager'ın beklettiği Bekçi sayısından düşer (dalga sonu); baskında Raid kendi sayar.
+    public bool SpawnMiniBoss(int wave, float healthScale, bool fromPending)
+    {
+        if (miniBossPrefab == null || player == null) return false;
+        if (!TryPickHiddenPoint(out Vector2 point) && !TryPickRiftPoint(out point)) return false;
+        if (fromPending) GuardianPending = Mathf.Max(0, GuardianPending - 1);
+        EnemyColor color = ArenaLayout.Instance != null ? ArenaLayout.Instance.WallColor : EnemyColorExtensions.Random();
+        miniBoss = Instantiate(miniBossPrefab);
+        miniBoss.Spawn(point, color, player, e => { if (e != null) Destroy(e.gameObject); }, true, 1f, speedMultiplier,
+            guardianHealthPerWave * wave * healthScale * MiniBossHealth);
+        RoundManager.Current?.AnnounceMiniBoss(miniBoss);
+        return true;
+    }
+    const float MiniBossHealth = 2f;
+
     private bool SpawnGuardian(int wave, float healthScale, List<int> avoid)
     {
         var options = new List<int>();
@@ -246,9 +266,17 @@ public class WaveSpawner : MonoBehaviour
         guardiansPending = wave <= 2 ? 3 : wave == 3 ? 4 : 5;
         var used = new List<int>();
         yield return new WaitForSeconds(2f);
+        // Baskında %50 ihtimalle bir Bekçinin yerine ara boss (4. dalgadan itibaren, dalga başına bir)
+        bool mini = RoundManager.Current != null && RoundManager.Current.TryMiniBoss(RoundManager.MiniBossRaidChance);
         while (guardiansPending > 0)
         {
-            if (SpawnGuardian(wave, raidHealthShare, used))
+            if (mini && SpawnMiniBoss(wave, 1f, false))
+            {
+                mini = false;
+                guardiansPending--;
+                yield return new WaitForSeconds(1.5f);
+            }
+            else if (!mini && SpawnGuardian(wave, raidHealthShare, used))
             {
                 guardiansPending--;
                 yield return new WaitForSeconds(1.5f);
@@ -382,6 +410,7 @@ public class WaveSpawner : MonoBehaviour
         int n = 0;
         foreach (var p in pools) n += p.CountActive;
         if (minionPool != null) n += minionPool.CountActive;
+        if (MiniBoss != null) n++;
         return n;
     }
 
@@ -509,7 +538,7 @@ public class WaveSpawner : MonoBehaviour
         return new Vector2(Random.value < 0.5f ? hx : -hx, Random.Range(-hy, hy));       // sağ / sol
     }
 
-    private Vector2 ClampToArena(Vector2 p)
+    public Vector2 ClampToArena(Vector2 p)
     {
         // Duvarın içine girmesin diye bir birim içeriden. Daralan arenada sınırın içinde (GDD 0.43)
         Vector2 half = ArenaShrink.Active ? Vector2.Min(arenaHalfSize, ArenaShrink.Half) : arenaHalfSize;

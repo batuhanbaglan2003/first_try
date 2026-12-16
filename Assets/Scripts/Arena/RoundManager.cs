@@ -162,7 +162,10 @@ public class RoundManager : MonoBehaviour
         plannedWave = Wave;
         WaveRule last = Rule;
         Rule = WaveRule.None;
-        if (Wave >= 3 && UnityEngine.Random.value < WaveRuleChance)
+        // Ağır parçalı düzende (kayan blok, elektrikli zemin) dalga kuralı yok, tek özel raund; kuşatma ve bomba yağmuru gelmez (GDD 9.4)
+        var lay = ArenaLayout.Instance;
+        bool heavy = lay != null && ArenaPieces.IsHeavy(lay.Current, Wave);
+        if (!heavy && Wave >= 3 && UnityEngine.Random.value < WaveRuleChance)
         {
             var rules = new System.Collections.Generic.List<WaveRule> { WaveRule.Fast, WaveRule.Elite, WaveRule.Crowded };
             rules.Remove(last);
@@ -175,10 +178,15 @@ public class RoundManager : MonoBehaviour
         if (Wave >= 3) kinds.AddRange(new[] { SpecialRound.Blackout, SpecialRound.Mono, SpecialRound.Siege, SpecialRound.Bombard });
         // Dalganın haritası zaten Açık alan ise "AÇIK ALAN" özel raundu bir şey değiştirmez
         if (ArenaLayout.Instance != null && ArenaLayout.Instance.Current == ArenaLayout.Kind.OpenField) kinds.Remove(SpecialRound.OpenField);
+        if (heavy) { kinds.Remove(SpecialRound.Siege); kinds.Remove(SpecialRound.Bombard); }
+        // Elektrikli zeminde elektrik kesintisi gelmez (uyarı görünmez)
+        if (lay != null && ArenaPieces.HasPiece(lay.Current, Wave) && ArenaPieces.PieceOf(lay.Current) == ArenaPieces.Piece.Electric) kinds.Remove(SpecialRound.Blackout);
+        // Şekilli (çukurlu) düzende daralan arena ve açık alan gelmez (GDD 9.4)
+        if (ArenaLayout.Instance != null && ArenaLayout.Instance.HasPits) { kinds.Remove(SpecialRound.Shrink); kinds.Remove(SpecialRound.OpenField); }
         var slots = new System.Collections.Generic.List<int> { 2, 3, 4 };
         Shuffle(kinds);
         Shuffle(slots);
-        int n = UnityEngine.Random.value < 0.5f ? 1 : 2;
+        int n = heavy || UnityEngine.Random.value < 0.5f ? 1 : 2;
         for (int k = 0; k < n; k++) waveSpecials[slots[k]] = kinds[k];
     }
 
@@ -244,21 +252,40 @@ public class RoundManager : MonoBehaviour
     private void NextMap()
     {
         var layout = ArenaLayout.Instance;
-        if (layout != null) layout.Change();
+        if (layout != null) layout.Change(Wave);
         string map = layout != null ? ArenaLayout.NameOf(layout.Current) : "";
         Announce(WaveTitle(), tracker.Arcade ? $"Arcade · {map}" : Loc.T("Orb değeri: ", "Orb value: ") + OrbValue + (map != "" ? " · " + map : ""));
     }
 
     const float StrayGuardianChance = 0.2f, StrayGuardianHealth = 0.6f, StrayGuardianDelay = 6f;
+
+    // Ara boss (GDD 9.4): 4. dalgadan itibaren; baskında %50, dalga sonunda %25 bir Bekçinin yerine; dalga başına en fazla bir
+    public const float MiniBossRaidChance = 0.5f, MiniBossWaveEndChance = 0.25f;
+    const int MiniBossFromWave = 4;
+    private int miniBossWave = -1;
+    public bool TryMiniBoss(float chance)
+    {
+        if (Wave < MiniBossFromWave || miniBossWave == Wave || UnityEngine.Random.value >= chance) return false;
+        miniBossWave = Wave;
+        return true;
+    }
+    public void AnnounceMiniBoss(MiniBoss m) { if (m != null) Announce(m.DisplayName, ""); }
     const float WaveEndPairHealth = 0.7f, PairGap = 6f;
 
     // Raund başladıktan biraz sonra Bekçi(ler) çıkar (GDD 8.1, 0.56); ikincisi 6 sn sonra
     private IEnumerator SpawnGuardians(int count, float healthScale, float delay)
     {
         yield return Wait(delay);
+        // Dalga sonunda Bekçilerden biri ara boss olabilir (en son çıkan)
+        bool mini = RoundInWave == RoundsPerWave && TryMiniBoss(MiniBossWaveEndChance);
         for (int i = 0; i < count && !tracker.Ended; i++)
         {
             if (i > 0) yield return Wait(PairGap);
+            if (mini && i == count - 1)
+            {
+                while (!tracker.Ended && !spawner.SpawnMiniBoss(Wave, 1f, true)) yield return null;
+                continue;
+            }
             while (!tracker.Ended && !spawner.SpawnGuardian(Wave, healthScale)) yield return null;
             if (!tracker.Ended && i == 0) Announce(count > 1 ? Loc.T("İKİ BEKÇİ", "TWO WARDENS") : Loc.T("BEKÇİ", "WARDEN"), "");
         }

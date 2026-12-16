@@ -19,9 +19,9 @@ public static partial class PrototypeBuilder
 
         var playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "/Player.prefab");
         var runnerPrefab = AssetDatabase.LoadAssetAtPath<Enemy>(PrefabDir + "/Runner.prefab");
-        // Vezir'in piyonu (boss yenileme): çizimi gelene kadar Nişancı'nın çizimi
+        // Vezir'in piyonu (boss yenileme): BossPawn çizimi (bekleme 2, yürüme 2, ateş 1)
         var pawnPrefab = (QueenPawn)BuildEnemyPrefab<QueenPawn>("Pawn", "Triangle",
-            EnsureEnemyData<EnemyData>("Pawn", d => Stats(d, 250, 1f, 3, 0)), art: ("Shooter", 2, 0.4f, 1), radius: R24);
+            EnsureEnemyData<EnemyData>("Pawn", d => Stats(d, 250, 1f, 3, 0)), art: ("BossPawn", 2, 0.4f, 0), radius: R24);
         var swarmPrefab = AssetDatabase.LoadAssetAtPath<Enemy>(PrefabDir + "/Swarm.prefab");
         GenerateBossArt();
         var enemyBullet = AssetDatabase.LoadAssetAtPath<Bullet>(PrefabDir + "/EnemyBullet.prefab");
@@ -52,7 +52,7 @@ public static partial class PrototypeBuilder
 
         // Ortak efektler (mayın, uyarı çizgileri, patlama)
         SetRefs(new GameObject("ArenaFx").AddComponent<ArenaFx>(), ("explosionPrefab", explosion), ("particlesPrefab", particles),
-            ("squareSprite", LoadSprite("Square")), ("ringSprite", LoadSprite("ThinRing")), ("circleSprite", LoadSprite("Circle")),
+            ("squareSprite", LoadSprite("Square")), ("ringSprite", LoadSprite("ThinRing")), ("shardSprite", ShardSprite()), ("circleSprite", LoadSprite("Circle")),
             ("auraSprite", LoadSprite("AuraRing")), ("mineSprite", GameSprite("Mine")));
         SetRefs(new GameObject("EnemyBullets").AddComponent<EnemyBulletPool>(), ("bulletPrefab", enemyBullet));
 
@@ -147,7 +147,8 @@ public static partial class PrototypeBuilder
         var boss = go.AddComponent<T>();
         SetRefs(boss, ("data", data), ("glow", glow));
         // Aseprite çizimi varsa o (Koç: bekleme 2, hücum, sersemleme; diğerleri bekleme 2 ve saldırı)
-        AddBossArt(go, "Boss" + name, 2, 1, color == 0 ? 1 : 0);
+        // Yeni boss'un kendi etiketli çizimi (BossBrawler.aseprite vb.) varsa o, yoksa eski çizim
+        if (!AddBossClips(go, typeof(T).Name)) AddBossArt(go, "Boss" + name, 2, 1, color == 0 ? 1 : 0);
         var so = new SerializedObject(boss);
         so.FindProperty("soloColor").intValue = color;
         var pp = so.FindProperty("perches");

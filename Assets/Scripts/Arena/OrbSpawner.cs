@@ -42,7 +42,8 @@ public class OrbSpawner : MonoBehaviour
         // Bekçi 20 orb saçar (GDD 8.1). Sürü 3 tanede 1 orb düşürür.
         // Bekçi baskınında her Bekçi 8 orb; özel raundda düşmanlar 1,5 kat orb düşürür (GDD 0.43)
         var special = RoundManager.Current != null ? RoundManager.Current.Special : SpecialRound.None;
-        int count = enemy.IsGuardian ? (special == SpecialRound.GuardianRaid ? 8 : 20)
+        // Ara boss 12 orb (GDD 9.4)
+        int count = enemy is MiniBoss ? 12 : enemy.IsGuardian ? (special == SpecialRound.GuardianRaid ? 8 : 20)
                   : Random.value <= enemy.Data.orbChance ? enemy.Data.orbCount : 0;
         // Güçlü tür daha çok orb düşürür (GDD 0.44)
         float mult = (special != SpecialRound.None ? RoundManager.SpecialOrbBonus : 1f) * (enemy.IsElite ? enemy.Data.eliteOrbs : 1f)

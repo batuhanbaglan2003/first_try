@@ -50,7 +50,7 @@ public class ColorWarden : Enemy
         if (IsElite && !HasShield)
         {
             selfTimer -= Time.fixedDeltaTime;
-            if (selfTimer <= 0f) { selfTimer = SelfShieldEvery; GiveShield(ColorType.ToColor()); }
+            if (selfTimer <= 0f) { selfTimer = SelfShieldEvery; GiveShield(ColorType.ToColor()); SpecialFor(0.4f); }
         }
 
         timer -= Time.fixedDeltaTime;
@@ -60,7 +60,7 @@ public class ColorWarden : Enemy
         foreach (var e in Active)
         {
             if (e == this || e is ColorWarden || !e.IsAlive || e.HasShield) continue;
-            if (((Vector2)e.transform.position - body.position).sqrMagnitude <= r2) e.GiveShield(ColorType.ToColor());
+            if (((Vector2)e.transform.position - body.position).sqrMagnitude <= r2) { e.GiveShield(ColorType.ToColor()); SpecialFor(0.4f); }
         }
     }
 }

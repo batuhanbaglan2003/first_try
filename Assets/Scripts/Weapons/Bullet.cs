@@ -94,6 +94,15 @@ public class Bullet : MonoBehaviour
         outbound.Clear();
     }
 
+    // Renk bariyeri için: renkli oyuncu mermisi silahın rengi, düşman mermisi çiziminin rengi
+    public bool IsColor(EnemyColor c)
+    {
+        if (colored) return color == c;
+        if (sprite == null) return false;
+        Color a = sprite.color, b = c.ToColor();
+        return Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 0.15f;
+    }
+
     // Silahın rengi ve patlaması. fuse: patlayan merminin ömrü.
     public void SetPayload(bool isColored, EnemyColor bulletColor, float radius, float fuse, Action<Vector2, float, Color, int> explodeFx)
     {
@@ -301,6 +310,8 @@ public class Bullet : MonoBehaviour
         }
         else if (other.gameObject.layer == wallLayer)
         {
+            // Renk bariyeri (GDD 9.1): kendi rengindeki mermiyi geçirir
+            if (other.TryGetComponent(out ColorBarrier barrier) && barrier.Lets(this)) return;
             if (weapon != null && weapon.returnDistance > 0f)
             {
                 if (!returning) StartReturn(); // Bumerang duvara çarpınca döner, dönüşte duvardan geçer

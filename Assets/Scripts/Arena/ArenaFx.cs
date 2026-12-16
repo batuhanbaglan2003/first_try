@@ -9,6 +9,7 @@ public class ArenaFx : MonoBehaviour
     [SerializeField] private ParticleSystem particlesPrefab;
     [SerializeField] private Sprite squareSprite;
     [SerializeField] private Sprite ringSprite;
+    [SerializeField] private Sprite shardSprite; // Patlayan bekçinin parçası (GuardianShard)
     [SerializeField] private Sprite circleSprite;
     [SerializeField] private Sprite auraSprite; // geniş ince halka (Renk Kalkancısı)
     [SerializeField] private Sprite mineSprite; // düşman mayını 8x8, boşsa küçültülmüş daire
@@ -63,8 +64,35 @@ public class ArenaFx : MonoBehaviour
     {
         if (e == null) return;
         Color c = e.ColorType.ToColor();
+        // Ölüm çizimi (16 Aralık): alev, yıldırım ve buz kendi ölüm efektini oynatır
+        var w = e.LastHitWeapon;
+        bool weaponDeath = !e.IsGuardian && (e.IsSlowed || w != null && (w.feel == WeaponFeel.Flame || w.feel == WeaponFeel.Lightning || w.feel == WeaponFeel.Ice));
+        var es = e.GetComponent<EnemySprite>();
+        if (!weaponDeath && es != null && es.DeathFrames is { Length: > 0 } df && e.BodySprite != null)
+            StartCoroutine(FramesRoutine(df, e.BodySprite, c, e.IsGuardian ? 0.09f : 0.07f));
         Sparks(e.transform.position, e.IsGuardian ? 24 : 10, c, e.IsGuardian ? 9f : 7f, 0.35f, 0.14f);
         Sparks(e.transform.position, 4, Color.white, 4f, 0.2f, 0.1f);
+    }
+
+    // Ölüm kareleri: düşmanın yerinde, kendi renginde bir kez oynar, son karede söner
+    private IEnumerator FramesRoutine(Sprite[] frames, SpriteRenderer source, Color color, float frameTime)
+    {
+        var go = new GameObject("Death");
+        go.transform.position = source.transform.position;
+        go.transform.localScale = source.transform.lossyScale;
+        go.transform.rotation = source.transform.rotation;
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.flipX = source.flipX;
+        if (material != null) sr.sharedMaterial = material;
+        sr.sortingOrder = source.sortingOrder;
+        sr.color = color;
+        for (int i = 0; i < frames.Length; i++)
+        {
+            if (frames[i] != null) sr.sprite = frames[i];
+            if (i == frames.Length - 1) { Color c = color; c.a = 0.6f; sr.color = c; }
+            yield return new WaitForSeconds(frameTime);
+        }
+        Destroy(go);
     }
 
     // Küçük kareler dışarı fırlar, yavaşlayıp söner
@@ -117,6 +145,13 @@ public class ArenaFx : MonoBehaviour
     public void Chunk(Vector2 pos, Vector2 vel, Color color, float size, float life, float spin = 540f, float drag = 5f, int order = 12, float alpha = 1f)
     {
         AddSpark(pos, vel, color, size, life, spin * (Random.value < 0.5f ? -1f : 1f), drag, alpha, order);
+    }
+
+    // Bekçi parçası: çizimi varsa o (kendi boyunda), yoksa kare parça
+    public void Shard(Vector2 pos, Vector2 vel, Color color, float life)
+    {
+        if (shardSprite == null) { Chunk(pos, vel, color, 0.3f, life, 720f, 5f); return; }
+        AddFx(shardSprite, pos, Random.Range(0f, 360f), vel, color, Vector3.one, Vector3.one, life, 720f * (Random.value < 0.5f ? -1f : 1f), 5f, 1f, 12);
     }
 
     private void AddSpark(Vector2 pos, Vector2 vel, Color color, float size, float life, float spin, float drag, float alpha, int order)
@@ -325,7 +360,13 @@ public class ArenaFx : MonoBehaviour
         if (e == null) return;
         Vector2 p = e.transform.position;
         // Bekçi baskınında her Bekçi rastgele tek paket bırakır (GDD 0.43)
-        if (e.IsGuardian && RoundManager.Current != null && RoundManager.Current.Special == SpecialRound.GuardianRaid)
+        if (e is MiniBoss)
+        {
+            // Ara boss: can ve kalkan paketi (GDD 9.4)
+            Pickup.Spawn(Pickup.Kind.Health, p + new Vector2(-0.5f, 0f), squareSprite, ringSprite, material);
+            Pickup.Spawn(Pickup.Kind.Shield, p + new Vector2(0.5f, 0f), squareSprite, ringSprite, material);
+        }
+        else if (e.IsGuardian && RoundManager.Current != null && RoundManager.Current.Special == SpecialRound.GuardianRaid)
             Pickup.Spawn(Random.value < 0.5f ? Pickup.Kind.Health : Pickup.Kind.Shield, p, squareSprite, ringSprite, material);
         else if (e.IsGuardian)
         {

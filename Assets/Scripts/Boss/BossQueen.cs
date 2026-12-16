@@ -40,6 +40,7 @@ public class BossQueen : FinalBoss
             yield return CallPawns();
         }
         CurrentAttack = "move";
+        PoseAs("vanish", HopFade + 0.3f);
         yield return Teleport(HopFade * (Rage ? 0.8f : 1f), PickCell());
         // Çizgi ateşi ve nişan sırayla (aynısı üst üste yok)
         int pick = lastAttack == 1 ? 2 : lastAttack == 2 ? 1 : Random.Range(1, 3);
@@ -52,6 +53,7 @@ public class BossQueen : FinalBoss
         else
         {
             CurrentAttack = "snipe";
+            PoseAs("aim", SnipeAim * Pace + 0.25f + SnipeFire);
             yield return Snipe(Rage ? 3 : 1);
         }
         yield return new WaitForSeconds(0.5f * Pace);
@@ -143,6 +145,7 @@ public class BossQueen : FinalBoss
         var beams = new SpriteRenderer[8];
         for (int i = 0; i < beams.Length; i++) beams[i] = AddLine(c, 0.06f);
         AttackPose(LineWarn + LineFire);
+        PoseAs("cast", LineWarn + LineFire);
         Sfx.Play(Sfx.Lib?.dashWarning, 0.5f);
         for (float t = 0f; t < LineWarn; t += Time.deltaTime)
         {

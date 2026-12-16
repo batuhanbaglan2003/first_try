@@ -217,6 +217,28 @@ MonoBehaviour:
   actionCount: 1
   directions: 1
   rotateToFacing: 0
+  hitFrames:
+  - {fileID: -7171301426258167232, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
+  warnFrames:
+  - {fileID: -3876039825718112795, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
+  - {fileID: -7976479682050428231, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
+  warnCount: 2
+  specialFrames: []
+  specialCount: 0
+  deathFrames:
+  - {fileID: -3164279982115186598, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
+  - {fileID: -5873900623512751341, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
+  - {fileID: 467872818944356236, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
+  - {fileID: 2508802703424075598, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
+  guardianHitFrames:
+  - {fileID: 211117871992089507, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
+  guardianDeathFrames:
+  - {fileID: 2537304125862666733, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
+  - {fileID: -989278541742159817, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
+  - {fileID: -8483300863013349651, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
+  - {fileID: -7635598021628054322, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
+  - {fileID: 2128887379528375043, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
+  - {fileID: -4848236503784908677, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
 --- !u!1 &9020600268340190972
 GameObject:
   m_ObjectHideFlags: 0

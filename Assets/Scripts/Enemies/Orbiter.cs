@@ -6,6 +6,7 @@ public class Orbiter : Enemy
 {
     const float Radius = 5f;
     const float FireEvery = 1.5f, Warn = 0.25f, BulletSpeed = 7f;
+    public override float WarnProgress => fireTimer > 0f && fireTimer < Warn ? 1f - fireTimer / Warn : -1f;
 
     private float angle;
     private float direction;

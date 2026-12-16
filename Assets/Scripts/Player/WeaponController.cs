@@ -239,8 +239,11 @@ public class WeaponController : MonoBehaviour
         if (w.heldSprite != null) gunSprite.sprite = w.heldSprite; // her silahın kendi çizimi
     }
 
+    public float LastFireTime { get; private set; } = -10f; // oyuncu çizimi: ateş etme karesi
+
     private void Fire()
     {
+        LastFireTime = Time.time;
         Slot s = slots[current];
         WeaponData w = s.weapon;
         if (w.kind == WeaponKind.Beam)

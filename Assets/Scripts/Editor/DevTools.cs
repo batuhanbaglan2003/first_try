@@ -51,6 +51,34 @@ public static class DevTools
         Debug.Log("[DevTools] WebGL ayarları uygulandı.");
     }
 
+    // Denge turu (PLAN 5c Parça 5): gerçek kaydı yedekler, boş kayıtla başlar. "Gerçek kaydı geri yükle" eski hâline döndürür.
+    // Yedek ayrı bir anahtarda durur; zaten yedek varsa üstüne yazmaz (iki kez basılırsa gerçek kayıt kaybolmasın).
+    const string BackupKey = SaveSystem.Key + "_backup";
+
+    [MenuItem("Dört Tüp/Test: taze kayıtla başla (gerçeği yedekle)", priority = 43)]
+    public static void FreshSave()
+    {
+        if (EditorApplication.isPlaying) { Debug.LogWarning("[DevTools] Önce Play'den çık."); return; }
+        if (!PlayerPrefs.HasKey(BackupKey))
+            PlayerPrefs.SetString(BackupKey, PlayerPrefs.GetString(SaveSystem.Key, ""));
+        SaveSystem.Delete();
+        PlayerPrefs.Save();
+        Debug.Log("[DevTools] Gerçek kayıt yedeklendi, taze kayıtla başlanacak.");
+    }
+
+    [MenuItem("Dört Tüp/Test: gerçek kaydı geri yükle", priority = 44)]
+    public static void RestoreRealSave()
+    {
+        if (EditorApplication.isPlaying) { Debug.LogWarning("[DevTools] Önce Play'den çık."); return; }
+        if (!PlayerPrefs.HasKey(BackupKey)) { Debug.LogWarning("[DevTools] Yedek yok."); return; }
+        string json = PlayerPrefs.GetString(BackupKey);
+        if (string.IsNullOrEmpty(json)) PlayerPrefs.DeleteKey(SaveSystem.Key);
+        else PlayerPrefs.SetString(SaveSystem.Key, json);
+        PlayerPrefs.DeleteKey(BackupKey);
+        PlayerPrefs.Save();
+        Debug.Log("[DevTools] Gerçek kayıt geri yüklendi.");
+    }
+
     // Sadece test için: her şeyi açar ve son seviyeye çıkarır, tüpleri doldurur, boss'u yenilmiş sayar (arcade masası açılır).
     // Play modunda da çalışır: o an oynanan kayda uygulanır.
     [MenuItem("Dört Tüp/Test: kaydı fulle", priority = 42)]

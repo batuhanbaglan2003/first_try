@@ -24,6 +24,8 @@ public class Shooter : Enemy
     private PlayerHealth playerHealth;
 
     public override float ActionProgress => burstLeft > 0 ? 0f : -1f;
+    public override float WarnProgress => sweepT >= 0f && sweepT < SweepWarn ? sweepT / SweepWarn
+        : burstLeft == 0 && fireTimer > 0f && fireTimer <= Stats.warnTime ? 1f - fireTimer / Stats.warnTime : -1f;
 
     protected override void OnSpawn()
     {

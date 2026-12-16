@@ -197,7 +197,11 @@ MonoBehaviour:
   - {fileID: -1146813524385245354, guid: bcfad3323784d5e4e9b6b35be6013f67, type: 3}
   - {fileID: 2086507826251767986, guid: bcfad3323784d5e4e9b6b35be6013f67, type: 3}
   - {fileID: 1376673614261638720, guid: bcfad3323784d5e4e9b6b35be6013f67, type: 3}
-  guardianFrames: []
+  guardianFrames:
+  - {fileID: -7007430959784213978, guid: bd1860e94ea8a3a4fa2895d6112de1df, type: 3}
+  - {fileID: 2266775077124481286, guid: bd1860e94ea8a3a4fa2895d6112de1df, type: 3}
+  - {fileID: 784013246424128510, guid: bd1860e94ea8a3a4fa2895d6112de1df, type: 3}
+  - {fileID: -5544693640833117791, guid: bd1860e94ea8a3a4fa2895d6112de1df, type: 3}
   normalGun: {fileID: 0}
   guardianGun: {fileID: 0}
   gunRenderer: {fileID: 0}
@@ -206,3 +210,25 @@ MonoBehaviour:
   actionCount: 2
   directions: 3
   rotateToFacing: 0
+  hitFrames:
+  - {fileID: 4981967964052994951, guid: bcfad3323784d5e4e9b6b35be6013f67, type: 3}
+  - {fileID: 4719605245077292325, guid: bcfad3323784d5e4e9b6b35be6013f67, type: 3}
+  - {fileID: -6376932937185326762, guid: bcfad3323784d5e4e9b6b35be6013f67, type: 3}
+  warnFrames: []
+  warnCount: 0
+  specialFrames: []
+  specialCount: 0
+  deathFrames:
+  - {fileID: 1867390442468567680, guid: bcfad3323784d5e4e9b6b35be6013f67, type: 3}
+  - {fileID: 2610205742792475376, guid: bcfad3323784d5e4e9b6b35be6013f67, type: 3}
+  - {fileID: -1362997425596080387, guid: bcfad3323784d5e4e9b6b35be6013f67, type: 3}
+  - {fileID: -1425699373819474370, guid: bcfad3323784d5e4e9b6b35be6013f67, type: 3}
+  guardianHitFrames:
+  - {fileID: 2891008809564167910, guid: bd1860e94ea8a3a4fa2895d6112de1df, type: 3}
+  guardianDeathFrames:
+  - {fileID: -617702511846772455, guid: bd1860e94ea8a3a4fa2895d6112de1df, type: 3}
+  - {fileID: 3220144796848474030, guid: bd1860e94ea8a3a4fa2895d6112de1df, type: 3}
+  - {fileID: 2800588724785125153, guid: bd1860e94ea8a3a4fa2895d6112de1df, type: 3}
+  - {fileID: -1709017660577029068, guid: bd1860e94ea8a3a4fa2895d6112de1df, type: 3}
+  - {fileID: 5357917501710655628, guid: bd1860e94ea8a3a4fa2895d6112de1df, type: 3}
+  - {fileID: -4906976970651756830, guid: bd1860e94ea8a3a4fa2895d6112de1df, type: 3}

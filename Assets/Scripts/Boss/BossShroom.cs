@@ -40,8 +40,10 @@ public class BossShroom : FinalBoss
     private IEnumerator Jump(bool quick)
     {
         Color c = ColorType.ToColor();
+        PoseAs("crouch", quick ? 0.15f : 0.45f);
         if (!quick) yield return Warn(0.3f);
         moveVelocity = Vector2.zero;
+        PoseAs("air", 10f);
 
         // Kalkış: büyür ve solar; havadayken vurulamaz
         Airborne = true;
@@ -85,6 +87,7 @@ public class BossShroom : FinalBoss
         transform.localScale = BaseSize;
         sprite.color = c;
         Airborne = false;
+        PoseAs("land", 0.45f);
         CameraShake.Shake(0.3f, 0.4f);
         Sfx.Play(Sfx.Lib?.explosion, 0.7f);
         fx?.Explosion(spot, LandRadius, c, 0f);
@@ -103,6 +106,7 @@ public class BossShroom : FinalBoss
     // 5 top oyuncunun çevresindeki noktalara yavaşça süzülür; 2 sn sonra ya da oyuncuya 1 birim yaklaşınca patlar, küçük havuz bırakır
     private IEnumerator Spores()
     {
+        PoseAs("spit", 1.1f);
         yield return Warn(0.45f);
         Color c = ColorType.ToColor();
         float off = Random.Range(0f, 360f);
@@ -140,6 +144,7 @@ public class BossShroom : FinalBoss
     // İki şerit: biri oyuncunun 3 birim önünde gidişine dik, biri oyuncuyla boss arasında. Önce yanıp söner, sonra 4 sn kalır.
     private IEnumerator Vines()
     {
+        PoseAs("roots", 1.5f);
         yield return Warn(0.4f);
         Vector2 fwd = PlayerVel.sqrMagnitude > 1f ? PlayerVel.normalized : -ToPlayer.normalized;
         Vector2 a = PlayerPos + fwd * 3f;

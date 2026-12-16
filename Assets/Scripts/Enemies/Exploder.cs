@@ -93,7 +93,7 @@ public class Exploder : Enemy
             RaycastHit2D hit = Physics2D.Raycast(body.position, dir, dist, walls);
             if (hit) dist = Mathf.Max(0.5f, hit.distance - 0.5f);
             Vector2 land = body.position + dir * dist;
-            fx.Chunk(body.position, dir * dist * 5f, c, 0.3f, 0.25f, 720f, 5f);
+            fx.Shard(body.position, dir * dist * 5f, c, 0.25f);
             fx.DropMine(land, c, 1f, 1.3f);
         }
     }

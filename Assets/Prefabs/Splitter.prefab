@@ -206,3 +206,18 @@ MonoBehaviour:
   actionCount: 0
   directions: 3
   rotateToFacing: 0
+  hitFrames:
+  - {fileID: 1054563531737281898, guid: a44c3d7d14a4bfd41a92048646ecf1e9, type: 3}
+  - {fileID: 4434152569130115282, guid: a44c3d7d14a4bfd41a92048646ecf1e9, type: 3}
+  - {fileID: -5331433300611771881, guid: a44c3d7d14a4bfd41a92048646ecf1e9, type: 3}
+  warnFrames: []
+  warnCount: 0
+  specialFrames: []
+  specialCount: 0
+  deathFrames:
+  - {fileID: -700511305872990940, guid: a44c3d7d14a4bfd41a92048646ecf1e9, type: 3}
+  - {fileID: 1253851355601980088, guid: a44c3d7d14a4bfd41a92048646ecf1e9, type: 3}
+  - {fileID: -6862672822998280014, guid: a44c3d7d14a4bfd41a92048646ecf1e9, type: 3}
+  - {fileID: 4308999286777658459, guid: a44c3d7d14a4bfd41a92048646ecf1e9, type: 3}
+  guardianHitFrames: []
+  guardianDeathFrames: []

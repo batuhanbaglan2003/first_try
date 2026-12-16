@@ -161,8 +161,101 @@ public static partial class PrototypeBuilder
         so.FindProperty("loopTime").floatValue = loopTime;
         so.FindProperty("actionCount").intValue = actionCount;
         so.FindProperty("rotateToFacing").boolValue = rotate;
-        so.FindProperty("directions").intValue = frames.Length >= (loopCount + actionCount) * 3 && frames[frames.Length - 1] != null ? directions : 1;
+        int dirs = frames.Length >= (loopCount + actionCount) * 3 && frames[frames.Length - 1] != null ? directions : 1;
+        so.FindProperty("directions").intValue = dirs;
         so.ApplyModifiedPropertiesWithoutUndo();
+        AddEnemyMoves(player, file, ppu, dirs);
+    }
+
+    // Etiketli kareler (16 Aralık): dosyanın bütün karelerini yükler, istenen etiketlerin karelerini sırayla birleştirir.
+    // Olmayan etiket atlanır. Hiçbiri yoksa boş dizi.
+    static Sprite[] TagFrames(string file, string layer, float ppu, params string[] tagNames)
+    {
+        var tags = AsepriteTags.Read($"{AsepriteDir}/{file}.aseprite");
+        if (tags.Count == 0) return new Sprite[0];
+        int total = 0;
+        foreach (var t in tags.Values) total = Mathf.Max(total, t.to + 1);
+        var all = AsepriteLayer(file, layer, total, new Vector2(0.5f, 0.5f), ppu);
+        if (all == null) return new Sprite[0];
+        var list = new System.Collections.Generic.List<Sprite>();
+        foreach (var name in tagNames)
+            if (tags.TryGetValue(name, out var r))
+                for (int i = r.from; i <= r.to && i < all.Length; i++) list.Add(all[i]);
+        return list.ToArray();
+    }
+
+    static Sprite ShardSprite()
+    {
+        var f = AsepriteLayer("GuardianShard", "Body", 2, new Vector2(0.5f, 0.5f), 16f);
+        return f != null ? f[0] : null;
+    }
+
+    static int TagLength(string file, string tag) =>
+        AsepriteTags.Read($"{AsepriteDir}/{file}.aseprite").TryGetValue(tag, out var r) ? r.to - r.from + 1 : 0;
+
+    // Yeni hareketler: vurulma (yön başına ilk kare), hazırlık, ölüm; Bekçi dosyasının vurulma ve ölümü
+    static void AddEnemyMoves(EnemySprite player, string file, float ppu, int directions)
+    {
+        var hit = new System.Collections.Generic.List<Sprite>();
+        foreach (var t in directions >= 3 ? new[] { "hit", "hit_down", "hit_up" } : new[] { "hit" })
+        {
+            var f = TagFrames(file, "Body", ppu, t);
+            if (f.Length > 0) hit.Add(f[0]);
+        }
+        int warnCount = TagLength(file, "warn");
+        var warn = TagFrames(file, "Body", ppu, directions >= 3 ? new[] { "warn", "warn_down", "warn_up" } : new[] { "warn" });
+        var death = TagFrames(file, "Body", ppu, "death");
+        var gHit = TagFrames("Guardian" + file, "Body", ppu * 2f, "hit");
+        var gDeath = TagFrames("Guardian" + file, "Body", ppu * 2f, "death");
+        SetSprites(player, "hitFrames", hit.ToArray());
+        SetSprites(player, "warnFrames", warn);
+        SetSprites(player, "deathFrames", death);
+        SetSprites(player, "guardianHitFrames", gHit);
+        SetSprites(player, "guardianDeathFrames", gDeath);
+        var so = new SerializedObject(player);
+        so.FindProperty("warnCount").intValue = warn.Length > 0 ? warnCount : 0;
+        so.ApplyModifiedPropertiesWithoutUndo();
+        // Özel hareket: dosyada bulunan ilk özel etiket
+        foreach (var sp in new[] { "lunge", "block", "shift", "cast", "drop" })
+        {
+            int n = TagLength(file, sp);
+            if (n == 0) continue;
+            var sf = TagFrames(file, "Body", ppu, directions >= 3 ? new[] { sp, sp + "_down", sp + "_up" } : new[] { sp });
+            SetSprites(player, "specialFrames", sf);
+            so.Update();
+            so.FindProperty("specialCount").intValue = n;
+            break;
+        }
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // Etiketli boss çizimi (yeni boss'lar, 16 Aralık): bütün kareler ve etiket aralıkları BossSprite'a. Dosya yoksa false.
+    static bool AddBossClips(GameObject go, string file, float ppu = 16f)
+    {
+        var tags = AsepriteTags.Read($"{AsepriteDir}/{file}.aseprite");
+        if (tags.Count == 0) return false;
+        int total = 0;
+        foreach (var t in tags.Values) total = Mathf.Max(total, t.to + 1);
+        var frames = AsepriteLayer(file, "Body", total, new Vector2(0.5f, 0.5f), ppu);
+        if (frames == null) return false;
+        go.GetComponent<SpriteRenderer>().sprite = frames[0];
+        var player = go.AddComponent<BossSprite>();
+        SetSprites(player, "frames", frames);
+        var so = new SerializedObject(player);
+        var names = so.FindProperty("clipNames");
+        var starts = so.FindProperty("clipStarts");
+        var lengths = so.FindProperty("clipLengths");
+        names.arraySize = starts.arraySize = lengths.arraySize = tags.Count;
+        int i = 0;
+        foreach (var kv in tags)
+        {
+            names.GetArrayElementAtIndex(i).stringValue = kv.Key;
+            starts.GetArrayElementAtIndex(i).intValue = kv.Value.from;
+            lengths.GetArrayElementAtIndex(i).intValue = kv.Value.to - kv.Value.from + 1;
+            i++;
+        }
+        so.ApplyModifiedPropertiesWithoutUndo();
+        return true;
     }
 
     // Boss çizimi (GDD 14.5, aşama 4): dosya varsa sprite'ı ve BossSprite oynatıcısını ekler, döner.

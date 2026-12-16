@@ -206,3 +206,13 @@ MonoBehaviour:
   actionCount: 0
   directions: 3
   rotateToFacing: 0
+  hitFrames: []
+  warnFrames: []
+  warnCount: 0
+  specialFrames: []
+  specialCount: 0
+  deathFrames:
+  - {fileID: 8603594217732528575, guid: aee14b62d7108e247aff5470343e37b1, type: 3}
+  - {fileID: 1453860327951343842, guid: aee14b62d7108e247aff5470343e37b1, type: 3}
+  guardianHitFrames: []
+  guardianDeathFrames: []

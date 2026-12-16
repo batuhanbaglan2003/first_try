@@ -197,7 +197,11 @@ MonoBehaviour:
   - {fileID: -7183195287259857641, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
   - {fileID: 4340071699380322090, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
   - {fileID: -8607075246488406226, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
-  guardianFrames: []
+  guardianFrames:
+  - {fileID: -6643147549712945342, guid: c8c50db7b023f5f459417aaece2609a3, type: 3}
+  - {fileID: 9027651664078957306, guid: c8c50db7b023f5f459417aaece2609a3, type: 3}
+  - {fileID: 4279545049255965683, guid: c8c50db7b023f5f459417aaece2609a3, type: 3}
+  - {fileID: -7905915099349430354, guid: c8c50db7b023f5f459417aaece2609a3, type: 3}
   normalGun: {fileID: 0}
   guardianGun: {fileID: 0}
   gunRenderer: {fileID: 0}
@@ -206,3 +210,31 @@ MonoBehaviour:
   actionCount: 0
   directions: 3
   rotateToFacing: 0
+  hitFrames:
+  - {fileID: -4378111692102673402, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
+  - {fileID: 7969272171424930113, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
+  - {fileID: -106776238813545258, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
+  warnFrames:
+  - {fileID: 8626302275397240047, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
+  - {fileID: -2357473440945837204, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
+  - {fileID: 6459013090132172219, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
+  - {fileID: 7115029202508761320, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
+  - {fileID: -4277959583458299550, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
+  - {fileID: 169549644526300495, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
+  warnCount: 2
+  specialFrames: []
+  specialCount: 0
+  deathFrames:
+  - {fileID: 6720047107582672367, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
+  - {fileID: 5372920493040035061, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
+  - {fileID: -9093154315484221129, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
+  - {fileID: -1242643322526890216, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
+  guardianHitFrames:
+  - {fileID: 5626653767104631403, guid: c8c50db7b023f5f459417aaece2609a3, type: 3}
+  guardianDeathFrames:
+  - {fileID: 1078058149001519127, guid: c8c50db7b023f5f459417aaece2609a3, type: 3}
+  - {fileID: -1475239756322596003, guid: c8c50db7b023f5f459417aaece2609a3, type: 3}
+  - {fileID: 8238047402005892667, guid: c8c50db7b023f5f459417aaece2609a3, type: 3}
+  - {fileID: 4695953642226123452, guid: c8c50db7b023f5f459417aaece2609a3, type: 3}
+  - {fileID: -8068015180042541927, guid: c8c50db7b023f5f459417aaece2609a3, type: 3}
+  - {fileID: 6948349915444891814, guid: c8c50db7b023f5f459417aaece2609a3, type: 3}

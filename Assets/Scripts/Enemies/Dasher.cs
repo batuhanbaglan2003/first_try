@@ -24,6 +24,7 @@ public class Dasher : Enemy
     private static int wallMaskD;
 
     public override float ActionProgress => state == State.Dash ? 0f : -1f;
+    public override float WarnProgress => state == State.Warn ? 0.5f : -1f;
 
     protected override void OnSpawn()
     {

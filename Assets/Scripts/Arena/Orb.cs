@@ -38,6 +38,7 @@ public class Orb : MonoBehaviour
     private Transform player;
     private Action<Orb> onCollect;
     private bool attracted;
+    private static int pitMask;
     private float speed;
     private Vector2 scatterVelocity;
     private float scatterTimer;
@@ -119,6 +120,12 @@ public class Orb : MonoBehaviour
         {
             scatterTimer -= Time.deltaTime;
             transform.position += (Vector3)(scatterVelocity * Time.deltaTime);
+            // Çukura düşen orb alınamaz kalmasın: oyuncuya uçar (GDD 9.1)
+            if (scatterTimer <= 0f && !attracted && player != null)
+            {
+                if (pitMask == 0) pitMask = LayerMask.GetMask("Pit");
+                if (Physics2D.OverlapPoint(transform.position, pitMask) != null) { attracted = true; speed = startSpeed; }
+            }
         }
 
         if (player == null || !player.gameObject.activeInHierarchy) return;

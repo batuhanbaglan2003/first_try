@@ -38,6 +38,8 @@ public class Runner : Enemy
     protected override void Move()
     {
         Vector2 dir = ((Vector2)target.position - body.position).normalized;
+        // Oyuncuya çok yaklaşınca atılma çizimi
+        if (!IsGuardian && ((Vector2)target.position - body.position).sqrMagnitude < 2.2f * 2.2f) SpecialFor(0.12f);
         float speed = data.moveSpeed * SpeedMultiplier;
         if (IsElite)
         {

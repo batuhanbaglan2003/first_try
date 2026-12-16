@@ -32,6 +32,7 @@ public class Miner : Enemy
         if (mineTimer <= 0f)
         {
             mineTimer = MineEvery;
+            SpecialFor(0.3f);
             if (!IsElite) ArenaFx.Instance?.DropMine(body.position, ColorType.ToColor());
             else
             {

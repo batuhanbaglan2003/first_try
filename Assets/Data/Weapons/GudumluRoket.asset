@@ -43,6 +43,7 @@ MonoBehaviour:
   chainRange: 4
   arcRange: 10
   returnDistance: 0
+  returnHitDamage: 1
   homingTurn: 300
   maxMines: 6
   icePatchRadius: 0

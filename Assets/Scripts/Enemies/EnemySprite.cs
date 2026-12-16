@@ -17,6 +17,20 @@ public class EnemySprite : MonoBehaviour
     [SerializeField] private int actionCount;
     [SerializeField] private int directions = 1;  // 3: yan, ön (aşağı), arka (yukarı) kare takımları sırayla (0.34)
     [SerializeField] private bool rotateToFacing; // yukarıdan çizilmiş araç (Atılan): aynalanmaz, gittiği/baktığı yöne döner (0.33)
+    // Yeni hareketler (16 Aralık): yön başına kare takımları (yan, ön, arka sırayla; yön yoksa sadece yan)
+    [SerializeField] private Sprite[] hitFrames;    // vurulma (yön başına 1)
+    [SerializeField] private Sprite[] warnFrames;   // saldırı hazırlığı (yön başına warnCount)
+    [SerializeField] private int warnCount;
+    [SerializeField] private Sprite[] specialFrames; // özel hareket (yön başına specialCount)
+    [SerializeField] private int specialCount;
+    [SerializeField] private Sprite[] deathFrames;  // ölüm (yan)
+    [SerializeField] private Sprite[] guardianHitFrames;
+    [SerializeField] private Sprite[] guardianDeathFrames;
+    const float HitShow = 0.12f;
+
+    // Ölüm kareleri (ArenaFx oynatır). Bekçiyse Bekçi'ninki.
+    public Sprite[] DeathFrames => enemy != null && enemy.IsGuardian && guardianDeathFrames != null && guardianDeathFrames.Length > 0
+        ? guardianDeathFrames : deathFrames;
     const float TurnSpeed = 540f;
 
     private Enemy enemy;
@@ -64,7 +78,24 @@ public class EnemySprite : MonoBehaviour
         int dir = 0;
         if (activeDirs >= 3 && Mathf.Abs(look.y) > Mathf.Abs(look.x) * 1.2f) dir = look.y < 0f ? 1 : 2;
         f += dir * (loopCount + actionCount);
-        if (f < activeFrames.Length && activeFrames[f] != null) sr.sprite = activeFrames[f];
+        Sprite pick = f < activeFrames.Length ? activeFrames[f] : null;
+        // Vurulma ve saldırı hazırlığı kareleri (varsa) döngü karesinin yerine geçer
+        var hits = useGuardian ? guardianHitFrames : hitFrames;
+        if (Time.time - enemy.HitTime < HitShow && hits != null && hits.Length > 0)
+            pick = hits[Mathf.Min(dir, hits.Length - 1)] ?? pick;
+        else if (!useGuardian && specialCount > 0 && specialFrames != null && enemy.SpecialPose)
+        {
+            int d = specialFrames.Length >= specialCount * (dir + 1) ? dir : 0;
+            int k = Mathf.FloorToInt(Time.time * 10f) % specialCount;
+            pick = specialFrames[d * specialCount + k] ?? pick;
+        }
+        else if (!useGuardian && progress < 0f && warnCount > 0 && warnFrames != null && enemy.WarnProgress >= 0f)
+        {
+            int d = warnFrames.Length >= warnCount * (dir + 1) ? dir : 0;
+            int k = Mathf.Min(warnCount - 1, Mathf.FloorToInt(Time.time * 12f) % warnCount);
+            pick = warnFrames[d * warnCount + k] ?? pick;
+        }
+        if (pick != null) sr.sprite = pick;
 
         if (rotateToFacing)
         {

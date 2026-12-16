@@ -103,7 +103,7 @@ public class Blackout : MonoBehaviour
             float s = e.BodyScale * (e.IsGuardian ? 2f : 1f);
             Vector2 pos = (Vector2)e.transform.position + new Vector2(0f, 0.12f * s);
             Color c = Color.Lerp(e.ColorType.ToColor(), Color.white, 0.35f);
-            c.a = level * (0.75f + 0.25f * Mathf.Sin(Time.time * 6f + e.GetInstanceID()));
+            c.a = level * (0.75f + 0.25f * Mathf.Sin(Time.time * 6f + (e.GetHashCode() & 63)));
             a.transform.position = pos + new Vector2(-0.13f * s, 0f);
             b.transform.position = pos + new Vector2(0.13f * s, 0f);
             a.transform.localScale = b.transform.localScale = Vector3.one * 0.14f * s;

@@ -94,6 +94,24 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     protected Transform target;
     protected SpriteRenderer sprite;
     public SpriteRenderer BodySprite => sprite; // Alev erime efekti
+    // Çizim (yeni hareketler): son vurulma anı ve saldırı hazırlığı ilerlemesi (0-1, yoksa -1)
+    public float HitTime { get; private set; } = -10f;
+    public virtual float WarnProgress => -1f;
+    // Halka (Çağıran Bekçisi, GDD 9.4): yavru merkezin etrafında döner, merkez ölünce serbest kalır
+    private Enemy orbitCenter;
+    private Vector2 lanePush; // bu karede eklenen hız şeridi itişi
+    private float orbitAngle, orbitRadius;
+    const float OrbitSpin = 70f;
+    public void SetOrbit(Enemy center, float angleDeg, float radius)
+    {
+        orbitCenter = center;
+        orbitAngle = angleDeg;
+        orbitRadius = radius;
+    }
+    // Özel hareket çizimi (lunge, block, shift, cast, drop): kısa süre gösterilir
+    private float specialUntil;
+    public bool SpecialPose => Time.time < specialUntil;
+    protected void SpecialFor(float time) => specialUntil = Mathf.Max(specialUntil, Time.time + time);
     private Action<Enemy> release;
     private float health;
     private float maxHealth;
@@ -129,7 +147,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         baseScale = transform.localScale;
         // Gövdenin eski 16 piksellik düşmana göre büyüklüğü (0.31: düşmanlar 24 ve 32 piksel); halkalar buna göre büyür
         BodyScale = hitbox is CircleCollider2D cc ? cc.radius / 0.45f : 1f;
-        if (wallMask == 0) wallMask = LayerMask.GetMask("Wall");
+        if (wallMask == 0) wallMask = LayerMask.GetMask("Wall", "Pit"); // yön bulma çukuru da engel sayar
         preferredSide = UnityEngine.Random.value < 0.5f ? 1f : -1f;
     }
 
@@ -180,6 +198,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         body.position = position;
         body.linearVelocity = Vector2.zero;
         SpawnSerial++;
+        orbitCenter = null;
 
         IsGuardian = guardianHealth > 0f;
         IsElite = elite && !IsGuardian;
@@ -269,6 +288,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
 
         health -= amount;
         Damaged?.Invoke(this, amount, colorBonus);
+        HitTime = Time.time;
         flashTimer = FlashTime;
         sprite.color = Color.white;
         // Bekçi ve final boss geri itilmez; itmeyen silah (Alev) da itmez
@@ -406,6 +426,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         if (emergeTimer > 0f)
         {
             body.linearVelocity = Vector2.zero;
+            lanePush = Vector2.zero;
             return;
         }
 
@@ -413,6 +434,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         {
             knockbackTimer -= Time.fixedDeltaTime;
             body.linearVelocity = knockbackVelocity;
+            lanePush = Vector2.zero;
             lastCommand = Vector2.zero;
             lastPos = body.position;
             return;
@@ -427,8 +449,24 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         if (flowTimer > 0f) flowTimer -= Time.fixedDeltaTime;
         lastPos = body.position;
 
+        if (orbitCenter != null && orbitCenter.IsAlive)
+        {
+            orbitAngle += OrbitSpin * Time.fixedDeltaTime;
+            float a = orbitAngle * Mathf.Deg2Rad;
+            Vector2 goal = (Vector2)orbitCenter.transform.position + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * orbitRadius;
+            body.linearVelocity = Vector2.ClampMagnitude((goal - body.position) * 8f, 9f);
+            lanePush = Vector2.zero;
+            lastCommand = Vector2.zero;
+            return;
+        }
+        orbitCenter = null;
+        Vector2 before = body.linearVelocity;
         Move();
-        lastCommand = body.linearVelocity;
+        // Move hızı bu karede yazmadıysa önceki itiş hâlâ içinde: çıkarılır (itiş birikmesin)
+        Vector2 own = body.linearVelocity == before ? before - lanePush : body.linearVelocity;
+        lastCommand = own;
+        lanePush = ArenaPieces.PushAt(body.position); // hız şeridi (GDD 9.1)
+        body.linearVelocity = own + lanePush;
     }
 
     protected abstract void Move();

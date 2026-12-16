@@ -61,6 +61,7 @@ public class ArenaHud : MonoBehaviour
     private RectTransform guardianRoot;
     private RectTransform guardianFill;
     private Image guardianFillImage;
+    private TextMeshProUGUI guardianLabel;
     const float GuardianBarW = 160f;
     private TextMeshProUGUI roundText;
     private Image roundProgress;
@@ -416,12 +417,14 @@ public class ArenaHud : MonoBehaviour
     // Bekçi can barı: üst ortada, kalan düşman yazısının altında (GDD 8.1)
     private void RefreshGuardian()
     {
-        var g = spawner != null ? spawner.Guardian : null;
+        // Ara boss varsa onun adı ve canı, yoksa Bekçi'ninki
+        var mini = spawner != null ? spawner.MiniBoss : null;
+        var g = mini != null ? mini : spawner != null ? spawner.Guardian : null;
         if (guardianRoot == null)
         {
             var root = (RectTransform)transform;
             guardianRoot = Ui.Rect(root, "GuardianBar", new Vector2(0.5f, 1f), new Vector2(0, -36), new Vector2(GuardianBarW + 2, 12));
-            Ui.Text(Ui.Rect(guardianRoot, "Label", new Vector2(0.5f, 1f), new Vector2(0, 2), new Vector2(120, 10)),
+            guardianLabel = Ui.Text(Ui.Rect(guardianRoot, "Label", new Vector2(0.5f, 1f), new Vector2(0, 2), new Vector2(120, 10)),
                 Loc.T("BEKÇİ", "WARDEN"), 9, TextAlignmentOptions.Center);
             var frame = Ui.Rect(guardianRoot, "Frame", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(GuardianBarW + 2, 5));
             Ui.Image(frame, null, Ui.Dark);
@@ -431,6 +434,7 @@ public class ArenaHud : MonoBehaviour
         guardianRoot.gameObject.SetActive(g != null);
         if (g == null) return;
         guardianFill.sizeDelta = new Vector2(GuardianBarW * g.HealthRatio, 3);
+        if (guardianLabel != null) guardianLabel.text = mini != null ? mini.DisplayName : Loc.T("BEKÇİ", "WARDEN");
         guardianFillImage.color = g.ColorType.ToColor();
     }
 

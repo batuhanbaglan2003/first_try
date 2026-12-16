@@ -17,6 +17,7 @@ public static class FlowField
     };
 
     static Tilemap walls;
+    public static readonly HashSet<Vector2Int> ExtraBlocked = new HashSet<Vector2Int>();
     static BoundsInt bounds;
     static bool[] blocked;
     static bool[] nearWall;
@@ -99,6 +100,19 @@ public static class FlowField
         }
         TileBase[] tiles = walls.GetTilesBlock(bounds);
         for (int i = 0; i < n; i++) blocked[i] = tiles[i] != null;
+        // Harita parçalarının engelleri (renk bariyeri): yön bulmada duvar sayılır
+        foreach (var c in ExtraBlocked)
+        {
+            int i = Index(c);
+            if (i >= 0) blocked[i] = true;
+        }
+        // Çukurlar da geçilmez (GDD 9.1)
+        var pitMap = ArenaLayout.Instance != null ? ArenaLayout.Instance.PitMap : null;
+        if (pitMap != null)
+        {
+            TileBase[] pt = pitMap.GetTilesBlock(bounds);
+            for (int i = 0; i < n && i < pt.Length; i++) if (pt[i] != null) blocked[i] = true;
+        }
         for (int y = 0; y < bounds.size.y; y++)
             for (int x = 0; x < bounds.size.x; x++)
             {

@@ -36,6 +36,7 @@ public class Chameleon : Enemy
         {
             timer = Every;
             SetColorType(next);
+            SpecialFor(0.3f);
             if (IsElite) boostTimer = EliteBoostTime;
         }
     }

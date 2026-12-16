@@ -99,6 +99,19 @@ public class FinalBoss : Enemy
     protected bool stunned;
     protected void AttackPose(float time) => attackPoseUntil = Mathf.Max(attackPoseUntil, Time.time + time);
 
+    // Adlı çizim hareketi (yeni boss çizimleri, 16 Aralık): BossSprite bu etiketi oynatır, süre bitince bekleme
+    private string namedPose;
+    private float namedPoseUntil;
+    public string NamedPose => Time.time < namedPoseUntil ? namedPose : null;
+    protected void PoseAs(string tag, float time)
+    {
+        namedPose = tag;
+        namedPoseUntil = Time.time + time;
+    }
+    protected void ClearPose() => namedPoseUntil = 0f;
+    public virtual string IdleClip => "idle";
+    public virtual float FacingAngle => float.NaN; // 8 yönlü çizim için (derece, 0 = sağ)
+
     protected Vector2 moveVelocity;
     protected readonly List<SpriteRenderer> lines = new List<SpriteRenderer>();
     protected PlayerHealth playerHealth;
@@ -154,6 +167,7 @@ public class FinalBoss : Enemy
         OnHalt();
         moveVelocity = Vector2.zero;
         sprite.color = ColorType.ToColor(); // saldırı ortasında kalan beyaz/soluk/küçük görünüm kalmasın
+        ClearPose();
         transform.localScale = BaseSize;
     }
 

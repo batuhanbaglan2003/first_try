@@ -17,6 +17,9 @@ public class BossBrawler : FinalBoss
 
     public override string DisplayName => Loc.T("DEV", "THE BRAWLER");
 
+    // Yürürken yürüme çizimi
+    public override string IdleClip => body != null && body.linearVelocity.sqrMagnitude > 1f ? "walk" : "idle";
+
     protected override IEnumerator SoloCycle(int cycle)
     {
         // Yakındaysan yumruk; uzakta hücum ve yere vurma sırayla
@@ -51,6 +54,7 @@ public class BossBrawler : FinalBoss
             var line = AddLine(ColorType.ToColor(), 0.2f);
             float warn = second ? 0.3f : ChargeWarn * (rage ? 0.8f : 1f) + 0.1f;
             AttackPose(warn + length / DashSpeed + 0.3f);
+            PoseAs("charge", warn + length / DashSpeed + 0.3f);
             for (float t = 0f; t < warn; t += Time.deltaTime)
             {
                 if (t < warn - 0.2f)
@@ -119,6 +123,7 @@ public class BossBrawler : FinalBoss
         if (ring != null) { ring.transform.position = target; marks.Add(ring.gameObject); }
 
         AttackPose(SlamAir + 0.4f);
+        PoseAs("jump", SlamAir);
         Vector2 from = body.position;
         for (float t = 0f; t < SlamAir; t += Time.deltaTime)
         {
@@ -136,6 +141,7 @@ public class BossBrawler : FinalBoss
         moveVelocity = Vector2.zero;
         transform.localScale = BaseSize;
         ClearMarks();
+        PoseAs("land", 0.4f);
 
         CameraShake.Shake(0.3f, 0.4f);
         Sfx.Play(Sfx.Lib?.explosion, 0.7f);
@@ -158,6 +164,7 @@ public class BossBrawler : FinalBoss
             var cone = new SpriteRenderer[3];
             for (int i = 0; i < cone.Length; i++) cone[i] = AddLine(c, 0.12f);
             AttackPose(PunchWarn + 0.3f);
+            PoseAs("punch", PunchWarn * (p == 0 ? 1.4f : 1f) + 0.3f);
             float warn = PunchWarn * (p == 0 ? 1.4f : 1f);
             for (float t = 0f; t < warn; t += Time.deltaTime)
             {

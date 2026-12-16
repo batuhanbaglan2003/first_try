@@ -9,7 +9,7 @@ public class PlayerSprite : MonoBehaviour
     private const int Down = 0, Up = 1, Side = 2;
     private const float IdleFrameTime = 0.4f, WalkFrameTime = 0.12f, MoveThreshold = 0.25f;
 
-    [SerializeField] private Sprite[] bodyFrames;  // 21 kare
+    [SerializeField] private Sprite[] bodyFrames;  // 21 kare (yeni hareketlerle 30: vurulma 21-23, ateş 24-29)
     [SerializeField] private Sprite[] scarfFrames; // 21 kare, beyaz çizili
     [SerializeField] private Sprite[] deathBodyFrames;  // 6 kare (PlayerDeath.aseprite)
     [SerializeField] private Sprite[] deathScarfFrames; // 6 kare, beyaz çizili
@@ -28,6 +28,9 @@ public class PlayerSprite : MonoBehaviour
     private float timer;
     private int lastState = -1;
     private bool playingDeath;
+    private float hurtTime = -10f;
+    private PlayerHealth health;
+    const float HurtShow = 0.18f, ShootShow = 0.15f, ShootFrameTime = 0.07f;
     private float deathTimer;
 
     public bool HasDeathAnim => deathBodyFrames != null && deathBodyFrames.Length > 0;
@@ -74,7 +77,12 @@ public class PlayerSprite : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         gunPivot = transform.Find("GunPivot");
         gun = gunPivot != null ? gunPivot.GetComponentInChildren<SpriteRenderer>(true) : null;
+        health = GetComponent<PlayerHealth>();
     }
+
+    private void OnEnable() { if (health != null) health.Hurt += OnHurt; }
+    private void OnDisable() { if (health != null) health.Hurt -= OnHurt; }
+    private void OnHurt() => hurtTime = Time.time;
 
     private void Update()
     {
@@ -119,6 +127,13 @@ public class PlayerSprite : MonoBehaviour
         if (state == 2) frame = 18 + dir;
         else if (state == 1) frame = 6 + dir * 4 + (int)(timer / WalkFrameTime) % 4;
         else frame = dir * 2 + (int)(timer / IdleFrameTime) % 2;
+        // Yeni hareketler: vurulma (her durumda) ve dururken ateş etme
+        if (bodyFrames.Length >= 30 && state != 2)
+        {
+            if (Time.time - hurtTime < HurtShow) frame = 21 + dir;
+            else if (state == 0 && weapons != null && Time.time - weapons.LastFireTime < ShootShow)
+                frame = 24 + dir * 2 + (int)((Time.time - weapons.LastFireTime) / ShootFrameTime) % 2;
+        }
 
         body.sprite = bodyFrames[frame];
         body.flipX = flip;

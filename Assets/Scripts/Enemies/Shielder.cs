@@ -13,6 +13,9 @@ public class Shielder : Enemy
     const float TurnSpeed = 70f;    // derece/sn (oyuncu 3 birimden dolaşınca ~95°/sn döner)
     const float ShieldHealth = 30f;
     const float ShieldRegrow = 4f;
+    // Bekçi numarası (GDD 9.4): önde ve arkada iki kalkan, oyuncudan bağımsız sürekli döner; açık yanlar sürekli değişir
+    const float GuardianSpin = 55f, GuardianShieldHealth = 90f;
+    private float MaxShield => IsGuardian ? GuardianShieldHealth : ShieldHealth;
 
     private float shieldHealth = ShieldHealth;
     private float brokenTimer;   // > 0: kalkan kırık
@@ -24,7 +27,7 @@ public class Shielder : Enemy
 
     protected override void OnSpawn()
     {
-        shieldHealth = ShieldHealth;
+        shieldHealth = MaxShield;
         brokenTimer = 0f;
         // Kalkan doğarken oyuncuya dönük başlar
         if (target != null)
@@ -43,13 +46,20 @@ public class Shielder : Enemy
                 sides[i] = ArenaFx.Instance.MakeLine(Color.white, 0.38f, 6);
                 sides[i].transform.SetParent(transform, false);
             }
-        foreach (var s in sides) if (s != null) s.gameObject.SetActive(IsElite);
+        if (IsGuardian && sides[0] == null && ArenaFx.Instance != null)
+        {
+            sides[0] = ArenaFx.Instance.MakeLine(Color.white, 0.38f, 6);
+            sides[0].transform.SetParent(transform, false);
+        }
+        for (int i = 0; i < 2; i++) if (sides[i] != null) sides[i].gameObject.SetActive(IsElite || IsGuardian && i == 0);
     }
 
     protected override void Move()
     {
         Vector2 toPlayer = (Vector2)target.position - body.position;
-        if (toPlayer.sqrMagnitude > 0.001f)
+        if (IsGuardian)
+            facing = Quaternion.Euler(0f, 0f, GuardianSpin * Time.fixedDeltaTime) * facing;
+        else if (toPlayer.sqrMagnitude > 0.001f)
             facing = Vector3.RotateTowards(facing, toPlayer.normalized, TurnSpeed * Mathf.Deg2Rad * Time.fixedDeltaTime, 0f);
         body.linearVelocity = ChaseVelocity(data.moveSpeed * SpeedMultiplier);
     }
@@ -62,7 +72,7 @@ public class Shielder : Enemy
             brokenTimer -= Time.deltaTime;
             if (brokenTimer <= 0f)
             {
-                shieldHealth = ShieldHealth;
+                shieldHealth = MaxShield;
                 ArenaFx.Instance?.Mark((Vector2)transform.position + facing * ShieldDistance * BodyScale, Color.white, 0.25f, 0.8f);
             }
         }
@@ -75,8 +85,17 @@ public class Shielder : Enemy
         shield.transform.localScale = new Vector3(0.38f, 0.9f * BodyScale, 1f); // boyu gövdeyle büyür (0.31)
         // Hasar aldıkça soluklaşır, vuruşta kısa beyaz parlar
         Color c = Color.Lerp(ColorType.ToColor(), Color.white, 0.6f);
-        c.a = Mathf.Lerp(0.35f, 1f, shieldHealth / ShieldHealth);
+        c.a = Mathf.Lerp(0.35f, 1f, shieldHealth / MaxShield);
         shield.color = shieldFlash > 0f ? Color.white : c;
+        if (IsGuardian && sides[0] != null)
+        {
+            // Arka kalkan: öndekinin tam tersi
+            sides[0].enabled = shield.enabled;
+            sides[0].transform.localPosition = -shield.transform.localPosition;
+            sides[0].transform.localRotation = shield.transform.localRotation;
+            sides[0].transform.localScale = shield.transform.localScale;
+            sides[0].color = shield.color;
+        }
         if (!IsElite) return;
         for (int i = 0; i < 2; i++)
         {
@@ -95,12 +114,14 @@ public class Shielder : Enemy
     {
         if (hitDirection.sqrMagnitude < 0.0001f) return amount;
         // Mermi kalkanın önünden geliyorsa (hareket yönü kalkanın baktığı yönün tersi) engellenir
-        bool fromFront = Vector2.Dot(-hitDirection.normalized, facing) > (IsElite ? EliteBlockCos : BlockCos);
+        float dot = Vector2.Dot(-hitDirection.normalized, facing);
+        bool fromFront = IsGuardian ? Mathf.Abs(dot) > BlockCos : dot > (IsElite ? EliteBlockCos : BlockCos);
         if (!fromFront || brokenTimer > 0f) return amount;
 
         // Kalkan emer; kırılınca fazlası geçmez, sonraki vuruşlar önden de işler
         shieldHealth -= amount;
         shieldFlash = 0.05f;
+        SpecialFor(0.25f);
         if (shieldHealth <= 0f)
         {
             brokenTimer = ShieldRegrow;

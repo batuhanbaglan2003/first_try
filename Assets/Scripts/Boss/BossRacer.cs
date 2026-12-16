@@ -43,12 +43,9 @@ public class BossRacer : FinalBoss
         yield return Cruise(1f * Pace);
     }
 
-    protected override void OnUpdate()
-    {
-        base.OnUpdate();
-        // Yer tutucu: eski çizim gidiş yönüne döner (yeni 8 yönlü çizim gelince kalkacak)
-        transform.rotation = Quaternion.Euler(0f, 0f, AngleOf(Heading) + 90f);
-    }
+    // 8 yönlü çizim (drive/boost) gidiş yönüne göre seçilir
+    public override string IdleClip => "drive";
+    public override float FacingAngle => AngleOf(Heading);
 
     // ----- Sürüş -----
 
@@ -145,6 +142,7 @@ public class BossRacer : FinalBoss
             Heading = dir;
 
             Sfx.Play(Sfx.Lib?.dash, 0.9f);
+            PoseAs("boost", length / RushSpeed + 0.25f);
             Vector2 start = body.position;
             float maxTime = length / RushSpeed + 0.25f;
             for (float t = 0f; t < maxTime && Vector2.Distance(start, body.position) < length; t += Time.deltaTime)

@@ -136,7 +136,7 @@ ScriptedImporter:
     rect:
       serializedVersion: 2
       x: 4
-      y: 4
+      y: 168
       width: 26
       height: 30
     spriteID: 3293ab007b423b847a3c934fc5354387
@@ -147,7 +147,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: -1, y: 3}
+    uvTransform: {x: -1, y: 167}
   - name: Body_Frame_1
     originalName: 
     pivot: {x: 0.5, y: 0.58620685}
@@ -157,7 +157,7 @@ ScriptedImporter:
     rect:
       serializedVersion: 2
       x: 4
-      y: 42
+      y: 206
       width: 26
       height: 29
     spriteID: 578b487938481ae40bdecb0821c81505
@@ -168,7 +168,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: -1, y: 41}
+    uvTransform: {x: -1, y: 205}
   - name: Body_Frame_2
     originalName: 
     pivot: {x: 0.53846157, y: 0.58620685}
@@ -177,8 +177,8 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 4
-      y: 79
+      x: 48
+      y: 4
       width: 26
       height: 29
     spriteID: 17d5d6b8260c14445b379308a31f8423
@@ -189,7 +189,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 0, y: 78}
+    uvTransform: {x: 44, y: 3}
   - name: Gun_Frame_0
     originalName: 
     pivot: {x: 0.052631605, y: 0.5}
@@ -198,8 +198,8 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 38
-      y: 42
+      x: 48
+      y: 91
       width: 19
       height: 10
     spriteID: 6c4c9204a3e13924f89395e675198fed
@@ -210,7 +210,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 21, y: 29}
+    uvTransform: {x: 31, y: 78}
   - name: Gun_Frame_1
     originalName: 
     pivot: {x: 0.052631605, y: 0.5}
@@ -219,8 +219,8 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 38
-      y: 60
+      x: 48
+      y: 109
       width: 19
       height: 10
     spriteID: 784f13e1d0948f245b27a9cc7abd3d3f
@@ -231,7 +231,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 21, y: 47}
+    uvTransform: {x: 31, y: 96}
   - name: Gun_Frame_2
     originalName: 
     pivot: {x: 0.052631605, y: 0.5}
@@ -240,8 +240,8 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 38
-      y: 4
+      x: 48
+      y: 127
       width: 19
       height: 10
     spriteID: c6818849cd163fa4288f415001883779
@@ -252,7 +252,217 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 21, y: -9}
+    uvTransform: {x: 31, y: 114}
+  - name: Body_Frame_3
+    originalName: 
+    pivot: {x: 0.51851857, y: 0.625}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 82
+      y: 4
+      width: 27
+      height: 24
+    spriteID: f75c0e49ad61e734f8dccde1dd28ece0
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 78, y: 1}
+  - name: Body_Frame_4
+    originalName: 
+    pivot: {x: 0.5, y: 0.56666666}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 90
+      width: 30
+      height: 30
+    spriteID: e1de8719b0b3d4245bb86ff301761c50
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 1, y: 89}
+  - name: Body_Frame_5
+    originalName: 
+    pivot: {x: 0.5, y: 0.5625}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 128
+      width: 28
+      height: 32
+    spriteID: fc06738e17d1ab343af0c8c328187c9d
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 0, y: 128}
+  - name: Body_Frame_6
+    originalName: 
+    pivot: {x: 0.5, y: 0.5294118}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 48
+      width: 32
+      height: 34
+    spriteID: f9ecccfa35ed0bb46b322d78e78a2b24
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 2, y: 48}
+  - name: Body_Frame_7
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 4
+      width: 36
+      height: 36
+    spriteID: 8f38f04d2fbd9554e84433c1d18a3832
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 4}
+  - name: Body_Frame_8
+    originalName: 
+    pivot: {x: 0.49999997, y: 0.5454545}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 48
+      y: 41
+      width: 24
+      height: 22
+    spriteID: 48ec3a3f05503314ca95d11d18936701
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 42, y: 35}
+  - name: Body_Frame_9
+    originalName: 
+    pivot: {x: 0.5625, y: 0.6666666}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 48
+      y: 71
+      width: 16
+      height: 12
+    spriteID: 82588d2bf65f727478248b060982a11f
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 39, y: 61}
+  - name: Gun_Frame_3
+    originalName: 
+    pivot: {x: 0.10526315, y: 0.59999996}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 48
+      y: 145
+      width: 19
+      height: 10
+    spriteID: 1f753a292f786d24b84877599c775020
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 32, y: 133}
+  - name: Gun_Frame_4
+    originalName: 
+    pivot: {x: 0.052631605, y: 0.7}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 48
+      y: 163
+      width: 19
+      height: 10
+    spriteID: 062b5a8cd317f534cbd63c79193bb761
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 31, y: 152}
+  - name: Gun_Frame_5
+    originalName: 
+    pivot: {x: 0.052631605, y: 0.9}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 48
+      y: 181
+      width: 19
+      height: 10
+    spriteID: eedb1ec6fb245284ebf29b83c212654a
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 31, y: 172}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:
@@ -295,6 +505,69 @@ ScriptedImporter:
         width: 36
         height: 36
       spriteId: 17d5d6b8260c14445b379308a31f8423
+    - name: Body_Frame_3
+      frameIndex: 3
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 36
+        height: 36
+      spriteId: f75c0e49ad61e734f8dccde1dd28ece0
+    - name: Body_Frame_4
+      frameIndex: 4
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 36
+        height: 36
+      spriteId: e1de8719b0b3d4245bb86ff301761c50
+    - name: Body_Frame_5
+      frameIndex: 5
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 36
+        height: 36
+      spriteId: fc06738e17d1ab343af0c8c328187c9d
+    - name: Body_Frame_6
+      frameIndex: 6
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 36
+        height: 36
+      spriteId: f9ecccfa35ed0bb46b322d78e78a2b24
+    - name: Body_Frame_7
+      frameIndex: 7
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 36
+        height: 36
+      spriteId: 8f38f04d2fbd9554e84433c1d18a3832
+    - name: Body_Frame_8
+      frameIndex: 8
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 36
+        height: 36
+      spriteId: 48ec3a3f05503314ca95d11d18936701
+    - name: Body_Frame_9
+      frameIndex: 9
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 36
+        height: 36
+      spriteId: 82588d2bf65f727478248b060982a11f
     linkedCells: []
     tileCells: []
     tileSetIndex: 0
@@ -338,6 +611,33 @@ ScriptedImporter:
         width: 36
         height: 36
       spriteId: c6818849cd163fa4288f415001883779
+    - name: Gun_Frame_3
+      frameIndex: 3
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 36
+        height: 36
+      spriteId: 1f753a292f786d24b84877599c775020
+    - name: Gun_Frame_4
+      frameIndex: 4
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 36
+        height: 36
+      spriteId: 062b5a8cd317f534cbd63c79193bb761
+    - name: Gun_Frame_5
+      frameIndex: 5
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 36
+        height: 36
+      spriteId: eedb1ec6fb245284ebf29b83c212654a
     linkedCells: []
     tileCells: []
     tileSetIndex: 0
@@ -346,5 +646,5 @@ ScriptedImporter:
   platformSettings: []
   generatePhysicsShape: 0
   secondarySpriteTextures: []
-  previousTextureSize: {x: 64, y: 128}
+  previousTextureSize: {x: 128, y: 256}
   canvasSize: {x: 36, y: 36}

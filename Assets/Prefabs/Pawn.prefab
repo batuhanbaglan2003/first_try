@@ -85,7 +85,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -4580206338357382876, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
+  m_Sprite: {fileID: 8029471468600581824, guid: 849dc82aa4702b24b98a55b13c938d7f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -185,18 +185,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySprite
   frames:
-  - {fileID: -4580206338357382876, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
-  - {fileID: -6172831463824274473, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
-  - {fileID: 8902034132708813131, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
-  guardianFrames:
-  - {fileID: -1482686521472688909, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
-  - {fileID: 5076089555672678708, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
-  - {fileID: 4621974847995731517, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
+  - {fileID: 8029471468600581824, guid: 849dc82aa4702b24b98a55b13c938d7f, type: 3}
+  - {fileID: 5962421742067267383, guid: 849dc82aa4702b24b98a55b13c938d7f, type: 3}
+  guardianFrames: []
   normalGun: {fileID: 0}
   guardianGun: {fileID: 0}
   gunRenderer: {fileID: 0}
   loopCount: 2
   loopTime: 0.4
-  actionCount: 1
+  actionCount: 0
   directions: 1
   rotateToFacing: 0
+  hitFrames: []
+  warnFrames: []
+  warnCount: 0
+  specialFrames: []
+  specialCount: 0
+  deathFrames: []
+  guardianHitFrames: []
+  guardianDeathFrames: []

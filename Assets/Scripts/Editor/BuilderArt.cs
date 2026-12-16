@@ -241,6 +241,20 @@ public static partial class PrototypeBuilder
         return wallMap;
     }
 
+    // Çukur katmanı (GDD 9.1): görünmez tilemap, sadece çarpışma (oyuncu ve düşman, mermi değil)
+    static Tilemap CreatePitMap(Transform grid)
+    {
+        var map = CreateTilemap(grid, "Pits", -6);
+        map.gameObject.layer = LayerMask.NameToLayer("Pit");
+        map.GetComponent<TilemapRenderer>().enabled = false;
+        var rb = map.gameObject.AddComponent<Rigidbody2D>();
+        rb.bodyType = RigidbodyType2D.Static;
+        var tc = map.gameObject.AddComponent<TilemapCollider2D>();
+        tc.compositeOperation = Collider2D.CompositeOperation.Merge;
+        map.gameObject.AddComponent<CompositeCollider2D>().geometryType = CompositeCollider2D.GeometryType.Polygons;
+        return map;
+    }
+
     static Tilemap CreateTilemap(Transform grid, string name, int order)
     {
         var go = new GameObject(name);
