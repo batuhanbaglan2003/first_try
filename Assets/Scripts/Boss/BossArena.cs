@@ -14,6 +14,7 @@ public class BossArena : MonoBehaviour
     [SerializeField] private Enemy dronePrefab;    // Kovan'ın dronları (Sürü)
     [SerializeField] private PlayerHealth player;
     [SerializeField] private Enemy runnerPrefab;   // yeşil aşamada çağrılan Koşucu
+    [SerializeField] private QueenPawn pawnPrefab; // Vezir'in öfkede çağırdığı piyon
     [SerializeField] private ArenaHud hud;
     [SerializeField] private EndScreen endScreen;
     [SerializeField] private Vector2 arenaHalfSize = new Vector2(18f, 11f); // 36x22 tile (GDD 11.1)
@@ -107,6 +108,23 @@ public class BossArena : MonoBehaviour
             minions.Remove(m);
             Destroy(m.gameObject);
         }, emerge: true);
+    }
+
+    // Vezir'in piyonu (boss yenileme): minyon sınırına tabi
+    public QueenPawn SpawnPawn(Vector2 position, Vector2 facing, EnemyColor color)
+    {
+        if (over || pawnPrefab == null) return null;
+        minions.RemoveAll(m => m == null);
+        if (minions.Count >= maxMinions) return null;
+        QueenPawn p = Instantiate(pawnPrefab);
+        minions.Add(p);
+        p.Spawn(position, color, player.transform, m =>
+        {
+            minions.Remove(m);
+            Destroy(m.gameObject);
+        }, emerge: true);
+        p.SetFacing(facing);
+        return p;
     }
 
     // Duraklatma menüsünden "Odaya dön" (GDD 13): ceza yok, boss açık kalır

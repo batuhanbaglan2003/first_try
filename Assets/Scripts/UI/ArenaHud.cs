@@ -98,7 +98,18 @@ public class ArenaHud : MonoBehaviour
             "", 12, TextAlignmentOptions.Center, ExitColor);
         exitText.fontStyle = FontStyles.Bold;
         exitText.enabled = false;
-        gameObject.AddComponent<ComboCounter>().Build(root, player);
+        // Renk serisi (GDD 0.49): eski kombo sayacının yerini aldı, her rengin sayacının altında; arcade'de yok
+        // Kombo her yerde: normal tur ve arcade'de renk serisi (arcade'de ödülsüz), boss'ta boss'a vuruş kombosu (StreakView)
+        {
+            gameObject.AddComponent<StreakView>().Build(root);
+            // Seri basamak atlayınca o rengin orb sayacı bir an parlar: ödülün nereye gittiği belli olsun
+            streak = ColorStreak.Instance;
+            if (streak != null)
+            {
+                streak.LevelChanged += OnStreakLevel;
+                streak.Broken += OnStreakBroken;
+            }
+        }
 
         timerText = Ui.Text(Ui.Rect(root, "Timer", new Vector2(0.5f, 0f), new Vector2(0, 6), new Vector2(80, 16)),
             "0:00", 12, TextAlignmentOptions.Bottom);
@@ -124,8 +135,26 @@ public class ArenaHud : MonoBehaviour
         rounds.RoundStarted -= OnRoundStarted;
     }
 
+    private ColorStreak streak;
+    private readonly int[] streakLevel = new int[4];
+    const float StreakFlashTime = 0.45f;
+
+    private void OnStreakLevel(EnemyColor c, int level)
+    {
+        int i = (int)c;
+        if (level > streakLevel[i]) orbFlash[i] = StreakFlashTime;
+        streakLevel[i] = level;
+    }
+
+    private void OnStreakBroken() => System.Array.Clear(streakLevel, 0, 4);
+
     private void OnDestroy()
     {
+        if (streak != null)
+        {
+            streak.LevelChanged -= OnStreakLevel;
+            streak.Broken -= OnStreakBroken;
+        }
         if (player != null)
         {
             player.HealthChanged -= RefreshHearts;

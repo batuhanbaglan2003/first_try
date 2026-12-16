@@ -19,6 +19,9 @@ public static partial class PrototypeBuilder
 
         var playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "/Player.prefab");
         var runnerPrefab = AssetDatabase.LoadAssetAtPath<Enemy>(PrefabDir + "/Runner.prefab");
+        // Vezir'in piyonu (boss yenileme): çizimi gelene kadar Nişancı'nın çizimi
+        var pawnPrefab = (QueenPawn)BuildEnemyPrefab<QueenPawn>("Pawn", "Triangle",
+            EnsureEnemyData<EnemyData>("Pawn", d => Stats(d, 250, 1f, 3, 0)), art: ("Shooter", 2, 0.4f, 1), radius: R24);
         var swarmPrefab = AssetDatabase.LoadAssetAtPath<Enemy>(PrefabDir + "/Swarm.prefab");
         GenerateBossArt();
         var enemyBullet = AssetDatabase.LoadAssetAtPath<Bullet>(PrefabDir + "/EnemyBullet.prefab");
@@ -76,10 +79,10 @@ public static partial class PrototypeBuilder
         var colorData = EnsureEnemyData<EnemyData>("ColorBoss", d => { Stats(d, 0, 1.5f, 3, 0); d.maxHealth = 9000f; }); // tek aşama 9000 can
         var bosses = new FinalBoss[]
         {
-            CreateColorBoss("Koc", "BossRam", 0, colorData, perches),
-            CreateColorBoss("Gozcu", "BossWatcher", 1, colorData, perches),
-            CreateColorBoss("Kovan", "BossHive", 2, colorData, perches),
-            CreateColorBoss("Spor", "BossSpore", 3, colorData, perches),
+            CreateColorBoss<BossBrawler>("Koc", "BossRam", 0, colorData, perches),
+            CreateColorBoss<BossQueen>("Gozcu", "BossWatcher", 1, colorData, perches),
+            CreateColorBoss<BossRacer>("Kovan", "BossHive", 2, colorData, perches),
+            CreateColorBoss<BossShroom>("Spor", "BossSpore", 3, colorData, perches),
             CreateFinalBoss(),
         };
         foreach (var b in bosses) b.gameObject.SetActive(false);
@@ -101,7 +104,7 @@ public static partial class PrototypeBuilder
         SetRefs(end, ("player", player.GetComponent<PlayerController>()), ("weapons", player.GetComponent<WeaponController>()));
 
         var arena = new GameObject("BossArena").AddComponent<BossArena>();
-        SetRefs(arena, ("player", player.GetComponent<PlayerHealth>()), ("runnerPrefab", runnerPrefab), ("dronePrefab", swarmPrefab),
+        SetRefs(arena, ("player", player.GetComponent<PlayerHealth>()), ("runnerPrefab", runnerPrefab), ("pawnPrefab", pawnPrefab), ("dronePrefab", swarmPrefab),
             ("hud", hud), ("endScreen", end));
         var aso = new SerializedObject(arena);
         var bossList = aso.FindProperty("bosses");
@@ -122,7 +125,7 @@ public static partial class PrototypeBuilder
     }
 
     // Renk boss'u (GDD 11.4): 48x48 kendi çizimi, Çekirdek'in sınıfı tek renkli modda
-    static FinalBoss CreateColorBoss(string name, string sprite, int color, EnemyData data, Vector2[] perches)
+    static T CreateColorBoss<T>(string name, string sprite, int color, EnemyData data, Vector2[] perches) where T : FinalBoss
     {
         var go = new GameObject(name);
         go.layer = LayerMask.NameToLayer("Enemy");
@@ -141,7 +144,7 @@ public static partial class PrototypeBuilder
         go.AddComponent<CircleCollider2D>().radius = 1.35f;
 
         var glow = AddPointLight(go, Color.white, 7.5f, 1.2f, 0.4f);
-        var boss = go.AddComponent<FinalBoss>();
+        var boss = go.AddComponent<T>();
         SetRefs(boss, ("data", data), ("glow", glow));
         // Aseprite çizimi varsa o (Koç: bekleme 2, hücum, sersemleme; diğerleri bekleme 2 ve saldırı)
         AddBossArt(go, "Boss" + name, 2, 1, color == 0 ? 1 : 0);

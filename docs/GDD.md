@@ -1,10 +1,20 @@
 # Dört Tüp — Oyun Tasarım Belgesi (GDD)
 
-> Çalışma adı. Sürüm 0.45, 15 Aralık 2026.
+> Çalışma adı. Sürüm 0.55, 16 Aralık 2026.
 > Bu belge hem tasarım hem uygulama referansıdır. Sayısal değerler başlangıç değerleridir, oynanış testinden sonra ayarlanacaktır.
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
+> 0.55: Renk boss'ları yenilendi (11.4): Dev (kırmızı), Vezir (mavi), Yarışçı (sarı), Mantar (yeşil); her birinde 3 saldırı ve kendine özgü öfke. Koç, Gözcü, Kovan ve Spor'un eski saldırıları kalktı (Vezir nişanı Gözcü'den aldı).
+> 0.54: Boss'ta kombo öldürme yerine boss'a vuruşları sayar: isabet 1 artırır ama en fazla 0,25 sn'de bir (saniyede 4), 1,5 sn vurulmazsa ya da hasar alınca sıfırlanır; yazı boss'un renginde, 25/50/100'de parlar. Sadece görsel.
+> 0.53: Kombo yazısı boss sahnesinde de çıkar (ödülsüz).
+> 0.52: Kombo yazısı Arcade'de de çıkar (orada ödülsüz, orb çarpanı yok).
+> 0.51: Renk serisi göstergesi eski kombonun yerine döndü: üst ortada tek yazı ("x4 KOMBO"), son öldürülen düşmanın renginde, sayı o rengin serisi. Orb sayaçlarının altındaki sayılar ve çubuklar kalktı; basamak atlanınca o rengin orb sayacı parlar.
+> 0.50: Renk serisi ayarı: eşikler 8/20/40; sönme ortak (herhangi bir öldürme hepsini canlı tutar, ekranda düşman yokken bekler); seri sayısı ilk öldürmeden görünür, çubuk sonraki basamağa ilerlemeyi gösterir.
+> 0.49: Renk serisi her renk için ayrı oldu: hangi silahla olursa olsun öldürülen düşman kendi renginin serisini artırır, kendi rengindeki silahla öldürmek 2 sayar; her rengin çarpanı yalnız o rengin orb'larına uygulanır ve kendi sayacının altında görünür.
+> 0.48: Renk serisi (10.1). Düşmanı kendi rengindeki silahla öldürmek seriyi artırır (güçlü tür 2 sayar); 10/25/50'de orb x1,25/x1,5/x2. Canından hasar alınca seri sıfırlanır, kalkanın emdiği vuruş saymaz; 5 sn eşleşen öldürme olmazsa bir basamak düşer. Seri x1,25'ten itibaren orb sayaçlarının altında küçük beyaz çarpan ve sönme çubuğu olarak görünür. Arcade ve boss'ta yok.
+> 0.47: Daralan arena yenilendi (9.2). Kenardan gelen beyaz çizgi yerine arenanın kendi neon çevre duvarı, dalganın renginde, içeri kayar; duvarın ötesi karanlık boşluktur, hiçbir şey görünmez. Duvar zararsız ama katı: oyuncuyu ve düşmanları önüne katıp içeri süpürür (hasar yok). Kayarken hafif titrer, ekran hafifçe sarsılır.
+> 0.46: Oda çocuk odası olarak yeniden çizilecek (12). Yerleşim ve oynanış aynı, eşyaların kılığı değişir: silah standı çalışma masası, gelişim standı kitaplık, arcade odadaki atari makinesi, çıkış yatak, tüp duvarı duvar rafındaki dört lamba-tüp, portal ortadaki tüplü TV, boss kapısı odanın kapısı. Oda yenilen boss sayısına göre üç aşamada bozulur. Rehber NPC kaset kafalı maskot (1.1).
 > 0.45: Oynanışı derinleştirme Parça 4, denge. Düşman canı raund başına %10 yerine %6 artar (30. raundda 3,7 kat yerine 2,6 kat); zorluğun bir kısmı güçlü türlere ve özel raundlara geçti. Zayıf kalan silahlar güçlendi: Bumerang 12 → 15 hasar, 0,6 → 0,55 sn, dönüşte gidişte vurduğu düşmana 1,5 kat vurur; Taramalı 4 → 5 hasar, 1 orb 10 → 14 atış; Buz Tüfeği 8 → 11 hasar, 1 orb 5 → 7 atış; Bomba Atar 25 → 32 hasar. Şimşek değişmedi: tek hedefe en düşük hasarı veriyor, gücü hiç ıskalamamasından geliyor. Güçlü tür oranı ve özel raund ödülü (1,5 kat orb) aynı kaldı.
 > 0.44: Oynanışı derinleştirme Parça 3b, güçlü türler (9.2). 3. dalgada %5, her dalga +%5, en fazla %30 (Arcade'de de). Bekçiler ve yavrular güçlü olmaz; Sürü grubunda sadece biri (lider). Güçlü tür nabız gibi atan ince beyaz halkayla tanınır, 1,6 kat can ve 2 kat orb. Özellikleri: Koşucu arkasında 1 sn kalan, değene hasar veren iz; Nişancı 3'lü seri yerine 5'li yelpaze; Patlayan 1,6 kat uzaktan patlamaya başlar, alanı 1,5 kat (fitil boyunca beyaz halkayla gösterilir); Kalkanlı önden ve iki yandan korur, sadece arkadan hasar alır; Atılan arka arkaya 2 kez atılır; Bölünen'in yavruları birer kalkanla doğar; Sürü lideri yakınındaki sürüyü %25 hızlandırır, ölünce sürü 0,6 sn duraksar; Çağıran 4 sn'de bir çağırır, en fazla 5 yavru; Bukalemun renk değiştirince 1 sn %60 hızlı; Yörüngeci ara sıra yön değiştirir, 2'li seri atar; Prizma 4 sn'de bir 0,6 sn uyarılı ışın; Renk Kalkancısı 6 birim menzil ve 5 sn'de bir kendine kalkan; Mayıncı üçgen dizilişte 3 mayın; Işınlanan vardığı anda 4 yöne mermi.
 > 0.43: Oynanışı derinleştirme Parça 3a, raund çeşitliliği (9.2). Her raund açık tiplerden 2-3'ünü öne çıkarır (3 kat sık), tip çoksa 1-2'sini hiç getirmez; art arda aynı öne çıkan küme gelmez, Koşucu taban kalır. 2. dalgadan itibaren her dalganın 2-4. raundlarından 1-2'si özel raund olur, ortada sadece adı yazar, düşmanlar 1,5 kat orb düşürür: Bekçi baskını (3-5 Bekçi, canları tek Bekçi'nin %35'i, her biri 8 orb ve tek paket; normal düşman %35), daralan arena (sınır 1,5 sn yanıp söner, 4 sn'de alan ~%60'a iner, dışarıda kalan oyuncu 0,6 sn'de bir hasar alır ve içeri itilir, düşmanlar sadece itilir), açık alan (bloklar kalkar, oyuncu ortaya alınır, düşmanlar her yönden ve daha sık gelir, raund bitince düzen geri gelir), tip istilası (düşmanların %80'i tek bir açık tip, adı tipe göre: "Nişancı istilası"). Güçlü türler Parça 3b'de.
@@ -72,7 +82,7 @@
 | Odanın kapısı | Konsolun dünyasına çıkış (arena) |
 | Düşmanlar | Virüsün bozduğu oyun karakterleri, robotlar ve donanım parçaları (siluetleri davranışlarını anlatır, bkz. 14.5) |
 | Dört tüp | TV'nin dört tüpü; orb yükledikçe tüpler yeniden yanar |
-| Renk boss'ları (Koç, Gözcü, Kovan, Spor) | Birer tüpü ele geçirmiş virüs parçaları |
+| Renk boss'ları (Dev, Vezir, Yarışçı, Mantar; 0.55) | Virüsün bozduğu eski oyunların karakterleri; her biri bir tüpü ele geçirmiş |
 | Çekirdek | Virüsün kendisi, konsolun işlemcisine yerleşmiş; yenilince çıkış açılır |
 | Portal | TV ekranının içi; eve dönüş yolu |
 | Pixel art ve CRT ekran | Oyunun eski bir konsolun içinde geçmesinin doğal sonucu |
@@ -88,7 +98,7 @@
 **Konuşma:** Altta yazı kutusu, konuşanın küçük yüz resmi, tuşla ilerler.
 
 **NPC'ler (0.31, ayrıntıları sonra):**
-- **Rehber:** Konsolun içinde yaşayan, virüsten kaçmış eski bir oyun karakteri (bir kartuşun maskotu). Tutorial'ı anlatır, boss'lar hakkında ipucu verir.
+- **Rehber:** Konsolun içinde yaşayan, virüsten kaçmış eski bir oyun karakteri (bir kartuşun maskotu). Tutorial'ı anlatır, boss'lar hakkında ipucu verir. **Görünüş (15 Aralık 2026):** kafası küçük sarı bir kaset olan maskot; kasetin yarım yırtık, dört renk şeritli etiketi yüzüdür. Çocuğun taktığı sarı kasetten çıkmış gibi durur. Bilinen hiçbir oyun karakterine (örneğin kasketli, bıyıklı tesisatçı) benzemez.
 - **Önce düşen çocuk:** Çocuktan önce konsola düşmüş başka bir çocuk. Hikâyenin duygusal tarafını taşır.
 
 Giriş ve final çizimleri oyun içi çizimlerden sonra yapılır.
@@ -332,7 +342,7 @@ Tablodaki can ve hız değerleri temel değerlerdir. 0.16'dan beri düşman say�
 - **Güçlenme:** 2. dalgadan itibaren (6. raund) her raundda düşmanların canı %6 (0.45; önce %10), hızı %2 artar.
 - **Tip karışımı:** Bir tip ilk raundunda düşmanların %15'i kadar çıkar. Koşucu her zaman en az %25. Kalanı açık tipler arasında ağırlıklı (0.43): her raund 2-3 tipi öne çıkarır (3 kat sık), açık tip çoksa 1-2 tipi hiç getirmez. Art arda iki raund aynı öne çıkan tipleri seçmez.
 - **Güçlü türler (0.44):** 3. dalgadan itibaren düşmanların %5'i güçlü türüyle çıkar, her dalga +%5, en fazla %30. Bekçi ve yavrular güçlü olmaz. Güçlü tür ince beyaz bir halkayla tanınır, 1,6 kat canı ve 2 kat orbu, tipine göre fazladan bir özelliği vardır (liste: 0.44 notu).
-- **Özel raundlar (0.43):** 2. dalgadan itibaren her dalganın 2-4. raundlarından 1-2'si özel raund olur (dalga içinde aynı tür tekrar etmez). Raund başında ortada sadece adı yazar. Düşmanlar 1,5 kat orb düşürür. Bekçi baskını: 3/4/5 Bekçi (2./3./4.+ dalga), canları tek Bekçi'nin %35'i, her biri 8 orb ve tek paket (can ya da kalkan), normal düşman sayısı %35. Daralan arena: kenardan beyaz sınır 1,5 sn yanıp söner, 4 sn'de alan ~%60'a iner (her kenar %77,5), dışarıda kalan oyuncu 0,6 sn'de bir hasar alır ve içeri itilir, düşmanlar hasarsız içeri itilir, yeni düşmanlar sınırın içinde çıkar, raund bitince 1 sn'de açılır. Açık alan: iç bloklar kalkar, oyuncu ortaya alınır, düşmanlar her yönden ve %30 daha sık çıkar, raund bitince dalganın düzeni geri gelir. Tip istilası: düşmanların %80'i açık tiplerden biri, adı tipe göre ("Nişancı istilası"). Arcade'de de aynı.
+- **Özel raundlar (0.43):** 2. dalgadan itibaren her dalganın 2-4. raundlarından 1-2'si özel raund olur (dalga içinde aynı tür tekrar etmez). Raund başında ortada sadece adı yazar. Düşmanlar 1,5 kat orb düşürür. Bekçi baskını: 3/4/5 Bekçi (2./3./4.+ dalga), canları tek Bekçi'nin %35'i, her biri 8 orb ve tek paket (can ya da kalkan), normal düşman sayısı %35. Daralan arena (0.47): arenanın neon çevre duvarı yerinde 1,5 sn beyaz yanıp söner, sonra dalganın renginde 4 sn'de içeri kayar, alan ~%60'a iner (her kenar %77,5). Duvarın ötesi karanlık boşluk. Duvar zararsız ama katı: oyuncuyu ve düşmanları içeri süpürür, kimse dışarı çıkamaz. Yeni düşmanlar duvarın içinde çıkar, raund bitince duvar 1 sn'de açılır. Açık alan: iç bloklar kalkar, oyuncu ortaya alınır, düşmanlar her yönden ve %30 daha sık çıkar, raund bitince dalganın düzeni geri gelir. Tip istilası: düşmanların %80'i açık tiplerden biri, adı tipe göre ("Nişancı istilası"). Arcade'de de aynı.
 - **Renk dağılımı:** Eşittir (her renk %25).
 
 ### 9.3 Orb değeri
@@ -367,6 +377,17 @@ Daha uzun kalanın daha çok kazanması için düşen orb'ların değeri dalgala
 ---
 
 ## 10. Orb'lar, cüzdan ve tüpler
+
+### 10.1 Renk serisi (0.48, 0.49'da renk başına, 0.50 ayarı, 0.51 görünüş)
+
+Kalabalık sürüde silah seçmeye zorlamadan öldürmeyi ödüllendirir; full set oyuncuya da temiz oynama hedefi verir.
+
+- **Sayma:** Her rengin ayrı serisi var. Hangi silahla olursa olsun öldürülen düşman kendi renginin serisini 1 artırır; güçlü tür 2 kat, kendi rengindeki renkli silahla öldürmek 2 kat sayar (ikisi birlikte 4).
+- **Basamaklar:** Bir rengin serisi 8 → x1,25, 20 → x1,5, 40 → x2. Çarpan yalnız o rengin düşmanlarının düşürdüğü orb'lara uygulanır, özel raund (x1,5) ve güçlü tür (x2) çarpanlarıyla çarpılır.
+- **Bozulma:** Canından hasar alınca dört seri birden sıfırlanır; kalkanın emdiği vuruş seriyi bozmaz. Sönme ortak: herhangi bir öldürme hepsini canlı tutar; 5 sn hiç öldürme olmazsa hepsi bir basamak düşer (sayı o basamağın eşiğine iner, basamağı olmayan sıfırlanır). Ekranda düşman yokken (dalga arası, düşmanlar yoldayken) sayaç bekler.
+- **Görünüş:** Eski kombonun yerinde, üst ortada tek yazı: "x4 KOMBO". Yazı son öldürülen düşmanın renginde, sayı o rengin serisi (2'den itibaren görünür). Her öldürmede kısa büyür; basamak atlanınca daha büyük büyüyüp beyaza parlar ve o rengin orb sayacı bir an parlar. Son öldürmeden 2,5 sn sonra yazı söner ama seri sürer. Basamak atlayınca yazı kısa parlar, hasarla sıfırlanınca hepsi titreyip söner. Başka yazı ya da sayı yok.
+- **Nerede:** Normal tur. Arcade'de seri sayılır ve kombo yazısı çıkar, ama orb düşmediği için çarpan yok. Boss'ta renk serisi yok; onun yerine boss'a vuruş kombosu var: boss'a isabet komboyu 1 artırır ama en fazla 0,25 sn'de bir (Alev gibi seri vuran silahlar sayıyı uçurmasın), 1,5 sn vurulmazsa ya da hasar alınca sıfırlanır. Yazı aynı yerde, boss'un o anki renginde; 25, 50 ve 100'de büyüyüp beyaza parlar. Sadece görsel. Seri tur içinde kalır, kaydedilmez.
+
 
 - **Orb:** Ölen düşman kendi renginde orb düşürür (değeri 9.3'te). Orb'lar çekim yarıçapına girince oyuncuya uçar. HUD eldeki değeri renk renk gösterir, renkli silahla ateş etmek bunu azaltır.
 - **Tur sonu:** Kapıdan çıkınca eldeki orb'ların hepsi, ölünce her renkte %30'u (yukarı yuvarlanır) cüzdana gider. Tüpe otomatik bir şey akmaz.
@@ -410,11 +431,12 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 - **Hasar:** Kendi rengindeki silah (1,5 kat) ve temel silah vurur. O renkte açık silah yoksa sadece Tek Atış'la savaşılır (açılış yazısı bunu söyler).
 - **Öfke:** Canı yarıya inince bir kez beyaz patlar ve öfkelenir: saldırıları %35 sıklaşır ve çoğalır.
 - **Yenilince:** Patlama, o rengin tüpü mühürlenir (zaten mühürlüyse bir şey değişmez), odaya dönülür. **Yenilirse:** odaya dönülür, boss açık kalır.
-- **Koç (kırmızı, ağır saldırgan):** Uzaktaysan hücum eder: uyarı çizgisiyle **gideceğin yere** (kaçış yönünü tahmin ederek) duvara ya da sütuna kadar koşar (3 kez, öfkede 4); çarptığı yerden odaya doğru 13 mermilik yelpaze şok dalgası yayılır. Hücumdan önce seni göremiyorsa sütunun etrafından açı alır. **Son hücumda duvara çarparsa 1,1 sn sersemler** (öfkede 0,75): sönük renkte titrer, vurma fırsatıdır. Yakındaysan (4,5 birim) yere vurur: arka arkaya iki 18'li halka, ikincisi ilkinin aralıklarına denk gelir.
-- **Gözcü (mavi, hassas):** Sütunların kenarına, odanın üst/alt ortasına ya da rastgele boş bir yere ışınlanır (gideceği yer önceden yanıp söner). **Seni görebildiği**, 6-13 birim uzaktaki yerleri seçer. Nişan alırken 0,7 sn sütun arkasına saklanırsan atışı bırakıp yandan sana döner. 4,5 birimden yakına gelirsen hızla kaçar ve 12'li halka atar. Oyuncuyu gecikmeyle izleyen ince nişan çizgisi çizer, son 0,25 sn kilitlenip yanıp söner ve kalın ışın atar (40 can). Işın duvarda ve sütunda durur: sütunlar siperdir. Her ışınlanmada 2 atış (öfkede 3 atış ve 3'lü ışın yelpazesi), iki turda bir etrafına 12'li yavaş halka.
-- **Kovan (sarı, seri):** 6,5 birim mesafede çevrende döner, saldırırken de hareket eder. Saldırısını duruma göre seçer: ortada 2'den az dron varsa **dron sürüsü** (3 Sürü, öfkede 5; gittiğin yönün önünde, yerleri yanıp söndükten sonra çıkar), yakındaysan **sarmal** (3 kol, öfkede 4), uzaktaysan **salvo** (gideceğin yere dağınık 5'li salvolar, 6 salvo, öfkede 9).
-- **Spor (yeşil, alan, 0.24'te sadeleşti):** Seni 4 birim mesafede yavaşça takip eder (havuzları ona zarar vermez). Asit havuzu fırlatır (2, öfkede 3): hareket ediyorsan varacağın yere ve önüne; duruyorsan üstüne ve yanına. Yer 0,8 sn yanıp söner, sonra 1,5 birimlik havuz 5 sn kalır ve içindeki oyuncuya yarım saniyede bir 12 hasar verir. İki turda bir yavaş 10'lu halka. Mayın ve Koşucu yok.
-
+- **Renk boss'ları yenilendi (0.55):** Her boss eski bir oyunun virüsle bozulmuş karakteri, kendi sınıfında 3 saldırı ve kendine özgü öfke. Saldırılar sırayla ya da duruma göre seçilir, aynısı üst üste gelmez. Ayrıntılar: `docs/superpowers/specs/2026-12-16-boss-yenileme-design.md`.
+- **Dev (kırmızı, dövüş oyunu devi):** **Hücum:** uyarı çizgisiyle gideceğin yere duvara kadar koşar (3 kez), çarptığı yerden 13'lü şok dalgası; son hücumda duvara çarparsa 1,1 sn sersemler. Yolu çok kısaysa (duvara dayalı) hücum yerine yere vurur. **Yere vurma:** zıplar (yerde iniş dairesi), gideceğin yere iner, 18'li halka. **Kombo:** 4,5 birimden yakındaysan 3 yumruk: her biri önce koni şeklinde yanıp söner, sonra 5'li mermi yelpazesi. **Öfke:** hücumlar ikişer gelir (2 çift; ikincinin uyarısı kısa), sersemleme 0,75 sn.
+- **Vezir (mavi, bozuk satranç oyunu):** Savaşta zemin sönük bir satranç tahtası olur (2x2 birim kareler). **Hamle:** seni gören, 6-12 birim uzaktaki bir kareye ışınlanır (gideceği kare yanıp söner). **Çizgi ateşi:** düz ve çapraz 8 yönde çizgiler yanıp söner, sonra delici ışın olur (duvarda durur, boss ışını hasarı). **Nişan:** Gözcü'den kalan izleyen nişan ve kalın ışın (sütun arkasına saklanırsan iptal). **Öfke:** 2 piyon çağırır: piyon baktığı yöne 2 birimlik adımlarla yürür, duvarda döner, 3 sn'de bir önüne ışın atar; ölen piyonun yerine 10 sn sonra yenisi gelir (en fazla 2). Çizgi ateşi 22,5° kaymış ikinci setle gelir, nişan 3'lü yelpaze.
+- **Yarışçı (sarı, yarış oyunu arabası):** Hep sürer, yönü yumuşak döner. **Tur:** arenanın %70'i ovalinde tur atar, arkasında 3 sn kalan elektrik izi (dokunana hasar). **Hücum:** durur, egzozu parlar, gideceği çizgi yanıp söner; düz çizgide duvara kadar gider, çarpınca 0,8 sn sersemler. **Drift:** yerinde 540° döner, iki yanından seri mermi savurur (yakındaysan öne geçer). **Öfke (nitro):** iz 5 sn kalır, hücum arka arkaya iki kez.
+- **Mantar (yeşil, platform oyunu canavarı):** **Zıplama:** havaya kalkar (havadayken vurulamaz), yerde gölgesi seni izler ve büyür, son 0,5 sn kilitlenip yanıp söner; iner (yakındaysan 40 hasar), çevresine 4 asit havuzu. **Spor topları:** 5 top senin çevrene yavaşça süzülür, 2 sn sonra ya da sana değince patlayıp küçük havuz bırakır. **Sarmaşık duvarı:** biri gittiğin yönün önünde, biri seninle boss arasında iki şerit; yanıp söner, sonra 4 sn kalır, içindeyken yarım saniyede bir 12 hasar. **Öfke:** üç zıplama art arda.
+- **Çizimler:** Yeni boss çizimleri Antigravity'den gelecek; gelene kadar eski çizimler kullanılır.
 ### 11.5 Boss hareketi (0.22)
 
 - Bütün boss'lar (Çekirdek dahil) engelin etrafından dolaşır: önlerini gövde genişliğinde yoklar, kapalıysa 30'ar derece yana döner; yine de ilerleyemezlerse yarım saniye yana kaçarlar.
@@ -442,6 +464,21 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
   - **Alt:** arka duvarın ortasında boss kapısı.
 - **Kablolar:** Her tüpten boss kapısının kendi renk ışığına yerde bir kablo uzanır, portal platformunun etrafından dolaşır. Kablo sönükken rengin koyusudur; tüp doldukça kendi renginde kapıya doğru yanar (yükleme sırasında akarak ilerler), yanan kısmın üstünden kapıya doğru parlak atımlar akar. Dört kablo da kapıya ulaşınca kapı açıktır.
 - **Çizimler:** Tezgâhlar, dolap, paneller ve platform koddan üretilen sade piksel çizimlerdir (sabit oda paleti); aynı adla Aseprite'ta yeniden çizilebilir.
+- **Çocuk odası (0.46):** Oda, 80'ler-90'lar Türkiye'sinde bir çocuk odasının sahte kopyası olarak çizilir. Yerleşim ve oynanış yukarıdaki gibi kalır, eşyalar kılık değiştirir:
+
+| Oyunda | Odada |
+|---|---|
+| Silah standı | Çalışma masası, üstünde silahlar |
+| Gelişim standı | Kitaplık, rafında dört renk çubuklu küçük monitör |
+| Arcade masası | Odadaki atari makinesi |
+| Çıkış masası | Yatak (yatınca kaydedilir) |
+| Tüp duvarı | Üst duvardaki rafta dört lamba-tüp (tüplerin dolgusu koddan) |
+| Portal | Odanın ortasında, yerde duran tüplü TV; ekranı arenaya açılır |
+| Boss kapısı | Odanın kapısı, üstünde dört renk ışığı |
+| Kablolar | Yerde uzatma kabloları |
+
+  Zemin halı ve parke, duvar kâğıdı, duvarda poster ve pencere. Karanlık oda, ışık TV'den, lambalardan ve pencereden gelir. Dönemin havası verilir, gerçek marka kullanılmaz.
+- **Bozulma (0.46):** Oda yenilen renk boss'u sayısına göre üç aşamada bozulur. 0 boss: neredeyse normal, sadece pencere pikselli ve TV karlı. 1-2 boss: poster titrer, duvarda pikselli çatlaklar, halının kenarı dağılır. 3-4 boss: duvardan parçalar eksik, arkasında neon boşluk, eşyaların renkleri kayar. Çekirdek yenilince final sahnesinde gerçek odaya dönülür.
 
 ```
      [panel+tüp][panel+tüp][panel+tüp][panel+tüp]
@@ -473,7 +510,7 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
   - Sağ altta silah kartları (5 kart). Her silahın koddan çizilmiş 10x10 ikonu kartta 2 kat büyür (saçma öbeği, nişangâh, kar tanesi, şimşek, bumerang, roket...).
   - Ekran kenarında ekran dışındaki düşmanların ve kapının okları.
 - **Dalga yazıları:** Sadece dalga başında ("2. DALGA", altında "Orb değeri: 3") ve sonunda ("1. DALGA TAMAM", altında bonus) ekranın ortasında büyük yazı çıkar, 2 sn'de söner. Raund geçişlerinde sadece üstteki sayaç değişir ve kısa bir an parlar. Raund aralarında kalan düşman sayısı gizlenir.
-- **Kombo:** Düşmanları 2 sn'den kısa aralıklarla öldürünce sayaç artar, 3 ve üstünde üst ortada "x5 KOMBO" gibi görünür. 2 sn öldürmeyince ya da hasar alınca sıfırlanır. Sadece görseldir.
+- **Kombo:** Renk serisinin göstergesidir (10.1): üst ortada son öldürülen düşmanın renginde "x5 KOMBO".
 - **Can barı (0.38):** Beyaz, tarama çizgili, 6 dilimli bar, yanında can sayısı; arayüz oyunun dört rengini kullanmaz. Hasar alınca giden kısım kırmızı-beyaz karlanır, kısa bekleyip erir, bar bir an sıçrar ve TV parazitlenir. Can %25'in altındayken bar ve sayı kırmızı, TV karlı.
 - **Silah kartları:** Sağ altta yelpaze şeklinde 3 kart. Seçili silah önde ve büyük. Kartın üstünde tuş numarası, kenarı silahın renginde, altında o rengin eldeki değeri. Orb'u biten kart grileşir.
 - **Oda:** Tüplerin doluluk sayısı sadece oyuncu o tüpün önündeyken görünür (dolgu zaten anlatıyor). Üst şeridin ortasında kutusuz cüzdan (0.28) (her rengin önünde küçük orb ikonu, sabit aralıklı), sağı şimdilik boş (ileride ses ve müzik düğmeleri). Odada rekor yazmaz; arcade rekoru masaya yaklaşınca ipucunda yazar.
@@ -575,10 +612,10 @@ Bekçi, tipinin sprite'ının 2 katı büyütülmüş hâlidir (ayrı çizim yok
 
 | Boss | Kareler | Fikir |
 |---|---|---|
-| Koç | Bekleme 2, hücum 1, sersemleme 1 | Kalın gövdeli, iri kıvrık boynuzlu, alnı zırhlı koç |
-| Gözcü | Bekleme 2, nişan 1 | Uçan dev tek göz, etrafında dönen üç parça |
-| Kovan | Bekleme 2, kapaklar açık 1 | Altıgen petek gövde, kapaklarından dron çıkar |
-| Spor | Bekleme 2, püskürtme 1 | Benekli şapkalı dev mantar, küçük ayaklar |
+| Dev (0.55) | Bekleme 2, hücum 1, yere vurma 1, yumruk 1, sersemleme 1 | Dövüş oyunu devi: iri omuzlu, kocaman yumruklu |
+| Vezir (0.55) | Bekleme 2, nişan 1; piyon 2 kare | Bozuk satranç veziri: taç, uzun gövde |
+| Yarışçı (0.55) | 8 yön sürüş, drift 1, sersemleme 1 | Üstten görünen yarış arabası |
+| Mantar (0.55) | Bekleme 2, havada 1, iniş 1 | Platform oyunu mantar canavarı, benekli şapka |
 | Çekirdek | Bekleme 2, saldırı 2, aşama değişimi 3 | Kare işlemci çipi, kenarlarında bacaklar, ortada yüz; aşama rengine bürünür |
 
 **Aşama 5: Oda eşyaları** (yerleşim 12'deki gibi, konsolun iç dünyasına uygun)

@@ -39,3 +39,4 @@ Durumu güncel tut: `[ ]` yapılacak, `[~]` devam ediyor, `[x]` bitti.
 - 15 Aralık: Parça 3a (GDD 0.43): raund ağırlıkları ve dört özel raund (Bekçi baskını, daralan arena, açık alan, tip istilası). Plan: `docs/superpowers/plans/2026-12-15-raund-cesitliligi-parca3.md`. Kullanıcı test etti, commit'lendi.
 - 15 Aralık: Parça 3b (GDD 0.44): 14 tipin güçlü türü (oran, beyaz halka, 1,6 kat can, 2 kat orb, tip başına özellik). Kullanıcı test etti, commit'lendi.
 - 15 Aralık: Parça 4 (GDD 0.45): denge. Can artışı raund başına %6, Bumerang/Taramalı/Buz/Bomba güçlendi. Kullanıcı testi bekliyor.
+- 16 Aralık: Renk boss'ları yenilendi (GDD 0.55): Dev, Vezir (+piyon), Yarışçı, Mantar; her birinde 3 saldırı ve öfke. Kod hazır, kullanıcı testi bekliyor. Çizimler Antigravity'den gelince bağlanacak. Sıradaki: oda (hub), sonra ses.

@@ -1,24 +1,28 @@
 using UnityEngine;
 
-// Daralan arena özel raundu (GDD 0.43): arenanın kenarından içeri parlayan bir sınır kapanır, alan ~%60'ına iner,
-// raund bitince geri açılır. Önce 1,5 sn yanıp söner (uyarı). Sınırın dışında kalan oyuncu hasar alır ve içeri itilir;
-// düşmanlar içeri itilir, hasar almaz. Duvar blokları yerinde kalır: sınır sadece görsel çizgi ve itme alanıdır.
+// Daralan arena özel raundu (GDD 0.43, 0.47): arenanın kendi neon çevre duvarı, dalganın renginde,
+// dört kenardan içeri kayar; alan ~%60'ına iner, raund bitince geri açılır. Önce 1,5 sn yanıp söner (uyarı).
+// Duvarın ötesi karanlık boşluktur, hiçbir şey görünmez. Duvar zararsız ama katıdır: oyuncuyu ve düşmanları
+// önüne katıp içeri süpürür, kimse dışarı çıkamaz. Duvar blokları yerinde kalır (boşluğun altında görünmez).
 public class ArenaShrink : MonoBehaviour
 {
     static readonly Vector2 Full = new Vector2(32f, 20f); // arena iç alanının yarısı
     const float TargetScale = 0.775f;  // her kenar: 0,775² ≈ alan %60
     const float WarnTime = 1.5f, CloseTime = 4f, OpenTime = 1f;
-    const float HurtEvery = 0.6f, PushEvery = 0.1f, EnemyPushEvery = 0.45f, LineWidth = 0.15f;
+    const float PlayerMargin = 0.35f, EnemyMargin = 0.45f;
+    const float VoidSize = 80f;          // boşluk dikdörtgenlerinin kalınlığı (ekranın dışına taşsın)
+    const int FrameOrder = 4, VoidOrder = 3; // blokların (2) ve zeminin üstünde, düşmanların (5) altında
+    const float ShakeEvery = 0.3f;
 
     enum State { Off, Warn, Closing, Closed, Opening }
 
     static ArenaShrink instance;
     private State state;
-    private float timer, hurtTimer, pushTimer, enemyPushTimer;
+    private float timer, shakeTimer;
     private Vector2 half = Full, openFrom;
-    private readonly SpriteRenderer[] lines = new SpriteRenderer[4];
-    private PlayerHealth playerHealth;
-    private PlayerController playerController;
+    private SpriteRenderer frame;
+    private readonly SpriteRenderer[] voids = new SpriteRenderer[4];
+    private Rigidbody2D playerBody;
 
     // Sınır etkinse (uyarı dahil) ve şu anki yarı boyutu. WaveSpawner yeni düşmanları bunun içinde çıkarır.
     public static bool Active => instance != null && instance.state != State.Off;
@@ -29,15 +33,19 @@ public class ArenaShrink : MonoBehaviour
 
     public void Begin()
     {
-        if (playerHealth == null) playerHealth = FindAnyObjectByType<PlayerHealth>();
-        if (playerHealth != null && playerController == null) playerHealth.TryGetComponent(out playerController);
+        if (playerBody == null)
+        {
+            var ph = FindAnyObjectByType<PlayerHealth>();
+            if (ph != null) ph.TryGetComponent(out playerBody);
+        }
+        EnsureVisuals();
         state = State.Warn;
         timer = 0f;
         half = Full;
-        hurtTimer = pushTimer = enemyPushTimer = 0f;
+        Place(0f);
     }
 
-    // Raund bitti (ya da tur bitti): sınır geri açılır
+    // Raund bitti (ya da tur bitti): duvar geri açılır
     public void End()
     {
         if (state == State.Off || state == State.Opening) return;
@@ -47,103 +55,112 @@ public class ArenaShrink : MonoBehaviour
         openFrom = half;
     }
 
+    private void EnsureVisuals()
+    {
+        var layout = ArenaLayout.Instance;
+        if (layout == null) return;
+        if (frame == null) frame = layout.MakeFrame(FrameOrder);
+        Color bg = Camera.main != null ? Camera.main.backgroundColor : Color.black;
+        bg.a = 1f;
+        for (int i = 0; i < 4; i++)
+            if (voids[i] == null) voids[i] = layout.MakeVoid(bg, VoidOrder);
+        SetVisible(true);
+    }
+
     private void Update()
     {
         if (state == State.Off) return;
         timer += Time.deltaTime;
-        float alpha = 0.85f;
+        float jitter = 0f;
         switch (state)
         {
             case State.Warn:
-                alpha = Mathf.FloorToInt(timer * 10f) % 2 == 0 ? 0.9f : 0.25f;
-                if (timer >= WarnTime) { state = State.Closing; timer = 0f; }
+                // Duvar yerinde beyaz yanıp söner
+                if (frame != null) frame.color = Mathf.FloorToInt(timer * 10f) % 2 == 0 ? Color.white * 1.6f : Color.white * 0.6f;
+                if (timer >= WarnTime)
+                {
+                    state = State.Closing;
+                    timer = 0f;
+                    ArenaLayout.Instance?.Repaint();
+                    CameraShake.Shake(0.15f, 0.15f);
+                }
                 break;
             case State.Closing:
             {
                 float k = Mathf.Clamp01(timer / CloseTime);
                 half = Vector2.Lerp(Full, Full * TargetScale, k * k * (3f - 2f * k));
-                if (k >= 1f) state = State.Closed;
+                jitter = 0.04f; // kayarken hafif titrer
+                shakeTimer -= Time.deltaTime;
+                if (shakeTimer <= 0f) { shakeTimer = ShakeEvery; CameraShake.Shake(0.06f, 0.12f); }
+                if (k >= 1f) { state = State.Closed; CameraShake.Shake(0.2f, 0.2f); }
                 break;
             }
-            case State.Closed:
-                alpha = 0.75f + 0.15f * Mathf.Sin(timer * 6f);
-                break;
             case State.Opening:
             {
                 float k = Mathf.Clamp01(timer / OpenTime);
-                half = Vector2.Lerp(openFrom, Full, k);
-                alpha = 0.85f * (1f - k);
+                half = Vector2.Lerp(openFrom, Full, k * k);
                 if (k >= 1f) { Hide(); return; }
                 break;
             }
         }
-        DrawLines(alpha);
-        if (state == State.Closing || state == State.Closed) Push();
+        Place(jitter);
     }
 
-    // Sınırın dışındakiler içeri itilir; oyuncu ayrıca hasar alır
-    private void Push()
+    // Duvar katıdır: dışarıda kalan oyuncu ve düşmanlar sınırın içine alınır, dışa doğru hızları silinir
+    private void FixedUpdate()
     {
-        pushTimer -= Time.deltaTime;
-        hurtTimer -= Time.deltaTime;
-        enemyPushTimer -= Time.deltaTime;
-        // Düşmanlar seyrek itilir (arada kendi yollarını bulsunlar). Yön: ortaya giden yol haritası,
-        // böylece sınırdaki bir bloğun arkasına sıkışmazlar; yol yoksa düz içeri.
-        if (enemyPushTimer <= 0f)
-        {
-            enemyPushTimer = EnemyPushEvery;
-            foreach (var e in Enemy.Active)
-                if (e.IsAlive && Outside(e.transform.position, 0.4f, out Vector2 dir))
-                {
-                    Vector2 path = FlowField.Direction(e.transform.position, Vector2.zero);
-                    e.Knock(path != Vector2.zero ? path : dir, 1f);
-                }
-        }
-        if (pushTimer > 0f) return;
-        pushTimer = PushEvery;
-
-        if (playerHealth != null && Outside(playerHealth.transform.position, 0.3f, out Vector2 inward))
-        {
-            if (playerController != null) playerController.Recoil(inward * 6f);
-            if (hurtTimer <= 0f)
-            {
-                hurtTimer = HurtEvery;
-                playerHealth.TakeHit(PlayerHealth.ContactHp, inward);
-            }
-        }
+        if (state != State.Closing && state != State.Closed) return;
+        if (playerBody != null) KeepInside(playerBody, PlayerMargin);
+        foreach (var e in Enemy.Active)
+            if (e.IsAlive && e.TryGetComponent(out Rigidbody2D rb)) KeepInside(rb, EnemyMargin * e.BodyScale);
     }
 
-    private bool Outside(Vector2 p, float margin, out Vector2 inward)
+    private void KeepInside(Rigidbody2D rb, float margin)
     {
-        Vector2 clamped = new Vector2(Mathf.Clamp(p.x, -half.x + margin, half.x - margin), Mathf.Clamp(p.y, -half.y + margin, half.y - margin));
-        inward = clamped - p;
-        if (inward.sqrMagnitude < 0.0001f) return false;
-        inward.Normalize();
-        return true;
+        Vector2 p = rb.position;
+        float mx = half.x - margin, my = half.y - margin;
+        Vector2 c = new Vector2(Mathf.Clamp(p.x, -mx, mx), Mathf.Clamp(p.y, -my, my));
+        if (c == p) return;
+        rb.position = c;
+        Vector2 v = rb.linearVelocity;
+        if (c.x != p.x && Mathf.Sign(v.x) == Mathf.Sign(p.x)) v.x = 0f;
+        if (c.y != p.y && Mathf.Sign(v.y) == Mathf.Sign(p.y)) v.y = 0f;
+        rb.linearVelocity = v;
     }
 
-    private void DrawLines(float alpha)
+    // Duvar halkası sınırın hemen dışında (bir kare kalın), boşluk halkanın dışında
+    private void Place(float jitter)
     {
-        var fx = ArenaFx.Instance;
-        if (fx == null) return;
-        Color c = new Color(1f, 1f, 1f, alpha);
-        for (int i = 0; i < 4; i++)
+        Vector2 off = jitter > 0f ? Random.insideUnitCircle * jitter : Vector2.zero;
+        if (frame != null)
         {
-            if (lines[i] == null) lines[i] = fx.MakeLine(c, LineWidth, 20);
-            lines[i].gameObject.SetActive(true);
-            lines[i].color = c;
+            frame.transform.position = off;
+            frame.size = half * 2f + new Vector2(2f, 2f);
         }
-        float x = half.x, y = half.y;
-        ArenaFx.PlaceLine(lines[0], new Vector2(-x, y), new Vector2(x, y), LineWidth);
-        ArenaFx.PlaceLine(lines[1], new Vector2(-x, -y), new Vector2(x, -y), LineWidth);
-        ArenaFx.PlaceLine(lines[2], new Vector2(-x, -y), new Vector2(-x, y), LineWidth);
-        ArenaFx.PlaceLine(lines[3], new Vector2(x, -y), new Vector2(x, y), LineWidth);
+        float ox = half.x + 1f, oy = half.y + 1f, t = VoidSize;
+        SetRect(voids[0], new Vector2(0f, oy + t / 2f), new Vector2(2f * (ox + t), t)); // üst
+        SetRect(voids[1], new Vector2(0f, -oy - t / 2f), new Vector2(2f * (ox + t), t)); // alt
+        SetRect(voids[2], new Vector2(-ox - t / 2f, 0f), new Vector2(t, 2f * oy));     // sol
+        SetRect(voids[3], new Vector2(ox + t / 2f, 0f), new Vector2(t, 2f * oy));      // sağ
+    }
+
+    private static void SetRect(SpriteRenderer sr, Vector2 center, Vector2 size)
+    {
+        if (sr == null) return;
+        sr.transform.position = center;
+        sr.transform.localScale = new Vector3(size.x, size.y, 1f);
+    }
+
+    private void SetVisible(bool on)
+    {
+        if (frame != null) frame.enabled = on;
+        foreach (var v in voids) if (v != null) v.enabled = on;
     }
 
     private void Hide()
     {
         state = State.Off;
         half = Full;
-        foreach (var l in lines) if (l != null) l.gameObject.SetActive(false);
+        SetVisible(false);
     }
 }

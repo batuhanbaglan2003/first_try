@@ -161,6 +161,42 @@ public class ArenaLayout : MonoBehaviour
     }
 
     bool Drawn => blockSprite != null && faceSprite != null && frameSprite != null;
+
+    // Daralan arenanın kayan çevre duvarı (GDD 0.47): çevre halkasının kopyası, duvarlarla aynı renkte boyanır.
+    // Düzen değişse de silinmez (ClearBlocks'a girmez).
+    private readonly System.Collections.Generic.List<SpriteRenderer> movingFrames = new System.Collections.Generic.List<SpriteRenderer>();
+
+    public SpriteRenderer MakeFrame(int order)
+    {
+        if (frameSprite == null) return null;
+        var go = new GameObject("WallFrame");
+        go.transform.SetParent(transform, false);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = Ui.Sliced(frameSprite, new Vector4(16, 16, 16, 16));
+        sr.drawMode = SpriteDrawMode.Sliced;
+        if (edgeMaterial != null) sr.sharedMaterial = edgeMaterial;
+        sr.sortingOrder = order;
+        movingFrames.Add(sr);
+        ApplyWallColor();
+        return sr;
+    }
+
+    // Duvarın ötesindeki boşluk: ışıksız, opak düz renk dikdörtgen
+    public SpriteRenderer MakeVoid(Color color, int order)
+    {
+        if (edgeSprite == null) return null;
+        var go = new GameObject("Void");
+        go.transform.SetParent(transform, false);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = edgeSprite;
+        if (edgeMaterial != null) sr.sharedMaterial = edgeMaterial;
+        sr.sortingOrder = order;
+        sr.color = color;
+        return sr;
+    }
+
+    // Kayan duvarın rengini duvarların şu anki rengine döndürür (uyarı yanıp sönmesinden sonra)
+    public void Repaint() => ApplyWallColor();
     const float FaceH = 6f / 16f;          // ön yüz yüksekliği (3/4 bakış)
     const float WallGlowBoost = 1.35f;     // çizgiler ışımaya girsin diye renk biraz yükseltilir
 
@@ -208,6 +244,7 @@ public class ArenaLayout : MonoBehaviour
         if (outerEdges.Count == 0 && edgeSprite != null) AddRectEdges(new RectInt(arenaMin.x, arenaMin.y, arenaSize.x, arenaSize.y), outerEdges, false);
         foreach (var e in edges) Paint(e, core, glow, fill, w);
         foreach (var e in outerEdges) Paint(e, core, glow, fill, w);
+        foreach (var e in movingFrames) if (e != null && e.enabled) Paint(e, core, glow, fill, w);
     }
 
     // Duvar rengi düşman renginin daha doygun, daha parlak (neon) hâli

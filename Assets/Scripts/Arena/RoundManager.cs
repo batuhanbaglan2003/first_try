@@ -63,6 +63,7 @@ public class RoundManager : MonoBehaviour
         Current = this;
         shrink = GetComponent<ArenaShrink>();
         if (shrink == null) shrink = gameObject.AddComponent<ArenaShrink>();
+        if (GetComponent<ColorStreak>() == null) gameObject.AddComponent<ColorStreak>(); // renk serisi (GDD 0.48)
     }
     private void OnDestroy() { if (Current == this) Current = null; }
 

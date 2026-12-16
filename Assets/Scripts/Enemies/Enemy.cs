@@ -47,6 +47,8 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     public Vector2 LastHitDirection { get; private set; }
     public int LastHitShot { get; private set; }
     public int LastHitPierce { get; private set; }
+    // Son vuruş kendi rengindeki renkli silahtan mı geldi (renk serisi, GDD 0.48)
+    public bool LastHitMatched { get; private set; }
 
     // Hasar gerçekten işlediğinde (kalkan emdiyse ya da engellendiyse değil)
     public static event Action<Enemy> Hit;
@@ -117,7 +119,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     // Yavaşlatma (Buz Tüfeği)
     private float slowTimer;
     private float slowFactor = 1f;
-    protected float BodyScale { get; private set; } = 1f;
+    public float BodyScale { get; private set; } = 1f;
 
     protected virtual void Awake()
     {
@@ -185,6 +187,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         LastHitWeapon = null;
         LastHitDirection = Vector2.zero;
         LastHitShot = LastHitPierce = 0;
+        LastHitMatched = false;
         sprite.color = color.ToColor();
         target = chaseTarget;
         release = releaseToPool;
@@ -245,6 +248,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         LastHitDirection = hitDirection;
         LastHitShot = HitContext.shot;
         LastHitPierce = HitContext.pierce;
+        LastHitMatched = colorBonus;
 
         // Kalkan bir vuruşu tamamen emer
         if (shieldCharges > 0)

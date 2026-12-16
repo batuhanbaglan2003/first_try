@@ -40,7 +40,7 @@ Bu not, oyunun çizimlerini devralan araç (Gemini / Antigravity) içindir. Kod 
 | Oyuncu | Player, Shield | player_gen, shield_gen |
 | Silahlar | Weapons | weapons_gen |
 | Düşmanlar | Runner, Shooter, Exploder, Dasher, Splitter, Swarm, Shielder, Summoner, Chameleon, Orbiter, Prism, ColorWarden, Miner, Minion, Blinker | enemies_gen, enemies2_gen |
-| Boss'lar (yeniden çizilecek) | BossKoc, BossGozcu, BossKovan, BossSpor, BossCekirdek | bosses_gen |
+| Boss'lar (yeniden çizilecek; renk boss'ları 0.55'te Dev, Vezir + Piyon, Yarışçı, Mantar oldu, konsept aşamasında) | BossKoc, BossGozcu, BossKovan, BossSpor, BossCekirdek | bosses_gen |
 | Arayüz | HudTV, HudBarFill, HudBarBack, HudBarNoise, HudArmor, HudHeart, HudShield, OrbIcons | hud_gen |
 | Menü | UiBezel, UiScreen, UiButton | ui_gen |
 | Arena | WallBlock, WallFace, WallFrame, FloorA, FloorB | arena_gen |
@@ -49,6 +49,18 @@ Bu not, oyunun çizimlerini devralan araç (Gemini / Antigravity) içindir. Kod 
 - Boss'ların yeni hikâyeye göre yeniden çizimi.
 - Boss arenası ve odanın zemin ve duvarları, arenadaki yeni görünüme uygun.
 - Hikâye: açılıştaki resimli anlatım, çocuğun sahte odası, anne, iki NPC (rehber ve önce düşen çocuk).
+
+## Yeni renk boss'ları (GDD 0.55, 16 Aralık)
+Kullanıcının seçtiği konseptler: Kırmızı 1A (Perçinli Dev Boksör), Mavi 2B (Prizma Mızraklı Vezir + Mızraklı Nöbetçi Piyon), Sarı 3A (80'ler Geniş Turbo), Yeşil 4B (Yarılmış Şapkalı Kök Canavarı).
+Hepsi **beyaz/açık gri** çizilir (renk koddan), 3/4 bakış (araba hariç), ana katman `Body`. Etiket adları ve kare sayıları aşağıdaki gibi olmalı; kod bunlara bağlanacak.
+
+| Dosya | Boyut | Etiketler (kare sayısı) | Not |
+|---|---|---|---|
+| BossBrawler | 48x48 | `idle` (2), `walk` (4), `charge` (2), `jump` (1), `land` (1), `punch` (2), `stun` (2) | `charge` öne eğilmiş koşu; `jump` havada büyük gövde; `land` yere vurmuş çömelme; `punch` 1. kare geri çekiş, 2. kare yumruk ileri |
+| BossQueen | 48x48 | `idle` (2), `aim` (1), `cast` (2), `vanish` (2) | `aim` mızrak nişanda (nişan ışını); `cast` mızrak yukarıda, 8 yönlü çizgi ateşi; `vanish` ışınlanırken parçalanıp kaybolma |
+| BossPawn | 24x24 | `idle` (2), `walk` (2), `fire` (1) | Mızraklı nöbetçi piyon; `fire` mızrağı öne uzatmış |
+| BossRacer | 48x48 | `drive` (8: yön başına 1 kare; sağ, sağ-üst, üst, sol-üst, sol, sol-alt, alt, sağ-alt sırasıyla), `boost` (8, aynı yön sırası, egzoz alevli), `stun` (1) | Tam üstten görünüş (tek istisna). Drift ayrı çizim değil, kod `drive` karelerini döndürür |
+| BossShroom | 48x48 | `idle` (2), `crouch` (1), `air` (1), `land` (1), `spit` (2), `roots` (2) | `crouch` zıplamaya hazırlık; `air` havada; `spit` şapka yarığından spor püskürtme; `roots` kökleri yere saplamış (sarmaşık duvarı) |
 
 ## Teslim
 1. Dosyayı `Assets/Art/Aseprite/` altına kaydet.
