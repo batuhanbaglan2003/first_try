@@ -205,6 +205,13 @@ MonoBehaviour:
   - {fileID: -4580206338357382876, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
   - {fileID: -6172831463824274473, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
   - {fileID: 8902034132708813131, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
+  guardianFrames:
+  - {fileID: -1482686521472688909, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
+  - {fileID: 5076089555672678708, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
+  - {fileID: 4621974847995731517, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
+  normalGun: {fileID: 5993146686536460183, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
+  guardianGun: {fileID: -737129739714319020, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
+  gunRenderer: {fileID: 6361155085387741970}
   loopCount: 2
   loopTime: 0.4
   actionCount: 1

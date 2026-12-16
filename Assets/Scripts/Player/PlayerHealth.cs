@@ -286,9 +286,13 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     private void Die()
     {
         dead = true;
+        invulnerableTimer = 0f;
+        hitFxTimer = 0f;
+        if (hitVisual != null) hitVisual.enabled = false;
         foreach (var c in controls) c.enabled = false;
         body.linearVelocity = Vector2.zero;
         SetVisible(false);
+        if (TryGetComponent(out PlayerSprite ps) && ps.HasDeathAnim) ps.PlayDeath();
         Sfx.Play(Sfx.Lib?.playerDeath);
         CameraShake.Shake(0.4f, 0.35f);
         Died?.Invoke();

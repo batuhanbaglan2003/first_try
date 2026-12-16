@@ -207,7 +207,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 8139510106807599205
+    rid: 8139510106807599272
   m_FalloffIntensity: 0.6
   m_Color: {r: 1, g: 0.95686275, b: 0.8784314, a: 1}
   m_Intensity: 1
@@ -253,7 +253,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 8139510106807599205
+    - rid: 8139510106807599272
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3
@@ -511,6 +511,20 @@ MonoBehaviour:
   - {fileID: 6839811309576000171, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
   - {fileID: -6744814833055211928, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
   - {fileID: -6841217121657237143, guid: 797b8eb8ec433f64e9c6c2ffbc474e70, type: 3}
+  deathBodyFrames:
+  - {fileID: -6583374762777450579, guid: 1f5becf256ef0174ca37a8249af9b65b, type: 3}
+  - {fileID: -6632818818632634825, guid: 1f5becf256ef0174ca37a8249af9b65b, type: 3}
+  - {fileID: -8105289275294879114, guid: 1f5becf256ef0174ca37a8249af9b65b, type: 3}
+  - {fileID: -6286754341638437549, guid: 1f5becf256ef0174ca37a8249af9b65b, type: 3}
+  - {fileID: 722999032819279650, guid: 1f5becf256ef0174ca37a8249af9b65b, type: 3}
+  - {fileID: 4732159308003501419, guid: 1f5becf256ef0174ca37a8249af9b65b, type: 3}
+  deathScarfFrames:
+  - {fileID: 7688920173285549328, guid: 1f5becf256ef0174ca37a8249af9b65b, type: 3}
+  - {fileID: -8035638967570823902, guid: 1f5becf256ef0174ca37a8249af9b65b, type: 3}
+  - {fileID: 4566110847996844059, guid: 1f5becf256ef0174ca37a8249af9b65b, type: 3}
+  - {fileID: 8755228812563176715, guid: 1f5becf256ef0174ca37a8249af9b65b, type: 3}
+  - {fileID: 7844115019573596273, guid: 1f5becf256ef0174ca37a8249af9b65b, type: 3}
+  - {fileID: 0}
   body: {fileID: 1441459314452567038}
   scarf: {fileID: 1586385029913347093}
 --- !u!50 &1455983994645891475

@@ -12,6 +12,8 @@ public class ArenaFx : MonoBehaviour
     [SerializeField] private Sprite circleSprite;
     [SerializeField] private Sprite auraSprite; // geniş ince halka (Renk Kalkancısı)
     [SerializeField] private Sprite mineSprite; // düşman mayını 8x8, boşsa küçültülmüş daire
+    [SerializeField] private Sprite healthPackSprite; // Pickups.aseprite kare 0
+    [SerializeField] private Sprite shieldPackSprite; // Pickups.aseprite kare 1
 
     public static ArenaFx Instance { get; private set; }
 
@@ -28,6 +30,8 @@ public class ArenaFx : MonoBehaviour
         Enemy.AuraSprite = auraSprite;
         Bullet.GlowSprite = circleSprite;
         Bullet.GlowMaterial = material;
+        Pickup.HealthArt = healthPackSprite;
+        Pickup.ShieldArt = shieldPackSprite;
         Enemy.Died += DropPickups;
         Enemy.Died += DeathBurst;
         Enemy.Damaged += HitSparks;
@@ -354,6 +358,22 @@ public class ArenaFx : MonoBehaviour
         Sfx.Play(Sfx.Lib?.explosion, 0.6f);
         if (shake > 0f) CameraShake.Shake(0.2f, shake);
     }
+
+    // Yerde daire ya da halka işaret (boss uyarıları). Sahibi yönetir (Destroy, konum, boyut, renk).
+    public SpriteRenderer MakeMarker(bool ring, Color color, float radius, int order = 1)
+    {
+        var go = new GameObject(ring ? "MarkerRing" : "MarkerDisc");
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = ring ? ringSprite : circleSprite;
+        if (material != null) sr.sharedMaterial = material;
+        sr.sortingOrder = order;
+        sr.color = color;
+        go.transform.localScale = Vector3.one * radius * 2f;
+        return sr;
+    }
+
+    // Hazard'ları hemen siler (boss durunca). Görüntüleri kendi ömrüyle söner.
+    public void ClearHazards() => hazards.Clear();
 
     // İki nokta arası ince çizgi. Sahibi yönetir (Destroy ya da yeniden konumlama).
     public SpriteRenderer MakeLine(Color color, float width, int order = 8)

@@ -17,7 +17,7 @@ public static class DevTools
 
     static void CheckRebuildFlag()
     {
-        if (EditorApplication.isPlayingOrWillChangePlaymode || !System.IO.File.Exists(RebuildFlag)) return;
+        if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating || !System.IO.File.Exists(RebuildFlag)) return;
         System.IO.File.Delete(RebuildFlag);
         AssetDatabase.Refresh();
         PrototypeBuilder.BuildAll();

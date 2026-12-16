@@ -120,9 +120,11 @@ public static partial class PrototypeBuilder
         SetRefs(exploderPrefab.GetComponent<Exploder>(), ("explosionFxPrefab", fxPrefab), ("particlesPrefab", particles));
         PrefabUtility.SavePrefabAsset(exploderPrefab.gameObject);
         // Ortak efektler (düşman mayını, şimşek çizgisi, ışınlanma işareti, kalkan halkası)
+        var pickups = AsepriteLayer("Pickups", "Body", 2, new Vector2(0.5f, 0.5f));
         SetRefs(new GameObject("ArenaFx").AddComponent<ArenaFx>(), ("explosionPrefab", fxPrefab), ("particlesPrefab", particles),
             ("squareSprite", LoadSprite("Square")), ("ringSprite", LoadSprite("ThinRing")), ("circleSprite", LoadSprite("Circle")),
-            ("auraSprite", LoadSprite("AuraRing")), ("mineSprite", GameSprite("Mine")));
+            ("auraSprite", LoadSprite("AuraRing")), ("mineSprite", GameSprite("Mine")),
+            ("healthPackSprite", pickups != null ? pickups[0] : null), ("shieldPackSprite", pickups != null && pickups.Length > 1 ? pickups[1] : null));
         // Bomba Atar da aynı patlama görüntüsünü kullanır
         SetRefs(playerPrefab.GetComponent<WeaponController>(), ("explosionFxPrefab", fxPrefab), ("explosionParticles", particles));
         PrefabUtility.SavePrefabAsset(playerPrefab);
@@ -936,6 +938,10 @@ public static partial class PrototypeBuilder
             var ps = go.AddComponent<PlayerSprite>();
             SetSprites(ps, "bodyFrames", bodyFrames);
             if (scarfFrames != null) SetSprites(ps, "scarfFrames", scarfFrames);
+            var deathBody = AsepriteLayer("PlayerDeath", "Body", 6, pivotPos);
+            var deathScarf = deathBody != null ? AsepriteLayer("PlayerDeath", "Scarf", 6, pivotPos) : null;
+            if (deathBody != null) SetSprites(ps, "deathBodyFrames", deathBody);
+            if (deathScarf != null) SetSprites(ps, "deathScarfFrames", deathScarf);
             SetRefs(ps, ("body", sr), ("scarf", scarfSr));
         }
 

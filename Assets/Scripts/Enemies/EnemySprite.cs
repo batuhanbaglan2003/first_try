@@ -8,6 +8,10 @@ using UnityEngine;
 public class EnemySprite : MonoBehaviour
 {
     [SerializeField] private Sprite[] frames;
+    [SerializeField] private Sprite[] guardianFrames;
+    [SerializeField] private Sprite normalGun;
+    [SerializeField] private Sprite guardianGun;
+    [SerializeField] private SpriteRenderer gunRenderer;
     [SerializeField] private int loopCount = 1;
     [SerializeField] private float loopTime = 0.2f;
     [SerializeField] private int actionCount;
@@ -32,7 +36,16 @@ public class EnemySprite : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (frames == null || frames.Length == 0 || enemy == null) return;
+        if (enemy == null) return;
+        bool useGuardian = enemy.IsGuardian && guardianFrames != null && guardianFrames.Length > 0;
+        var activeFrames = useGuardian ? guardianFrames : frames;
+        if (activeFrames == null || activeFrames.Length == 0) return;
+
+        if (gunRenderer != null && guardianGun != null && normalGun != null)
+        {
+            var wantGun = useGuardian ? guardianGun : normalGun;
+            if (gunRenderer.sprite != wantGun) gunRenderer.sprite = wantGun;
+        }
 
         float progress = enemy.ActionProgress;
         int f;
@@ -47,10 +60,11 @@ public class EnemySprite : MonoBehaviour
         Vector2 look = Vector2.zero;
         if (progress >= 0f && body != null && body.linearVelocity.sqrMagnitude > 1f) look = body.linearVelocity;
         else if (enemy.Target != null) look = (Vector2)enemy.Target.position - (Vector2)transform.position;
+        int activeDirs = useGuardian ? 1 : directions;
         int dir = 0;
-        if (directions >= 3 && Mathf.Abs(look.y) > Mathf.Abs(look.x) * 1.2f) dir = look.y < 0f ? 1 : 2;
+        if (activeDirs >= 3 && Mathf.Abs(look.y) > Mathf.Abs(look.x) * 1.2f) dir = look.y < 0f ? 1 : 2;
         f += dir * (loopCount + actionCount);
-        if (f < frames.Length && frames[f] != null) sr.sprite = frames[f];
+        if (f < activeFrames.Length && activeFrames[f] != null) sr.sprite = activeFrames[f];
 
         if (rotateToFacing)
         {

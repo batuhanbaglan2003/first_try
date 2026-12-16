@@ -197,6 +197,10 @@ MonoBehaviour:
   - {fileID: -7183195287259857641, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
   - {fileID: 4340071699380322090, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
   - {fileID: -8607075246488406226, guid: fc4acaa685896904bab7c26c0883a451, type: 3}
+  guardianFrames: []
+  normalGun: {fileID: 0}
+  guardianGun: {fileID: 0}
+  gunRenderer: {fileID: 0}
   loopCount: 4
   loopTime: 0.15
   actionCount: 0

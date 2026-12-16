@@ -130,12 +130,15 @@ public static partial class PrototypeBuilder
         var frames = AsepriteLayer(file, "Body", (loopCount + actionCount) * directions, new Vector2(0.5f, 0.5f), ppu);
         if (frames == null) return;
         // Ayrı namlu katmanı (0.33): gövdenin ortasından dönen çocuk sprite
+        SpriteRenderer gsr = null;
+        Sprite normalGunSprite = null;
         if (gun && AsepriteLayer(file, "Gun", loopCount + actionCount, new Vector2(0.5f, 0.5f), ppu) is { } gunFrames)
         {
             var g = new GameObject("Gun");
             g.transform.SetParent(go.transform, false);
-            var gsr = g.AddComponent<SpriteRenderer>();
-            gsr.sprite = gunFrames[0];
+            gsr = g.AddComponent<SpriteRenderer>();
+            normalGunSprite = gunFrames[0];
+            gsr.sprite = normalGunSprite;
             var bodySr = go.GetComponent<SpriteRenderer>();
             gsr.sortingOrder = bodySr.sortingOrder + 1;
             gsr.sharedMaterial = bodySr.sharedMaterial;
@@ -144,6 +147,15 @@ public static partial class PrototypeBuilder
         go.GetComponent<SpriteRenderer>().sprite = frames[0];
         var player = go.AddComponent<EnemySprite>();
         SetSprites(player, "frames", frames);
+        // Özgün 36x36 Bekçi çizimi varsa (Guardian<Ad>.aseprite), 2x ölçekte tam 16 PPU olması için ppu*2 ile yüklenir
+        var gFrames = AsepriteLayer("Guardian" + file, "Body", loopCount + actionCount, new Vector2(0.5f, 0.5f), ppu * 2f);
+        if (gFrames != null) SetSprites(player, "guardianFrames", gFrames);
+        if (gsr != null)
+        {
+            var gGun = AsepriteLayer("Guardian" + file, "Gun", loopCount + actionCount, new Vector2(0.5f, 0.5f), ppu * 2f);
+            if (gGun != null && gGun.Length > 0)
+                SetRefs(player, ("gunRenderer", gsr), ("normalGun", normalGunSprite), ("guardianGun", gGun[0]));
+        }
         var so = new SerializedObject(player);
         so.FindProperty("loopCount").intValue = loopCount;
         so.FindProperty("loopTime").floatValue = loopTime;

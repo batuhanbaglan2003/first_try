@@ -47,7 +47,8 @@ public class WeaponTreeUI : MonoBehaviour
         Ui.Image(root, null, Ui.Dim, raycast: true);
 
         var panel = Ui.Rect(root, "Panel", new Vector2(0.5f, 0.5f), new Vector2(0, (Ui.BezelBottom - Ui.BezelSide) / 2f), new Vector2(600, 340));
-        Ui.Monitor(panel); // kasa dışa taşar: 340 + 18 ekrana sığsın diye panel biraz kısa ve yukarıda
+        panel.localScale = Vector3.one * 0.92f; // CRT kasası ve alt düğmeler 640x360 ekrana ferah sığsın
+        Ui.Monitor(panel);
 
         Ui.Text(Ui.Rect(panel, "Title", new Vector2(0, 1), new Vector2(12, -6), new Vector2(250, 24)),
             Loc.T("Silah Standı", "Weapon Stand"), 17, TextAlignmentOptions.Left).fontStyle = FontStyles.Bold;

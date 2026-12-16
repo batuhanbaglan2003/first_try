@@ -6,6 +6,7 @@ public class Pickup : MonoBehaviour
 {
     public enum Kind { Health, Shield }
     public const int HealthAmount = 15;
+    public static Sprite HealthArt, ShieldArt;
     const float Life = 12f, PullRadius = 2.5f, PullSpeed = 9f, TakeRadius = 0.55f;
 
     private Kind kind;
@@ -24,14 +25,22 @@ public class Pickup : MonoBehaviour
         pk.basePos = pos;
         if (kind == Kind.Health)
         {
-            Part(go, square, mat, new Color(0.95f, 0.95f, 1f), new Vector3(0.62f, 0.62f, 1f), 7);
-            Part(go, square, mat, new Color(0.9f, 0.18f, 0.22f), new Vector3(0.42f, 0.13f, 1f), 8);
-            Part(go, square, mat, new Color(0.9f, 0.18f, 0.22f), new Vector3(0.13f, 0.42f, 1f), 8);
+            if (HealthArt != null) Part(go, HealthArt, mat, Color.white, Vector3.one, 8);
+            else
+            {
+                Part(go, square, mat, new Color(0.95f, 0.95f, 1f), new Vector3(0.62f, 0.62f, 1f), 7);
+                Part(go, square, mat, new Color(0.9f, 0.18f, 0.22f), new Vector3(0.42f, 0.13f, 1f), 8);
+                Part(go, square, mat, new Color(0.9f, 0.18f, 0.22f), new Vector3(0.13f, 0.42f, 1f), 8);
+            }
         }
         else
         {
-            Part(go, ring != null ? ring : square, mat, new Color(0.6f, 0.85f, 1f), new Vector3(0.75f, 0.75f, 1f), 8);
-            Part(go, square, mat, new Color(0.75f, 0.9f, 1f), new Vector3(0.22f, 0.22f, 1f), 8);
+            if (ShieldArt != null) Part(go, ShieldArt, mat, Color.white, Vector3.one, 8);
+            else
+            {
+                Part(go, ring != null ? ring : square, mat, new Color(0.6f, 0.85f, 1f), new Vector3(0.75f, 0.75f, 1f), 8);
+                Part(go, square, mat, new Color(0.75f, 0.9f, 1f), new Vector3(0.22f, 0.22f, 1f), 8);
+            }
         }
         pk.parts = go.GetComponentsInChildren<SpriteRenderer>();
     }

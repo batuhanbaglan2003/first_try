@@ -11,8 +11,12 @@ public class PlayerSprite : MonoBehaviour
 
     [SerializeField] private Sprite[] bodyFrames;  // 21 kare
     [SerializeField] private Sprite[] scarfFrames; // 21 kare, beyaz çizili
+    [SerializeField] private Sprite[] deathBodyFrames;  // 6 kare (PlayerDeath.aseprite)
+    [SerializeField] private Sprite[] deathScarfFrames; // 6 kare, beyaz çizili
     [SerializeField] private SpriteRenderer body;
     [SerializeField] private SpriteRenderer scarf;
+
+    private static readonly float[] DeathFrameTimes = { 0.14f, 0.14f, 0.12f, 0.13f, 0.14f, 0.22f };
 
     private PlayerController controller;
     private WeaponController weapons;
@@ -23,6 +27,45 @@ public class PlayerSprite : MonoBehaviour
     private bool flip;
     private float timer;
     private int lastState = -1;
+    private bool playingDeath;
+    private float deathTimer;
+
+    public bool HasDeathAnim => deathBodyFrames != null && deathBodyFrames.Length > 0;
+
+    public void PlayDeath()
+    {
+        if (!HasDeathAnim) return;
+        playingDeath = true;
+        deathTimer = 0f;
+        if (gun != null) gun.enabled = false;
+        if (scarf != null)
+            scarf.color = weapons != null && weapons.Weapon != null ? weapons.Weapon.DisplayColor : Color.white;
+        ApplyDeathFrame(0);
+    }
+
+    private void ApplyDeathFrame(int idx)
+    {
+        if (idx >= deathBodyFrames.Length)
+        {
+            if (body != null) body.enabled = false;
+            if (scarf != null) scarf.enabled = false;
+            return;
+        }
+        if (body != null)
+        {
+            body.enabled = deathBodyFrames[idx] != null;
+            body.sprite = deathBodyFrames[idx];
+            body.flipX = flip;
+        }
+        if (scarf != null)
+        {
+            Sprite s = deathScarfFrames != null && idx < deathScarfFrames.Length ? deathScarfFrames[idx] : null;
+            scarf.enabled = s != null;
+            scarf.sprite = s;
+            scarf.flipX = flip;
+            if (body != null) scarf.sortingOrder = body.sortingOrder + 1;
+        }
+    }
 
     private void Awake()
     {
@@ -35,6 +78,20 @@ public class PlayerSprite : MonoBehaviour
 
     private void Update()
     {
+        if (playingDeath)
+        {
+            deathTimer += Time.unscaledDeltaTime;
+            float acc = 0f;
+            int idx = deathBodyFrames.Length;
+            for (int i = 0; i < deathBodyFrames.Length; i++)
+            {
+                acc += i < DeathFrameTimes.Length ? DeathFrameTimes[i] : 0.15f;
+                if (deathTimer < acc) { idx = i; break; }
+            }
+            ApplyDeathFrame(idx);
+            return;
+        }
+
         if (bodyFrames == null || bodyFrames.Length < 21) return;
 
         Vector2 vel = rb != null ? rb.linearVelocity : Vector2.zero;
