@@ -117,6 +117,9 @@ Odanın eşyaları hazır (HubTV, HubDesk, HubBed, HubBookshelf, HubArcade, HubD
 - Kurallar: oyuncu ortada rahat dolaşabilmeli; etkileşimli eşyalar (TV, standlar, tüpler, boss kapısı, arcade) kolay seçilmeli ve birbirine çok yakın olmamalı.
 - Taslaklar `docs/mockups/` altına. Kullanıcı seçince Claude Code sahneye kurar.
 
+## Düzeltme: yeşil ara boss (17 Aralık)
+Arenadaki yeşil sprite'ta (büyük ihtimalle `BossSpor`) sol kol kafanın içine girmiş gibi görünüyor. Kolu gövdenin yanına, kafanın altına indir; kafa ve kol ayrı okunmalı. Bütün karelerde aynı düzeltme. Etiketler ve kare sayısı değişmesin.
+
 ## Teslim
 1. Dosyayı `Assets/Art/Aseprite/` altına kaydet.
 2. Kullanıcı Claude Code'a "şu dosya hazır, bağla" der. Claude Code dosyayı Unity'ye bağlar, kullanıcı oyunda dener.

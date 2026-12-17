@@ -79,6 +79,7 @@ Her parça: kod → Unity'de derleme ve otomatik deneme → kullanıcı oynar �
 **Parça 4: Harita parçaları** (GDD 9.1 ve 9.4 tablosu) (16 Aralık: kodlandı, derlendi; kullanıcı denemesi bekliyor)
 - [x] Renk bariyeri, neon kapılar (3. dalga) → hız şeritleri (3. dalga) → kayan bloklar, elektrikli zemin (4. dalga).
 - [x] Düzen-parça eşleşmesi 9.4 tablosundaki gibi; çakışma yasakları (elektrikli zeminde elektrik kesintisi yok; ağır parçalı düzende kuşatma, bomba yağmuru, dalga kuralı yok, tek özel raund).
+- [ ] Çizim düzeltmesi (17 Aralık, kullanıcı ekran görüntüsü): arenadaki yeşil sprite'ın (büyük ihtimalle Spor ara boss'u, `BossSpor`; yeni sohbette kullanıcıya doğrula) sol kolu kafasının içine girmiş gibi duruyor. Antigravity'ye iş olarak verilecek (ART_HANDOFF), gelince yeniden bağlanır.
 - [ ] Bundan sonra özellik dondurma.
 
 **Parça 5: Denge turu**
