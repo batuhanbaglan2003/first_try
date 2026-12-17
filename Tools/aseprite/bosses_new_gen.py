@@ -460,57 +460,55 @@ def boss_racer_frames():
 # ============================================================================
 def _shroom_frame(dy=0, cap_split=0, cap_rx=11.5, cap_ry=9.0, vine_pose="idle", root_mode="normal",
                   spit_step=None, land_fx=False):
-    # 3 çatallı kök tabanı
+    # 3 çatallı kök tabanı (tüm kareler x:3..44 içinde, kenardan kesilmez!)
     ry = 38 + dy
     if root_mode == "air":
         r1 = cel_rect(13, 36, 19, 44, 'L', 'S', 'H', r=2)
         r2 = cel_rect(21, 37, 27, 46, 'L', 'S', 'H', r=2)
         r3 = cel_rect(29, 36, 35, 44, 'L', 'S', 'H', r=2)
     elif root_mode == "planted":
-        # Kökler yere genişçe saplanmış!
-        r1 = cel_rect(4, 39, 17, 45, 'L', 'S', 'H', r=2)
+        r1 = cel_rect(6, 39, 17, 45, 'L', 'S', 'H', r=2)
         r2 = cel_rect(19, 40, 29, 46, 'L', 'S', 'H', r=2)
-        r3 = cel_rect(31, 39, 44, 45, 'L', 'S', 'H', r=2)
+        r3 = cel_rect(31, 39, 42, 45, 'L', 'S', 'H', r=2)
     else:
         r1 = cel_rect(11, ry, 18, min(46, ry + 6), 'L', 'S', 'H', r=2)
         r2 = cel_rect(21, ry + 1, 27, min(46, ry + 7), 'L', 'S', 'H', r=2)
         r3 = cel_rect(30, ry, 37, min(46, ry + 6), 'L', 'S', 'H', r=2)
 
-    stalk = cel_rect(15, 22 + dy, 32, min(43, 41 + dy), 'L', 'S', 'H', r=4)
+    stalk = cel_rect(16, 22 + dy, 32, min(43, 41 + dy), 'L', 'S', 'H', r=4)
     for y in range(30 + dy, min(41, 40 + dy)):
-        stalk[(19, y)] = 'H'; stalk[(24, y)] = 'H'; stalk[(28, y)] = 'S'
+        stalk[(20, y)] = 'H'; stalk[(24, y)] = 'H'; stalk[(28, y)] = 'S'
 
-    # Sarmaşık kollar
+    # Sarmaşık kollar — sol kol gövdenin yanında, kafanın/şapkanın ALTINDA (asla şapkaya girmez, kenardan kesilmez!)
     if vine_pose == "crouch":
-        vine_l = cel_thick_line(15, 34, 7, 37, 2.4, 'W', 'L', 'S')
-        vine_r = cel_thick_line(32, 34, 40, 37, 2.4, 'W', 'L', 'S')
+        vine_l = cel_thick_line(16, 34, 8, 37, 2.2, 'W', 'L', 'S')
+        vine_r = cel_thick_line(32, 34, 40, 37, 2.2, 'W', 'L', 'S')
     elif vine_pose == "air":
-        vine_l = cel_thick_line(15, 26, 7, 36, 2.2, 'W', 'L', 'S')
-        vine_r = cel_thick_line(32, 26, 40, 36, 2.2, 'W', 'L', 'S')
+        vine_l = cel_thick_line(16, 28, 8, 36, 2.0, 'W', 'L', 'S')
+        vine_r = cel_thick_line(32, 28, 40, 36, 2.0, 'W', 'L', 'S')
     elif vine_pose == "roots":
-        # Sarmaşıklar yere dalıp yanlardan diken gibi fırlıyor!
-        vine_l = cel_thick_line(15, 32, 6, 42, 2.4, 'W', 'L', 'S')
-        vine_l.update(cel_thick_line(6, 42, 2, 31, 1.8, 'W', 'L', 'S'))
-        vine_r = cel_thick_line(32, 32, 41, 42, 2.4, 'W', 'L', 'S')
-        vine_r.update(cel_thick_line(41, 42, 45, 31, 1.8, 'W', 'L', 'S'))
+        vine_l = cel_thick_line(16, 32, 8, 41, 2.2, 'W', 'L', 'S')
+        vine_l.update(cel_thick_line(8, 41, 5, 32, 1.8, 'W', 'L', 'S'))
+        vine_r = cel_thick_line(32, 32, 40, 41, 2.2, 'W', 'L', 'S')
+        vine_r.update(cel_thick_line(40, 41, 43, 32, 1.8, 'W', 'L', 'S'))
     else:
         sw = 0 if vine_pose == "idle" else 2
-        vine_l = cel_thick_line(15, 29 + dy, 5, 23 + dy + sw, 2.4, 'W', 'L', 'S')
-        vine_l.update(cel_thick_line(5, 23 + dy + sw, 4, 15 + dy + sw, 1.8, 'W', 'L', 'S'))
-        vine_r = cel_thick_line(32, 31 + dy, 42, 37 + dy - sw, 2.4, 'W', 'L', 'S')
-        vine_r.update(cel_thick_line(42, 37 + dy - sw, 44, 29 + dy - sw, 1.8, 'W', 'L', 'S'))
+        vine_l = cel_thick_line(16, 31 + dy, 8, 35 + dy - sw, 2.2, 'W', 'L', 'S')
+        vine_l.update(cel_thick_line(8, 35 + dy - sw, 6, 28 + dy - sw, 1.8, 'W', 'L', 'S'))
+        vine_r = cel_thick_line(32, 31 + dy, 40, 36 + dy + sw, 2.2, 'W', 'L', 'S')
+        vine_r.update(cel_thick_line(40, 36 + dy + sw, 42, 29 + dy + sw, 1.8, 'W', 'L', 'S'))
 
-    face = cel_rect(15, 23 + dy, 32, 29 + dy, 'O', 'O', 'O', r=2)
-    for gx in range(17, 31, 3): face[(gx, 28 + dy)] = 'H'
-    face[(18, 25 + dy)] = 'W'; face[(19, 25 + dy)] = 'W'; face[(20, 26 + dy)] = 'W'; face[(19, 26 + dy)] = 'W'
+    face = cel_rect(16, 23 + dy, 32, 29 + dy, 'O', 'O', 'O', r=2)
+    for gx in range(18, 31, 3): face[(gx, 28 + dy)] = 'H'
+    face[(19, 25 + dy)] = 'W'; face[(20, 25 + dy)] = 'W'; face[(21, 26 + dy)] = 'W'; face[(20, 26 + dy)] = 'W'
     face[(29, 25 + dy)] = 'W'; face[(28, 25 + dy)] = 'W'; face[(27, 26 + dy)] = 'W'; face[(28, 26 + dy)] = 'W'
 
-    # İki loblu yarılmış şapka
-    cap_l = cel_ellipse(15 - cap_split, 14 + dy, cap_rx, cap_ry, 'W', 'L', 'S')
-    cap_r = cel_ellipse(33 + cap_split, 15 + dy, cap_rx - 0.5, cap_ry - 0.5, 'W', 'L', 'S')
-    for (vx, vy) in ((10 - cap_split, 12 + dy), (17 - cap_split, 10 + dy), (14 - cap_split, 16 + dy)):
+    # İki loblu yarılmış şapka — x:2..45 aralığında tam sığar (sol/sağ kesilme YOK!)
+    cap_l = cel_ellipse(16 - cap_split, 14 + dy, cap_rx, cap_ry, 'W', 'L', 'S')
+    cap_r = cel_ellipse(32 + cap_split, 15 + dy, cap_rx - 0.5, cap_ry - 0.5, 'W', 'L', 'S')
+    for (vx, vy) in ((11 - cap_split, 12 + dy), (18 - cap_split, 10 + dy), (15 - cap_split, 16 + dy)):
         cap_l[(vx, vy)] = 'O'; cap_l[(vx + 1, vy)] = 'O'; cap_l[(vx, vy + 1)] = 'H'
-    for (vx, vy) in ((31 + cap_split, 11 + dy), (36 + cap_split, 15 + dy), (33 + cap_split, 18 + dy)):
+    for (vx, vy) in ((30 + cap_split, 11 + dy), (35 + cap_split, 15 + dy), (32 + cap_split, 18 + dy)):
         cap_r[(vx, vy)] = 'O'; cap_r[(vx + 1, vy)] = 'O'; cap_r[(vx, vy + 1)] = 'H'
 
     fx = {}
@@ -541,14 +539,14 @@ def boss_shroom_frames():
         _shroom_frame(dy=0, vine_pose="idle"),
         _shroom_frame(dy=1, cap_split=1, vine_pose="idle2"),
         # crouch (1): 2 — zıplamaya hazırlık
-        _shroom_frame(dy=4, cap_rx=12.5, cap_ry=7.5, vine_pose="crouch"),
+        _shroom_frame(dy=4, cap_rx=11.5, cap_ry=7.5, vine_pose="crouch"),
         # air (1): 3 — havada
-        _shroom_frame(dy=-3, cap_rx=10.5, cap_ry=9.5, vine_pose="air", root_mode="air"),
+        _shroom_frame(dy=-3, cap_rx=10.0, cap_ry=9.5, vine_pose="air", root_mode="air"),
         # land (1): 4 — yere çarpma
-        _shroom_frame(dy=5, cap_rx=13.0, cap_ry=7.0, vine_pose="crouch", root_mode="planted", land_fx=True),
+        _shroom_frame(dy=5, cap_rx=12.0, cap_ry=7.0, vine_pose="crouch", root_mode="planted", land_fx=True),
         # spit (2): 5..6 — şapka yarığından spor püskürtme
-        _shroom_frame(dy=1, cap_split=2, spit_step=0),
-        _shroom_frame(dy=-1, cap_split=3, spit_step=1),
+        _shroom_frame(dy=1, cap_split=1, cap_rx=11.0, spit_step=0),
+        _shroom_frame(dy=-1, cap_split=2, cap_rx=11.0, spit_step=1),
         # roots (2): 7..8 — kökleri yere saplamış (sarmaşık duvarı)
         _shroom_frame(dy=2, vine_pose="roots", root_mode="planted"),
         _shroom_frame(dy=3, cap_split=1, vine_pose="roots", root_mode="planted", land_fx=True),
