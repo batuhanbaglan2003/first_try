@@ -348,15 +348,442 @@ ICONS = [
         "................"]),
 ]
 
-def main():
+# Görev E - Bölüm 6: Silahla sıkma / tepme animasyonları (dosyanın sonuna eklenir; 0..12 değişmez).
+# (etiket_adı, ms, [kare_satırları, ...])
+FIRE_ANIMS = [
+    ("fire_single", 55, [  # Tek Atış: namlu geri teper, kıvılcım, döner
+        [
+            "............W...",
+            "..WWWWWWWWWW.W..",
+            "..WLLWLWLLLW....",
+            "..WWSESSSSS.....",
+            "...WW...........",
+            "...LS...........",
+            "................",
+            "................"],
+        [
+            "................",
+            "..WWWWWW..WW....",
+            "..WLLWLEWWLW....",
+            "..WWSESSSSS.....",
+            "...WW...........",
+            "...LS...........",
+            "................",
+            "................"],
+        [
+            "................",
+            "................",
+            "...WWWWWWWWWW...",
+            "...WLLWLWLLLW...",
+            "...WWSESSSSS....",
+            "...WW...........",
+            "...LS...........",
+            "................"],
+    ]),
+    ("pump_shotgun", 75, [  # Pompalı: kafaya kalkar, pompa çekilir ("çık çık"), iner
+        [
+            "...........WW...",
+            ".........WWWW...",
+            ".......WWWWLL...",
+            ".....WWWWLLSS...",
+            "...WWWWLSE......",
+            "..WWLL..........",
+            "..LS............",
+            "................"],
+        [
+            ".......W..WW....",
+            "........WWWW....",
+            "......WWWWLL....",
+            "....WWWWLL......",
+            "..WWWLSEW.......",
+            "..WWLL..........",
+            "..LS............",
+            "................"],
+        [
+            "..........WW....",
+            "........WWWW....",
+            "......WWWWLL....",
+            "....WWWWLLSS....",
+            "..WWWWLLSE......",
+            "..WWLL..........",
+            "..LS............",
+            "................"],
+        [
+            "................",
+            ".........WWWW...",
+            ".....WWWWWWLL...",
+            "..WWWWLLLLLSS...",
+            "..WWWWLSES......",
+            "..WW............",
+            "..LS............",
+            "................"],
+    ]),
+    ("fire_sniper", 65, [  # Sniper: sert geri tepme + ince namlu parlaması
+        [
+            "....LWWWL.......",
+            ".....SES......W.",
+            "WWWWWWWWWWWWLWW.",
+            "WLLWLLLLWSSSW...",
+            "WW..WW..........",
+            "....SS..........",
+            "................",
+            "................"],
+        [
+            "....LWWWL.......",
+            ".....SES........",
+            "WWWWWWWWWWWWLW..",
+            "WLLWLLLLWSSSW...",
+            "WW..WW..........",
+            "....SS..........",
+            "................",
+            "................"],
+        [
+            "................",
+            "....LWWWL.......",
+            ".....SES........",
+            "WWWWWWWWWWWWLW..",
+            "WLLWLLLLWSSSW...",
+            "WW..WW..........",
+            "....SS..........",
+            "................"],
+    ]),
+    ("fire_bomb", 75, [  # Bomba Atar: kalın namlu tepmesi + ağız parlaması + tambur dönüşü
+        [
+            "....WWWWWWW..W..",
+            "..WWWLLLLLWW..W.",
+            "..WWLLEWLLLW..W.",
+            "..WWWSSSSSWW.W..",
+            "..WW..SSS.......",
+            "..SS............",
+            "................",
+            "................"],
+        [
+            ".....WWWWWWW....",
+            "...WWWLLLLLWW...",
+            "...WWLLLEELLW...",
+            "...WWWSSSSSWW...",
+            "...WW..SSS......",
+            "...SS...........",
+            "................",
+            "................"],
+        [
+            "................",
+            ".....WWWWWWW....",
+            "...WWWLLLLLWW...",
+            "...WWLLEELLLW...",
+            "...WWWSSSSSWW...",
+            "...WW..SSS......",
+            "...SS...........",
+            "................"],
+    ]),
+    ("fire_triple", 60, [  # Üçlü Atış: 3 namluda parlama + geri tepme
+        [
+            "...WWWWWWWWW..W.",
+            "..WWLSS.........",
+            "..WLLWWWWWWWW.W.",
+            "..WWLSS.........",
+            "...WWWWWWWWW..W.",
+            "..SS............",
+            "................",
+            "................"],
+        [
+            "................",
+            "...WWWWWWWWW....",
+            "..WWLSS.........",
+            "..WLLWWWWWWWW...",
+            "..WWLSS.........",
+            "...WWWWWWWWW....",
+            "..SS............",
+            "................"],
+        [
+            "................",
+            "....WWWWWWWWW...",
+            "...WWLSS........",
+            "...WLLWWWWWWWW..",
+            "...WWLSS........",
+            "....WWWWWWWWW...",
+            "...SS...........",
+            "................"],
+    ]),
+    ("fire_auto", 45, [  # Taramalı: hızlı kısa sarsıntı + dönüşümlü namlu kıvılcımı
+        [
+            ".............W..",
+            "..WWWWWWWWWWW.W.",
+            "..WLWLWLWWWWW...",
+            "..WLLLLLWWSS....",
+            "...WW..WW.......",
+            "...SS...SS......",
+            "................",
+            "................"],
+        [
+            "................",
+            "................",
+            "..WWWWWWWWWWW...",
+            "..WLELELEWWWW.W.",
+            "..WLLLLLWWSS.W..",
+            "...WW..WW.......",
+            "...SS...SS......",
+            "................"],
+    ]),
+    ("fire_ice", 65, [  # Buz Tüfeği: kristal uç parlar, buz zerresi saçılır
+        [
+            "..........WW..W.",
+            "...WWWWWWLLWWW..",
+            "...WLWWWLLWWLW..",
+            "...WWWWWWLLWWW..",
+            "...WW.....WW..W.",
+            "...SS...........",
+            "................",
+            "................"],
+        [
+            "..........WW.W..",
+            "...WWWWWWLLWW.W.",
+            "...WLWWWLLWWLW..",
+            "...WWWWWWLLWW.W.",
+            "...WW.....WW....",
+            "...SS...........",
+            "................",
+            "................"],
+        [
+            "................",
+            "...........WW...",
+            "....WWWWWWLLWW..",
+            "....WLLLELLWWLW.",
+            "....WWWWWWLLWW..",
+            "....WW.....WW...",
+            "....SS..........",
+            "................"],
+    ]),
+    ("fire_lightning", 60, [  # Şimşek: bobinler parlar, çatal uçta ark çakar
+        [
+            ".....W.W.W..W.W.",
+            "...WWWWWWWWWW..W",
+            "...WLWLWLWWLWW..",
+            "...WWWWWWWWWW..W",
+            "...WW.W.W.W.W.W.",
+            "...SS...........",
+            "................",
+            "................"],
+        [
+            ".....W.W.W..W...",
+            "...WWWWWWWWWW.W.",
+            "...WLELELEWLWW.W",
+            "...WWWWWWWWWW.W.",
+            "...WW.S.S.S.W...",
+            "...SS...........",
+            "................",
+            "................"],
+        [
+            "................",
+            "......W.W.W..W..",
+            "....WWWWWWWWWW..",
+            "....WLWLWLEWLWW.",
+            "....WWWWWWWWWW..",
+            "....WW.S.S.S.W..",
+            "....SS..........",
+            "................"],
+    ]),
+    ("fire_mines", 70, [  # Mayın Bırakıcı: hazne aşağı açılır, mayın düşer, geri kapanır
+        [
+            "................",
+            ".....WWWWWWWW...",
+            "....WWLLLLLLWW..",
+            "....WLEEEEEELW..",
+            "....WLEWWWWELW..",
+            "....WWSSLLSSWW..",
+            ".....SS.WW.SS...",
+            "................"],
+        [
+            ".....WWWWWWWW...",
+            "....WWLLLLLLWW..",
+            "....WLEEEEEELW..",
+            "....WLEEEEEELW..",
+            "....WWSSSSSSWW..",
+            ".....SS....SS...",
+            "................",
+            "................"],
+        [
+            "................",
+            ".....WWWWWWWW...",
+            "....WWLLLLLLWW..",
+            "....WLELLLLWLW..",
+            "....WLEWLLWELW..",
+            "....WWSSSSSSWW..",
+            ".....SS....SS...",
+            "................"],
+    ]),
+    ("fire_flame", 60, [  # Alev Püskürtücü: ağızdan alev dili + geri tepme
+        [
+            "............WW.W",
+            "...WWWWWWWWWWLW.",
+            "...WLLLLLLWWWWWW",
+            "...WWWWWWWWWWLW.",
+            "...WLSSL....WW.W",
+            "...WSSSW........",
+            "................",
+            "................"],
+        [
+            "............WW..",
+            "...WWWWWWWWWWLWW",
+            "...WLLWWLLWWWWWW",
+            "...WWWWWWWWWWLWW",
+            "...WLSSL....WW..",
+            "...WSSSW........",
+            "................",
+            "................"],
+        [
+            "................",
+            ".............WW.",
+            "....WWWWWWWWWWLW",
+            "....WLLLLLLWWWW.",
+            "....WWWWWWWWWWLW",
+            "....WLSSL....WW.",
+            "....WSSSW.......",
+            "................"],
+    ]),
+    ("fire_laser", 60, [  # Lazer: çatal uçlar açılır, mercek beyaz parlar
+        [
+            ".......WWWWWW.W.",
+            "...WWWWWW..SS...",
+            "...WLLWWWWWWWWW.",
+            "...WWWWWW..SS...",
+            "...WW..WWWWWW.W.",
+            "...SS...........",
+            "................",
+            "................"],
+        [
+            ".......WWWWWW...",
+            "...WWWWWW..SS.W.",
+            "...WLLWWWWWWLWW.",
+            "...WWWWWW..SS.W.",
+            "...WW..WWWWWW...",
+            "...SS...........",
+            "................",
+            "................"],
+        [
+            "................",
+            "........WWWWWW..",
+            "....WWWWWW..SS..",
+            "....WLLWLWWWWLW.",
+            "....WWWWWW..SS..",
+            "....WW..WWWWWW..",
+            "....SS..........",
+            "................"],
+    ]),
+    ("fire_boomerang", 65, [  # Bumerang: geri çekiş, öne fırlatma, enerji bıçağı yeniden oluşur
+        [
+            "................",
+            "..WWWWW.........",
+            "...WLLWWW.......",
+            ".....WWELW......",
+            ".....WWELW......",
+            "...WLLWWW.......",
+            "..WWSS..........",
+            "................"],
+        [
+            "................",
+            ".......WWWWW....",
+            ".....L..WLLWWW..",
+            ".......L..WWELW.",
+            ".......L..WWELW.",
+            ".....L..WLLWWW..",
+            ".......WWSS.....",
+            "................"],
+        [
+            "................",
+            "....LLLLL.......",
+            ".....L..LLL.....",
+            ".........LWL....",
+            ".........LWL....",
+            ".....L..LLL.....",
+            "....LLSS........",
+            "................"],
+    ]),
+    ("fire_rocket", 75, [  # Güdümlü Roket: arka alev + roket çıkışı + boş tüp geri tepmesi
+        [
+            "W....WE.........",
+            "WWWWWWWWWWWW..W.",
+            "WLLLLLLLLLLWWWW.",
+            "WSSSSSSSSSSWW.W.",
+            "W....WW.........",
+            ".....SS.........",
+            "................",
+            "................"],
+        [
+            ".....WE.........",
+            "LWWWWWWWWWWW....",
+            ".WLLLLLLLLLE....",
+            "LWSSSSSSSSSE....",
+            ".....WW.........",
+            ".....SS.........",
+            "................",
+            "................"],
+        [
+            "................",
+            ".W....WE........",
+            ".WWWWWWWWWWWW...",
+            ".WLLLLLLLLLLW...",
+            ".WSSSSSSSSSSW...",
+            ".W....WW........",
+            "......SS........",
+            "................"],
+    ]),
+]
+
+
+def build_weapons():
     frames = [compose(W, H, part(rows)) for _, rows in GUNS]
     tags = [(name, i, i, 100) for i, (name, _) in enumerate(GUNS)]
+    for tname, ms, anim_frames in FIRE_ANIMS:
+        start = len(frames)
+        for rows in anim_frames:
+            frames.append(compose(W, H, part(rows)))
+        tags.append((tname, start, len(frames) - 1, ms))
+    return frames, tags
+
+
+def render_fire_preview(out_path):
+    from common import PAL, png
+    import os
+    scale = 4
+    pad = 6
+    rows_list = []
+    # Her satır: [idle, fire_0, fire_1, ...]
+    gun_map = {name: compose(W, H, part(rows)) for name, rows in GUNS}
+    for tname, _, anim_frames in FIRE_ANIMS:
+        base_name = tname.replace("fire_", "").replace("pump_", "")
+        seq = [gun_map[base_name]] + [compose(W, H, part(r)) for r in anim_frames]
+        rows_list.append((tname, seq))
+    cols = max(len(s) for _, s in rows_list)
+    img_w = pad + cols * (W * scale + pad)
+    img_h = pad + len(rows_list) * (H * scale + pad)
+    bg = (0x0B, 0x0B, 0x12)
+    canvas = [[bg for _ in range(img_w)] for _ in range(img_h)]
+    for ri, (_, seq) in enumerate(rows_list):
+        oy = pad + ri * (H * scale + pad)
+        for fi, px in enumerate(seq):
+            ox = pad + fi * (W * scale + pad)
+            for (x, y), c in px.items():
+                col = PAL[c]
+                for sy in range(scale):
+                    for sx in range(scale):
+                        canvas[oy + y * scale + sy][ox + x * scale + sx] = col
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    png(out_path, img_w, img_h, [b"".join(bytes(p) for p in r) for r in canvas])
+    print("preview saved:", out_path)
+
+
+def main():
+    if len(sys.argv) >= 3 and sys.argv[1] == "--preview":
+        render_fire_preview(sys.argv[2])
+        return
+    frames, tags = build_weapons()
     write_aseprite("Weapons", W, H, ["Gun"], [{"Gun": f} for f in frames], tags)
     ico_frames = [compose(16, 16, part(rows)) for _, rows in ICONS]
     ico_tags = [(name, i, i, 100) for i, (name, _) in enumerate(ICONS)]
     write_aseprite("WeaponIcons", 16, 16, ["Body"], [{"Body": f} for f in ico_frames], ico_tags)
     if len(sys.argv) > 1: preview(sys.argv[1], [(W, H, frames), (16, 16, ico_frames)], scale=6)
-    print("ok", len(frames), "weapons + icons")
+    print(f"ok Weapons: {len(frames)} frames ({len(GUNS)} base + {len(frames)-len(GUNS)} fire), {len(tags)} tags")
 
 if __name__ == "__main__":
     main()
