@@ -353,24 +353,28 @@ public class ArenaFx : MonoBehaviour
         }
     }
 
-    // Düşmanlardan düşenler (GDD 5): Bekçi her zaman bir can ve bir kalkan, diğerleri %3 ihtimalle can paketi
-    public const float HealthDropChance = 0.03f;
+    // Düşmanlardan düşenler (GDD 5, 0.67): can paketleri azaltıldı
+    public const float HealthDropChance = 0.015f; // 0.67: normal düşman can paketi ihtimali 0,03 → 0,015
     private void DropPickups(Enemy e)
     {
         if (e == null) return;
         Vector2 p = e.transform.position;
-        // Bekçi baskınında her Bekçi rastgele tek paket bırakır (GDD 0.43)
         if (e is MiniBoss)
         {
-            // Ara boss: can ve kalkan paketi (GDD 9.4)
-            Pickup.Spawn(Pickup.Kind.Health, p + new Vector2(-0.5f, 0f), squareSprite, ringSprite, material);
-            Pickup.Spawn(Pickup.Kind.Shield, p + new Vector2(0.5f, 0f), squareSprite, ringSprite, material);
+            // 0.67: ara boss sadece kalkan paketi bırakır (can paketi kaldırıldı)
+            Pickup.Spawn(Pickup.Kind.Shield, p, squareSprite, ringSprite, material);
         }
         else if (e.IsGuardian && RoundManager.Current != null && RoundManager.Current.Special == SpecialRound.GuardianRaid)
-            Pickup.Spawn(Random.value < 0.5f ? Pickup.Kind.Health : Pickup.Kind.Shield, p, squareSprite, ringSprite, material);
+        {
+            // 0.67: baskın Bekçisi %50 ihtimalle tek paket bırakır (can ya da kalkan yarı yarıya)
+            if (Random.value < 0.5f)
+                Pickup.Spawn(Random.value < 0.5f ? Pickup.Kind.Health : Pickup.Kind.Shield, p, squareSprite, ringSprite, material);
+        }
         else if (e.IsGuardian)
         {
-            Pickup.Spawn(Pickup.Kind.Health, p + new Vector2(-0.5f, 0f), squareSprite, ringSprite, material);
+            // 0.67: dalga sonu Bekçisi her zaman kalkan, %50 ihtimalle can paketi bırakır
+            if (Random.value < 0.5f)
+                Pickup.Spawn(Pickup.Kind.Health, p + new Vector2(-0.5f, 0f), squareSprite, ringSprite, material);
             Pickup.Spawn(Pickup.Kind.Shield, p + new Vector2(0.5f, 0f), squareSprite, ringSprite, material);
         }
         else if (Random.value < HealthDropChance)

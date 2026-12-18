@@ -118,7 +118,7 @@ public class Shooter : Enemy
         Vector2 dir = toPlayer / Mathf.Max(distance, 0.001f);
         float speed = data.moveSpeed * SpeedMultiplier;
 
-        if (wallMaskS == 0) wallMaskS = LayerMask.GetMask("Wall");
+        if (wallMaskS == 0) wallMaskS = LayerMask.GetMask("Wall", "Pit"); // 0.67: çukur görüşü ve ışını keser
         if (IsGuardian && Sweep()) return;
         // Görüş hattı duvarla kapalıysa oyuncuyu görebileceği yere yürür, o sırada ateş etmez
         bool blocked = Physics2D.Linecast(body.position, target.position, wallMaskS).collider != null;

@@ -53,7 +53,7 @@ public class Prism : Enemy
         bool firing = armsTimer <= 0f;
         if (firing) armsAngle += ArmsSpin * Time.fixedDeltaTime;
         if (armsHitCooldown > 0f) armsHitCooldown -= Time.fixedDeltaTime;
-        if (wallMaskP == 0) wallMaskP = LayerMask.GetMask("Wall");
+        if (wallMaskP == 0) wallMaskP = LayerMask.GetMask("Wall", "Pit"); // 0.67: ışın çukurda durur
         for (int i = 0; i < 3; i++)
         {
             if (arms[i] == null && ArenaFx.Instance != null) arms[i] = ArenaFx.Instance.MakeLine(Color.white, 0.06f, 7);
@@ -108,7 +108,7 @@ public class Prism : Enemy
             beamHit = false;
         }
         if (beamTimer > BeamWarn) return;
-        if (wallMaskP == 0) wallMaskP = LayerMask.GetMask("Wall");
+        if (wallMaskP == 0) wallMaskP = LayerMask.GetMask("Wall", "Pit"); // 0.67: ışın çukurda durur
         RaycastHit2D wall = Physics2D.Raycast(body.position, beamDir, BeamLength, wallMaskP);
         Vector2 end = body.position + beamDir * (wall ? wall.distance : BeamLength);
         if (beamLine == null) beamLine = ArenaFx.Instance.MakeLine(Color.white, 0.06f, 7);

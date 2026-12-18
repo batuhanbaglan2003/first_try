@@ -90,6 +90,8 @@ public class WeaponData : ScriptableObject
     public EnemyColor color;
     [Tooltip("1 orb'un kaç atış ettiği")]
     public int shotsPerOrb = 1;
+    [Tooltip("0.67: bir atış paketinin kaç orb harcadığı (Bomba, Mayın: 2 orb = 1 atış)")]
+    public int orbsPerShot = 1;
 
     [Header("Patlama (Bomba Atar)")]
     [Tooltip("0'dan büyükse mermi çarpınca ya da süresi dolunca bu yarıçapta patlar")]

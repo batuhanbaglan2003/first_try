@@ -1,7 +1,8 @@
 # Dört Tüp — Oyun Tasarım Belgesi (GDD)
 
-> Çalışma adı. Sürüm 0.66, 16 Aralık 2026.
+> Çalışma adı. Sürüm 0.67, 18 Aralık 2026.
 > Bu belge hem tasarım hem uygulama referansıdır. Sayısal değerler başlangıç değerleridir, oynanış testinden sonra ayarlanacaktır.
+> 0.67 (17 Aralık testi, `docs/TEST_NOTLARI_2026-12-17.md`): Dalga sonunda can ve kalkan dolmaz. Can paketi %1,5; ara boss sadece kalkan, dalga sonu Bekçisi kalkan + %50 can, baskın Bekçisi %50 ihtimalle tek paket. Hız şeridi 5 kat (17,5). Renk Kalkancısı istilada gelmez, yarı ağırlık, sahada en fazla 2, alanı 5,5, 1,5 sn'de bir. Çukurlu düzende baskında ara boss yok, bir Bekçi eksik. Tip istilası %90, +%25 düşman, +%15 güçlü tür. Bomba yağmuru 1,6 sn'de bir 3-5'lik salvo, uyarı 0,95 sn, alan 1,7. Çukur artık mermiyi, lazeri, şimşeği ve düşman ışınlarını da duvar gibi durdurur. **Bekçi iki kademe:** Bekçi canı 600 x dalga (iki kat). Ara boss artık "üst kademe" (ŞAMPİYON): Bekçiden %25 büyük, canı aynı (600 x dalga). Baskın: 2. dalga 4 Bekçi, 3. dalga 6, 4. dalga 6 + 1 üst kademe, 5. dalga ve sonrası 8 + 2 (üst kademeler Bekçilerden sonra, sahada aynı anda bir tane). Üst kademe gelen dalgada dalga sonunda ayrıca gelmez. **Mermi (B paketi):** 1 orb = Üçlü 3, Pompalı 1, Alev 10, Sniper 1, Buz 3, Lazer 0,5 sn, Taramalı 6, Şimşek 2, Bumerang 2, Roket 1 atış; Bomba ve Mayın 2 orb = 1 atış (silah kartında "2 orb = 1 atış"). Alev menzili ~6 birim. Sniper 0,9 sn aralık, 5 düşman deler, mermisi iki kat kalın. Raund arasında orb'lar artık kendiliğinden çekilmez; yerde toplanmayan orb 8 sn sonra söner (son 2 sn yanıp söner). Dalga bonusu yarıya indi (her renkten 5 x orb değeri).
 > 0.6: XP kalktı, para birimi renkli orb'lar oldu, renkli silahlar orb'u mermi olarak harcar.
 > 0.7: Arena raund ve dalgalara bölündü (5 raund = 1 dalga, dalga sonunda çıkış). Orb'ların değeri dalgalarla büyür. Tüplere orb oyuncu tarafından elle yüklenir, boss tüpü 4000. Odada iki stand var (silah, gelişim), yeni Kalkan yükseltmesi. Renklerin silah kimliği, renk kullanan düşmanlar, dalga sonu Bekçisi ve CRT ekran estetiği eklendi.
 > 0.9: Dört boss yerine tek final boss. Dört tüpün hepsi 1500'e dolunca odanın arka duvarındaki boss kapısı açılır. Odaya çıkış masası (kaydedip çıkma) ve boss'tan sonra açılan arcade masası (sınırsız mermi) eklendi. Stantlar sola alındı.
@@ -342,9 +343,9 @@ Tablodaki can ve hız değerleri temel değerlerdir. 0.16'dan beri düşman say�
 | Kum saati | Sol ve sağ kenardan ortaya uzanan kalın dilimler: arena ortada daralır, geçiş üstten ve alttan; köşelerde 4 küçük blok |
 | Kale | Ortada dört kapılı kare sur, köşelerde 4 kule |
 
-- **Şekilli düzenler (0.59, yapılacak):** Arena yine 64 x 40, ama bazı yerleri **çukur** olur: yürünemeyen ama üstünden mermi geçen karanlık alan (daralan arenadaki boşluk gibi görünür, kenarında dalga renginde düz neon çizgi). Oyuncu ve düşmanlar giremez, etrafından dolaşır; siper vermez. Düşmanlar her zaman çukur dışında çıkar. Şekiller hep köşeli kalır (daire ve çapraz yok, kullanıcı kararı). İlk set 5 düzen, mevcut 10'a eklenir (toplam 15):
+- **Şekilli düzenler (0.59, yapılacak):** Arena yine 64 x 40, ama bazı yerleri **çukur** olur: yürünemeyen ve mermi de geçmeyen karanlık alan (0.67: duvar gibi; önce mermi geçiyordu) (daralan arenadaki boşluk gibi görünür, kenarında dalga renginde düz neon çizgi). Oyuncu ve düşmanlar giremez, etrafından dolaşır; mermiyi ve ışınları durdurur. Düşmanlar her zaman çukur dışında çıkar. Şekiller hep köşeli kalır (daire ve çapraz yok, kullanıcı kararı). İlk set 5 düzen, mevcut 10'a eklenir (toplam 15):
   - **Artı:** ortada kare meydan, dört kol; kollar çıkmaz sokak gibi.
-  - **Çerçeve:** ortası büyük bir kare çukur, etrafında geniş yol; çukurun karşısına mermi geçer.
+  - **Çerçeve:** ortası büyük bir kare çukur, etrafında geniş yol; çukurun karşısına mermi geçmez (0.67).
   - **Halter:** iki kare oda, aralarında tek kalın koridor.
   - **Köprüler:** arena ortadan bir çukurla ikiye ayrılır, 3 dar köprü bağlar.
   - **Göller:** normal dikdörtgen, içinde 2-3 köşeli çukur.

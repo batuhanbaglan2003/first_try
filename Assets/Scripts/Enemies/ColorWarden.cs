@@ -5,7 +5,7 @@ using UnityEngine;
 public class ColorWarden : Enemy
 {
     const float KeepDistance = 6f, Band = 0.6f;
-    const float AuraRadius = 4f, Every = 2f;
+    const float AuraRadius = 5.5f, Every = 1.5f; // 0.67: daha az ama daha etkili (4 → 5,5; 2 → 1,5)
     // Güçlü tür (GDD 0.44): kalkan menzili 6 birim, kendine de kalkan verir (5 sn'de yenilenir)
     const float EliteAuraRadius = 6f, SelfShieldEvery = 5f;
     private float Radius => IsElite ? EliteAuraRadius : AuraRadius;

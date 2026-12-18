@@ -83,7 +83,7 @@ public class WeaponController : MonoBehaviour
             actionOnDestroy: b => { if (b != null) Destroy(b.gameObject); },
             collectionCheck: true, defaultCapacity: 32, maxSize: 256);
         explodeFx = ShowExplosion;
-        wallMask = LayerMask.GetMask("Wall");
+        wallMask = LayerMask.GetMask("Wall", "Pit"); // 0.67: lazer ve şimşek çukurda da durur
         enemyMask = LayerMask.GetMask("Enemy");
 
         if (gun != null) gunRest = gun.localPosition;
@@ -147,14 +147,15 @@ public class WeaponController : MonoBehaviour
         if (!s.weapon.colored || RunTracker.Current == null || RunTracker.Current.Arcade) return true;
         if (s.pendingShots <= 0)
         {
-            // Bir orb'luk mermi: o dalganın orb değeri kadar harcanır. Elde daha azı kaldıysa orantılı atış.
+            // Bir paketlik mermi: o dalganın orb değeri x orbsPerShot kadar harcanır (0.67). Elde daha azı kaldıysa orantılı atış.
             var run = RunTracker.Current;
             int value = RoundManager.Current != null ? RoundManager.Current.OrbValue : 1;
             int have = run.Get(s.weapon.color);
             if (have <= 0) return false;
-            int spend = Mathf.Min(value, have);
+            int pack = value * Mathf.Max(1, s.weapon.orbsPerShot);
+            int spend = Mathf.Min(pack, have);
             for (int k = 0; k < spend; k++) run.TrySpend(s.weapon.color);
-            s.pendingShots += Mathf.Max(1, Mathf.RoundToInt(s.shotsPerOrb * (float)spend / value));
+            s.pendingShots += Mathf.Max(1, Mathf.RoundToInt(s.shotsPerOrb * (float)spend / pack));
         }
         s.pendingShots--;
         return true;

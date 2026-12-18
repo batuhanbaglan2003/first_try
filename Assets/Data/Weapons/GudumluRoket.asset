@@ -51,7 +51,7 @@ MonoBehaviour:
   icePatchSlow: 0.4
   colored: 1
   color: 3
-  shotsPerOrb: 3
+  shotsPerOrb: 1
   explosionRadius: 2
   fuseTime: 0.8
   icon: {fileID: 1692588880133498364, guid: 6df6ac8bf4b21294a882b6e174707916, type: 3}

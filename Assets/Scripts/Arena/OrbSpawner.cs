@@ -59,11 +59,11 @@ public class OrbSpawner : MonoBehaviour
         {
             Vector2 scatter = count > 1 ? Random.insideUnitCircle.normalized * scatterSpeed * (enemy.IsGuardian ? 2f : 1f) : Vector2.zero;
             Orb orb = pool.Get();
-            orb.Init(enemy.transform.position, scatter, enemy.ColorType, value, player, Collect);
+            orb.Init(enemy.transform.position, scatter, enemy.ColorType, value, player, Collect, pool.Release);
         }
     }
 
-    // Raund arasında yerdeki bütün orb'lar oyuncuya uçar (GDD 9.2).
+    // Yerdeki bütün orb'lar oyuncuya uçar (GDD 9.2). 0.67: raund arasında artık çağrılmıyor, orb'u oyuncu toplar.
     public void AttractAll()
     {
         foreach (var orb in active) orb.Attract();

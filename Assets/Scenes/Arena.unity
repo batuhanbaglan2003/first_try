@@ -157,7 +157,7 @@ MonoBehaviour:
   orbs: {fileID: 379854627}
   roundBreak: 3
   waveBreak: 12
-  bonusPerValue: 10
+  bonusPerValue: 5
   guardianDelay: 4
   arcadeWaveBreak: 4
   editorStartRound: 1
@@ -29814,9 +29814,9 @@ MonoBehaviour:
   newTypeShare: 0.15
   runnerShare: 0.25
   riftTime: 1
-  guardianHealthPerWave: 300
+  guardianHealthPerWave: 600
   featuredWeight: 3
-  invasionShare: 0.8
+  invasionShare: 0.9
   raidNormalShare: 0.35
   raidHealthShare: 0.35
   openFieldInterval: 0.7

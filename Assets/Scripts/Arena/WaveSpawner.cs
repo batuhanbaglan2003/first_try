@@ -42,11 +42,15 @@ public class WaveSpawner : MonoBehaviour
     [SerializeField] private float newTypeShare = 0.15f;  // bir tip ilk raundunda düşmanların bu kadarı
     [SerializeField] private float runnerShare = 0.25f;   // Koşucu en az bu kadar
     [SerializeField] private float riftTime = 1f;
-    [SerializeField] private float guardianHealthPerWave = 300f; // Bekçi canı: 300 x dalga (GDD 8.1)
+    [SerializeField] private float guardianHealthPerWave = 600f; // Bekçi canı: 600 x dalga (GDD 8.1; 0.67: 300 → 600, iki kat)
 
     [Header("Raund çeşitliliği (GDD 0.43)")]
     [SerializeField] private float featuredWeight = 3f;   // öne çıkan tip diğerlerinden bu kadar sık gelir
-    [SerializeField] private float invasionShare = 0.8f;  // tip istilasında düşmanların bu kadarı o tip
+    [SerializeField] private float invasionShare = 0.9f;  // 0.67: tip istilasında düşmanların bu kadarı o tip (0,8 → 0,9)
+    const float InvasionCountFactor = 1.25f;              // 0.67: tip istilasında düşman sayısı %25 fazla
+    const float InvasionEliteBonus = 0.15f, InvasionEarlyElite = 0.10f; // 0.67: tip istilasında güçlü tür +%15 (3. dalga öncesi %10)
+    const int MaxColorWardens = 2;                        // 0.67: sahada aynı anda en fazla 2 Renk Kalkancısı
+    const float ColorWardenWeightFactor = 0.5f;           // 0.67: Renk Kalkancısı ağırlığı yarıya indirildi
     [SerializeField] private float raidNormalShare = 0.35f; // Bekçi baskınında normal düşman sayısı
     [SerializeField] private float raidHealthShare = 0.35f; // baskın Bekçisinin canı, tek Bekçi'ye göre
     [SerializeField] private float openFieldInterval = 0.7f; // açık alanda düşmanlar daha sık çıkar
@@ -103,6 +107,7 @@ public class WaveSpawner : MonoBehaviour
     private readonly List<float> spawnSides = new List<float>();
     private float sideTimer;
     private int pending; // yarığı açık ama henüz çıkmamış düşmanlar
+    private int pendingColorWardens; // 0.67: yarığı açık Renk Kalkancısı sayısı (üst sınır hesabı için)
     private Camera cam;
     private int wallMask;
 
@@ -173,7 +178,7 @@ public class WaveSpawner : MonoBehaviour
         RoundManager.Current?.AnnounceMiniBoss(miniBoss);
         return true;
     }
-    const float MiniBossHealth = 2f;
+    const float MiniBossHealth = 1f; // 0.67: Bekçi canı iki katına çıktı; üst kademenin canı aynı kaldı (600 x dalga)
 
     private bool SpawnGuardian(int wave, float healthScale, List<int> avoid)
     {
@@ -209,6 +214,7 @@ public class WaveSpawner : MonoBehaviour
         var rule = RoundManager.Current != null ? RoundManager.Current.Rule : WaveRule.None;
         if (rule == WaveRule.Crowded) count = Mathf.RoundToInt(count * RoundManager.CrowdedCount);
         if (special == SpecialRound.GuardianRaid) count = Mathf.Max(3, Mathf.RoundToInt(count * raidNormalShare));
+        if (special == SpecialRound.Invasion) count = Mathf.RoundToInt(count * InvasionCountFactor); // 0.67: tip istilasında %25 fazla düşman
         RoundTotal = toSpawn = count;
         interval = Mathf.Max(minInterval, startInterval * Mathf.Pow(intervalFactor, number - 1));
         if (special == SpecialRound.OpenField) interval *= openFieldInterval;
@@ -260,24 +266,37 @@ public class WaveSpawner : MonoBehaviour
 
     private EnemyColor RoundColor() => special == SpecialRound.Mono ? MonoColor : EnemyColorExtensions.Random();
 
-    // Bekçi baskını: dalgaya göre 3-5 Bekçi, 2 sn sonra başlayıp 1,5 sn arayla, farklı tiplerden
+    // Bekçi baskını (0.67, iki kademe): 2. dalga 4, 3. dalga 6, 4. dalga 6 Bekçi + 1 üst kademe, 5. dalga ve sonrası 8 + 2.
+    // Bekçiler 2 sn sonra başlayıp 1,5 sn arayla, farklı tiplerden; üst kademeler Bekçilerden sonra, sahada aynı anda bir tane
+    // (ikincisi birincisi ölünce gelir). Çukurlu düzende bir Bekçi eksik ve üst kademe yok.
     private IEnumerator Raid(int wave)
     {
-        guardiansPending = wave <= 2 ? 3 : wave == 3 ? 4 : 5;
+        int wardens = wave <= 2 ? 4 : wave <= 4 ? 6 : 8;
+        int champions = wave < 4 ? 0 : wave == 4 ? 1 : 2;
+        if (ArenaLayout.Instance != null && ArenaLayout.Instance.HasPits)
+        {
+            wardens = Mathf.Max(2, wardens - 1);
+            champions = 0;
+        }
+        if (champions > 0 && RoundManager.Current != null && !RoundManager.Current.ClaimRaidChampions()) champions = 0;
+        guardiansPending = wardens + champions;
         var used = new List<int>();
         yield return new WaitForSeconds(2f);
-        // Baskında %50 ihtimalle bir Bekçinin yerine ara boss (4. dalgadan itibaren, dalga başına bir)
-        bool mini = RoundManager.Current != null && RoundManager.Current.TryMiniBoss(RoundManager.MiniBossRaidChance);
-        while (guardiansPending > 0)
+        while (wardens > 0)
         {
-            if (mini && SpawnMiniBoss(wave, 1f, false))
+            if (SpawnGuardian(wave, raidHealthShare, used))
             {
-                mini = false;
+                wardens--;
                 guardiansPending--;
                 yield return new WaitForSeconds(1.5f);
             }
-            else if (!mini && SpawnGuardian(wave, raidHealthShare, used))
+            else yield return null;
+        }
+        while (champions > 0)
+        {
+            if (MiniBoss == null && SpawnMiniBoss(wave, 1f, false))
             {
+                champions--;
                 guardiansPending--;
                 yield return new WaitForSeconds(1.5f);
             }
@@ -286,11 +305,12 @@ public class WaveSpawner : MonoBehaviour
         raid = null;
     }
 
-    // Tip istilası için açık tiplerden biri (Koşucu dahil). Yoksa -1.
+    // Tip istilası için açık tiplerden biri (Koşucu dahil, Renk Kalkancısı hariç). Yoksa -1.
     public int PickInvasionType(int forRound)
     {
         mixBuf.Clear();
-        for (int i = 0; i < enemies.Length; i++) if (enemies[i].firstRound < forRound) mixBuf.Add(i);
+        for (int i = 0; i < enemies.Length; i++)
+            if (enemies[i].firstRound < forRound && !IsColorWarden(i)) mixBuf.Add(i); // 0.67: Renk Kalkancısı tip istilasında hiç seçilmez
         return mixBuf.Count > 0 ? mixBuf[Random.Range(0, mixBuf.Count)] : -1;
     }
 
@@ -423,6 +443,7 @@ public class WaveSpawner : MonoBehaviour
         newTypes.Clear();
         for (int i = 0; i < enemies.Length; i++)
         {
+            if (ColorWardenFull(i)) continue; // 0.67: sahada 2 Renk Kalkancısı varsa başka tip seçilir
             if (enemies[i].firstRound == round) newTypes.Add(i);
             else if (enemies[i].firstRound < round) oldTypes.Add(i);
         }
@@ -444,7 +465,15 @@ public class WaveSpawner : MonoBehaviour
         return oldTypes[oldTypes.Count - 1];
     }
 
-    private float TypeWeight(int t) => excluded.Contains(t) ? 0f : featured.Contains(t) ? featuredWeight : 1f;
+    private bool IsColorWarden(int t) => t >= 0 && t < enemies.Length && enemies[t].prefab is ColorWarden;
+    private bool ColorWardenFull(int t) => IsColorWarden(t) && pools[t].CountActive + pendingColorWardens >= MaxColorWardens;
+
+    private float TypeWeight(int t)
+    {
+        float w = excluded.Contains(t) ? 0f : featured.Contains(t) ? featuredWeight : 1f;
+        if (IsColorWarden(t)) w *= ColorWardenWeightFactor; // 0.67: Renk Kalkancısı ağırlığı yarıya indirildi
+        return w;
+    }
 
     private void SpawnNow(int type, Vector2 point, EnemyColor color, bool emerge, bool elite = false)
     {
@@ -455,12 +484,20 @@ public class WaveSpawner : MonoBehaviour
 
     // Güçlü tür oranı (GDD 0.44): 3. dalgada %5, her dalga +%5, en fazla %30. Arcade'de de aynı.
     public static float EliteChance(int wave) => wave < 3 ? 0f : Mathf.Min(0.3f, 0.05f * (wave - 2));
-    private bool RollElite() => Random.value < EliteChance(RoundManager.WaveOf(round))
-        * (RoundManager.Current != null && RoundManager.Current.Rule == WaveRule.Elite ? RoundManager.EliteFactor : 1f);
+    private bool RollElite()
+    {
+        int wave = RoundManager.WaveOf(round);
+        float chance = EliteChance(wave) * (RoundManager.Current != null && RoundManager.Current.Rule == WaveRule.Elite ? RoundManager.EliteFactor : 1f);
+        if (special == SpecialRound.Invasion)
+            chance = wave < 3 ? InvasionEarlyElite : chance + InvasionEliteBonus; // 0.67: tip istilasında güçlü tür +%15 (3. dalga öncesi %10)
+        return Random.value < chance;
+    }
 
     private IEnumerator SpawnFromRift(int type, Vector2 point, EnemyColor color, bool elite)
     {
         pending++;
+        bool warden = IsColorWarden(type);
+        if (warden) pendingColorWardens++; // 0.67: yarıktaki Renk Kalkancısı da üst sınıra dahil
         var rift = Instantiate(riftPrefab, point, Quaternion.identity);
         rift.Play(color.ToColor(), riftTime);
 
@@ -468,6 +505,7 @@ public class WaveSpawner : MonoBehaviour
 
         Destroy(rift.gameObject);
         pending--;
+        if (warden) pendingColorWardens--;
         SpawnNow(type, point, color, true, elite);
     }
 

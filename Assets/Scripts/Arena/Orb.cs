@@ -18,6 +18,8 @@ public class Orb : MonoBehaviour
     // Boy boy çizimler (GDD 9.3): 8, 10, 12, 14 piksel, her biri 2 parıltı karesi. Boşsa daire büyütülür.
     [SerializeField] private Sprite[] tierFrames;
     [SerializeField] private float sparkleFps = 3f;
+    // 0.67: toplanmayan orb 8 sn sonra söner; son 2 sn yanıp söner
+    const float Life = 8f, BlinkTime = 2f;
 
     public EnemyColor ColorType { get; private set; }
     public int Value { get; private set; } = 1; // dalgaya göre 1, 3, 10, 25 (GDD 9.3)
@@ -36,7 +38,8 @@ public class Orb : MonoBehaviour
     private SpriteRenderer sprite;
     private Light2D glow; // hafif parıltı (GDD 14.1), varsa
     private Transform player;
-    private Action<Orb> onCollect;
+    private Action<Orb> onCollect, onExpire;
+    private float life;
     private bool attracted;
     private static int pitMask;
     private float speed;
@@ -59,8 +62,11 @@ public class Orb : MonoBehaviour
 
     // scatter: düşerken etrafa saçılma hızı (birden çok orb üst üste binmesin diye)
     // value: orb'un değeri. Büyük değerli orb daha iri ve daha parlak görünür.
-    public void Init(Vector2 position, Vector2 scatter, EnemyColor color, int value, Transform target, Action<Orb> collect)
+    public void Init(Vector2 position, Vector2 scatter, EnemyColor color, int value, Transform target, Action<Orb> collect, Action<Orb> expire = null)
     {
+        onExpire = expire;
+        life = Life;
+        sprite.enabled = true;
         transform.position = position;
         ColorType = color;
         Value = value;
@@ -127,6 +133,15 @@ public class Orb : MonoBehaviour
                 if (Physics2D.OverlapPoint(transform.position, pitMask) != null) { attracted = true; speed = startSpeed; }
             }
         }
+
+        // 0.67: yerde bekleyen orb söner (çekilmeye başlayan sönmez)
+        if (!attracted && onExpire != null)
+        {
+            life -= Time.deltaTime;
+            if (life <= 0f) { sprite.enabled = true; onExpire(this); return; }
+            sprite.enabled = life > BlinkTime || Mathf.FloorToInt(life * 8f) % 2 == 0;
+        }
+        else if (!sprite.enabled) sprite.enabled = true;
 
         if (player == null || !player.gameObject.activeInHierarchy) return;
 

@@ -339,7 +339,7 @@ public class WeaponTreeUI : MonoBehaviour
         string shots = w.projectiles > 1 ? $"{w.projectiles} x " : "";
         string rate = w.kind == WeaponKind.Beam ? (Loc.En ? $"Damage {dmg:0.#} / {interval:0.##} s (beam)" : $"Hasar {dmg:0.#} / {interval:0.##} sn (sürekli)") : (Loc.En ? $"Damage {shots}{dmg:0.#} · every {interval:0.##} s" : $"Hasar {shots}{dmg:0.#} · aralık {interval:0.##} sn");
         string ammo = w.colored
-            ? $"1 orb = {Mathf.Max(1, Mathf.RoundToInt(w.shotsPerOrb * upgrades.EfficiencyMultiplier(s.efficiencyLevels[i])))} " + Loc.T("atış", "shots")
+            ? $"{Mathf.Max(1, w.orbsPerShot)} orb = {Mathf.Max(1, Mathf.RoundToInt(w.shotsPerOrb * upgrades.EfficiencyMultiplier(s.efficiencyLevels[i])))} " + Loc.T("atış", "shots")
             : Loc.T("Mermi sınırsız", "Unlimited ammo");
         return $"{rate}\n{ammo}";
     }

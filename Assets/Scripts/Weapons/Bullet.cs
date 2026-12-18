@@ -19,6 +19,7 @@ public class Bullet : MonoBehaviour
     private float life;
     private bool active;
     private int wallLayer;
+    private int pitLayer;
     private int targetLayer;
     private int targetMask;
     private int hitsLeft;
@@ -56,6 +57,7 @@ public class Bullet : MonoBehaviour
         body = GetComponent<Rigidbody2D>();
         sprite = GetComponent<SpriteRenderer>();
         wallLayer = LayerMask.NameToLayer("Wall");
+        pitLayer = LayerMask.NameToLayer("Pit");
         targetLayer = LayerMask.NameToLayer(targetLayerName);
         targetMask = 1 << targetLayer;
     }
@@ -308,10 +310,13 @@ public class Bullet : MonoBehaviour
             // Delici mermi (Sniper, Alev, Bumerang) birkaç düşmandan geçer.
             if (--hitsLeft <= 0) Despawn();
         }
-        else if (other.gameObject.layer == wallLayer)
+        else if (other.gameObject.layer == wallLayer || other.gameObject.layer == pitLayer)
         {
+            // Renk bariyerinin katı gövdesi de "Pit" katmanında: bariyer kararını Wall katmanındaki tetikleyicisi verir
+            if (other.gameObject.layer == pitLayer && other.GetComponentInParent<ColorBarrier>() != null) return;
             // Renk bariyeri (GDD 9.1): kendi rengindeki mermiyi geçirir
             if (other.TryGetComponent(out ColorBarrier barrier) && barrier.Lets(this)) return;
+            // 0.67: çukur da duvar gibi mermiyi durdurur
             if (weapon != null && weapon.returnDistance > 0f)
             {
                 if (!returning) StartReturn(); // Bumerang duvara çarpınca döner, dönüşte duvardan geçer

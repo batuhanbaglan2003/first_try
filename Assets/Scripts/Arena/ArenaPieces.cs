@@ -13,7 +13,7 @@ public class ArenaPieces : MonoBehaviour
     // Neon kapı: açık, uyarı (yanıp söner), kapalı (duvar). Kapanacağı an içinde biri varsa açık bekler.
     const float GateOpen = 4f, GateWarn = 1f, GateClosed = 2.5f;
     // Hız şeridi: üstündekini bu hızla iter (birim/sn)
-    const float LanePush = 3.5f;
+    const float LanePush = 17.5f; // 0.67: hız şeridi itişi 3,5 → 17,5 (5 kat)
     // Kayan blok: 5 sn'de bir 0,8 sn yanıp söner, 0,35 sn'de 2 karo kayar
     const float SlideEvery = 5f, SlideWarn = 0.8f, SlideTime = 0.35f;
     const int SlideTiles = 2, SlidingCount = 4;

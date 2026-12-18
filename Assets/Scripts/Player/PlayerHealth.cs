@@ -11,7 +11,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     // Hasar değerleri (can puanı). IDamageable ile gelen hasar (mermiler) "birim" sayılır: 1 birim = BulletHp.
     public const int ContactHp = 15, SmallContactHp = 8, BulletHp = 10, MineHp = 18, ExplosionHp = 24, BossContactHp = 40, AcidHp = 12; // boss ışını
-    public const float WaveHeal = 0.2f;
+    public const float WaveHeal = 0f; // 0.67: dalga sonunda can dolması kaldırıldı (0,2 → 0)
     const float ContactPush = 7f;
     [SerializeField] private float invulnerableTime = 0.8f;
     [SerializeField] private float blinkInterval = 0.1f;
@@ -97,8 +97,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     private void OnWaveCleared()
     {
-        Heal(Mathf.CeilToInt(maxHealth * WaveHeal));
-        RefillShields();
+        // 0.67: dalga sonunda can dolması ve kalkan yenilenmesi kaldırıldı
     }
 
     // Can paketi ve dalga sonu (GDD 5). En fazla canı geçmez.

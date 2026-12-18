@@ -23,7 +23,7 @@ public class RoundManager : MonoBehaviour
     [SerializeField] private OrbSpawner orbs;
     [SerializeField] private float roundBreak = 3f;
     [SerializeField] private float waveBreak = 12f;  // kapının açık kaldığı süre
-    [SerializeField] private int bonusPerValue = 10; // dalga bonusu: her renkten 10 x orb değeri
+    [SerializeField] private int bonusPerValue = 5; // dalga bonusu: her renkten 5 x orb değeri (0.67: 10 → 5)
     [SerializeField] private float guardianDelay = 4f; // son raund başladıktan sonra Bekçi gelir
     [SerializeField] private float arcadeWaveBreak = 4f; // arcade'de dalgalar arası (kapı yok)
 
@@ -119,7 +119,7 @@ public class RoundManager : MonoBehaviour
             EndSpecial();
 
             InBreak = true;
-            orbs.AttractAll();
+            // 0.67: raund arasında orb'lar artık kendiliğinden gelmez; toplanmayan orb 8 sn sonra söner
 
             if (RoundInWave < RoundsPerWave)
             {
@@ -131,9 +131,10 @@ public class RoundManager : MonoBehaviour
             // Dalga bitti: bonus, büyük yazı, çıkış kapısı. Arcade'de bonus ve kapı yok, kısa ara (GDD 11.3)
             WavesCleared = Wave;
             WaveCleared?.Invoke();
+            int healPct = Mathf.RoundToInt(PlayerHealth.WaveHeal * 100f); // 0.67: dalga sonu can yüzdesi 0 ise arayüzde gösterilmez
             if (tracker.Arcade)
             {
-                Announce(WaveDoneTitle(), Loc.T("Can +%20", "Health +20%"));
+                Announce(WaveDoneTitle(), healPct > 0 ? Loc.T($"Can +%{healPct}", $"Health +{healPct}%") : "");
                 Sfx.Play(Sfx.Lib?.tubeFull);
                 yield return Wait(arcadeWaveBreak);
                 if (tracker.Ended) yield break;
@@ -143,7 +144,8 @@ public class RoundManager : MonoBehaviour
             }
             int bonus = bonusPerValue * OrbValue;
             for (int i = 0; i < 4; i++) tracker.Add((EnemyColor)i, bonus);
-            Announce(WaveDoneTitle(), Loc.En ? $"Wave bonus: +{bonus} of each color · Health +20%" : $"Dalga bonusu: her renkten +{bonus} · Can +%20");
+            string healNote = healPct > 0 ? (Loc.En ? $" · Health +{healPct}%" : $" · Can +%{healPct}") : "";
+            Announce(WaveDoneTitle(), (Loc.En ? $"Wave bonus: +{bonus} of each color" : $"Dalga bonusu: her renkten +{bonus}") + healNote);
             Sfx.Play(Sfx.Lib?.tubeFull);
 
             yield return new WaitForSeconds(0.6f);
@@ -263,13 +265,23 @@ public class RoundManager : MonoBehaviour
     public const float MiniBossRaidChance = 0.5f, MiniBossWaveEndChance = 0.25f;
     const int MiniBossFromWave = 4;
     private int miniBossWave = -1;
-    public bool TryMiniBoss(float chance)
+    // 0.67: çukurlu düzende baskından ara boss gelmez
+    public bool TryMiniBoss(float chance, bool fromRaid = false)
     {
+        if (fromRaid && ArenaLayout.Instance != null && ArenaLayout.Instance.HasPits) return false;
         if (Wave < MiniBossFromWave || miniBossWave == Wave || UnityEngine.Random.value >= chance) return false;
         miniBossWave = Wave;
         return true;
     }
-    public void AnnounceMiniBoss(MiniBoss m) { if (m != null) Announce(m.DisplayName, ""); }
+    // 0.67: baskının üst kademeleri sabit (4. dalga 1, 5+ dalga 2); dalganın üst kademe hakkını baskın alır, dalga sonunda ayrıca gelmez
+    public bool ClaimRaidChampions()
+    {
+        if (miniBossWave == Wave) return false;
+        miniBossWave = Wave;
+        return true;
+    }
+    // 0.67: üst kademe Bekçi değil, ayrı bir kategori: adının altında "ŞAMPİYON"
+    public void AnnounceMiniBoss(MiniBoss m) { if (m != null) Announce(m.DisplayName, Loc.T("ŞAMPİYON", "CHAMPION")); }
     const float WaveEndPairHealth = 0.7f, PairGap = 6f;
 
     // Raund başladıktan biraz sonra Bekçi(ler) çıkar (GDD 8.1, 0.56); ikincisi 6 sn sonra

@@ -487,9 +487,9 @@ public static partial class PrototypeBuilder
         {
             // Tepme (GDD 13.1, 0.31)
             w.gunKick = 0.45f; w.cameraKick = 0.35f; w.fireShake = 0.22f; w.playerRecoil = 7f; w.fireFreeze = 0.04f; w.flashScale = 1.6f;
-            w.displayName = "Sniper"; w.damage = 40f; w.fireInterval = 1.2f; w.bulletSpeed = 30f;
-            w.maxHits = 3; w.bulletSize = new Vector2(12f, 2f);
-            w.description = "Yavaş, güçlü, 3 düşmandan geçer.";
+            w.displayName = "Sniper"; w.damage = 40f; w.fireInterval = 0.9f; // 0.67: 1,2 → 0,9 w.bulletSpeed = 30f;
+            w.maxHits = 5; w.bulletSize = new Vector2(12f, 4f); // 0.67: 3 → 5 düşman deler, iki kat kalın
+            w.description = "Yavaş, güçlü, 5 düşmandan geçer.";
         });
         var auto = EnsureWeapon("Taramali", w =>
         {
@@ -551,9 +551,9 @@ public static partial class PrototypeBuilder
             // Tepme (GDD 13.1, 0.31)
             w.gunKick = 0.06f; w.cameraKick = 0.015f;
             w.displayName = "Alev Püskürtücü"; w.damage = 4f; w.fireInterval = 0.05f; w.bulletSpeed = 11f;
-            w.maxHits = 3; w.lifetime = 0.68f; w.randomSpread = 12f; w.bulletSize = new Vector2(8f, 8f); w.fadeOut = true;
+            w.maxHits = 3; w.lifetime = 0.545f; // 0.67: menzil ~7,5 → ~6 birim w.randomSpread = 12f; w.bulletSize = new Vector2(8f, 8f); w.fadeOut = true;
             w.knockback = 0f; // yakın silah: düşmanı itmez, alevin içinde kalır (GDD 0.28)
-            w.description = "Alev seli (~7,5 birim), 3 düşmandan geçer, itmez.";
+            w.description = "Alev seli (~6 birim), 3 düşmandan geçer, itmez.";
         });
         var laser = EnsureWeapon("Lazer", w =>
         {
@@ -582,18 +582,21 @@ public static partial class PrototypeBuilder
 
         // Renk, mermi ve patlama silahın kimliği: varlık önceden varsa da her kurulumda yazılır (GDD 6.1-6.2)
         SetIdentity(single, false, EnemyColor.Red, 1, 0f);
-        SetIdentity(triple, true, EnemyColor.Red, 6, 0f);
-        SetIdentity(sniper, true, EnemyColor.Blue, 2, 0f);
-        SetIdentity(auto, true, EnemyColor.Yellow, 14, 0f);
-        SetIdentity(bomb, true, EnemyColor.Green, 2, 2f);
-        SetIdentity(shotgun, true, EnemyColor.Red, 3, 0f);
-        SetIdentity(ice, true, EnemyColor.Blue, 7, 0f);
-        SetIdentity(lightning, true, EnemyColor.Yellow, 4, 0f);
-        SetIdentity(mines, true, EnemyColor.Green, 2, 1.5f);
-        SetIdentity(flame, true, EnemyColor.Red, 25, 0f);
-        SetIdentity(laser, true, EnemyColor.Blue, 10, 0f);
-        SetIdentity(boomerang, true, EnemyColor.Yellow, 3, 0f);
-        SetIdentity(rocket, true, EnemyColor.Green, 3, 2f);
+        // 0.67: orb başına atışlar düştü (B paketi); Bomba ve Mayın 2 orb = 1 atış
+        SetIdentity(triple, true, EnemyColor.Red, 3, 0f);
+        SetIdentity(sniper, true, EnemyColor.Blue, 1, 0f);
+        SetIdentity(auto, true, EnemyColor.Yellow, 6, 0f);
+        SetIdentity(bomb, true, EnemyColor.Green, 1, 2f);
+        bomb.orbsPerShot = 2;
+        SetIdentity(shotgun, true, EnemyColor.Red, 1, 0f);
+        SetIdentity(ice, true, EnemyColor.Blue, 3, 0f);
+        SetIdentity(lightning, true, EnemyColor.Yellow, 2, 0f);
+        SetIdentity(mines, true, EnemyColor.Green, 1, 1.5f);
+        mines.orbsPerShot = 2;
+        SetIdentity(flame, true, EnemyColor.Red, 10, 0f);
+        SetIdentity(laser, true, EnemyColor.Blue, 5, 0f); // 0,5 sn = 1 orb
+        SetIdentity(boomerang, true, EnemyColor.Yellow, 2, 0f);
+        SetIdentity(rocket, true, EnemyColor.Green, 1, 2f);
         return new[] { single, triple, sniper, auto, bomb, shotgun, ice, lightning, mines, flame, laser, boomerang, rocket };
     }
 
@@ -1092,7 +1095,8 @@ public static partial class PrototypeBuilder
         ("Player", "Enemy"), ("Player", "EnemyBullet"), ("Player", "Orb"), ("Player", "Wall"),
         ("Enemy", "Enemy"), ("Enemy", "PlayerBullet"), ("Enemy", "Wall"),
         ("PlayerBullet", "Wall"), ("EnemyBullet", "Wall"),
-        ("Player", "Pit"), ("Enemy", "Pit"), // çukur: yürünmez, mermi geçer (GDD 9.1)
+        ("Player", "Pit"), ("Enemy", "Pit"), // çukur: yürünmez (GDD 9.1)
+        ("PlayerBullet", "Pit"), ("EnemyBullet", "Pit"), // 0.67: çukur mermiyi de durdurur, duvar gibi (Bullet renk bariyerinin gövdesini atlar)
     };
 
     static void ConfigurePhysics()

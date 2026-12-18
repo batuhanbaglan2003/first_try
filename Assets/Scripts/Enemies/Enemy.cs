@@ -160,7 +160,9 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     protected float SpeedMultiplier => roundSpeed * (slowTimer > 0f ? slowFactor : 1f);
 
     // Boy: Bekçi 2 kat (tipler kendi ölçek değişikliklerinde bunu kullanır)
-    protected Vector3 BaseSize => baseScale * (IsGuardian ? GuardianScale : 1f);
+    protected Vector3 BaseSize => baseScale * (IsGuardian ? GuardianScale : 1f) * SizeFactor;
+    // 0.67: alt sınıf boyu büyütebilir (üst kademe Bekçiden %25 büyük)
+    protected virtual float SizeFactor => 1f;
 
     // Önünde engel varsa engelin kenarı boyunca kayan bir yön verir (GDD 9.1: engellerin etrafından dolaşır).
     protected Vector2 Steer(Vector2 dir)

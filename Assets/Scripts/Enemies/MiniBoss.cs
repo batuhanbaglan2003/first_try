@@ -39,6 +39,9 @@ public class MiniBoss : Enemy
         _ => Loc.T("SPOR", "SPORE"),
     };
 
+    // 0.67: üst kademe (eski boss'lar) Bekçiden %25 büyük: "başka seviye" görünsün
+    protected override float SizeFactor => 1.25f;
+
     private float BodyRadius => 0.45f * BaseSize.x;
     private Vector2 PlayerPos => target != null ? (Vector2)target.position : body.position;
     private Vector2 ToPlayer => PlayerPos - body.position;
