@@ -44,17 +44,56 @@ Durumu güncel tut: `[ ]` yapılacak, `[~]` devam ediyor, `[x]` bitti.
 - 16 Aralık: Renk boss'ları yenilendi (GDD 0.55): Dev, Vezir (+piyon), Yarışçı, Mantar; her birinde 3 saldırı ve öfke. Kod hazır, kullanıcı testi bekliyor. Çizimler Antigravity'den gelince bağlanacak. Sıradaki: oda (hub), sonra ses.
 - 16 Aralık: Bekçiler daha sık ve kendi numaralarıyla (GDD 0.56), dört yeni özel raund: elektrik kesintisi, tek renk, kuşatma, bomba yağmuru (GDD 0.57), gizli dalga kuralları: hızlı, elit, kalabalık (GDD 0.58). Kod yazıldı, Unity'de derleme ve test bekliyor (kullanıcının şarjı yoktu). Sıradaki: Kalkanlı/Çağıran/Prizma Bekçileri (çizim gelince), ara boss (eski boss'ların hafif hâlleri).
 
+- 17 Aralık: Taze kayıtla test + arkadaş testi, 38 madde (`docs/TEST_NOTLARI_2026-12-17.md`). Görev dosyaları: A (hızlı denge), E (çizim paketi, Antigravity).
+- 17-18 Aralık: GDD 0.67 (commit `013d878`): A paketi, çukur mermiyi durdurur, B orb harcaması, C Bekçi kademeleri (ŞAMPİYON).
+- 18 Aralık: E çizim paketi geldi (commit `365c149`).
+- 19 Aralık (commit `4b33fce`): E çizimleri bağlandı; oyuncu kalkanının yarım görünmesi düzeldi (Shield.aseprite eski kare sınırlarıyla içe aktarılmıştı); kombo çizilmiş harflerle eski yazı boyunda, 5 öldürmeden önce çıkmaz; Artı, Halter, Köprüler, Çerçeve genişletildi. Genel durum ve araç düzeni: `docs/DURUM.md`.
+
+## Sıradaki paketler (19 Aralık, test notlarından kalanlar)
+Kural: tek seferde tek paket. Paket bitince kullanıcı oynar, onaylar, burada kutu işaretlenir, commit.
+Düzen: Claude görev dosyası yazar ve kontrol eder; kodu ve çizimi Antigravity yapar (kod için Claude/GPT, çizim için Gemini modelleri).
+
+| Paket | İçerik | Kim | Durum |
+|---|---|---|---|
+| F. Denge paketi | 2. test notları: O1-O6, O8-O11, T2 (aşağıda). Ayrıca genişletilen haritalar ve Göller (kaçılamayan yer var mı), Alev/Sniper yeniden bak (A1, A2, A5). A6 = O11 | Kod Antigravity; kullanıcı oynar | [ ] |
+| G. Üç zayıf boss | Sarı: koridor-dash (madde 36); yeşil: yeni saldırılar (37); kırmızı: sık saldırı, sert öfke (32). Vezir örnek. Önce kullanıcıyla tasarım konuşması | Kod Antigravity | [ ] |
+| H. Boss can barı | `docs/mockups/E/boss_bar_opt1-3.png`'den seçim, bağlama (madde 38) | Kullanıcı seçer, Claude bağlar | [ ] |
+| I. Çizim paketi | Bekçilere ayrı çizim (9a), karakter saldırı ve ölüm kareleri (33), mermi sprite'ları ve vuruş efektleri (T4), seçili silah kartına parlama (T1) | Antigravity (çizim) | [ ] |
+| J. Tasarım konuşması | O7 (tekrar oynama, 25 dk sonrası boşluk), T3 (2.5D; Claude önerisi: yayından sonra) | Kullanıcı + Claude | [ ] |
+
+Sonraya bırakılanlar (unutulmasın): her renge bir silah daha / yeni silah seti (madde 8), silah silah sıkma hissi (12; F ile birlikte bakılabilir), mavi boss konuşması (35), oturum incelemesi (27), hikâye ve odalar (28-31, 5d), cila (CRT ekran bombesi, kenar kararması), oyunun adı, GDD "Belki sonra" listesi.
+
+### 2. test notları (19 Aralık, kullanıcının kâğıdından)
+Oynanış:
+- O1. Elektrik (Şimşek): etkisi ve gücü artsın.
+- O2. Lazer: menzil çok kısa; uzasın, biraz güçlensin, eğlenceli olsun.
+- O3. Pompalı: gücü ve etkisi artsın; geri itme azalsın (öldürmek yerine dağıtıyor).
+- O4. Genel silah gücü: ileriki turlarda düşman canı artınca silahlar etkisiz kalıyor; hasar ölçeklensin.
+- O5. En yüksek: 6. dalga, 28. raunt. 4. dalgadan sonra zorluk birden fırlıyor; eğri yumuşasın.
+- O6. Arcade 25 dakikadan sonra oynanamıyor, kaçmak imkânsız.
+- O7. 25 dakikalık baskından sonra boşluk; oyuna baştan girmek çok yoruyor (J'de konuşulacak).
+- O8. Bazı Bekçiler etkisiz: özellikle kalkanlı ve düz asker Bekçisi sadece mermi yiyor.
+- O9. Namludan ateş eden Bekçi: mermi saldırısı iyi, lazerinden kaçmak imkânsız (uyarı süresi / kaçış payı).
+- O10. Bombacı (normal ve Bekçi): etkisiz; daha korkutucu olsun, belki hızlansın.
+- O11. Sadece kendi renginden hasar alan düşman mermi süngeri; kalsın ama daha tehditkâr olsun (A6).
+Tasarım:
+- T1. Seçilen silahın kartına parlama efekti.
+- T2. Güçlü normal düşmanların etrafındaki eski kod halkası kalksın; düşmanın kendisi parlasın.
+- T3. 2.5D'ye geçme fikri (J'de konuşulacak).
+- T4. Mermiler hâlâ kod efekti; her silaha mermi sprite'ı ve vuruş efekti (Antigravity).
+Not: hikâye ve ev odaları ertelendi (5d).
+
 ## 5c yol haritası (16 Aralık)
 Kural: **5c'nin 4. parçasından sonra yeni özellik eklenmez** (özellik dondurma). Yeni fikir gelirse GDD "Belki sonra" listesine yazılır.
 Her parça: kod → Unity'de derleme ve otomatik deneme → kullanıcı oynar → "commit at".
 
 | Parça | İçerik | Durum |
 |---|---|---|
-| 1. Sağlamlaştırma | Bekleyen kodu derle ve dene (Bekçi numaraları ve sıklığı, 4 yeni özel raund, dalga kuralları); yeni boss ve Bekçi çizimlerini bağla | [~] kod yazıldı |
-| 2. Bekçi ve ara boss | Kalkanlı, Çağıran, Prizma Bekçileri ve numaraları; ara boss (eski 4 boss'un hafif hâli) | [ ] |
-| 3. Şekilli haritalar | Çukur kuralı; Artı, Çerçeve, Halter, Köprüler, Göller | [ ] |
-| 4. Harita parçaları | Renk bariyeri ve neon kapılar → hız şeritleri → kayan bloklar ve elektrikli zemin; düzenlere dağıtım (GDD 9.4) | [ ] |
-| 5. Denge turu | Taze kayıtla baştan oyna; sayıları ayarla, sıkıcı ya da fazla olanı çıkar. Yeni özellik yok | [ ] |
+| 1. Sağlamlaştırma | Bekleyen kodu derle ve dene (Bekçi numaraları ve sıklığı, 4 yeni özel raund, dalga kuralları); yeni boss ve Bekçi çizimlerini bağla | [x] 17 Aralık testinde oynandı |
+| 2. Bekçi ve ara boss | Kalkanlı, Çağıran, Prizma Bekçileri ve numaraları; ara boss (eski 4 boss'un hafif hâli) | [x] 0.67'de iki kademe (Bekçi + ŞAMPİYON) |
+| 3. Şekilli haritalar | Çukur kuralı; Artı, Çerçeve, Halter, Köprüler, Göller | [x] 19 Aralık genişletildi, F paketinde denenecek |
+| 4. Harita parçaları | Renk bariyeri ve neon kapılar → hız şeritleri → kayan bloklar ve elektrikli zemin; düzenlere dağıtım (GDD 9.4) | [x] çizimleri 19 Aralık bağlandı |
+| 5. Denge turu | Taze kayıtla baştan oyna; sayıları ayarla, sıkıcı ya da fazla olanı çıkar. Yeni özellik yok | [ ] F-I paketlerinden sonra |
 
 ### 5c kontrol listesi (Unity açılınca buradan başla, hiçbir madde atlanmaz)
 
@@ -65,7 +104,7 @@ Her parça: kod → Unity'de derleme ve otomatik deneme → kullanıcı oynar �
 - [x] Yeni boss çizimlerini bağla: BossBrawler, BossQueen, BossPawn, BossRacer (8 yönlü `drive`/`boost`, kod Heading'den kare seçer; geçici `transform.rotation` kalkar), BossShroom. Etiketler ART_HANDOFF "Yeni renk boss'ları" tablosunda. Kod pozları: Dev charge/jump/land/punch/stun, Vezir aim/cast/vanish, Mantar crouch/air/land/spit/roots.
 - [x] Yeni Bekçi çizimlerini bağla: GuardianShielder, GuardianSummoner, GuardianPrism (BuilderAseprite "Guardian"+ad kuralı, yön satırları dahil) ve GuardianShard (Patlayan Bekçisi parçası; şu an ArenaFx.Chunk ile düz kare).
 - [x] Antigravity "Karakterlere yeni hareketler" teslim ettiyse: `hit`, `death`, `warn` ve özel etiketleri EnemySprite/PlayerSprite'a bağla (gelmediyse sonraki parçaya kaydır, unutma).
-- [ ] Kullanıcı oynar → "commit at".
+- [x] Kullanıcı oynar → "commit at" (17 Aralık testi; commit'ler `013d878`, `4b33fce`).
 
 **Parça 2: Bekçi ve ara boss** (GDD 9.4) (16 Aralık: kodlandı, derlendi; kullanıcı denemesi bekliyor)
 - [x] Kalkanlı, Çağıran, Prizma `canBeGuardian`; numaraları: Kalkanlı kalkanını yavaşça döndürür, Çağıran yavrularını halka hâlinde çağırır (yavrular kalkan), Prizma yavaş dönen 3 kollu ışın.
@@ -79,8 +118,8 @@ Her parça: kod → Unity'de derleme ve otomatik deneme → kullanıcı oynar �
 **Parça 4: Harita parçaları** (GDD 9.1 ve 9.4 tablosu) (16 Aralık: kodlandı, derlendi; kullanıcı denemesi bekliyor)
 - [x] Renk bariyeri, neon kapılar (3. dalga) → hız şeritleri (3. dalga) → kayan bloklar, elektrikli zemin (4. dalga).
 - [x] Düzen-parça eşleşmesi 9.4 tablosundaki gibi; çakışma yasakları (elektrikli zeminde elektrik kesintisi yok; ağır parçalı düzende kuşatma, bomba yağmuru, dalga kuralı yok, tek özel raund).
-- [ ] Çizim düzeltmesi (17 Aralık, kullanıcı ekran görüntüsü): arenadaki yeşil sprite'ın (büyük ihtimalle Spor ara boss'u, `BossSpor`; yeni sohbette kullanıcıya doğrula) sol kolu kafasının içine girmiş gibi duruyor. Antigravity'ye iş olarak verilecek (ART_HANDOFF), gelince yeniden bağlanır.
-- [ ] Bundan sonra özellik dondurma.
+- [x] (E paketinde düzeltildi) Çizim düzeltmesi (17 Aralık, kullanıcı ekran görüntüsü): arenadaki yeşil sprite'ın (büyük ihtimalle Spor ara boss'u, `BossSpor`; yeni sohbette kullanıcıya doğrula) sol kolu kafasının içine girmiş gibi duruyor. Antigravity'ye iş olarak verilecek (ART_HANDOFF), gelince yeniden bağlanır.
+- [ ] Bundan sonra özellik dondurma. (19 Aralık: test notlarından kalan F-I paketleri dondurmadan önce bitirilir; yeni fikir yok.)
 
 **Parça 5: Denge turu**
 - [x] Kullanıcı için taze kayıt test düğmesi (menü: Dört Tüp > Test: taze kayıtla başla / gerçek kaydı geri yükle) (gerçek kaydı yedekleyip boş kayıtla başlatan), sonra geri yükleme.
