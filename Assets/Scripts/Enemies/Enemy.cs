@@ -66,6 +66,13 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     public static Sprite RingSprite;
     public static Sprite AuraSprite; // geniş ince halka (Renk Kalkancısı)
     public static Material RingMaterial;
+    // 0.67 kalkan çizimleri (E paketi). ArenaFx verir; boşsa eski halka/çizgi çizilir.
+    public static Sprite[] ShielderIdle, ShielderHit, ShielderBreak; // Kalkanlı'nın kalkanı (24x8, kavis yukarı bakar)
+    public static Sprite[] WardenAuraFrames;                          // Renk Kalkancısı alanı (64x64, döner)
+    public static Sprite[] BubbleIdle, BubblePop;                     // Renk Kalkancısı'nın verdiği kalkan (32x32)
+    protected static Sprite Frame(Sprite[] frames, float fps, float t) => frames[Mathf.FloorToInt(t * fps) % frames.Length];
+    private static bool Has(Sprite[] f) => f != null && f.Length > 0;
+    private float bubblePop = -1f; // >= 0: kalkan baloncuğu patlıyor (geçen süre)
 
     private static int wallMask;
     private float preferredSide; // engele tam karşıdan çarpınca döneceği yan
@@ -335,9 +342,38 @@ public abstract class Enemy : MonoBehaviour, IDamageable
 
     private void SetShield(int charges)
     {
+        bool popped = shieldCharges > 0 && charges <= 0 && alive;
         shieldCharges = charges;
-        if (charges > 0 && shieldRing == null) shieldRing = MakeRing("ShieldRing", 1.6f, 6);
-        if (shieldRing != null) shieldRing.gameObject.SetActive(charges > 0);
+        if (charges > 0 && shieldRing == null)
+        {
+            shieldRing = MakeRing("ShieldRing", 1.6f, 6);
+            // 0.67: çizim varsa ince halka yerine köşe parantezli baloncuk, aynı boyda
+            if (shieldRing != null && Has(BubbleIdle))
+            {
+                float k = RingSprite.bounds.size.x / BubbleIdle[0].bounds.size.x;
+                shieldRing.sprite = BubbleIdle[0];
+                shieldRing.transform.localScale *= k;
+            }
+        }
+        if (shieldRing == null) return;
+        if (popped && Has(BubblePop)) { bubblePop = 0f; return; } // patlama bitince gizlenir
+        bubblePop = -1f;
+        shieldRing.gameObject.SetActive(charges > 0);
+    }
+
+    // 0.67: kalkan baloncuğu canlandırması (bekleme kareleri, kırılınca patlama)
+    private void AnimateBubble()
+    {
+        if (shieldRing == null || !Has(BubbleIdle) || !shieldRing.gameObject.activeSelf) return;
+        if (bubblePop >= 0f)
+        {
+            bubblePop += Time.deltaTime;
+            int f = Mathf.FloorToInt(bubblePop / 0.075f);
+            if (f >= BubblePop.Length) { bubblePop = -1f; shieldRing.gameObject.SetActive(false); return; }
+            shieldRing.sprite = BubblePop[f];
+            return;
+        }
+        shieldRing.sprite = Frame(BubbleIdle, 1f / 0.26f, Time.time);
     }
 
     private void RefreshGuardianRing()
@@ -409,6 +445,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
             eliteRing.transform.localScale = Vector3.one * (1.3f + 0.1f * k) * BodyScale;
             eliteRing.color = new Color(1f, 1f, 1f, 0.45f + 0.4f * k);
         }
+        AnimateBubble();
         OnUpdate();
     }
 

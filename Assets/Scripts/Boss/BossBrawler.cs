@@ -12,8 +12,13 @@ public class BossBrawler : FinalBoss
     const float SlamAir = 0.8f, SlamRise = 0.25f;
     const float ComboRange = 4.5f, PunchWarn = 0.35f, PunchCone = 60f, PunchReach = 4f;
     const int PunchBullets = 5;
+    const float ShockwaveFrameTime = 0.07f, PunchConeFrameTime = 0.095f;
+
+    [SerializeField] private Sprite[] shockwaveFrames; // FxShockwave (48x48, play: 5 kare, 70 ms)
+    [SerializeField] private Sprite[] punchConeFrames; // FxPunchCone (32x32, play: 3 kare, 95 ms)
 
     private readonly List<GameObject> marks = new List<GameObject>();
+    private readonly List<GameObject> fxObjects = new List<GameObject>();
 
     public override string DisplayName => Loc.T("DEV", "THE BRAWLER");
 
@@ -88,7 +93,12 @@ public class BossBrawler : FinalBoss
             bool hitWall = length < 19f;
             Vector2 hitPoint = body.position + dir * BodyRadius;
             CameraShake.Shake(0.25f, 0.35f);
-            ArenaFx.Instance?.Explosion(hitPoint, 1.6f, ColorType.ToColor(), 0f);
+            if (shockwaveFrames != null && shockwaveFrames.Length > 0)
+            {
+                Sfx.Play(Sfx.Lib?.explosion, 0.6f);
+                StartCoroutine(PlayShockwave(hitPoint, 1.6f, ColorType.ToColor()));
+            }
+            else ArenaFx.Instance?.Explosion(hitPoint, 1.6f, ColorType.ToColor(), 0f);
             float away = AngleOf(-dir);
             for (int k = 0; k < ChargeWave; k++)
                 ShootFrom(hitPoint - dir * 0.4f, away - 80f + k * 160f / (ChargeWave - 1), 5.5f);
@@ -145,7 +155,9 @@ public class BossBrawler : FinalBoss
 
         CameraShake.Shake(0.3f, 0.4f);
         Sfx.Play(Sfx.Lib?.explosion, 0.7f);
-        fx?.Explosion(body.position, 2.2f, c, 0f);
+        if (shockwaveFrames != null && shockwaveFrames.Length > 0)
+            StartCoroutine(PlayShockwave(body.position, 2.2f, c));
+        else fx?.Explosion(body.position, 2.2f, c, 0f);
         float off = Random.Range(0f, 360f);
         for (int k = 0; k < SlamRing; k++) Shoot(off + k * 360f / SlamRing, 5.5f);
         yield return new WaitForSeconds(0.3f * Pace);
@@ -161,26 +173,57 @@ public class BossBrawler : FinalBoss
             moveVelocity = Vector2.zero;
             Vector2 dir = ToPlayer.normalized;
             float baseAngle = AngleOf(dir);
-            var cone = new SpriteRenderer[3];
-            for (int i = 0; i < cone.Length; i++) cone[i] = AddLine(c, 0.12f);
+            bool hasConeArt = punchConeFrames != null && punchConeFrames.Length > 0;
+            SpriteRenderer coneArt = null;
+            SpriteRenderer[] cone = null;
+            if (hasConeArt)
+            {
+                var go = new GameObject("FxPunchCone");
+                coneArt = go.AddComponent<SpriteRenderer>();
+                coneArt.sortingOrder = 7;
+                if (sprite != null && sprite.sharedMaterial != null) coneArt.sharedMaterial = sprite.sharedMaterial;
+                lines.Add(coneArt);
+            }
+            else
+            {
+                cone = new SpriteRenderer[3];
+                for (int i = 0; i < cone.Length; i++) cone[i] = AddLine(c, 0.12f);
+            }
             AttackPose(PunchWarn + 0.3f);
             PoseAs("punch", PunchWarn * (p == 0 ? 1.4f : 1f) + 0.3f);
             float warn = PunchWarn * (p == 0 ? 1.4f : 1f);
             for (float t = 0f; t < warn; t += Time.deltaTime)
             {
-                for (int i = 0; i < cone.Length; i++)
+                Color lc = c;
+                lc.a = Mathf.FloorToInt(t * 16f) % 2 == 0 ? 0.85f : 0.3f;
+                if (hasConeArt)
                 {
-                    if (cone[i] == null) continue;
-                    float a = (baseAngle - PunchCone / 2f + i * PunchCone / 2f) * Mathf.Deg2Rad;
-                    Vector2 d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-                    ArenaFx.PlaceLine(cone[i], body.position + d * BodyRadius, body.position + d * (BodyRadius + PunchReach), 0.12f);
-                    Color lc = c;
-                    lc.a = Mathf.FloorToInt(t * 16f) % 2 == 0 ? 0.85f : 0.3f;
-                    cone[i].color = lc;
+                    if (coneArt != null)
+                    {
+                        // 32x32 (16 PPU = 2 birim), sağa bakan koni; yumruk yönüne döner ve PunchReach'e ölçeklenir
+                        coneArt.transform.position = body.position + dir * (BodyRadius + PunchReach * 0.5f);
+                        coneArt.transform.rotation = Quaternion.Euler(0f, 0f, baseAngle);
+                        coneArt.transform.localScale = Vector3.one * (PunchReach / 2f);
+                        int fi = Mathf.FloorToInt(t / PunchConeFrameTime) % punchConeFrames.Length;
+                        if (punchConeFrames[fi] != null) coneArt.sprite = punchConeFrames[fi];
+                        coneArt.color = lc;
+                    }
+                }
+                else
+                {
+                    for (int i = 0; i < cone.Length; i++)
+                    {
+                        if (cone[i] == null) continue;
+                        float a = (baseAngle - PunchCone / 2f + i * PunchCone / 2f) * Mathf.Deg2Rad;
+                        Vector2 d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                        ArenaFx.PlaceLine(cone[i], body.position + d * BodyRadius, body.position + d * (BodyRadius + PunchReach), 0.12f);
+                        cone[i].color = lc;
+                    }
                 }
                 yield return null;
             }
-            foreach (var l in cone) RemoveLine(l);
+            if (hasConeArt) RemoveLine(coneArt);
+            else foreach (var l in cone) RemoveLine(l);
 
             Sfx.Play(Sfx.Lib?.dash, 0.7f);
             CameraShake.Shake(0.12f, 0.18f);
@@ -197,15 +240,50 @@ public class BossBrawler : FinalBoss
         }
     }
 
+    // 48x48 (16 PPU = 3 birim) şok dalgası çizimini yarıçapa ölçekleyip oynatır
+    private IEnumerator PlayShockwave(Vector2 pos, float radius, Color color)
+    {
+        var go = new GameObject("FxShockwave");
+        go.transform.position = pos;
+        go.transform.localScale = Vector3.one * (radius * 2f / 3f);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sortingOrder = 12;
+        if (sprite != null && sprite.sharedMaterial != null) sr.sharedMaterial = sprite.sharedMaterial;
+        sr.color = new Color(color.r, color.g, color.b, 0.85f);
+        fxObjects.Add(go);
+        for (int i = 0; i < shockwaveFrames.Length; i++)
+        {
+            if (go == null) yield break;
+            if (shockwaveFrames[i] != null) sr.sprite = shockwaveFrames[i];
+            yield return new WaitForSeconds(ShockwaveFrameTime);
+        }
+        fxObjects.Remove(go);
+        if (go != null) Destroy(go);
+    }
+
     private void ClearMarks()
     {
         foreach (var m in marks) if (m != null) Destroy(m);
         marks.Clear();
     }
 
+    private void ClearFx()
+    {
+        foreach (var g in fxObjects) if (g != null) Destroy(g);
+        fxObjects.Clear();
+    }
+
     protected override void OnHalt()
     {
         ClearMarks();
+        ClearFx();
         transform.localScale = BaseSize;
+    }
+
+    protected override void OnDestroy()
+    {
+        base.OnDestroy();
+        ClearMarks();
+        ClearFx();
     }
 }

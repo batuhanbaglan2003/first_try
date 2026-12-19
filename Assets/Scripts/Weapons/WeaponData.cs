@@ -107,6 +107,9 @@ public class WeaponData : ScriptableObject
     public Sprite icon;
     [Tooltip("Oyuncunun elindeki silah çizimi, namlu sağa bakar (Weapons.aseprite). Boşsa beyaz kutu.")]
     public Sprite heldSprite;
+    [Tooltip("0.67: ateş edince oynayan kareler (Weapons.aseprite fire_/pump_ etiketi). Boşsa sadece geri tepme.")]
+    public Sprite[] fireFrames;
+    public float fireFrameTime = 0.06f;
     [Tooltip("Merminin piksel çizimi, sağa bakar. Boşsa beyaz kare bulletSize'a göre uzatılır.")]
     public Sprite bulletSprite;
     public AudioClip fireSound; // GDD 15: her silahın kendi atış sesi

@@ -24,6 +24,8 @@ public class Shielder : Enemy
     private SpriteRenderer shield;
     private readonly SpriteRenderer[] sides = new SpriteRenderer[2]; // güçlü türün yan kalkanları
     private Vector2 facing = Vector2.right;
+    private float breakTime = -1f; // 0.67: kırılma canlandırmasının geçen süresi
+    private static bool Drawn => ShielderIdle != null && ShielderIdle.Length > 0;
 
     protected override void OnSpawn()
     {
@@ -76,13 +78,32 @@ public class Shielder : Enemy
                 ArenaFx.Instance?.Mark((Vector2)transform.position + facing * ShieldDistance * BodyScale, Color.white, 0.25f, 0.8f);
             }
         }
-        shield.enabled = brokenTimer <= 0f;
         if (shieldFlash > 0f) shieldFlash -= Time.deltaTime;
-        // Kalkan: 6x14 piksel, oyuncuya dönük
-        float scale = transform.localScale.x;
+        float angle = Mathf.Atan2(facing.y, facing.x) * Mathf.Rad2Deg;
         shield.transform.localPosition = (Vector3)(facing * ShieldDistance * BodyScale);
-        shield.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(facing.y, facing.x) * Mathf.Rad2Deg);
-        shield.transform.localScale = new Vector3(0.38f, 0.9f * BodyScale, 1f); // boyu gövdeyle büyür (0.31)
+        if (Drawn)
+        {
+            // 0.67: çizilmiş kalkan (24x8, kavisi yukarı): kavis oyuncuya döner; kırılınca parçalanma kareleri
+            shield.transform.localRotation = Quaternion.Euler(0, 0, angle - 90f);
+            shield.transform.localScale = Vector3.one * (0.9f * BodyScale / 1.5f * 1.15f);
+            if (brokenTimer > 0f && breakTime >= 0f)
+            {
+                breakTime += Time.deltaTime;
+                int f = Mathf.FloorToInt(breakTime / 0.08f);
+                if (f < ShielderBreak.Length) shield.sprite = ShielderBreak[f];
+                else breakTime = -1f;
+            }
+            else if (shieldFlash > 0f && ShielderHit != null && ShielderHit.Length > 0) shield.sprite = ShielderHit[0];
+            else shield.sprite = Frame(ShielderIdle, 1f / 0.24f, Time.time);
+            shield.enabled = brokenTimer <= 0f || breakTime >= 0f;
+        }
+        else
+        {
+            // Kalkan: 6x14 piksel, oyuncuya dönük
+            shield.enabled = brokenTimer <= 0f;
+            shield.transform.localRotation = Quaternion.Euler(0, 0, angle);
+            shield.transform.localScale = new Vector3(0.38f, 0.9f * BodyScale, 1f); // boyu gövdeyle büyür (0.31)
+        }
         // Hasar aldıkça soluklaşır, vuruşta kısa beyaz parlar
         Color c = Color.Lerp(ColorType.ToColor(), Color.white, 0.6f);
         c.a = Mathf.Lerp(0.35f, 1f, shieldHealth / MaxShield);
@@ -91,8 +112,9 @@ public class Shielder : Enemy
         {
             // Arka kalkan: öndekinin tam tersi
             sides[0].enabled = shield.enabled;
+            sides[0].sprite = shield.sprite;
             sides[0].transform.localPosition = -shield.transform.localPosition;
-            sides[0].transform.localRotation = shield.transform.localRotation;
+            sides[0].transform.localRotation = shield.transform.localRotation * (Drawn ? Quaternion.Euler(0, 0, 180f) : Quaternion.identity);
             sides[0].transform.localScale = shield.transform.localScale;
             sides[0].color = shield.color;
         }
@@ -104,7 +126,8 @@ public class Shielder : Enemy
             Vector2 d = new Vector2(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad));
             sides[i].enabled = shield.enabled;
             sides[i].transform.localPosition = (Vector3)(d * ShieldDistance * BodyScale);
-            sides[i].transform.localRotation = Quaternion.Euler(0, 0, a);
+            sides[i].sprite = shield.sprite;
+            sides[i].transform.localRotation = Quaternion.Euler(0, 0, Drawn ? a - 90f : a);
             sides[i].transform.localScale = shield.transform.localScale;
             sides[i].color = shield.color;
         }
@@ -125,6 +148,7 @@ public class Shielder : Enemy
         if (shieldHealth <= 0f)
         {
             brokenTimer = ShieldRegrow;
+            breakTime = Drawn && ShielderBreak != null && ShielderBreak.Length > 0 ? 0f : -1f;
             Vector2 at = (Vector2)transform.position + facing * ShieldDistance * BodyScale;
             ArenaFx.Instance?.Mark(at, Color.Lerp(ColorType.ToColor(), Color.white, 0.6f), 0.3f, 1.1f);
             CameraShake.Shake(0.08f, 0.08f);

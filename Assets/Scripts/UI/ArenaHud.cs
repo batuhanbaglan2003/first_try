@@ -22,6 +22,7 @@ public class ArenaHud : MonoBehaviour
     [SerializeField] private Sprite[] barNoise;       // hasarda giden kısmın karlanması (2 kare)
     [SerializeField] private Sprite[] armorSprites;   // kalkan zırhı: iç, iç çatlak, dış, dış çatlak
     [SerializeField] private Sprite[] orbIcons;       // renk başına orb şekli
+    [SerializeField] private Sprite[] comboFont;      // 0.67: kombo yazısı (ComboFont.aseprite: x, 0-9, KOMBO, COMBO)
     [SerializeField] private Sprite cardSprite;
     [SerializeField] private Sprite arrowSprite;
     [SerializeField] private Sprite dashDisc; // atılma dairesinin zemini ve dolgusu
@@ -102,7 +103,7 @@ public class ArenaHud : MonoBehaviour
         // Renk serisi (GDD 0.49): eski kombo sayacının yerini aldı, her rengin sayacının altında; arcade'de yok
         // Kombo her yerde: normal tur ve arcade'de renk serisi (arcade'de ödülsüz), boss'ta boss'a vuruş kombosu (StreakView)
         {
-            gameObject.AddComponent<StreakView>().Build(root);
+            gameObject.AddComponent<StreakView>().Build(root, comboFont);
             // Seri basamak atlayınca o rengin orb sayacı bir an parlar: ödülün nereye gittiği belli olsun
             streak = ColorStreak.Instance;
             if (streak != null)

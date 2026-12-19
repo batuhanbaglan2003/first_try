@@ -2,12 +2,15 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Boss can barı (GDD 11.2, 11.4): üst ortada, boss'un adı ve aşama renklerine bölünmüş bar.
-// Çekirdek'te 4 parça: biten aşamalar boş, sıradakiler dolu, o anki aşama kalan canı kadar; ilk aşama (kırmızı) en sağda,
-// bar bütün olarak sağdan sola azalır. Renk boss'unda tek parça. Aşama değişirken parça beyaz yanıp söner.
+// Boss can barı (GDD 11.2, 11.4; 0.67 E paketi seçenek 3): üst ortada, solda boss'un ikonu çerçevede,
+// sağında üstte boss'un adı, altında beyaz çerçeveli bar. HUD'da oyunun dört rengi yok (oyuncunun can barı gibi beyaz).
+// Çekirdek'te 4 parça, araları ince çentikle ayrılır: biten aşamalar boş, sıradakiler dolu, o anki aşama kalan canı kadar;
+// ilk aşama en sağda, bar bütün olarak sağdan sola azalır. Renk boss'unda tek parça. Aşama değişirken parça yanıp söner.
 public class BossHud : MonoBehaviour
 {
-    const float BarW = 198f, SegmentH = 4f, Gap = 2f;
+    const float BarW = 168f, SegmentH = 4f, Gap = 2f, IconBox = 20f, IconGap = 4f;
+    static readonly Color FillColor = new Color32(0xE6, 0xE6, 0xE6, 0xFF);
+    static readonly Color EmptyColor = new Color32(0x1C, 0x1F, 0x2E, 0xFF);
 
     private RectTransform[] fills;
     private Image[] fillImages;
@@ -24,21 +27,41 @@ public class BossHud : MonoBehaviour
         segmentW = (BarW - (n - 1) * Gap) / n;
         fills = new RectTransform[n];
         fillImages = new Image[n];
-        // Üst şeridin içinde: ad üstte, bar altta (şeridin çizgisine binmez)
-        root = Ui.Rect(transform, "BossBar", new Vector2(0.5f, 1f), new Vector2(0, -3), new Vector2(BarW + 4, 23));
-        Ui.Text(Ui.Rect(root, "Name", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(200, 14)),
-            boss.DisplayName, 12, TextAlignmentOptions.Center).fontStyle = FontStyles.Bold;
+        float totalW = IconBox + IconGap + BarW + 4;
+        root = Ui.Rect(transform, "BossBar", new Vector2(0.5f, 1f), new Vector2(0, -4), new Vector2(totalW, IconBox));
 
-        var frame = Ui.Rect(root, "Frame", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(BarW + 4, SegmentH + 4));
-        Ui.Image(frame, null, Ui.Dark);
+        // İkon: beyaz çerçeve, koyu iç, boss'un çizimi (beyaz, oranı korunur)
+        var box = Ui.Rect(root, "IconFrame", new Vector2(0f, 0.5f), Vector2.zero, new Vector2(IconBox, IconBox));
+        Ui.Image(box, null, Ui.White);
+        var inner = Ui.Rect(box, "Inner", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(IconBox - 2, IconBox - 2));
+        Ui.Image(inner, null, Ui.Dark);
+        var sr = boss.GetComponentInChildren<SpriteRenderer>();
+        if (sr != null && sr.sprite != null)
+        {
+            var icon = Ui.Image(Ui.Rect(inner, "Icon", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(IconBox - 4, IconBox - 4)), sr.sprite, Ui.White);
+            icon.preserveAspect = true;
+        }
+
+        // Ad: barın üstünde, sola yaslı
+        var right = Ui.Rect(root, "Bar", new Vector2(1f, 0.5f), Vector2.zero, new Vector2(BarW + 4, IconBox));
+        Ui.Text(Ui.Rect(right, "Name", new Vector2(0f, 1f), new Vector2(1, 3), new Vector2(BarW, 12)),
+            boss.DisplayName, 9, TextAlignmentOptions.Left).fontStyle = FontStyles.Bold;
+
+        // Bar: beyaz çerçeve, koyu iç, parçalar
+        var frame = Ui.Rect(right, "Frame", new Vector2(0.5f, 0f), new Vector2(0, 1), new Vector2(BarW + 4, SegmentH + 4));
+        Ui.Image(frame, null, Ui.White);
+        var well = Ui.Rect(frame, "Well", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(BarW + 2, SegmentH + 2));
+        Ui.Image(well, null, Ui.Dark);
         for (int i = 0; i < n; i++)
         {
-            Color c = boss.PhaseColor(i).ToColor();
             int pos = n - 1 - i;
-            var slot = Ui.Rect(frame, "Segment" + i, new Vector2(0f, 0.5f), new Vector2(2 + pos * (segmentW + Gap), 0), new Vector2(segmentW, SegmentH));
-            Ui.Image(slot, null, Color.Lerp(Color.black, c, 0.2f)); // boş parça: rengin koyusu
+            var slot = Ui.Rect(well, "Segment" + i, new Vector2(0f, 0.5f), new Vector2(1 + pos * (segmentW + Gap), 0), new Vector2(segmentW, SegmentH));
+            Ui.Image(slot, null, EmptyColor);
             fills[i] = Ui.Rect(slot, "Fill", new Vector2(0f, 0.5f), Vector2.zero, new Vector2(segmentW, SegmentH));
-            fillImages[i] = Ui.Image(fills[i], null, c);
+            fillImages[i] = Ui.Image(fills[i], null, FillColor);
+            // Aşama çentiği: parçalar arasında barı aşan ince beyaz çizgi
+            if (pos > 0)
+                Ui.Image(Ui.Rect(frame, "Notch" + i, new Vector2(0f, 0.5f), new Vector2(2 + pos * (segmentW + Gap) - Gap / 2f - 0.5f, 0), new Vector2(1, SegmentH + 8)), null, Ui.White);
         }
     }
 
@@ -54,9 +77,9 @@ public class BossHud : MonoBehaviour
         {
             float k = i < boss.Phase ? 0f : i > boss.Phase ? 1f : boss.HealthRatio;
             fills[i].sizeDelta = new Vector2(segmentW * k, SegmentH);
-            Color c = boss.PhaseColor(i).ToColor();
+            Color c = FillColor;
             if (i == boss.Phase && boss.Transitioning)
-                c = Mathf.FloorToInt(Time.time * 12f) % 2 == 0 ? Color.white : c;
+                c = Mathf.FloorToInt(Time.time * 12f) % 2 == 0 ? Color.white : new Color(0.45f, 0.47f, 0.55f);
             fillImages[i].color = c;
         }
     }

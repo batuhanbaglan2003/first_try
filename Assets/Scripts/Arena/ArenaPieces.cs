@@ -20,6 +20,18 @@ public class ArenaPieces : MonoBehaviour
     // Elektrikli zemin: göllerin kenarı sırayla 0,9 sn yanıp söner, 0,7 sn hasar verir
     const float ShockWarn = 0.9f, ShockOn = 0.7f, ShockGap = 0.6f;
 
+    [Header("Harita parçası çizimleri (Görev E, 16 PPU; boşsa eski görünüm)")]
+    [SerializeField] private Sprite[] gateOpen;
+    [SerializeField] private Sprite[] gateWarn;
+    [SerializeField] private Sprite[] gateClosed;
+    [SerializeField] private Sprite[] barrierIdle;
+    [SerializeField] private Sprite[] laneFlow;
+    [SerializeField] private Sprite[] sliderIdle;
+    [SerializeField] private Sprite[] sliderWarn;
+    [SerializeField] private Sprite[] shockOff;
+    [SerializeField] private Sprite[] shockWarn;
+    [SerializeField] private Sprite[] shockOn;
+
     public static ArenaPieces Instance { get; private set; }
 
     private ArenaLayout layout;
@@ -28,9 +40,9 @@ public class ArenaPieces : MonoBehaviour
     private int playerMask, bodyMask;
     private readonly List<GameObject> spawned = new List<GameObject>();
 
-    private class Gate { public RectInt rect; public List<Vector3Int> cells; public SpriteRenderer sr; public float phase; public bool closed; }
-    private class Lane { public RectInt rect; public Vector2 dir; public List<SpriteRenderer> arrows; }
-    private class Slider { public int index; public RectInt rect; public float timer; public int sign = 1; public bool vertical; public List<SpriteRenderer> parts; public Vector3[] basePos; }
+    private class Gate { public RectInt rect; public List<Vector3Int> cells; public SpriteRenderer sr; public List<SpriteRenderer> tiles; public float phase; public bool closed; }
+    private class Lane { public RectInt rect; public Vector2 dir; public List<SpriteRenderer> arrows; public List<SpriteRenderer> tiles; }
+    private class Slider { public int index; public RectInt rect; public float timer; public int sign = 1; public bool vertical; public List<SpriteRenderer> parts; public List<SpriteRenderer> hiddenParts; public Vector3[] basePos; public bool drawn; }
     private class Shock { public List<RectInt> rects = new List<RectInt>(); public List<SpriteRenderer> srs = new List<SpriteRenderer>(); }
 
     private readonly List<Gate> gates = new List<Gate>();
@@ -64,7 +76,9 @@ public class ArenaPieces : MonoBehaviour
     static readonly RectInt[] CorridorGates = { new RectInt(-4, 7, 4, 2), new RectInt(-18, -9, 4, 2), new RectInt(16, -9, 4, 2) };
     static readonly RectInt[] FortGates = { new RectInt(-3, 7, 6, 2), new RectInt(8, -3, 2, 6), new RectInt(-3, -9, 6, 2), new RectInt(-10, -3, 2, 6) };
     static readonly RectInt[] FourRoomsBarriers = { new RectInt(-1, 13, 2, 3), new RectInt(-1, -16, 2, 3), new RectInt(-22, -1, 4, 2), new RectInt(18, -1, 4, 2) };
-    static readonly RectInt[] DumbbellBarriers = { new RectInt(-12, -4, 1, 8), new RectInt(11, -4, 1, 8) };
+    // 0.67: koridor ağzının sadece ortası (18 karenin 6'sı); üst ve alttan 6'şar kare açık kalır.
+    // Önceden ağzı tamamen kapatıyordu: başka renkteki düşmanlar yan odada yığılıp hiç gelemiyordu.
+    static readonly RectInt[] DumbbellBarriers = { new RectInt(-8, -3, 1, 6), new RectInt(7, -3, 1, 6) };
     static readonly (RectInt, Vector2)[] OpenLanes = { (new RectInt(-20, 8, 40, 2), Vector2.right), (new RectInt(-20, -10, 40, 2), Vector2.left) };
     static readonly (RectInt, Vector2)[] FrameLanes =
     {
@@ -138,6 +152,9 @@ public class ArenaPieces : MonoBehaviour
         active = false;
         // Kapalı kapılar açılır (düzen değişince duvarda kalmasın)
         foreach (var g in gates) if (g.closed) layout.SetWallCells(g.cells, false);
+        foreach (var s in sliders)
+            if (s.hiddenParts != null)
+                foreach (var p in s.hiddenParts) if (p != null) p.enabled = true;
         gates.Clear();
         lanes.Clear();
         barriers.Clear();
@@ -182,6 +199,24 @@ public class ArenaPieces : MonoBehaviour
         return list;
     }
 
+    static bool Has(Sprite[] frames) => frames != null && frames.Length > 0;
+    static Sprite Frame(Sprite[] frames, float fps) => frames[Mathf.FloorToInt(Time.time * fps) % frames.Length];
+
+    private SpriteRenderer Tile(string name, int x, int y, int order, Sprite sprite, Color color, float rotZ = 0f)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(transform, false);
+        go.transform.position = new Vector3(x + 0.5f, y + 0.5f, 0f);
+        if (rotZ != 0f) go.transform.rotation = Quaternion.Euler(0f, 0f, rotZ);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = sprite;
+        if (layout.EdgeMaterial != null) sr.sharedMaterial = layout.EdgeMaterial;
+        sr.sortingOrder = order;
+        sr.color = color;
+        spawned.Add(go);
+        return sr;
+    }
+
     private Color Neon => ArenaLayout.Neon(layout.WallColor);
 
     // ---------- Neon kapı ----------
@@ -189,11 +224,22 @@ public class ArenaPieces : MonoBehaviour
     private void BuildGates(RectInt[] rects)
     {
         float cycle = GateOpen + GateWarn + GateClosed;
+        bool drawn = Has(gateOpen) && Has(gateWarn) && Has(gateClosed);
         for (int i = 0; i < rects.Length; i++)
         {
             RectInt r = Mirror(rects[i]);
             var g = new Gate { rect = r, cells = Cells(r), phase = cycle * i / rects.Length };
-            g.sr = Quad("NeonGate", Center(r), new Vector2(r.width, r.height), 4, Neon);
+            if (drawn)
+            {
+                g.tiles = new List<SpriteRenderer>(r.width * r.height);
+                for (int y = r.yMin; y < r.yMax; y++)
+                    for (int x = r.xMin; x < r.xMax; x++)
+                        g.tiles.Add(Tile("NeonGate", x, y, 4, gateOpen[0], Neon));
+            }
+            else
+            {
+                g.sr = Quad("NeonGate", Center(r), new Vector2(r.width, r.height), 4, Neon);
+            }
             gates.Add(g);
         }
     }
@@ -228,11 +274,25 @@ public class ArenaPieces : MonoBehaviour
                 layout.SetWallCells(g.cells, false);
             }
             float t = g.phase % cycle;
+            bool warn = !g.closed && (t >= GateOpen || wantClosed);
             Color col = Neon;
             if (g.closed) col.a = 0.8f;
-            else if (t >= GateOpen || wantClosed) col.a = Mathf.FloorToInt(Time.time * 12f) % 2 == 0 ? 0.65f : 0.15f; // uyarı
+            else if (warn) col.a = Mathf.FloorToInt(Time.time * 12f) % 2 == 0 ? 0.65f : 0.15f; // uyarı
             else col.a = 0.1f;
-            g.sr.color = col;
+            if (g.tiles != null)
+            {
+                Sprite sp = g.closed ? Frame(gateClosed, 8f) : warn ? Frame(gateWarn, 12f) : gateOpen[0];
+                foreach (var sr in g.tiles)
+                {
+                    if (sr == null) continue;
+                    sr.sprite = sp;
+                    sr.color = col;
+                }
+            }
+            else if (g.sr != null)
+            {
+                g.sr.color = col;
+            }
         }
     }
 
@@ -245,7 +305,7 @@ public class ArenaPieces : MonoBehaviour
             RectInt r = Mirror(raw);
             var sr = Quad("ColorBarrier", Center(r), new Vector2(r.width, r.height), 4, Neon);
             var b = sr.gameObject.AddComponent<ColorBarrier>();
-            b.Init(layout);
+            b.Init(layout, r, barrierIdle);
             barriers.Add(b);
             foreach (var c in Cells(r)) FlowField.ExtraBlocked.Add((Vector2Int)c);
         }
@@ -255,26 +315,40 @@ public class ArenaPieces : MonoBehaviour
 
     private void BuildLanes((RectInt, Vector2)[] defs)
     {
+        bool drawn = Has(laneFlow);
         foreach (var (raw, rawDir) in defs)
         {
             RectInt r = Mirror(raw);
             Vector2 dir = Mirror(rawDir);
             var lane = new Lane { rect = r, dir = dir, arrows = new List<SpriteRenderer>() };
-            Color bg = Neon; bg.a = 0.07f;
-            Quad("LaneFloor", Center(r), new Vector2(r.width, r.height), 1, bg);
-            // Oklar: şerit boyunca 2 birimde bir ince ">" işareti (iki kısa çizgi)
-            bool horizontal = Mathf.Abs(dir.x) > 0.5f;
-            float length = horizontal ? r.width : r.height;
-            for (float s = 1f; s < length; s += 2f)
+            if (drawn)
             {
-                Vector2 at = horizontal ? new Vector2(r.xMin + s, Center(r).y) : new Vector2(Center(r).x, r.yMin + s);
-                for (int k = -1; k <= 1; k += 2)
+                // Çizim sağa bakar; şeridin yönüne göre döndürülür
+                float ang = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+                Color c = Neon; c.a = 0.55f;
+                lane.tiles = new List<SpriteRenderer>(r.width * r.height);
+                for (int y = r.yMin; y < r.yMax; y++)
+                    for (int x = r.xMin; x < r.xMax; x++)
+                        lane.tiles.Add(Tile("SpeedLane", x, y, 1, laneFlow[0], c, ang));
+            }
+            else
+            {
+                Color bg = Neon; bg.a = 0.07f;
+                Quad("LaneFloor", Center(r), new Vector2(r.width, r.height), 1, bg);
+                // Oklar: şerit boyunca 2 birimde bir ince ">" işareti (iki kısa çizgi)
+                bool horizontal = Mathf.Abs(dir.x) > 0.5f;
+                float length = horizontal ? r.width : r.height;
+                for (float s = 1f; s < length; s += 2f)
                 {
-                    var a = Quad("LaneArrow", at, new Vector2(0.55f, 0.08f), 1, Neon);
-                    float ang = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg + 180f + k * 40f;
-                    a.transform.rotation = Quaternion.Euler(0f, 0f, ang);
-                    a.transform.position = (Vector3)(at + (Vector2)(Quaternion.Euler(0f, 0f, ang) * Vector2.right) * 0.22f);
-                    lane.arrows.Add(a);
+                    Vector2 at = horizontal ? new Vector2(r.xMin + s, Center(r).y) : new Vector2(Center(r).x, r.yMin + s);
+                    for (int k = -1; k <= 1; k += 2)
+                    {
+                        var a = Quad("LaneArrow", at, new Vector2(0.55f, 0.08f), 1, Neon);
+                        float ang = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg + 180f + k * 40f;
+                        a.transform.rotation = Quaternion.Euler(0f, 0f, ang);
+                        a.transform.position = (Vector3)(at + (Vector2)(Quaternion.Euler(0f, 0f, ang) * Vector2.right) * 0.22f);
+                        lane.arrows.Add(a);
+                    }
                 }
             }
             lanes.Add(lane);
@@ -283,8 +357,21 @@ public class ArenaPieces : MonoBehaviour
 
     private void UpdateLanes()
     {
-        // Oklar akış yönünde sırayla parlar
+        // Oklar akış yönünde sırayla parlar (çizim varsa kareler akar)
         foreach (var l in lanes)
+        {
+            if (l.tiles != null)
+            {
+                Sprite sp = Frame(laneFlow, 8f);
+                Color c = Neon; c.a = 0.55f;
+                foreach (var sr in l.tiles)
+                {
+                    if (sr == null) continue;
+                    sr.sprite = sp;
+                    sr.color = c;
+                }
+                continue;
+            }
             for (int i = 0; i < l.arrows.Count; i++)
             {
                 if (l.arrows[i] == null) continue;
@@ -293,20 +380,33 @@ public class ArenaPieces : MonoBehaviour
                 c.a = wave < 1f ? 0.55f : 0.18f;
                 l.arrows[i].color = c;
             }
+        }
     }
 
     // ---------- Kayan blok ----------
 
     private void BuildSliders()
     {
+        bool drawn = Has(sliderIdle) && Has(sliderWarn);
         var idx = new List<int>();
         for (int i = 0; i < layout.BlockParts.Count; i++) idx.Add(i);
         for (int i = idx.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); (idx[i], idx[j]) = (idx[j], idx[i]); }
         for (int k = 0; k < Mathf.Min(SlidingCount, idx.Count); k++)
         {
             var (rect, parts) = layout.BlockParts[idx[k]];
-            var s = new Slider { index = idx[k], rect = rect, parts = parts, timer = SlideEvery * (0.5f + k * 0.25f), vertical = Random.value < 0.5f, sign = Random.value < 0.5f ? 1 : -1 };
-            s.basePos = new Vector3[parts.Count];
+            List<SpriteRenderer> activeParts = parts;
+            List<SpriteRenderer> hidden = null;
+            if (drawn)
+            {
+                hidden = parts;
+                foreach (var p in hidden) if (p != null) p.enabled = false;
+                activeParts = new List<SpriteRenderer>(rect.width * rect.height);
+                for (int y = rect.yMin; y < rect.yMax; y++)
+                    for (int x = rect.xMin; x < rect.xMax; x++)
+                        activeParts.Add(Tile("SlidingBlock", x, y, 2, sliderIdle[0], Neon));
+            }
+            var s = new Slider { index = idx[k], rect = rect, parts = activeParts, hiddenParts = hidden, drawn = drawn, timer = SlideEvery * (0.5f + k * 0.25f), vertical = Random.value < 0.5f, sign = Random.value < 0.5f ? 1 : -1 };
+            s.basePos = new Vector3[activeParts.Count];
             sliders.Add(s);
         }
     }
@@ -357,11 +457,25 @@ public class ArenaPieces : MonoBehaviour
         {
             s.timer -= dt;
             bool warn = s.timer > 0f && s.timer < SlideWarn;
-            foreach (var p in s.parts)
-                if (p != null && warn) p.color = Mathf.FloorToInt(Time.time * 14f) % 2 == 0 ? Color.white : Neon;
+            if (s.drawn)
+            {
+                Sprite sp = warn ? Frame(sliderWarn, 12f) : Frame(sliderIdle, 8f);
+                Color col = warn && Mathf.FloorToInt(Time.time * 14f) % 2 == 0 ? Color.white : Neon;
+                foreach (var p in s.parts)
+                {
+                    if (p == null) continue;
+                    p.sprite = sp;
+                    p.color = col;
+                }
+            }
+            else if (warn)
+            {
+                foreach (var p in s.parts)
+                    if (p != null) p.color = Mathf.FloorToInt(Time.time * 14f) % 2 == 0 ? Color.white : Neon;
+            }
             if (s.timer > 0f) continue;
             s.timer = SlideEvery;
-            layout.Repaint();
+            if (!s.drawn) layout.Repaint();
             // İleri-geri: bu sefer gidilecek yön dolu ise ters yön denenir
             Vector2Int d = (s.vertical ? Vector2Int.up : Vector2Int.right) * SlideTiles * s.sign;
             RectInt to = new RectInt(s.rect.x + d.x, s.rect.y + d.y, s.rect.width, s.rect.height);
@@ -380,6 +494,7 @@ public class ArenaPieces : MonoBehaviour
 
     private void BuildShocks()
     {
+        bool drawn = Has(shockOff) && Has(shockWarn) && Has(shockOn);
         // Her gölün etrafında bir karo kalınlığında halka; göller sırayla elektriklenir
         foreach (var pit in ArenaLayout.PitRects(layout.Current))
         {
@@ -389,7 +504,19 @@ public class ArenaPieces : MonoBehaviour
             s.rects.Add(new RectInt(r.xMin - 1, r.yMin - 1, r.width + 2, 1));
             s.rects.Add(new RectInt(r.xMin - 1, r.yMin, 1, r.height));
             s.rects.Add(new RectInt(r.xMax, r.yMin, 1, r.height));
-            foreach (var q in s.rects) s.srs.Add(Quad("ShockFloor", Center(q), new Vector2(q.width, q.height), 1, Color.clear));
+            foreach (var q in s.rects)
+            {
+                if (drawn)
+                {
+                    for (int y = q.yMin; y < q.yMax; y++)
+                        for (int x = q.xMin; x < q.xMax; x++)
+                            s.srs.Add(Tile("ShockFloor", x, y, 1, shockOff[0], Color.clear));
+                }
+                else
+                {
+                    s.srs.Add(Quad("ShockFloor", Center(q), new Vector2(q.width, q.height), 1, Color.clear));
+                }
+            }
             shocks.Add(s);
         }
         shockTimer = ShockGap;
@@ -411,12 +538,15 @@ public class ArenaPieces : MonoBehaviour
         }
         bool warn = shockTimer <= 0f && shockTimer > -ShockWarn;
         bool on = shockTimer <= -ShockWarn;
+        bool drawn = Has(shockOff) && Has(shockWarn) && Has(shockOn);
         for (int i = 0; i < shocks.Count; i++)
         {
             bool current = i == shockIndex;
+            Sprite sp = !drawn ? null : !current ? shockOff[0] : on ? Frame(shockOn, 8f) : warn ? Frame(shockWarn, 10f) : shockOff[0];
             foreach (var sr in shocks[i].srs)
             {
                 if (sr == null) continue;
+                if (sp != null) sr.sprite = sp;
                 Color c = ShockColor;
                 c.a = !current ? 0.06f : on ? (Mathf.FloorToInt(Time.time * 20f) % 2 == 0 ? 0.9f : 0.6f)
                     : warn ? (Mathf.FloorToInt(Time.time * 10f) % 2 == 0 ? 0.45f : 0.12f) : 0.06f;

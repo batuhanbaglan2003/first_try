@@ -36,7 +36,7 @@ ScriptedImporter:
     spriteMeshType: 1
     alignment: 0
     spritePivot: {x: 0.5, y: 0.5}
-    spritePixelsToUnits: 100
+    spritePixelsToUnits: 16
     spriteBorder: {x: 0, y: 0, z: 0, w: 0}
     spriteGenerateFallbackPhysicsShape: 0
     generateCubemap: 6
@@ -76,14 +76,14 @@ ScriptedImporter:
   previousAsepriteImporterSettings:
     fileImportMode: 1
     importHiddenLayers: 0
-    layerImportMode: 1
+    layerImportMode: 0
     defaultPivotSpace: 0
-    defaultPivotAlignment: 7
+    defaultPivotAlignment: 9
     customPivotPosition: {x: 0.5, y: 0.5}
     mosaicPadding: 4
     spritePadding: 0
-    generateModelPrefab: 1
-    generateAnimationClips: 1
+    generateModelPrefab: 0
+    generateAnimationClips: 0
     addSortingGroup: 1
     addShadowCasters: 0
     generateIndividualEvents: 1
@@ -91,14 +91,14 @@ ScriptedImporter:
   asepriteImporterSettings:
     fileImportMode: 1
     importHiddenLayers: 0
-    layerImportMode: 1
+    layerImportMode: 0
     defaultPivotSpace: 0
-    defaultPivotAlignment: 7
+    defaultPivotAlignment: 9
     customPivotPosition: {x: 0.5, y: 0.5}
     mosaicPadding: 4
     spritePadding: 0
-    generateModelPrefab: 1
-    generateAnimationClips: 1
+    generateModelPrefab: 0
+    generateAnimationClips: 0
     addSortingGroup: 1
     addShadowCasters: 0
     generateIndividualEvents: 1
@@ -127,9 +127,9 @@ ScriptedImporter:
     tessellationDetail: 0
     uvTransform: {x: 0, y: 0}
   animatedSpriteImportData:
-  - name: Frame_0
+  - name: Body_Frame_0
     originalName: 
-    pivot: {x: 0.5, y: -0.033333335}
+    pivot: {x: 0.5, y: 0.5}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -139,7 +139,7 @@ ScriptedImporter:
       y: 4
       width: 60
       height: 60
-    spriteID: 664b14be6f4746b42af39f20914820fb
+    spriteID: 64b09f81c1d2b3a4c8b2c5a2fdccd038
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -148,9 +148,9 @@ ScriptedImporter:
     edges: []
     tessellationDetail: 0
     uvTransform: {x: 2, y: 2}
-  - name: Frame_1
+  - name: Body_Frame_1
     originalName: 
-    pivot: {x: 0.5, y: -0.033333335}
+    pivot: {x: 0.5, y: 0.5}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -160,7 +160,7 @@ ScriptedImporter:
       y: 72
       width: 60
       height: 60
-    spriteID: 763abf64c7b9b224789c3f36519d7315
+    spriteID: d044890d4dec2ea468a22aab9f33c983
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -169,9 +169,9 @@ ScriptedImporter:
     edges: []
     tessellationDetail: 0
     uvTransform: {x: 2, y: 70}
-  - name: Frame_2
+  - name: Body_Frame_2
     originalName: 
-    pivot: {x: 0.5, y: -0.033333335}
+    pivot: {x: 0.5, y: 0.5}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -181,7 +181,7 @@ ScriptedImporter:
       y: 140
       width: 60
       height: 60
-    spriteID: d36497f825834e14dbec2490633117cb
+    spriteID: a049eb1a121895b48a531c5855c95dd4
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -190,9 +190,9 @@ ScriptedImporter:
     edges: []
     tessellationDetail: 0
     uvTransform: {x: 2, y: 138}
-  - name: Frame_3
+  - name: Body_Frame_3
     originalName: 
-    pivot: {x: 0.5, y: -0.033333335}
+    pivot: {x: 0.5, y: 0.5}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -202,7 +202,7 @@ ScriptedImporter:
       y: 4
       width: 60
       height: 60
-    spriteID: bc1e13212927a0343953b16651af4d3d
+    spriteID: d3ea5b3419fd60942a75d02e59bc57c7
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -216,17 +216,17 @@ ScriptedImporter:
   asepriteLayers:
   - layerIndex: 0
     uuid:
-      value0: 3007837269
+      value0: 3383614466
       value1: 0
       value2: 0
       value3: 0
     guid: 0
-    name: ColorWardenAura
-    layerFlags: 0
+    name: Body
+    layerFlags: 3
     layerType: 0
     blendMode: 0
     cells:
-    - name: Frame_0
+    - name: Body_Frame_0
       frameIndex: 0
       additiveSortOrder: 0
       cellRect:
@@ -234,8 +234,8 @@ ScriptedImporter:
         y: 0
         width: 64
         height: 64
-      spriteId: 664b14be6f4746b42af39f20914820fb
-    - name: Frame_1
+      spriteId: 64b09f81c1d2b3a4c8b2c5a2fdccd038
+    - name: Body_Frame_1
       frameIndex: 1
       additiveSortOrder: 0
       cellRect:
@@ -243,8 +243,8 @@ ScriptedImporter:
         y: 0
         width: 64
         height: 64
-      spriteId: 763abf64c7b9b224789c3f36519d7315
-    - name: Frame_2
+      spriteId: d044890d4dec2ea468a22aab9f33c983
+    - name: Body_Frame_2
       frameIndex: 2
       additiveSortOrder: 0
       cellRect:
@@ -252,8 +252,8 @@ ScriptedImporter:
         y: 0
         width: 64
         height: 64
-      spriteId: d36497f825834e14dbec2490633117cb
-    - name: Frame_3
+      spriteId: a049eb1a121895b48a531c5855c95dd4
+    - name: Body_Frame_3
       frameIndex: 3
       additiveSortOrder: 0
       cellRect:
@@ -261,7 +261,7 @@ ScriptedImporter:
         y: 0
         width: 64
         height: 64
-      spriteId: bc1e13212927a0343953b16651af4d3d
+      spriteId: d3ea5b3419fd60942a75d02e59bc57c7
     linkedCells: []
     tileCells: []
     tileSetIndex: 0

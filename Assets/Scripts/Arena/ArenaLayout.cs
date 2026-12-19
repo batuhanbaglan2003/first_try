@@ -60,6 +60,10 @@ public class ArenaLayout : MonoBehaviour
     [SerializeField] private Sprite blockSprite; // iç blok üst yüzü (9 dilim)
     [SerializeField] private Sprite faceSprite;  // iç bloğun ön yüzü
     [SerializeField] private Sprite frameSprite; // çevre duvarı halkası (ortası saydam)
+    [Header("Çukur kenarı çizimleri (Görev E, 16 PPU; boşsa eski neon çizgi)")]
+    [SerializeField] private Sprite[] pitEdge;
+    [SerializeField] private Sprite[] pitCornerOut;
+    [SerializeField] private Sprite[] pitCornerIn;
     [SerializeField] private Vector2Int arenaMin = new Vector2Int(-32, -20); // iç alan (çevre duvarın kenar çizgisi için)
     [SerializeField] private Vector2Int arenaSize = new Vector2Int(64, 40);
 
@@ -204,14 +208,15 @@ public class ArenaLayout : MonoBehaviour
     // Artı: ortada meydan, dört kol duvara kadar uzanır (çıkmaz sokak); köşeler çukur
     static readonly RectInt[] PlusPits =
     {
-        new RectInt(-32, 6, 24, 14), new RectInt(8, 6, 24, 14), new RectInt(-32, -20, 24, 14), new RectInt(8, -20, 24, 14),
+        // 0.67 (test): dar kollarda kaçılamıyordu. Köşelerde küçük çukurlar, ortası geniş açık alan.
+        new RectInt(-32, 13, 14, 7), new RectInt(18, 13, 14, 7), new RectInt(-32, -20, 14, 7), new RectInt(18, -20, 14, 7),
     };
 
     // Çerçeve: ortası büyük kare çukur, etrafında geniş yol
-    static readonly RectInt[] FramePits = { new RectInt(-18, -10, 36, 20) };
+    static readonly RectInt[] FramePits = { new RectInt(-10, -5, 20, 10) }; // 0.67: 36x20 -> 20x10, yol genişledi
 
     // Halter: iki oda, aralarında tek kalın koridor
-    static readonly RectInt[] DumbbellPits = { new RectInt(-12, 4, 24, 16), new RectInt(-12, -20, 24, 16) };
+    static readonly RectInt[] DumbbellPits = { new RectInt(-8, 9, 16, 11), new RectInt(-8, -20, 16, 11) }; // 0.67: koridor 8 -> 18 kare, odalar daha geniş
     static readonly RectInt[] DumbbellBlocks =
     {
         new RectInt(-24, 8, 2, 2), new RectInt(-24, -10, 2, 2), new RectInt(22, 8, 2, 2), new RectInt(22, -10, 2, 2),
@@ -220,7 +225,8 @@ public class ArenaLayout : MonoBehaviour
     // Köprüler: ortadan dikey çukur, 3 dar köprü (ortadaki oyuncunun başladığı yer)
     static readonly RectInt[] BridgesPits =
     {
-        new RectInt(-4, 14, 8, 6), new RectInt(-4, 2, 8, 9), new RectInt(-4, -11, 8, 9), new RectInt(-4, -20, 8, 6),
+        // 0.67: çukur hattı inceldi (8 -> 4), köprüler genişledi (3/4/3 -> 5/8/5 kare)
+        new RectInt(-2, 16, 4, 4), new RectInt(-2, 4, 4, 7), new RectInt(-2, -11, 4, 7), new RectInt(-2, -20, 4, 4),
     };
     static readonly RectInt[] BridgesBlocks =
     {
@@ -379,6 +385,7 @@ public class ArenaLayout : MonoBehaviour
             case "WallBlock":
             case "WallFace":
             case "WallFrame":
+            case "PitEdge":
             {
                 // Gri çizim dalga rengiyle boyanır; geçişte beyaza yaklaşıp parlar
                 Color c = core * WallGlowBoost; c.a = 1f;
@@ -558,6 +565,8 @@ public class ArenaLayout : MonoBehaviour
     private readonly System.Collections.Generic.List<Vector3Int> pitPlaced = new System.Collections.Generic.List<Vector3Int>();
     static readonly Color PitColor = new Color(0.01f, 0.01f, 0.02f, 1f);
 
+    bool HasPitArt => pitEdge != null && pitEdge.Length > 0 && pitCornerOut != null && pitCornerOut.Length > 0;
+
     // Çukurun görüntüsü: karanlık boşluk ve dört kenarında neon çizgi (duvar kenarlarıyla aynı boyanır)
     private void AddPit(RectInt r)
     {
@@ -577,6 +586,7 @@ public class ArenaLayout : MonoBehaviour
         }
         float x0 = r.xMin, x1 = r.xMax, y0 = r.yMin, y1 = r.yMax;
         Quad("PitVoid", new Vector2((x0 + x1) / 2f, (y0 + y1) / 2f), new Vector2(r.width, r.height), 1, PitColor);
+        if (HasPitArt) return; // kenar karoları AddPitTiles ile çizilir
         float sx = r.width + EdgeWidth, sy = r.height + EdgeWidth;
         void Line(Vector2 center, Vector2 size)
         {
@@ -587,6 +597,47 @@ public class ArenaLayout : MonoBehaviour
         Line(new Vector2((x0 + x1) / 2f, y0), new Vector2(sx, EdgeWidth));
         Line(new Vector2(x0, (y0 + y1) / 2f), new Vector2(EdgeWidth, sy));
         Line(new Vector2(x1, (y0 + y1) / 2f), new Vector2(EdgeWidth, sy));
+    }
+
+    // Çukur çevresi: PitEdge karoları (edge üst, corner_out sol-üst, corner_in sol-üst iç köşe; saat yönünün tersine döner)
+    private void AddPitTiles(System.Collections.Generic.HashSet<Vector2Int> pitCells)
+    {
+        bool hasCornerIn = pitCornerIn != null && pitCornerIn.Length > 0;
+        void Place(int x, int y, Sprite s, float rotZ)
+        {
+            var go = new GameObject("PitEdge");
+            go.transform.SetParent(transform, false);
+            go.transform.position = new Vector3(x + 0.5f, y + 0.5f, 0f);
+            if (rotZ != 0f) go.transform.rotation = Quaternion.Euler(0f, 0f, rotZ);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = s;
+            if (edgeMaterial != null) sr.sharedMaterial = edgeMaterial;
+            sr.sortingOrder = 2;
+            edges.Add(sr);
+        }
+        foreach (var c in pitCells)
+        {
+            bool up = pitCells.Contains(new Vector2Int(c.x, c.y + 1));
+            bool down = pitCells.Contains(new Vector2Int(c.x, c.y - 1));
+            bool left = pitCells.Contains(new Vector2Int(c.x - 1, c.y));
+            bool right = pitCells.Contains(new Vector2Int(c.x + 1, c.y));
+
+            if (!up && !left) Place(c.x, c.y, pitCornerOut[0], 0f);
+            else if (!left && !down) Place(c.x, c.y, pitCornerOut[0], 90f);
+            else if (!down && !right) Place(c.x, c.y, pitCornerOut[0], 180f);
+            else if (!right && !up) Place(c.x, c.y, pitCornerOut[0], 270f);
+            else if (!up) Place(c.x, c.y, pitEdge[0], 0f);
+            else if (!left) Place(c.x, c.y, pitEdge[0], 90f);
+            else if (!down) Place(c.x, c.y, pitEdge[0], 180f);
+            else if (!right) Place(c.x, c.y, pitEdge[0], 270f);
+            else if (hasCornerIn)
+            {
+                if (!pitCells.Contains(new Vector2Int(c.x - 1, c.y + 1))) Place(c.x, c.y, pitCornerIn[0], 0f);
+                else if (!pitCells.Contains(new Vector2Int(c.x - 1, c.y - 1))) Place(c.x, c.y, pitCornerIn[0], 90f);
+                else if (!pitCells.Contains(new Vector2Int(c.x + 1, c.y - 1))) Place(c.x, c.y, pitCornerIn[0], 180f);
+                else if (!pitCells.Contains(new Vector2Int(c.x + 1, c.y + 1))) Place(c.x, c.y, pitCornerIn[0], 270f);
+            }
+        }
     }
 
     public void Build(Kind kind, bool mirrorX, bool mirrorY)
@@ -612,21 +663,24 @@ public class ArenaLayout : MonoBehaviour
                 }
         }
 
+        var pitCells = HasPitArt ? new System.Collections.Generic.HashSet<Vector2Int>() : null;
         foreach (RectInt r in Pits(kind))
         {
             RectInt b = r;
             if (mirrorX) b.x = -(r.x + r.width);
             if (mirrorY) b.y = -(r.y + r.height);
             AddPit(b);
-            if (pits == null || pitTile == null) continue;
             for (int y = b.yMin; y < b.yMax; y++)
                 for (int x = b.xMin; x < b.xMax; x++)
                 {
+                    pitCells?.Add(new Vector2Int(x, y));
+                    if (pits == null || pitTile == null) continue;
                     var cell = new Vector3Int(x, y, 0);
                     pits.SetTile(cell, pitTile);
                     pitPlaced.Add(cell);
                 }
         }
+        if (pitCells != null && pitCells.Count > 0) AddPitTiles(pitCells);
 
         // Çarpışma şekli hemen yenilensin: düşman çıkarıcı ve kapı ilk karede duvara bakar
         RefreshColliders();

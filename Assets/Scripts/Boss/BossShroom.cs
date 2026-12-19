@@ -13,8 +13,19 @@ public class BossShroom : FinalBoss
     const int SporeBalls = 5;
     const float SporeSpeed = 3f, SporeFuse = 2f, SporePool = 1f, SporePoolTime = 3f;
     const float VineWarn = 0.8f, VineLife = 4f, VineLength = 9f, VineWidth = 0.5f, VineTick = 0.5f;
+    const float AcidSpawnFrameTime = 0.085f, AcidIdleFrameTime = 0.18f;
+    const float SporeIdleFrameTime = 0.12f, SporePopFrameTime = 0.07f;
+    const float VineWarnFrameTime = 0.11f, VineIdleFrameTime = 0.18f;
+
+    [SerializeField] private Sprite[] acidPoolSpawnFrames; // FxAcidPool (32x32, spawn: 3 kare, 85 ms)
+    [SerializeField] private Sprite[] acidPoolIdleFrames;  // FxAcidPool (32x32, idle: 2 kare, 180 ms)
+    [SerializeField] private Sprite[] sporeBallIdleFrames; // FxSporeBall (12x12, idle: 2 kare, 120 ms)
+    [SerializeField] private Sprite[] sporeBallPopFrames;  // FxSporeBall (12x12, pop: 3 kare, 70 ms)
+    [SerializeField] private Sprite[] vineWallWarnFrames;  // FxVineWall (16x16, warn: 2 kare, 110 ms)
+    [SerializeField] private Sprite[] vineWallIdleFrames;  // FxVineWall (16x16, idle: 2 kare, 180 ms)
 
     private readonly List<GameObject> marks = new List<GameObject>();
+    private readonly List<GameObject> activeFx = new List<GameObject>();
 
     public override string DisplayName => Loc.T("MANTAR", "THE SHROOM");
 
@@ -97,7 +108,7 @@ public class BossShroom : FinalBoss
         for (int k = 0; k < LandPools; k++)
         {
             Vector2 p = Clamp(spot + (Vector2)(Quaternion.Euler(0f, 0f, off + k * 90f) * Vector2.right) * 3.2f);
-            fx?.AcidPool(p, PoolRadius, PoolDelay, PoolTime, c, playerHealth);
+            SpawnAcidPool(p, PoolRadius, PoolDelay, PoolTime, c);
         }
         yield return new WaitForSeconds(quick ? 0.2f : 0.5f * Pace);
     }
@@ -123,21 +134,128 @@ public class BossShroom : FinalBoss
     {
         var fx = ArenaFx.Instance;
         if (fx == null) yield break;
-        var ball = fx.MakeMarker(false, Color.Lerp(c, Color.white, 0.3f), 0.35f, 6);
-        marks.Add(ball.gameObject);
+        bool hasIdle = sporeBallIdleFrames != null && sporeBallIdleFrames.Length > 0;
+        bool hasPop = sporeBallPopFrames != null && sporeBallPopFrames.Length > 0;
+        Color ballColor = Color.Lerp(c, Color.white, 0.3f);
+        SpriteRenderer ball;
+        if (hasIdle)
+        {
+            var go = new GameObject("FxSporeBall");
+            ball = go.AddComponent<SpriteRenderer>();
+            ball.sortingOrder = 6;
+            if (sprite != null && sprite.sharedMaterial != null) ball.sharedMaterial = sprite.sharedMaterial;
+            ball.color = ballColor;
+            if (sporeBallIdleFrames[0] != null) ball.sprite = sporeBallIdleFrames[0];
+        }
+        else ball = fx.MakeMarker(false, ballColor, 0.35f, 6);
+        activeFx.Add(ball.gameObject);
         Vector2 pos = body.position;
         for (float t = 0f; t < SporeFuse; t += Time.deltaTime)
         {
             if (ball == null) yield break;
             pos = Vector2.MoveTowards(pos, aim, SporeSpeed * Time.deltaTime);
             ball.transform.position = pos;
-            ball.transform.localScale = Vector3.one * (0.7f + 0.15f * Mathf.Sin(t * 12f));
+            if (hasIdle)
+            {
+                // 12x12 (16 PPU = 0,75 birim): eski 0,7 çapla eşleşir
+                ball.transform.localScale = Vector3.one * (1f + 0.15f * Mathf.Sin(t * 12f));
+                int fi = Mathf.FloorToInt(t / SporeIdleFrameTime) % sporeBallIdleFrames.Length;
+                if (sporeBallIdleFrames[fi] != null) ball.sprite = sporeBallIdleFrames[fi];
+            }
+            else ball.transform.localScale = Vector3.one * (0.7f + 0.15f * Mathf.Sin(t * 12f));
             if (Vector2.Distance(pos, PlayerPos) < 1f) break;
             yield return null;
         }
-        if (ball != null) { marks.Remove(ball.gameObject); Destroy(ball.gameObject); }
-        fx.Explosion(pos, 0.8f, c, 0f);
-        fx.AcidPool(pos, SporePool, 0.1f, SporePoolTime, c, playerHealth);
+        SpawnAcidPool(pos, SporePool, 0.1f, SporePoolTime, c);
+        if (hasPop && ball != null)
+        {
+            Sfx.Play(Sfx.Lib?.explosion, 0.6f);
+            ball.transform.position = pos;
+            ball.transform.localScale = Vector3.one * 1.25f;
+            ball.color = c;
+            for (int i = 0; i < sporeBallPopFrames.Length; i++)
+            {
+                if (ball == null) yield break;
+                if (sporeBallPopFrames[i] != null) ball.sprite = sporeBallPopFrames[i];
+                yield return new WaitForSeconds(SporePopFrameTime);
+            }
+            if (ball != null) { activeFx.Remove(ball.gameObject); Destroy(ball.gameObject); }
+        }
+        else
+        {
+            if (ball != null) { activeFx.Remove(ball.gameObject); Destroy(ball.gameObject); }
+            fx.Explosion(pos, 0.8f, c, 0f);
+        }
+    }
+
+    private void SpawnAcidPool(Vector2 position, float radius, float delay, float duration, Color color)
+    {
+        bool hasPoolArt = (acidPoolSpawnFrames != null && acidPoolSpawnFrames.Length > 0)
+            || (acidPoolIdleFrames != null && acidPoolIdleFrames.Length > 0);
+        if (hasPoolArt) StartCoroutine(AcidPoolFxRoutine(position, radius, delay, duration, color));
+        else ArenaFx.Instance?.AcidPool(position, radius, delay, duration, color, playerHealth);
+    }
+
+    // 32x32 (16 PPU = 2 birim) asit havuzu: uyarı halkası, sonra spawn ve idle kareleri
+    private IEnumerator AcidPoolFxRoutine(Vector2 position, float radius, float delay, float duration, Color color)
+    {
+        var fx = ArenaFx.Instance;
+        var ring = fx != null ? fx.MakeMarker(true, color, radius, 1) : null;
+        if (ring != null) { ring.transform.position = position; activeFx.Add(ring.gameObject); }
+
+        var go = new GameObject("FxAcidPool");
+        go.transform.position = position;
+        go.transform.localScale = Vector3.one * radius; // 2 birim * radius = 2*radius çap
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sortingOrder = 1;
+        if (sprite != null && sprite.sharedMaterial != null) sr.sharedMaterial = sprite.sharedMaterial;
+        activeFx.Add(go);
+
+        bool hasSpawn = acidPoolSpawnFrames != null && acidPoolSpawnFrames.Length > 0;
+        bool hasIdle = acidPoolIdleFrames != null && acidPoolIdleFrames.Length > 0;
+        Sprite first = hasSpawn ? acidPoolSpawnFrames[0] : acidPoolIdleFrames[0];
+        if (first != null) sr.sprite = first;
+
+        for (float t = 0f; t < delay; t += Time.deltaTime)
+        {
+            if (go == null) yield break;
+            sr.color = new Color(color.r, color.g, color.b, 0.12f);
+            if (ring != null) ring.color = new Color(color.r, color.g, color.b, Mathf.FloorToInt(t * 14f) % 2 == 0 ? 0.9f : 0.3f);
+            yield return null;
+        }
+        if (ring != null) { activeFx.Remove(ring.gameObject); Destroy(ring.gameObject); }
+
+        float spawnDur = hasSpawn ? acidPoolSpawnFrames.Length * AcidSpawnFrameTime : 0f;
+        float tick = 0f;
+        for (float t = 0f; t < duration; t += Time.deltaTime)
+        {
+            if (go == null) yield break;
+            float fade = Mathf.Clamp01((duration - t) / 0.5f);
+            if (hasSpawn && t < spawnDur)
+            {
+                int fi = Mathf.Min(acidPoolSpawnFrames.Length - 1, Mathf.FloorToInt(t / AcidSpawnFrameTime));
+                if (acidPoolSpawnFrames[fi] != null) sr.sprite = acidPoolSpawnFrames[fi];
+            }
+            else if (hasIdle)
+            {
+                int fi = Mathf.FloorToInt((t - spawnDur) / AcidIdleFrameTime) % acidPoolIdleFrames.Length;
+                if (acidPoolIdleFrames[fi] != null) sr.sprite = acidPoolIdleFrames[fi];
+            }
+            sr.color = new Color(color.r, color.g, color.b, 0.85f * fade);
+            tick -= Time.deltaTime;
+            if (tick <= 0f && playerHealth != null && fade > 0.5f)
+            {
+                Vector2 d = (Vector2)playerHealth.transform.position - position;
+                if (d.magnitude < radius)
+                {
+                    tick = 0.5f;
+                    playerHealth.TakeHit(PlayerHealth.AcidHp, d);
+                }
+            }
+            yield return null;
+        }
+        activeFx.Remove(go);
+        if (go != null) Destroy(go);
     }
 
     // ----- Sarmaşık duvarı -----
@@ -163,6 +281,79 @@ public class BossShroom : FinalBoss
     private IEnumerator Vine(Vector2 from, Vector2 to)
     {
         Color c = ColorType.ToColor();
+        bool hasWarn = vineWallWarnFrames != null && vineWallWarnFrames.Length > 0;
+        bool hasIdle = vineWallIdleFrames != null && vineWallIdleFrames.Length > 0;
+        if (hasWarn || hasIdle)
+        {
+            // FxVineWall 16x16 (16 PPU = 1 birim) dikey çizilmiştir; her parça -90° dönerek from->to yönünde döşenir
+            Vector2 d = to - from;
+            float len = d.magnitude;
+            if (len < 0.01f) yield break;
+            var root = new GameObject("FxVineWall");
+            root.transform.position = from;
+            root.transform.rotation = Quaternion.Euler(0f, 0f, AngleOf(d));
+            activeFx.Add(root);
+
+            int count = Mathf.Max(1, Mathf.CeilToInt(len));
+            var tiles = new SpriteRenderer[count];
+            Material mat = sprite != null ? sprite.sharedMaterial : null;
+            for (int k = 0; k < count; k++)
+            {
+                var seg = new GameObject("Seg");
+                seg.transform.SetParent(root.transform, false);
+                float segLen = k == count - 1 ? Mathf.Max(0.01f, len - (count - 1)) : 1f;
+                seg.transform.localPosition = new Vector3(k + segLen * 0.5f, 0f, 0f);
+                seg.transform.localRotation = Quaternion.Euler(0f, 0f, -90f);
+                seg.transform.localScale = new Vector3(1f, segLen, 1f);
+                var sr = seg.AddComponent<SpriteRenderer>();
+                sr.sortingOrder = 7;
+                if (mat != null) sr.sharedMaterial = mat;
+                tiles[k] = sr;
+            }
+
+            Sprite[] wf = hasWarn ? vineWallWarnFrames : vineWallIdleFrames;
+            for (float t = 0f; t < VineWarn; t += Time.deltaTime)
+            {
+                if (root == null) yield break;
+                Color lc = c; lc.a = Mathf.FloorToInt(t * 14f) % 2 == 0 ? 0.85f : 0.3f;
+                Sprite frame = wf[Mathf.FloorToInt(t / VineWarnFrameTime) % wf.Length];
+                for (int k = 0; k < count; k++)
+                {
+                    if (frame != null) tiles[k].sprite = frame;
+                    tiles[k].color = lc;
+                }
+                yield return null;
+            }
+
+            Sprite[] idf = hasIdle ? vineWallIdleFrames : vineWallWarnFrames;
+            float tick = 0f;
+            for (float t = 0f; t < VineLife; t += Time.deltaTime)
+            {
+                if (root == null) yield break;
+                float fade = Mathf.Clamp01((VineLife - t) / 0.4f);
+                float pulse = 1f + 0.1f * Mathf.Sin(t * 9f);
+                Color vc = new Color(c.r * 0.8f, c.g * 0.8f, c.b * 0.8f, 0.85f * fade);
+                Sprite frame = idf[Mathf.FloorToInt(t / VineIdleFrameTime) % idf.Length];
+                for (int k = 0; k < count; k++)
+                {
+                    float segLen = k == count - 1 ? Mathf.Max(0.01f, len - (count - 1)) : 1f;
+                    tiles[k].transform.localScale = new Vector3(pulse, segLen, 1f);
+                    if (frame != null) tiles[k].sprite = frame;
+                    tiles[k].color = vc;
+                }
+                tick -= Time.deltaTime;
+                if (tick <= 0f && playerHealth != null && DistanceToSegment(PlayerPos, from, to) < VineWidth / 2f + 0.3f)
+                {
+                    tick = VineTick;
+                    playerHealth.TakeHit(PlayerHealth.AcidHp, PlayerPos - (from + to) / 2f);
+                }
+                yield return null;
+            }
+            activeFx.Remove(root);
+            if (root != null) Destroy(root);
+            yield break;
+        }
+
         var line = AddLine(c, 0.08f);
         if (line == null) yield break;
         for (float t = 0f; t < VineWarn; t += Time.deltaTime)
@@ -172,17 +363,17 @@ public class BossShroom : FinalBoss
             line.color = lc;
             yield return null;
         }
-        float tick = 0f;
+        float tick2 = 0f;
         for (float t = 0f; t < VineLife; t += Time.deltaTime)
         {
             float fade = Mathf.Clamp01((VineLife - t) / 0.4f);
             float w = VineWidth * (1f + 0.1f * Mathf.Sin(t * 9f));
             ArenaFx.PlaceLine(line, from, to, w);
             line.color = new Color(c.r * 0.8f, c.g * 0.8f, c.b * 0.8f, 0.85f * fade);
-            tick -= Time.deltaTime;
-            if (tick <= 0f && playerHealth != null && DistanceToSegment(PlayerPos, from, to) < VineWidth / 2f + 0.3f)
+            tick2 -= Time.deltaTime;
+            if (tick2 <= 0f && playerHealth != null && DistanceToSegment(PlayerPos, from, to) < VineWidth / 2f + 0.3f)
             {
-                tick = VineTick;
+                tick2 = VineTick;
                 playerHealth.TakeHit(PlayerHealth.AcidHp, PlayerPos - (from + to) / 2f);
             }
             yield return null;
@@ -203,10 +394,24 @@ public class BossShroom : FinalBoss
         marks.Clear();
     }
 
+    private void ClearActiveFx()
+    {
+        foreach (var g in activeFx) if (g != null) Destroy(g);
+        activeFx.Clear();
+    }
+
     protected override void OnHalt()
     {
         ClearMarks();
+        ClearActiveFx();
         transform.localScale = BaseSize;
         sprite.color = ColorType.ToColor();
+    }
+
+    protected override void OnDestroy()
+    {
+        base.OnDestroy();
+        ClearMarks();
+        ClearActiveFx();
     }
 }

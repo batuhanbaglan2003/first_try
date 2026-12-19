@@ -23,7 +23,7 @@ public class ColorWarden : Enemy
             var go = new GameObject("Aura");
             go.transform.SetParent(transform, false);
             aura = go.AddComponent<SpriteRenderer>();
-            aura.sprite = AuraSprite != null ? AuraSprite : RingSprite;
+            aura.sprite = WardenAuraFrames != null && WardenAuraFrames.Length > 0 ? WardenAuraFrames[0] : AuraSprite != null ? AuraSprite : RingSprite;
             if (RingMaterial != null) aura.sharedMaterial = RingMaterial;
             aura.sortingOrder = 1;
         }
@@ -32,9 +32,16 @@ public class ColorWarden : Enemy
             // Halka, ebeveynin ölçeğinden bağımsız 4 birim yarıçap
             aura.transform.localScale = Vector3.one * Radius * 2f / aura.sprite.bounds.size.x / transform.localScale.x;
             Color c = ColorType.ToColor();
-            c.a = 0.35f;
+            c.a = WardenAuraFrames != null && WardenAuraFrames.Length > 0 ? 0.6f : 0.35f; // çizim zaten silik
             aura.color = c;
         }
+    }
+
+    // 0.67: alan çizimi yavaşça döner (E paketi)
+    protected override void OnUpdate()
+    {
+        if (aura != null && WardenAuraFrames != null && WardenAuraFrames.Length > 0)
+            aura.sprite = Frame(WardenAuraFrames, 1f / 0.18f, Time.time);
     }
 
     protected override void Move()

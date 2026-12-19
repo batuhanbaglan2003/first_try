@@ -15,6 +15,8 @@ public class ArenaFx : MonoBehaviour
     [SerializeField] private Sprite mineSprite; // düşman mayını 8x8, boşsa küçültülmüş daire
     [SerializeField] private Sprite healthPackSprite; // Pickups.aseprite kare 0
     [SerializeField] private Sprite shieldPackSprite; // Pickups.aseprite kare 1
+    // 0.67 kalkan çizimleri (E paketi): ShielderShield, ColorWardenAura, EnemyShieldBubble
+    [SerializeField] private Sprite[] shielderIdle, shielderHit, shielderBreak, wardenAura, bubbleIdle, bubblePop;
 
     public static ArenaFx Instance { get; private set; }
 
@@ -29,6 +31,8 @@ public class ArenaFx : MonoBehaviour
         Enemy.RingSprite = ringSprite;
         Enemy.RingMaterial = material;
         Enemy.AuraSprite = auraSprite;
+        Enemy.ShielderIdle = shielderIdle; Enemy.ShielderHit = shielderHit; Enemy.ShielderBreak = shielderBreak;
+        Enemy.WardenAuraFrames = wardenAura; Enemy.BubbleIdle = bubbleIdle; Enemy.BubblePop = bubblePop;
         Bullet.GlowSprite = circleSprite;
         Bullet.GlowMaterial = material;
         Pickup.HealthArt = healthPackSprite;

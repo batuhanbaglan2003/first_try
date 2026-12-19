@@ -66,6 +66,7 @@ public static partial class PrototypeBuilder
         SetSprites(hud, "tvSprites", AsepriteLayer("HudTV", "Body", 5, c) ?? new Sprite[0]);
         SetSprites(hud, "barNoise", AsepriteLayer("HudBarNoise", "Body", 2, c) ?? new Sprite[0]);
         SetSprites(hud, "armorSprites", AsepriteLayer("HudArmor", "Body", 4, c) ?? new Sprite[0]);
+        SetSprites(hud, "comboFont", AsepriteLayer("ComboFont", "Body", 13, c) ?? new Sprite[0]); // 0.67: kombo yazısı
         SetRefs(hud, ("barFill", HudSprite("HudBarFill", 0, 1)), ("barBack", HudSprite("HudBarBack", 0, 1)));
     }
 
@@ -106,6 +107,13 @@ public static partial class PrototypeBuilder
 
     static Sprite[] UpgradeIconSprites() => AsepriteLayer("UpgradeIcons", "Body", 5, new Vector2(0.5f, 0.5f));
 
+    // Weapons.aseprite ateş etiketleri, silah sırasıyla (Tools/aseprite/weapons_gen.py GUNS)
+    static readonly (string tag, int ms)[] FireTags =
+    {
+        ("fire_single", 55), ("fire_triple", 60), ("fire_sniper", 65), ("fire_auto", 45), ("fire_bomb", 75), ("pump_shotgun", 75),
+        ("fire_ice", 65), ("fire_lightning", 60), ("fire_mines", 70), ("fire_flame", 60), ("fire_laser", 60), ("fire_boomerang", 65), ("fire_rocket", 75),
+    };
+
     // Silahların eldeki çizimleri (Weapons.aseprite) ve kart ikonları (WeaponIcons.aseprite), kare sırası silah sırası.
     static void AssignHeldSprites(WeaponData[] weapons)
     {
@@ -118,6 +126,17 @@ public static partial class PrototypeBuilder
             bool dirty = false;
             if (weapons[i].heldSprite != sprite) { weapons[i].heldSprite = sprite; dirty = true; }
             if (icon != null && weapons[i].icon != icon) { weapons[i].icon = icon; dirty = true; }
+            // 0.67: ateş kareleri (E paketi). Etiket adı silahın sırasına göre, kare süresi çizim betiğindeki gibi.
+            if (i < FireTags.Length)
+            {
+                var fire = TagFrames("Weapons", "Gun", 16f, FireTags[i].tag);
+                if (fire.Length > 0 && (weapons[i].fireFrames == null || weapons[i].fireFrames.Length != fire.Length || weapons[i].fireFrames[0] != fire[0]))
+                {
+                    weapons[i].fireFrames = fire;
+                    weapons[i].fireFrameTime = FireTags[i].ms / 1000f;
+                    dirty = true;
+                }
+            }
             if (dirty) EditorUtility.SetDirty(weapons[i]);
         }
     }

@@ -51,7 +51,9 @@ public static partial class PrototypeBuilder
         nso.ApplyModifiedPropertiesWithoutUndo();
 
         // Ortak efektler (mayın, uyarı çizgileri, patlama)
-        SetRefs(new GameObject("ArenaFx").AddComponent<ArenaFx>(), ("explosionPrefab", explosion), ("particlesPrefab", particles),
+        var arenaFx = new GameObject("ArenaFx").AddComponent<ArenaFx>();
+        BindShieldArt(arenaFx); // 0.67: kalkan çizimleri
+        SetRefs(arenaFx, ("explosionPrefab", explosion), ("particlesPrefab", particles),
             ("squareSprite", LoadSprite("Square")), ("ringSprite", LoadSprite("ThinRing")), ("shardSprite", ShardSprite()), ("circleSprite", LoadSprite("Circle")),
             ("auraSprite", LoadSprite("AuraRing")), ("mineSprite", GameSprite("Mine")));
         SetRefs(new GameObject("EnemyBullets").AddComponent<EnemyBulletPool>(), ("bulletPrefab", enemyBullet));
@@ -117,6 +119,7 @@ public static partial class PrototypeBuilder
 
         EnsureFolder(SceneDir);
         string scenePath = SceneDir + "/Boss.unity";
+        BindBossFx(); // 0.67: boss saldırı efektleri (E paketi)
         EditorSceneManager.SaveScene(scene, scenePath);
         AddSceneToBuild(scenePath);
         AssetDatabase.SaveAssets();

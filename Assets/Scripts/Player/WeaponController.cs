@@ -238,6 +238,7 @@ public class WeaponController : MonoBehaviour
         var w = slots[current].weapon;
         gunSprite.color = w.DisplayColor;
         if (w.heldSprite != null) gunSprite.sprite = w.heldSprite; // her silahın kendi çizimi
+        fireAnim = -1f;
     }
 
     public float LastFireTime { get; private set; } = -10f; // oyuncu çizimi: ateş etme karesi
@@ -245,6 +246,7 @@ public class WeaponController : MonoBehaviour
     private void Fire()
     {
         LastFireTime = Time.time;
+        fireAnim = 0f; // 0.67: silahın ateş kareleri baştan oynar
         Slot s = slots[current];
         WeaponData w = s.weapon;
         if (w.kind == WeaponKind.Beam)
@@ -485,8 +487,27 @@ public class WeaponController : MonoBehaviour
     }
 
     // Namlu parlamasını söndürür, silahı yerine geri getirir.
+    private float fireAnim = -1f; // >= 0: ateş karelerinin geçen süresi
+
+    // 0.67: ateş kareleri (tepme, pompa); bitince silahın normal çizimine döner
+    private void AnimateGun()
+    {
+        if (fireAnim < 0f || gunSprite == null || slots.Count == 0) return;
+        var w = slots[current].weapon;
+        if (w.fireFrames == null || w.fireFrames.Length == 0) { fireAnim = -1f; return; }
+        fireAnim += Time.deltaTime;
+        int f = Mathf.FloorToInt(fireAnim / Mathf.Max(0.01f, w.fireFrameTime));
+        if (f < w.fireFrames.Length && w.fireFrames[f] != null) gunSprite.sprite = w.fireFrames[f];
+        else
+        {
+            fireAnim = -1f;
+            if (w.heldSprite != null) gunSprite.sprite = w.heldSprite;
+        }
+    }
+
     private void UpdateFeedback()
     {
+        AnimateGun();
         if (flashTimer > 0f)
         {
             flashTimer -= Time.deltaTime;

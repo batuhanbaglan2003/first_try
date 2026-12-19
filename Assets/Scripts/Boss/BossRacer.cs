@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 // Sarı renk boss'u: Yarış arabası (GDD 11.4, boss yenileme). Eski bir yarış oyununun virüsle bozulmuş, üstten görünen arabası.
@@ -11,6 +12,20 @@ public class BossRacer : FinalBoss
     const float LapTime = 4f, TrailEvery = 0.15f, TrailRadius = 0.45f, TrailLife = 3f, TrailLifeRage = 5f;
     const float RushWarn = 0.6f, RushStun = 0.8f;
     const float DriftTime = 1.5f, DriftSpin = 540f, DriftShotEvery = 0.08f;
+    const float TrailFrameTime = 0.07f;
+
+    [SerializeField] private Sprite[] electricTrailFrames; // FxElectricTrail (16x16, play: 4 kare, 70 ms)
+
+    private struct TrailSeg
+    {
+        public SpriteRenderer sr;
+        public Vector2 pos;
+        public float age, life;
+        public Color color;
+    }
+
+    private readonly List<TrailSeg> trailSegs = new List<TrailSeg>();
+    private float trailHazardTick;
 
     // Gidiş yönü (birim vektör). Çizim gelince 8 yönlü kare seçimi buna bağlanacak.
     public Vector2 Heading { get; private set; } = Vector2.down;
@@ -85,6 +100,8 @@ public class BossRacer : FinalBoss
         float trail = 0f;
         float life = Rage ? TrailLifeRage : TrailLife;
         Color c = ColorType.ToColor();
+        bool hasPrev = false;
+        Vector2 prevPos = Vector2.zero;
         AttackPose(LapTime);
         for (float t = 0f; t < LapTime; t += Time.deltaTime)
         {
@@ -96,9 +113,85 @@ public class BossRacer : FinalBoss
             if (trail <= 0f)
             {
                 trail = TrailEvery;
-                ArenaFx.Instance?.Hazard(body.position - Heading * BodyRadius, TrailRadius, life, c);
+                Vector2 dropPos = body.position - Heading * BodyRadius;
+                if (electricTrailFrames != null && electricTrailFrames.Length > 0)
+                {
+                    SpawnTrailSeg(dropPos, prevPos, hasPrev, life, c);
+                    prevPos = dropPos;
+                    hasPrev = true;
+                }
+                else ArenaFx.Instance?.Hazard(dropPos, TrailRadius, life, c);
             }
             yield return null;
+        }
+    }
+
+    // 16x16 (16 PPU = 1 birim) yatay elektrik izi parçası; önceki noktayla birleşecek şekilde döner
+    private void SpawnTrailSeg(Vector2 pos, Vector2 fromPos, bool connect, float life, Color color)
+    {
+        var go = new GameObject("FxElectricTrail");
+        Vector2 d = pos - fromPos;
+        float len = d.magnitude;
+        if (!connect || len < 0.05f || len > 3f)
+        {
+            go.transform.position = pos;
+            go.transform.rotation = Quaternion.Euler(0f, 0f, AngleOf(Heading));
+            go.transform.localScale = new Vector3(1f, TrailRadius * 2f, 1f);
+        }
+        else
+        {
+            go.transform.position = (fromPos + pos) * 0.5f;
+            go.transform.rotation = Quaternion.Euler(0f, 0f, AngleOf(d));
+            go.transform.localScale = new Vector3(Mathf.Max(0.9f, len), TrailRadius * 2f, 1f);
+        }
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sortingOrder = 2;
+        if (sprite != null && sprite.sharedMaterial != null) sr.sharedMaterial = sprite.sharedMaterial;
+        if (electricTrailFrames[0] != null) sr.sprite = electricTrailFrames[0];
+        sr.color = new Color(color.r, color.g, color.b, 0.85f);
+        trailSegs.Add(new TrailSeg { sr = sr, pos = pos, age = 0f, life = life, color = color });
+    }
+
+    protected override void OnUpdate()
+    {
+        base.OnUpdate();
+        if (trailSegs.Count == 0) return;
+        float dt = Time.deltaTime;
+        for (int i = trailSegs.Count - 1; i >= 0; i--)
+        {
+            var seg = trailSegs[i];
+            seg.age += dt;
+            if (seg.age >= seg.life || seg.sr == null)
+            {
+                if (seg.sr != null) Destroy(seg.sr.gameObject);
+                trailSegs.RemoveAt(i);
+                continue;
+            }
+            if (electricTrailFrames != null && electricTrailFrames.Length > 0)
+            {
+                int fi = Mathf.FloorToInt(seg.age / TrailFrameTime) % electricTrailFrames.Length;
+                if (electricTrailFrames[fi] != null) seg.sr.sprite = electricTrailFrames[fi];
+            }
+            Color col = seg.color;
+            col.a = 0.85f * (1f - seg.age / seg.life);
+            seg.sr.color = col;
+            trailSegs[i] = seg;
+        }
+        if (halted || trailSegs.Count == 0) return;
+        trailHazardTick -= dt;
+        if (trailHazardTick > 0f) return;
+        trailHazardTick = 0.1f;
+        if (playerHealth == null) return;
+        Vector2 p = PlayerPos;
+        float rr = (TrailRadius + 0.25f) * (TrailRadius + 0.25f);
+        foreach (var seg in trailSegs)
+        {
+            Vector2 d = p - seg.pos;
+            if (d.sqrMagnitude < rr)
+            {
+                playerHealth.TakeHit(PlayerHealth.SmallContactHp, d);
+                break;
+            }
         }
     }
 
@@ -187,9 +280,23 @@ public class BossRacer : FinalBoss
         sprite.color = c;
     }
 
+    private void ClearTrailSegs()
+    {
+        foreach (var seg in trailSegs)
+            if (seg.sr != null) Destroy(seg.sr.gameObject);
+        trailSegs.Clear();
+    }
+
     protected override void OnHalt()
     {
         speed = 0f;
+        ClearTrailSegs();
         ArenaFx.Instance?.ClearHazards();
+    }
+
+    protected override void OnDestroy()
+    {
+        base.OnDestroy();
+        ClearTrailSegs();
     }
 }

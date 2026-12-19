@@ -121,7 +121,9 @@ public static partial class PrototypeBuilder
         PrefabUtility.SavePrefabAsset(exploderPrefab.gameObject);
         // Ortak efektler (düşman mayını, şimşek çizgisi, ışınlanma işareti, kalkan halkası)
         var pickups = AsepriteLayer("Pickups", "Body", 2, new Vector2(0.5f, 0.5f));
-        SetRefs(new GameObject("ArenaFx").AddComponent<ArenaFx>(), ("explosionPrefab", fxPrefab), ("particlesPrefab", particles),
+        var arenaFx = new GameObject("ArenaFx").AddComponent<ArenaFx>();
+        BindShieldArt(arenaFx); // 0.67: kalkan çizimleri
+        SetRefs(arenaFx, ("explosionPrefab", fxPrefab), ("particlesPrefab", particles),
             ("squareSprite", LoadSprite("Square")), ("ringSprite", LoadSprite("ThinRing")), ("shardSprite", ShardSprite()), ("circleSprite", LoadSprite("Circle")),
             ("auraSprite", LoadSprite("AuraRing")), ("mineSprite", GameSprite("Mine")),
             ("healthPackSprite", pickups != null ? pickups[0] : null), ("shieldPackSprite", pickups != null && pickups.Length > 1 ? pickups[1] : null));
@@ -143,6 +145,7 @@ public static partial class PrototypeBuilder
             ("pits", pitMap), ("pitTile", tiles.northTop),
             ("edgeSprite", LoadSprite("Square")), ("edgeMaterial", UnlitMaterial));
         arenaWalls.transform.parent.gameObject.AddComponent<ArenaPieces>(); // harita parçaları (GDD 9.1)
+        BindMapTiles(arenaWalls.transform.parent.gameObject);
         SetArenaArt(arenaWalls.transform.parent.GetComponent<ArenaLayout>(), arenaWalls.transform.parent.Find("Floor").GetComponent<UnityEngine.Tilemaps.Tilemap>(), (int)ArenaW, (int)ArenaH);
 
         // Oyuncu ortada

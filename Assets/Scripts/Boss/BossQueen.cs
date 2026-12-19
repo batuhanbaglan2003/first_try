@@ -11,8 +11,20 @@ public class BossQueen : FinalBoss
     const float Cell = 2f;
     const float HopFade = 0.6f, LineWarn = 0.8f, LineFire = 0.35f, PawnRespawn = 10f;
     const float HopMin = 6f, HopMax = 12f;
+    const float ChessWarnFrameTime = 0.09f, ChessPlayFrameTime = 0.065f;
+
+    [SerializeField] private Sprite[] chessLineWarnFrames; // FxChessLine (16x16, warn: 2 kare, 90 ms)
+    [SerializeField] private Sprite[] chessLinePlayFrames; // FxChessLine (16x16, play: 3 kare, 65 ms)
+
+    private sealed class TiledRay
+    {
+        public GameObject root;
+        public readonly List<SpriteRenderer> tiles = new List<SpriteRenderer>();
+        public Vector2 from, to;
+    }
 
     private readonly List<GameObject> board = new List<GameObject>();
+    private readonly List<GameObject> fxObjects = new List<GameObject>();
     private readonly List<QueenPawn> pawns = new List<QueenPawn>();
     private bool pawnsCalled;
     private float pawnTimer;
@@ -142,8 +154,28 @@ public class BossQueen : FinalBoss
     private IEnumerator LineSet(float offset)
     {
         Color c = ColorType.ToColor();
-        var beams = new SpriteRenderer[8];
-        for (int i = 0; i < beams.Length; i++) beams[i] = AddLine(c, 0.06f);
+        bool hasWarn = chessLineWarnFrames != null && chessLineWarnFrames.Length > 0;
+        bool hasPlay = chessLinePlayFrames != null && chessLinePlayFrames.Length > 0;
+        bool useTiled = hasWarn || hasPlay;
+
+        TiledRay[] tiled = null;
+        SpriteRenderer[] beams = null;
+        if (useTiled)
+        {
+            tiled = new TiledRay[8];
+            for (int i = 0; i < tiled.Length; i++)
+            {
+                var root = new GameObject("FxChessLine");
+                fxObjects.Add(root);
+                tiled[i] = new TiledRay { root = root };
+            }
+        }
+        else
+        {
+            beams = new SpriteRenderer[8];
+            for (int i = 0; i < beams.Length; i++) beams[i] = AddLine(c, 0.06f);
+        }
+
         AttackPose(LineWarn + LineFire);
         PoseAs("cast", LineWarn + LineFire);
         Sfx.Play(Sfx.Lib?.dashWarning, 0.5f);
@@ -151,7 +183,13 @@ public class BossQueen : FinalBoss
         {
             Color lc = c;
             lc.a = Mathf.FloorToInt(t * 14f) % 2 == 0 ? 0.8f : 0.3f;
-            PlaceRays(beams, offset, 0.06f, lc);
+            if (useTiled)
+            {
+                Sprite[] wf = hasWarn ? chessLineWarnFrames : chessLinePlayFrames;
+                Sprite frame = wf[Mathf.FloorToInt(t / ChessWarnFrameTime) % wf.Length];
+                PlaceTiledRays(tiled, offset, 1f, lc, frame);
+            }
+            else PlaceRays(beams, offset, 0.06f, lc);
             yield return null;
         }
         Sfx.Play(Sfx.Lib?.explosion, 0.4f);
@@ -159,11 +197,88 @@ public class BossQueen : FinalBoss
         for (float t = 0f; t < LineFire; t += Time.deltaTime)
         {
             float w = SnipeWidth * (1f - 0.6f * t / LineFire);
-            PlaceRays(beams, offset, w, Color.Lerp(c, Color.white, 0.4f));
-            HurtPlayerOnBeams(beams, w);
+            Color fc = Color.Lerp(c, Color.white, 0.4f);
+            if (useTiled)
+            {
+                Sprite[] pf = hasPlay ? chessLinePlayFrames : chessLineWarnFrames;
+                Sprite frame = pf[Mathf.FloorToInt(t / ChessPlayFrameTime) % pf.Length];
+                PlaceTiledRays(tiled, offset, w / SnipeWidth, fc, frame);
+                HurtPlayerOnTiledRays(tiled, w);
+            }
+            else
+            {
+                PlaceRays(beams, offset, w, fc);
+                HurtPlayerOnBeams(beams, w);
+            }
             yield return null;
         }
-        foreach (var b in beams) RemoveLine(b);
+        if (useTiled)
+        {
+            foreach (var r in tiled)
+            {
+                if (r?.root == null) continue;
+                fxObjects.Remove(r.root);
+                Destroy(r.root);
+            }
+        }
+        else foreach (var b in beams) RemoveLine(b);
+    }
+
+    // 16x16 (16 PPU = 1 birim) yatay döşenebilir ışın parçalarını 8 yönde duvara kadar dizer
+    private void PlaceTiledRays(TiledRay[] rays, float offset, float scaleY, Color color, Sprite frame)
+    {
+        Material mat = sprite != null ? sprite.sharedMaterial : null;
+        for (int i = 0; i < rays.Length; i++)
+        {
+            var r = rays[i];
+            if (r == null || r.root == null) continue;
+            float deg = offset + i * 45f;
+            float a = deg * Mathf.Deg2Rad;
+            Vector2 dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            RaycastHit2D hit = Physics2D.Raycast(body.position, dir, 40f, wallMask);
+            float len = hit ? hit.distance : 40f;
+            r.from = body.position;
+            r.to = body.position + dir * len;
+            r.root.transform.position = body.position;
+            r.root.transform.rotation = Quaternion.Euler(0f, 0f, deg);
+
+            int count = Mathf.Max(1, Mathf.CeilToInt(len));
+            while (r.tiles.Count < count)
+            {
+                var seg = new GameObject("Seg");
+                seg.transform.SetParent(r.root.transform, false);
+                var sr = seg.AddComponent<SpriteRenderer>();
+                sr.sortingOrder = 7;
+                if (mat != null) sr.sharedMaterial = mat;
+                r.tiles.Add(sr);
+            }
+            for (int k = 0; k < r.tiles.Count; k++)
+            {
+                var sr = r.tiles[k];
+                if (k >= count) { sr.gameObject.SetActive(false); continue; }
+                sr.gameObject.SetActive(true);
+                float segLen = k == count - 1 ? Mathf.Max(0.01f, len - (count - 1)) : 1f;
+                sr.transform.localPosition = new Vector3(k + segLen * 0.5f, 0f, 0f);
+                sr.transform.localScale = new Vector3(segLen, scaleY, 1f);
+                if (frame != null) sr.sprite = frame;
+                sr.color = color;
+            }
+        }
+    }
+
+    private void HurtPlayerOnTiledRays(TiledRay[] rays, float width)
+    {
+        if (playerHealth == null || target == null) return;
+        Vector2 p = target.position;
+        foreach (var r in rays)
+        {
+            if (r == null || r.root == null) continue;
+            if (DistanceToSegment(p, r.from, r.to) < width / 2f + 0.35f)
+            {
+                playerHealth.TakeHit(PlayerHealth.BossContactHp, p - body.position);
+                return;
+            }
+        }
     }
 
     // 8 yön (45°'de bir, offset kadar kaymış); duvarda durur
@@ -208,9 +323,16 @@ public class BossQueen : FinalBoss
         if (pawn != null) pawns.Add(pawn);
     }
 
+    private void ClearFx()
+    {
+        foreach (var g in fxObjects) if (g != null) Destroy(g);
+        fxObjects.Clear();
+    }
+
     protected override void OnHalt()
     {
         linesRunning = 0;
+        ClearFx();
         foreach (var g in board) if (g != null) Destroy(g);
         board.Clear();
         foreach (var p in pawns) if (p != null && p.IsAlive) p.Vanish();
@@ -220,6 +342,7 @@ public class BossQueen : FinalBoss
     protected override void OnDestroy()
     {
         base.OnDestroy();
+        ClearFx();
         foreach (var g in board) if (g != null) Destroy(g);
         board.Clear();
     }

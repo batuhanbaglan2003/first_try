@@ -52,9 +52,15 @@ MonoBehaviour:
   colored: 1
   color: 1
   shotsPerOrb: 5
+  orbsPerShot: 1
   explosionRadius: 0
   fuseTime: 0.8
   icon: {fileID: 884967375003896329, guid: 6df6ac8bf4b21294a882b6e174707916, type: 3}
   heldSprite: {fileID: 2383446254683407502, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
+  fireFrames:
+  - {fileID: 6694649367868379956, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
+  - {fileID: -6257154623524272027, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
+  - {fileID: 1425543484746659342, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
+  fireFrameTime: 0.06
   bulletSprite: {fileID: 0}
   fireSound: {fileID: 0}
