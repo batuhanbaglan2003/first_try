@@ -35,7 +35,7 @@ public class WaveSpawner : MonoBehaviour
     [SerializeField] private int countPerRound = 3;      // her raundda bu kadar fazla
     [SerializeField] private float startInterval = 0.9f; // 1. raundda 0,9 sn'de bir düşman
     [SerializeField] private float intervalFactor = 0.92f; // her raundda aralık %8 kısalır
-    [SerializeField] private float minInterval = 0.25f;
+    [SerializeField] private float minInterval = 0.32f; // 0.68: 0,25 → 0,32, 4. dalga sonrası çıkma hızı freni (O5)
     [SerializeField] private int strongerAfterRound = 3;  // bu raunddan sonra güçlenme başlar
     [SerializeField] private float healthPerRound = 0.06f; // 0,10 → 0,06 (GDD 0.45): zorluğun bir kısmı güçlü türlerde
     [SerializeField] private float speedPerRound = 0.02f;
@@ -43,6 +43,10 @@ public class WaveSpawner : MonoBehaviour
     [SerializeField] private float runnerShare = 0.25f;   // Koşucu en az bu kadar
     [SerializeField] private float riftTime = 1f;
     [SerializeField] private float guardianHealthPerWave = 600f; // Bekçi canı: 600 x dalga (GDD 8.1; 0.67: 300 → 600, iki kat)
+    const float MaxSpeedMultiplier = 1.3f; // 0.68: hız çarpanı üst sınırı (O5)
+    const int CountSlowdownRound = 15;     // 0.68: 15. raunddan sonra düşman sayısı artışı yarıya iner (O5)
+    const int ArcadeCapRound = 20;         // 0.68: Arcade'de 20. raunddan sonra sayı, hız ve aralık sabit (O6)
+    const int GuardianSlowdownWave = 5;    // 0.68: 5. dalgadan sonra Bekçi canı artışı yarıya iner (O5)
 
     [Header("Raund çeşitliliği (GDD 0.43)")]
     [SerializeField] private float featuredWeight = 3f;   // öne çıkan tip diğerlerinden bu kadar sık gelir
@@ -174,11 +178,17 @@ public class WaveSpawner : MonoBehaviour
         EnemyColor color = ArenaLayout.Instance != null ? ArenaLayout.Instance.WallColor : EnemyColorExtensions.Random();
         miniBoss = Instantiate(miniBossPrefab);
         miniBoss.Spawn(point, color, player, e => { if (e != null) Destroy(e.gameObject); }, true, 1f, speedMultiplier,
-            guardianHealthPerWave * wave * healthScale * MiniBossHealth);
+            GuardianHealthForWave(wave) * healthScale * MiniBossHealth); // 0.68: 5. dalga sonrası yarı artış (O5)
         RoundManager.Current?.AnnounceMiniBoss(miniBoss);
         return true;
     }
     const float MiniBossHealth = 1f; // 0.67: Bekçi canı iki katına çıktı; üst kademenin canı aynı kaldı (600 x dalga)
+
+    // 0.68: 5. dalgadan sonra Bekçi canı dalga başına yarı hızda artar (ör. 6. dalga: 600x5 + 300) (O5)
+    private float GuardianHealthForWave(int wave)
+        => wave <= GuardianSlowdownWave
+            ? guardianHealthPerWave * wave
+            : guardianHealthPerWave * (GuardianSlowdownWave + 0.5f * (wave - GuardianSlowdownWave));
 
     private bool SpawnGuardian(int wave, float healthScale, List<int> avoid)
     {
@@ -194,7 +204,7 @@ public class WaveSpawner : MonoBehaviour
         var pool = pools[type];
         if (avoid == null) GuardianPending = Mathf.Max(0, GuardianPending - 1);
         Enemy g = pool.Get();
-        g.Spawn(point, EnemyColorExtensions.Random(), player, pool.Release, true, 1f, speedMultiplier, guardianHealthPerWave * wave * healthScale);
+        g.Spawn(point, EnemyColorExtensions.Random(), player, pool.Release, true, 1f, speedMultiplier, GuardianHealthForWave(wave) * healthScale); // 0.68: 5. dalga sonrası yarı artış (O5)
         guardians.Add(g);
         return true;
     }
@@ -210,19 +220,27 @@ public class WaveSpawner : MonoBehaviour
         if (raid != null) { StopCoroutine(raid); raid = null; }
         guardiansPending = 0;
 
-        int count = baseCount + countPerRound * (number - 1);
+        // 0.68: Arcade'de 20. raunddan sonra sayı, hız ve aralık sabit; sadece can artar (O6)
+        bool arcade = RunTracker.Current != null && RunTracker.Current.Arcade;
+        int cappedRound = arcade ? Mathf.Min(number, ArcadeCapRound) : number;
+        // 0.68: 15. raunddan sonra düşman sayısı artışı yarıya iner (countPerRound 3 → 1,5, yuvarlanır) (O5)
+        int count = cappedRound <= CountSlowdownRound
+            ? baseCount + countPerRound * (cappedRound - 1)
+            : baseCount + countPerRound * (CountSlowdownRound - 1) + Mathf.RoundToInt(countPerRound * 0.5f * (cappedRound - CountSlowdownRound));
         var rule = RoundManager.Current != null ? RoundManager.Current.Rule : WaveRule.None;
         if (rule == WaveRule.Crowded) count = Mathf.RoundToInt(count * RoundManager.CrowdedCount);
         if (special == SpecialRound.GuardianRaid) count = Mathf.Max(3, Mathf.RoundToInt(count * raidNormalShare));
         if (special == SpecialRound.Invasion) count = Mathf.RoundToInt(count * InvasionCountFactor); // 0.67: tip istilasında %25 fazla düşman
         RoundTotal = toSpawn = count;
-        interval = Mathf.Max(minInterval, startInterval * Mathf.Pow(intervalFactor, number - 1));
+        interval = Mathf.Max(minInterval, startInterval * Mathf.Pow(intervalFactor, cappedRound - 1));
         if (special == SpecialRound.OpenField) interval *= openFieldInterval;
         int steps = Mathf.Max(0, number - strongerAfterRound);
+        int speedSteps = Mathf.Max(0, cappedRound - strongerAfterRound);
         healthMultiplier = 1f + healthPerRound * steps;
-        speedMultiplier = 1f + speedPerRound * steps;
+        speedMultiplier = 1f + speedPerRound * speedSteps;
         if (rule == WaveRule.Crowded) healthMultiplier *= RoundManager.CrowdedHealth;
         if (rule == WaveRule.Fast) speedMultiplier *= RoundManager.FastSpeed;
+        speedMultiplier = Mathf.Min(speedMultiplier, MaxSpeedMultiplier); // 0.68: hız çarpanı üst sınırı 1,3 (O5)
         spawnTimer = 0.5f; // raund başında kısa bir nefes
         PickRoundMix();
         if (special == SpecialRound.OpenField) spawnSides.Clear(); // açık alan: her yönden aynı anda
@@ -482,8 +500,8 @@ public class WaveSpawner : MonoBehaviour
         enemy.Spawn(point, color, player, pool.Release, emerge, healthMultiplier, speedMultiplier, 0f, elite);
     }
 
-    // Güçlü tür oranı (GDD 0.44): 3. dalgada %5, her dalga +%5, en fazla %30. Arcade'de de aynı.
-    public static float EliteChance(int wave) => wave < 3 ? 0f : Mathf.Min(0.3f, 0.05f * (wave - 2));
+    // Güçlü tür oranı (GDD 0.44): 3. dalgada %5, her dalga +%5, en fazla %25. Arcade'de de aynı.
+    public static float EliteChance(int wave) => wave < 3 ? 0f : Mathf.Min(0.25f, 0.05f * (wave - 2)); // 0.68: üst sınır %30 → %25 (O5)
     private bool RollElite()
     {
         int wave = RoundManager.WaveOf(round);

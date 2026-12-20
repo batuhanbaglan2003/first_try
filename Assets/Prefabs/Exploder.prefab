@@ -216,6 +216,20 @@ MonoBehaviour:
   - {fileID: 5975147128532905252, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
   - {fileID: -2960146004797022241, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
   - {fileID: 6603240348894370355, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
+  - {fileID: 660756015317046975, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
+  - {fileID: 526849415512209879, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
+  - {fileID: -266893326590254324, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
+  - {fileID: -2762358837493239263, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
+  - {fileID: -8164141723953635045, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
+  - {fileID: 5673245878924838425, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
+  - {fileID: -5256019792821583062, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
+  - {fileID: 4000588630183046213, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
+  - {fileID: -4100110214172503794, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
+  - {fileID: 5230563394283202006, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
+  - {fileID: 6320956726251398846, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
+  - {fileID: 3497945181634452290, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
+  - {fileID: -2466110667829913529, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
+  - {fileID: 649066682752319046, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
   normalGun: {fileID: 0}
   guardianGun: {fileID: 0}
   gunRenderer: {fileID: 0}
@@ -235,6 +249,8 @@ MonoBehaviour:
   deathFrames: []
   guardianHitFrames:
   - {fileID: 1447201400502840089, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
+  - {fileID: 6230869732188764775, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
+  - {fileID: -5714160976016045804, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
   guardianDeathFrames:
   - {fileID: 5527569805744228527, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
   - {fileID: 3013910148579580634, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
@@ -242,3 +258,7 @@ MonoBehaviour:
   - {fileID: 7661914499317502903, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
   - {fileID: 655509683438510245, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
   - {fileID: 1315778156697696830, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
+  guardianWarnFrames: []
+  guardianWarnCount: 0
+  guardianSpecialFrames: []
+  guardianSpecialCount: 0

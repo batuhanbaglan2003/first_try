@@ -26,6 +26,10 @@ public class EnemySprite : MonoBehaviour
     [SerializeField] private Sprite[] deathFrames;  // ölüm (yan)
     [SerializeField] private Sprite[] guardianHitFrames;
     [SerializeField] private Sprite[] guardianDeathFrames;
+    [SerializeField] private Sprite[] guardianWarnFrames;    // 0.68: bekçi hazırlık kareleri
+    [SerializeField] private int guardianWarnCount;
+    [SerializeField] private Sprite[] guardianSpecialFrames; // 0.68: bekçi özel hareket (lunge/block)
+    [SerializeField] private int guardianSpecialCount;
     const float HitShow = 0.12f;
 
     // Ölüm kareleri (ArenaFx oynatır). Bekçiyse Bekçi'ninki.
@@ -74,7 +78,7 @@ public class EnemySprite : MonoBehaviour
         Vector2 look = Vector2.zero;
         if (progress >= 0f && body != null && body.linearVelocity.sqrMagnitude > 1f) look = body.linearVelocity;
         else if (enemy.Target != null) look = (Vector2)enemy.Target.position - (Vector2)transform.position;
-        int activeDirs = useGuardian ? 1 : directions;
+        int activeDirs = directions;
         int dir = 0;
         if (activeDirs >= 3 && Mathf.Abs(look.y) > Mathf.Abs(look.x) * 1.2f) dir = look.y < 0f ? 1 : 2;
         f += dir * (loopCount + actionCount);
@@ -83,17 +87,27 @@ public class EnemySprite : MonoBehaviour
         var hits = useGuardian ? guardianHitFrames : hitFrames;
         if (Time.time - enemy.HitTime < HitShow && hits != null && hits.Length > 0)
             pick = hits[Mathf.Min(dir, hits.Length - 1)] ?? pick;
-        else if (!useGuardian && specialCount > 0 && specialFrames != null && enemy.SpecialPose)
+        else if (enemy.SpecialPose)
         {
-            int d = specialFrames.Length >= specialCount * (dir + 1) ? dir : 0;
-            int k = Mathf.FloorToInt(Time.time * 10f) % specialCount;
-            pick = specialFrames[d * specialCount + k] ?? pick;
+            var special = useGuardian ? guardianSpecialFrames : specialFrames;
+            int sc = useGuardian ? guardianSpecialCount : specialCount;
+            if (sc > 0 && special != null)
+            {
+                int d = special.Length >= sc * (dir + 1) ? dir : 0;
+                int k = Mathf.FloorToInt(Time.time * 10f) % sc;
+                pick = special[d * sc + k] ?? pick;
+            }
         }
-        else if (!useGuardian && progress < 0f && warnCount > 0 && warnFrames != null && enemy.WarnProgress >= 0f)
+        else if (progress < 0f && enemy.WarnProgress >= 0f)
         {
-            int d = warnFrames.Length >= warnCount * (dir + 1) ? dir : 0;
-            int k = Mathf.Min(warnCount - 1, Mathf.FloorToInt(Time.time * 12f) % warnCount);
-            pick = warnFrames[d * warnCount + k] ?? pick;
+            var warn = useGuardian ? guardianWarnFrames : warnFrames;
+            int wc = useGuardian ? guardianWarnCount : warnCount;
+            if (wc > 0 && warn != null)
+            {
+                int d = warn.Length >= wc * (dir + 1) ? dir : 0;
+                int k = Mathf.Min(wc - 1, Mathf.FloorToInt(Time.time * 12f) % wc);
+                pick = warn[d * wc + k] ?? pick;
+            }
         }
         if (pick != null) sr.sprite = pick;
 

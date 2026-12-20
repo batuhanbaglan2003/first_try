@@ -202,6 +202,14 @@ MonoBehaviour:
   - {fileID: 8462008975064888978, guid: b9bf7e52a82c5ab438a42a05a8d01317, type: 3}
   - {fileID: -4731851971079200687, guid: b9bf7e52a82c5ab438a42a05a8d01317, type: 3}
   - {fileID: 6690551729440466650, guid: b9bf7e52a82c5ab438a42a05a8d01317, type: 3}
+  - {fileID: -623459270070971425, guid: b9bf7e52a82c5ab438a42a05a8d01317, type: 3}
+  - {fileID: -3545641590114157043, guid: b9bf7e52a82c5ab438a42a05a8d01317, type: 3}
+  - {fileID: -679071633464935801, guid: b9bf7e52a82c5ab438a42a05a8d01317, type: 3}
+  - {fileID: 3780900736930771698, guid: b9bf7e52a82c5ab438a42a05a8d01317, type: 3}
+  - {fileID: -726474440875528663, guid: b9bf7e52a82c5ab438a42a05a8d01317, type: 3}
+  - {fileID: 6550760495425698057, guid: b9bf7e52a82c5ab438a42a05a8d01317, type: 3}
+  - {fileID: 7744893708601795557, guid: b9bf7e52a82c5ab438a42a05a8d01317, type: 3}
+  - {fileID: 797095845182322603, guid: b9bf7e52a82c5ab438a42a05a8d01317, type: 3}
   normalGun: {fileID: 0}
   guardianGun: {fileID: 0}
   gunRenderer: {fileID: 0}
@@ -228,6 +236,8 @@ MonoBehaviour:
   - {fileID: -4980379633236536426, guid: b881d949eb82f6b48bfa6a3c65c03049, type: 3}
   guardianHitFrames:
   - {fileID: -6059634111169819592, guid: b9bf7e52a82c5ab438a42a05a8d01317, type: 3}
+  - {fileID: -5685948852069983837, guid: b9bf7e52a82c5ab438a42a05a8d01317, type: 3}
+  - {fileID: 1238370384388856342, guid: b9bf7e52a82c5ab438a42a05a8d01317, type: 3}
   guardianDeathFrames:
   - {fileID: -4582878450090770224, guid: b9bf7e52a82c5ab438a42a05a8d01317, type: 3}
   - {fileID: -8219076547087269459, guid: b9bf7e52a82c5ab438a42a05a8d01317, type: 3}
@@ -235,3 +245,10 @@ MonoBehaviour:
   - {fileID: 8289259451478332443, guid: b9bf7e52a82c5ab438a42a05a8d01317, type: 3}
   - {fileID: 8847021035191853891, guid: b9bf7e52a82c5ab438a42a05a8d01317, type: 3}
   - {fileID: -8896274477462494019, guid: b9bf7e52a82c5ab438a42a05a8d01317, type: 3}
+  guardianWarnFrames: []
+  guardianWarnCount: 0
+  guardianSpecialFrames:
+  - {fileID: -5969155290067634060, guid: b9bf7e52a82c5ab438a42a05a8d01317, type: 3}
+  - {fileID: -2042102705205525236, guid: b9bf7e52a82c5ab438a42a05a8d01317, type: 3}
+  - {fileID: -6491765690254071228, guid: b9bf7e52a82c5ab438a42a05a8d01317, type: 3}
+  guardianSpecialCount: 1

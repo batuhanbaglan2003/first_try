@@ -99,6 +99,31 @@ public class ArenaFx : MonoBehaviour
         Destroy(go);
     }
 
+    // İsabet/patlama sprite kareleri (0.68, I paketi Hit*.aseprite): konumda bir kez oynar, son karede söner.
+    public void PlayFrames(Vector2 pos, Sprite[] frames, Color color, float frameTime, float scale = 1f)
+    {
+        if (frames == null || frames.Length == 0) return;
+        StartCoroutine(FramesAt(pos, frames, color, frameTime, scale));
+    }
+
+    private IEnumerator FramesAt(Vector2 pos, Sprite[] frames, Color color, float frameTime, float scale)
+    {
+        var go = new GameObject("HitFx");
+        go.transform.position = pos;
+        go.transform.localScale = Vector3.one * scale;
+        var sr = go.AddComponent<SpriteRenderer>();
+        if (material != null) sr.sharedMaterial = material;
+        sr.sortingOrder = 12;
+        sr.color = color;
+        for (int i = 0; i < frames.Length; i++)
+        {
+            if (frames[i] != null) sr.sprite = frames[i];
+            if (i == frames.Length - 1) { Color c = color; c.a = 0.6f; sr.color = c; }
+            yield return new WaitForSeconds(frameTime);
+        }
+        Destroy(go);
+    }
+
     // Küçük kareler dışarı fırlar, yavaşlayıp söner
     public void Sparks(Vector2 pos, int count, Color color, float speed, float life, float size)
     {

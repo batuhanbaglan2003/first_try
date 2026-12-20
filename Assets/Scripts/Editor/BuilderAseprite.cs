@@ -45,7 +45,9 @@ public static partial class PrototypeBuilder
         }
         if (dirty) imp.SaveAndReimport();
 
-        var sprites = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().ToDictionary(s => s.name);
+        var sprites = new System.Collections.Generic.Dictionary<string, Sprite>();
+        foreach (var s in AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>())
+            if (s != null && !sprites.ContainsKey(s.name)) sprites[s.name] = s; // aynı adlı sprite varsa ilki kazanır (bağlı cel eseri)
         var result = new Sprite[frames];
         for (int i = 0; i < frames; i++)
             sprites.TryGetValue(frames == 1 ? layer : $"{layer}_Frame_{i}", out result[i]);
@@ -141,6 +143,35 @@ public static partial class PrototypeBuilder
         }
     }
 
+    // Düşmanın döngü ve eylem etiket adları (Bekçi dosyası normalle aynı adları taşır).
+    static (string loop, string action) EnemyAnimTags(string file) => file switch
+    {
+        "Swarm" or "Orbiter" => ("fly", null),
+        "Prism" => ("spin", null),
+        "Blinker" => ("float", "fade"),
+        "Exploder" => ("walk", "swell"),
+        "Summoner" => ("idle", "call"),
+        "Shooter" => ("idle", "fire"),
+        "Dasher" => ("idle", "dash"),
+        _ => ("walk", null), // Runner, Minion, Splitter, Shielder, Chameleon, ColorWarden, Miner
+    };
+
+    // Bekçi döngü+eylem kareleri (yönlü). Bekçi dosyasında kareler normalden farklı sırada olduğu için etiketlerle okunur:
+    // [döngü][eylem] / [döngü_down][eylem_down] / [döngü_up][eylem_up].
+    static Sprite[] GuardianLoopFrames(string file, int actionCount, int dirs, float ppu)
+    {
+        var (loop, action) = EnemyAnimTags(file);
+        var result = new System.Collections.Generic.List<Sprite>();
+        string[] sufs = dirs >= 3 ? new[] { "", "_down", "_up" } : new[] { "" };
+        foreach (var suf in sufs)
+        {
+            result.AddRange(TagFrames("Guardian" + file, "Body", ppu, loop + suf));
+            if (actionCount > 0 && action != null)
+                result.AddRange(TagFrames("Guardian" + file, "Body", ppu, action + suf));
+        }
+        return result.Count > 0 ? result.ToArray() : null;
+    }
+
     // Düşman çizimi (GDD 14.5): dosya varsa sprite'ı ve EnemySprite oynatıcısını ekler. Yoksa yer tutucu şekil kalır.
     // ppu: küçük boyla kurulan düşmanın çizimi o boyda çizilir (Sürü 8x8, boy 0,5 → 8 PPU), pikseller dünyayla aynı kalır.
     static void AddEnemyArt(GameObject go, string file, int loopCount, float loopTime, int actionCount, float ppu = 16f,
@@ -166,8 +197,10 @@ public static partial class PrototypeBuilder
         go.GetComponent<SpriteRenderer>().sprite = frames[0];
         var player = go.AddComponent<EnemySprite>();
         SetSprites(player, "frames", frames);
-        // Özgün 36x36 Bekçi çizimi varsa (Guardian<Ad>.aseprite), 2x ölçekte tam 16 PPU olması için ppu*2 ile yüklenir
-        var gFrames = AsepriteLayer("Guardian" + file, "Body", loopCount + actionCount, new Vector2(0.5f, 0.5f), ppu * 2f);
+        int dirs = frames.Length >= (loopCount + actionCount) * 3 && frames[frames.Length - 1] != null ? directions : 1;
+        // Özgün 36x36 Bekçi çizimi varsa (Guardian<Ad>.aseprite), 2x ölçekte tam 16 PPU olması için ppu*2 ile yüklenir.
+        // Bekçi dosyası kareleri normalden farklı sırada tuttuğu için etiketlerle okunur (yön dahil).
+        var gFrames = GuardianLoopFrames(file, actionCount, dirs, ppu * 2f);
         if (gFrames != null) SetSprites(player, "guardianFrames", gFrames);
         if (gsr != null)
         {
@@ -180,7 +213,6 @@ public static partial class PrototypeBuilder
         so.FindProperty("loopTime").floatValue = loopTime;
         so.FindProperty("actionCount").intValue = actionCount;
         so.FindProperty("rotateToFacing").boolValue = rotate;
-        int dirs = frames.Length >= (loopCount + actionCount) * 3 && frames[frames.Length - 1] != null ? directions : 1;
         so.FindProperty("directions").intValue = dirs;
         so.ApplyModifiedPropertiesWithoutUndo();
         AddEnemyMoves(player, file, ppu, dirs);
@@ -212,7 +244,7 @@ public static partial class PrototypeBuilder
     static int TagLength(string file, string tag) =>
         AsepriteTags.Read($"{AsepriteDir}/{file}.aseprite").TryGetValue(tag, out var r) ? r.to - r.from + 1 : 0;
 
-    // Yeni hareketler: vurulma (yön başına ilk kare), hazırlık, ölüm; Bekçi dosyasının vurulma ve ölümü
+    // Yeni hareketler: vurulma (yön başına ilk kare), hazırlık, ölüm; Bekçi dosyasının vurulma, hazırlık, ölümü ve özel hareketi
     static void AddEnemyMoves(EnemySprite player, string file, float ppu, int directions)
     {
         var hit = new System.Collections.Generic.List<Sprite>();
@@ -224,28 +256,47 @@ public static partial class PrototypeBuilder
         int warnCount = TagLength(file, "warn");
         var warn = TagFrames(file, "Body", ppu, directions >= 3 ? new[] { "warn", "warn_down", "warn_up" } : new[] { "warn" });
         var death = TagFrames(file, "Body", ppu, "death");
-        var gHit = TagFrames("Guardian" + file, "Body", ppu * 2f, "hit");
+
+        // Bekçi (0.68, I paketi): yönlü vurulma ve hazırlık; ölüm yan görünümle kalır
+        var gHit = new System.Collections.Generic.List<Sprite>();
+        foreach (var t in directions >= 3 ? new[] { "hit", "hit_down", "hit_up" } : new[] { "hit" })
+        {
+            var f = TagFrames("Guardian" + file, "Body", ppu * 2f, t);
+            if (f.Length > 0) gHit.Add(f[0]);
+        }
+        int gWarnCount = TagLength("Guardian" + file, "warn");
+        var gWarn = TagFrames("Guardian" + file, "Body", ppu * 2f, directions >= 3 ? new[] { "warn", "warn_down", "warn_up" } : new[] { "warn" });
         var gDeath = TagFrames("Guardian" + file, "Body", ppu * 2f, "death");
+
         SetSprites(player, "hitFrames", hit.ToArray());
         SetSprites(player, "warnFrames", warn);
         SetSprites(player, "deathFrames", death);
-        SetSprites(player, "guardianHitFrames", gHit);
+        SetSprites(player, "guardianHitFrames", gHit.ToArray());
         SetSprites(player, "guardianDeathFrames", gDeath);
+        SetSprites(player, "guardianWarnFrames", gWarn);
         var so = new SerializedObject(player);
         so.FindProperty("warnCount").intValue = warn.Length > 0 ? warnCount : 0;
+        so.FindProperty("guardianWarnCount").intValue = gWarn.Length > 0 ? gWarnCount : 0;
         so.ApplyModifiedPropertiesWithoutUndo();
-        // Özel hareket: dosyada bulunan ilk özel etiket
+        // Özel hareket: dosyada bulunan ilk özel etiket (Bekçi dosyası da aynı etiketi taşır)
         foreach (var sp in new[] { "lunge", "block", "shift", "cast", "drop" })
         {
             int n = TagLength(file, sp);
             if (n == 0) continue;
             var sf = TagFrames(file, "Body", ppu, directions >= 3 ? new[] { sp, sp + "_down", sp + "_up" } : new[] { sp });
             SetSprites(player, "specialFrames", sf);
+            int gn = TagLength("Guardian" + file, sp);
+            if (gn > 0)
+            {
+                var gsf = TagFrames("Guardian" + file, "Body", ppu * 2f, directions >= 3 ? new[] { sp, sp + "_down", sp + "_up" } : new[] { sp });
+                SetSprites(player, "guardianSpecialFrames", gsf);
+            }
             so.Update();
             so.FindProperty("specialCount").intValue = n;
+            if (gn > 0) so.FindProperty("guardianSpecialCount").intValue = gn;
+            so.ApplyModifiedPropertiesWithoutUndo();
             break;
         }
-        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     // Etiketli boss çizimi (yeni boss'lar, 16 Aralık): bütün kareler ve etiket aralıkları BossSprite'a. Dosya yoksa false.

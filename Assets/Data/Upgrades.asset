@@ -41,13 +41,15 @@ MonoBehaviour:
   - weapon: {fileID: 11400000, guid: 1c253e45d55a49846bc810496c9b7514, type: 2}
     unlockCost: 1500
   damageCosts: 32000000c800000058020000i
-  damagePerLevel: 0.25
+  damagePerLevel: 0.35
   rateCosts: 32000000c800000058020000i
   ratePerLevel: 0.12
   efficiencyCosts: 96000000f4010000i
   efficiencyPerLevel: 0.5
   baseWeaponCosts: 0f0000003c000000b4000000i
   baseHearts: 3
+  baseHealth: 100
+  healthPerLevel: 10
   heartCosts: 50000000c80000009001000020030000dc050000i
   speedCosts: 640000002c010000bc020000i
   speedPerLevel: 0.1

@@ -1,7 +1,7 @@
 # Durum ve toparlanma (19 Aralık 2026)
 
 Tek sayfada: nerede olduğumuz, ne yaptık, ne kaldı, hangi yapay zeka ne yapıyor, nasıl ilerleyeceğiz.
-Ayrıntılar: `docs/PLAN.md` (aşamalar), `docs/GDD.md` (tasarım, sürüm 0.67), `docs/TEST_NOTLARI_2026-12-17.md` (38 madde).
+Ayrıntılar: `docs/PLAN.md` (aşamalar), `docs/GDD.md` (tasarım, sürüm 0.67), `docs/arsiv/TEST_NOTLARI_2026-12-17.md` (38 madde).
 
 ---
 
@@ -75,15 +75,7 @@ Ayrıntılar: `docs/PLAN.md` (aşamalar), `docs/GDD.md` (tasarım, sürüm 0.67)
 
 ## 4. Yapay zeka araçları: kim ne yapıyor, ne kadar kullanıyoruz
 
-| Araç | Nereden | Ne için | Kota (19 Aralık sabahı) |
-|---|---|---|---|
-| **Claude Code** (bu sohbet) | Claude masaüstü uygulaması, Code sekmesi | Planlama, kod, Unity'yi sürmek (derleme, konsol, builder), çizimleri bağlama, commit | Pro plan: **haftalık %69 dolu**, 21 Aralık 15:00'te sıfırlanır. 5 saatlik pencere %4. |
-| **Antigravity** | Kendi uygulaması + bu oturumdaki Antigravity bağlantısı | Bugüne kadar sadece çizim (Aseprite betikleri, taslaklar) | **Gemini haftalık %62 kaldı** (22 Aralık'ta yenilenir). **İçindeki Claude ve GPT modelleri: %100 kaldı, hiç kullanılmamış.** |
-| DeepSeek / Copilot Education | Henüz kurulmadı | A görevi onlar için yazılmıştı, sonunda Claude yaptı | Kullanılmıyor |
-
-**En önemli bulgu:** Antigravity'nin içinde Claude ve GPT modelleri var ve kotası hiç kullanılmamış.
-Yani kod işleri de oraya verilebilir. Bu oturumda Antigravity'ye doğrudan iş gönderebildiğim bir bağlantı da var:
-görevi ben yazıp gönderiyorum, Antigravity yapıyor, ben değişikliği okuyup Unity'de derliyorum.
+Güncel araç düzeni ve kim ne yapar: docs/EKIP.md (20 Aralık).
 
 ---
 

@@ -226,26 +226,60 @@ public static partial class PrototypeBuilder
         p.Save("Mine");
     }
 
-    // Silah verisine mermi sprite'ı (adıyla eşlenir). Lazer mermi atmaz.
+    // I paketi: silah adı -> mermi/vuruş Aseprite dosyası, kare sayısı ve kare süresi (sn).
+    static (string file, int frames, float time) BulletSpec(string displayName) => displayName switch
+    {
+        "Tek Atış" => ("BulletSingle", 2, 0.08f),
+        "Üçlü Atış" => ("BulletTriple", 2, 0.08f),
+        "Taramalı" => ("BulletAuto", 2, 0.06f),
+        "Sniper" => ("BulletSniper", 2, 0.07f),
+        "Pompalı" => ("BulletShotgun", 2, 0.08f),
+        "Buz Tüfeği" => ("BulletIce", 2, 0.09f),
+        "Alev Püskürtücü" => ("BulletFlame", 4, 0.07f),
+        "Bumerang" => ("BulletBoomerang", 4, 0.06f),
+        "Bomba Atar" => ("BulletBomb", 2, 0.09f),
+        "Güdümlü Roket" => ("BulletRocket", 2, 0.07f),
+        "Mayın Bırakıcı" => ("BulletMines", 2, 0.26f),
+        _ => (null, 0, 0f), // Lazer (Beam) ve Şimşek (Arc) mermi atmaz
+    };
+
+    static (string file, int frames, float time) HitSpec(string displayName) => displayName switch
+    {
+        "Tek Atış" => ("HitSingle", 3, 0.06f),
+        "Üçlü Atış" => ("HitTriple", 3, 0.06f),
+        "Taramalı" => ("HitAuto", 2, 0.055f),
+        "Sniper" => ("HitSniper", 4, 0.055f),
+        "Pompalı" => ("HitShotgun", 3, 0.06f),
+        "Buz Tüfeği" => ("HitIce", 4, 0.065f),
+        "Alev Püskürtücü" => ("HitFlame", 3, 0.06f),
+        "Şimşek" => ("HitLightning", 3, 0.055f),
+        "Bumerang" => ("HitBoomerang", 3, 0.06f),
+        "Bomba Atar" => ("HitBomb", 5, 0.06f),
+        "Güdümlü Roket" => ("HitRocket", 5, 0.06f),
+        "Mayın Bırakıcı" => ("HitMines", 5, 0.06f),
+        "Lazer" => ("HitLaser", 3, 0.06f),
+        _ => (null, 0, 0f),
+    };
+
+    // Silah verisine mermi ve vuruş sprite'ları (I paketi Aseprite dosyaları). Lazer ve Şimşek mermi atmaz.
     static void AssignWeaponSprites()
     {
         foreach (string guid in AssetDatabase.FindAssets("t:WeaponData", new[] { DataDir }))
         {
             var w = AssetDatabase.LoadAssetAtPath<WeaponData>(AssetDatabase.GUIDToAssetPath(guid));
-            string sprite = w.displayName switch
+            var center = new Vector2(0.5f, 0.5f);
+            var bs = BulletSpec(w.displayName);
+            if (bs.file != null)
             {
-                "Sniper" => "BulletSniper",
-                "Bomba Atar" => "BulletBomb",
-                "Pompalı" => "BulletPellet",
-                "Alev Püskürtücü" => "BulletFlame",
-                "Şimşek" => "BulletLightning",
-                "Bumerang" => "BulletBoomerang",
-                "Güdümlü Roket" => "BulletRocket",
-                "Mayın Bırakıcı" => "Mine",
-                "Lazer" => null,
-                _ => "BulletBolt", // Tek Atış, Üçlü Atış, Taramalı, Buz Tüfeği
-            };
-            w.bulletSprite = sprite != null ? GameSprite(sprite) : null;
+                var bf = AsepriteLayer(bs.file, "Body", bs.frames, center);
+                if (bf != null) { w.bulletFrames = bf; w.bulletSprite = bf[0]; w.bulletFrameTime = bs.time; }
+            }
+            var hs = HitSpec(w.displayName);
+            if (hs.file != null)
+            {
+                var hf = AsepriteLayer(hs.file, "Body", hs.frames, center);
+                if (hf != null) { w.hitFrames = hf; w.hitFrameTime = hs.time; }
+            }
             string icon = w.displayName switch
             {
                 "Tek Atış" => "WIcon_Single",
@@ -271,9 +305,9 @@ public static partial class PrototypeBuilder
                 "Sniper" => ("Sniper", "Slow and strong, pierces 5 enemies."),
                 "Taramalı" => ("Machine Gun", "Very fast, weak bullets."),
                 "Bomba Atar" => ("Grenade Launcher", "Explodes on impact or after 0.8 s, 2 unit radius."),
-                "Pompalı" => ("Shotgun", "8 big pellets in a tight cluster. Blasts enemies back."),
+                "Pompalı" => ("Shotgun", "9 big pellets in a tight cluster. Brutal up close."),
                 "Buz Tüfeği" => ("Ice Rifle", "Leaves ice where it lands: enemies on it are 60% slower for 3 s."),
-                "Şimşek" => ("Lightning", "An instant arc (~10 units) that jumps to 2 enemies within 4 units."),
+                "Şimşek" => ("Lightning", "An instant arc (~11 units) that jumps to 3 enemies within 5 units."),
                 "Mayın Bırakıcı" => ("Mine Layer", "Drops a mine at your feet that blows up when stepped on. Up to 6."),
                 "Alev Püskürtücü" => ("Flamer", "A stream of fire (~6 units), passes through 3 enemies, no knockback."),
                 "Lazer" => ("Laser", "Hold: a beam up to the wall that hits everything it touches."),

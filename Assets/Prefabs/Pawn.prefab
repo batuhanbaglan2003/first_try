@@ -204,3 +204,7 @@ MonoBehaviour:
   deathFrames: []
   guardianHitFrames: []
   guardianDeathFrames: []
+  guardianWarnFrames: []
+  guardianWarnCount: 0
+  guardianSpecialFrames: []
+  guardianSpecialCount: 0

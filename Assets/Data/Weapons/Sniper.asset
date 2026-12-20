@@ -17,7 +17,7 @@ MonoBehaviour:
   displayNameEn: Sniper
   descriptionEn: Slow and strong, pierces 5 enemies.
   kind: 0
-  damage: 40
+  damage: 46
   fireInterval: 0.9
   bulletSpeed: 30
   projectiles: 1
@@ -62,5 +62,15 @@ MonoBehaviour:
   - {fileID: 4034970243487397953, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   - {fileID: -1200624826618090208, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   fireFrameTime: 0.065
-  bulletSprite: {fileID: 21300000, guid: 1b8e2e0e2c633ad4fa5769b19fd0cb2d, type: 3}
+  bulletSprite: {fileID: 4198061193248270269, guid: 1f71aef5ab99e0843b1f361738870f5a, type: 3}
+  bulletFrames:
+  - {fileID: 4198061193248270269, guid: 1f71aef5ab99e0843b1f361738870f5a, type: 3}
+  - {fileID: -6882470365297755596, guid: 1f71aef5ab99e0843b1f361738870f5a, type: 3}
+  bulletFrameTime: 0.07
+  hitFrames:
+  - {fileID: -4892719052882619935, guid: 2243c06437f07674d92b9f39c57f564b, type: 3}
+  - {fileID: 6726685310901612737, guid: 2243c06437f07674d92b9f39c57f564b, type: 3}
+  - {fileID: -414524898763694552, guid: 2243c06437f07674d92b9f39c57f564b, type: 3}
+  - {fileID: 4614829043709265693, guid: 2243c06437f07674d92b9f39c57f564b, type: 3}
+  hitFrameTime: 0.055
   fireSound: {fileID: 0}

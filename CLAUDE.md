@@ -1,16 +1,18 @@
 # first_try
 
-İlk küçük solo 2D Unity oyunu. Oyun fikri henüz belli değil.
+2D arena nişancı oyunu, çalışma adı Dört Tüp (gerçek adı yok). Şimdilik tek geliştirici; 5 kişilik ekip ileride dahil olacak.
 
 ## Plan ve GDD
 - `docs/PLAN.md`: aşama aşama ilerleme planı. Oturum başında hangi aşamada olduğumuza bak, sırayla ilerle, aşama atlama.
 - `docs/GDD.md`: oyun tasarım belgesi. Oyunla ilgili kararlar buraya yazılır; GDD'de olmayan özelliği önermeden ekleme.
+- `docs/DURUM.md`: genel durum.
+- `docs/EKIP.md`: hangi yapay zeka ne yapar.
 - Bir aşama bitince PLAN.md'deki durumu güncelle.
 
 ## Proje
 - Unity sürümü: **6000.6.6f1** (Unity 6), şablon: Universal 2D (URP)
 - Versiyon kontrolü: Git + GitHub. Unity Version Control kullanılmıyor.
-- Çizimler: Aseprite (pixel art). Ses en sona kalacak.
+- Çizimler: Aseprite (pixel art), Antigravity çiziyor (`docs/ART_HANDOFF.md`). Ses en sona kalacak.
 
 ## Klasör yapısı (Assets/ altında)
 - `Art/`: sprite'lar, Aseprite dosyaları, animasyonlar

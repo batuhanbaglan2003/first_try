@@ -17,7 +17,7 @@ MonoBehaviour:
   displayNameEn: Triple Shot
   descriptionEn: 3 bullets in a narrow fan. Up close, all three hit.
   kind: 0
-  damage: 9
+  damage: 10
   fireInterval: 0.4
   bulletSpeed: 13
   projectiles: 3
@@ -62,5 +62,14 @@ MonoBehaviour:
   - {fileID: -639288419217512615, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   - {fileID: 2202600652713135077, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   fireFrameTime: 0.06
-  bulletSprite: {fileID: 21300000, guid: ade7b904878f6bb4a9d2a30c57052b21, type: 3}
+  bulletSprite: {fileID: 1083164220996817870, guid: 08cee4753db8150478ab7f9477acbd67, type: 3}
+  bulletFrames:
+  - {fileID: 1083164220996817870, guid: 08cee4753db8150478ab7f9477acbd67, type: 3}
+  - {fileID: 827945240159365571, guid: 08cee4753db8150478ab7f9477acbd67, type: 3}
+  bulletFrameTime: 0.08
+  hitFrames:
+  - {fileID: 7258246159298333116, guid: 5b9448e7e7826494198d713e2dc3dd0f, type: 3}
+  - {fileID: 7291579859280152051, guid: 5b9448e7e7826494198d713e2dc3dd0f, type: 3}
+  - {fileID: 4898405628766865685, guid: 5b9448e7e7826494198d713e2dc3dd0f, type: 3}
+  hitFrameTime: 0.06
   fireSound: {fileID: 0}

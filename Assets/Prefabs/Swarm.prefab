@@ -206,3 +206,7 @@ MonoBehaviour:
   - {fileID: 5378256193546243605, guid: bf6651a642ea5214a8afd7cde35baf60, type: 3}
   guardianHitFrames: []
   guardianDeathFrames: []
+  guardianWarnFrames: []
+  guardianWarnCount: 0
+  guardianSpecialFrames: []
+  guardianSpecialCount: 0

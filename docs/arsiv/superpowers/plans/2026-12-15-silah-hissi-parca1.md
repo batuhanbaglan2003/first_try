@@ -8,7 +8,7 @@
 
 **Tech Stack:** Unity 6000.6.6f1, URP 2D, C# (Assembly-CSharp, asmdef yok), Unity CLI + `com.unity.pipeline` (`unity command script eval`, `unity command console get`).
 
-**Spec:** `docs/superpowers/specs/2026-12-15-oynanis-derinlesme-design.md` (5.1 Parça 1, 6b)
+**Spec:** `docs/arsiv/superpowers/specs/2026-12-15-oynanis-derinlesme-design.md` (5.1 Parça 1, 6b)
 
 ## Global Constraints
 

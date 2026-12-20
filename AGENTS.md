@@ -6,6 +6,7 @@ Bu dosya Claude Code dışındaki araçlar (Antigravity, Copilot, DeepSeek taban
 - Küçük, solo bir 2D Unity oyunu. Unity 6000.6.6f1 (Universal 2D, URP), pixel art (Aseprite).
 - Çalışma adı "Dört Tüp"; oyunun gerçek adı yok.
 - Tasarım: `docs/GDD.md`. Plan ve sıradaki işler: `docs/PLAN.md`. Çizim kuralları: `docs/ART_HANDOFF.md`.
+- Ajan düzeni ve sıradaki işler: docs/EKIP.md.
 - Yeni işler `docs/tasks/` altında tek sayfalık görev dosyalarıyla verilir. Görev dosyasında yazmayan bir şeyi ekleme; fikrin varsa raporunda öner.
 
 ## Kim neye dokunur

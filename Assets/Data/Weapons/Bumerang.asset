@@ -17,7 +17,7 @@ MonoBehaviour:
   displayNameEn: Boomerang
   descriptionEn: Flies 10 units and comes back, piercing everything. Hits the same enemy 1.5x harder on the way back.
   kind: 0
-  damage: 15
+  damage: 17
   fireInterval: 0.55
   bulletSpeed: 16
   projectiles: 1
@@ -62,5 +62,16 @@ MonoBehaviour:
   - {fileID: 6810851207348063124, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   - {fileID: -1949373228707647443, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   fireFrameTime: 0.065
-  bulletSprite: {fileID: 21300000, guid: b21e3ed3fcb59084ea8cd64c031ee84f, type: 3}
+  bulletSprite: {fileID: -1557427074364932548, guid: 794e335b0ca784f42aef4bb41097bd9c, type: 3}
+  bulletFrames:
+  - {fileID: -1557427074364932548, guid: 794e335b0ca784f42aef4bb41097bd9c, type: 3}
+  - {fileID: 5483455416430535756, guid: 794e335b0ca784f42aef4bb41097bd9c, type: 3}
+  - {fileID: 1434131108528120172, guid: 794e335b0ca784f42aef4bb41097bd9c, type: 3}
+  - {fileID: -2996903424943956980, guid: 794e335b0ca784f42aef4bb41097bd9c, type: 3}
+  bulletFrameTime: 0.06
+  hitFrames:
+  - {fileID: 8722069231619303593, guid: cc956198e74c4e349937bc8b00e8d62f, type: 3}
+  - {fileID: 1333023985772660656, guid: cc956198e74c4e349937bc8b00e8d62f, type: 3}
+  - {fileID: -8846867954449470219, guid: cc956198e74c4e349937bc8b00e8d62f, type: 3}
+  hitFrameTime: 0.06
   fireSound: {fileID: 0}

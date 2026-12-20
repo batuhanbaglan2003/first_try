@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Simsek
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "\u015Eim\u015Fek"
-  description: "An\u0131nda giden ark (~10 birim), 4 birimdeki 2 d\xFC\u015Fmana s\u0131\xE7rar."
+  description: "An\u0131nda giden ark (~11 birim), 5 birimdeki 3 d\xFC\u015Fmana s\u0131\xE7rar."
   displayNameEn: Lightning
-  descriptionEn: An instant arc (~10 units) that jumps to 2 enemies within 4 units.
+  descriptionEn: An instant arc (~11 units) that jumps to 3 enemies within 5 units.
   kind: 3
-  damage: 9
+  damage: 13
   fireInterval: 0.4
   bulletSpeed: 20
   projectiles: 1
@@ -39,9 +39,9 @@ MonoBehaviour:
   feel: 9
   slowFactor: 1
   slowTime: 0
-  chainCount: 2
-  chainRange: 4
-  arcRange: 10
+  chainCount: 3
+  chainRange: 5
+  arcRange: 11
   returnDistance: 0
   returnHitDamage: 1
   homingTurn: 0
@@ -63,4 +63,11 @@ MonoBehaviour:
   - {fileID: -4308450984633355036, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   fireFrameTime: 0.06
   bulletSprite: {fileID: 21300000, guid: e62e7f7d541183144999034faec00f45, type: 3}
+  bulletFrames: []
+  bulletFrameTime: 0.06
+  hitFrames:
+  - {fileID: 4238047840421968789, guid: d4ae71a055397eb449d64766ee0ecc6c, type: 3}
+  - {fileID: -5571459853750808808, guid: d4ae71a055397eb449d64766ee0ecc6c, type: 3}
+  - {fileID: -1936388725083356386, guid: d4ae71a055397eb449d64766ee0ecc6c, type: 3}
+  hitFrameTime: 0.055
   fireSound: {fileID: 0}

@@ -80,6 +80,9 @@ public class WeaponFx : MonoBehaviour
             case WeaponFeel.Rocket: knock = 3f; shake = 0.35f; scorch = true; break;
             default: return;
         }
+        // 0.68: patlama kareleri (HitBomb/HitRocket/HitMines 32x32, I paketi)
+        if (w.hitFrames != null && w.hitFrames.Length > 0)
+            fx.PlayFrames(center, w.hitFrames, color, w.hitFrameTime, radius);
         // Şok dalgası: patlamadan dışarı büyüyen halka
         fx.Ring(center, Color.Lerp(color, Color.white, 0.5f), radius * 0.4f, radius * 2.6f, 0.28f);
         if (w.feel == WeaponFeel.Rocket)
@@ -127,6 +130,10 @@ public class WeaponFx : MonoBehaviour
         Vector2 pos = e.transform.position;
         Color c = e.ColorType.ToColor();
         Vector2 dir = Dir(e);
+
+        // 0.68: isabet kareleri (Hit*.aseprite). Patlayan silahların efekti Explosion'da oynar.
+        if (w.explosionRadius <= 0f && w.hitFrames != null && w.hitFrames.Length > 0)
+            fx.PlayFrames(pos, w.hitFrames, w.DisplayColor, w.hitFrameTime);
 
         switch (w.feel)
         {

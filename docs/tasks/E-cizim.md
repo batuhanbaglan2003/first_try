@@ -1,7 +1,7 @@
 # Görev E: Çizim paketi (17 Aralık test kararları)
 
 **Kime:** Antigravity (çizim aracı). Önce `AGENTS.md` ve `docs/ART_HANDOFF.md` dosyalarını oku; oradaki kesin ve teknik kurallar burada da geçerli.
-**Neden:** 17 Aralık oyun testinde görsellerin bir kısmı eksik ya da ekranı yoruyor bulundu (`docs/TEST_NOTLARI_2026-12-17.md`).
+**Neden:** 17 Aralık oyun testinde görsellerin bir kısmı eksik ya da ekranı yoruyor bulundu (`docs/arsiv/TEST_NOTLARI_2026-12-17.md`).
 **Dokunabileceğin yerler:** `Assets/Art/Aseprite/`, `Tools/aseprite/`, `docs/mockups/`. Başka hiçbir yere dokunma.
 **Kodu Claude Code bağlar.** Senden istenen dosyalar, etiketler ve kare sayıları. Boyut ya da etiket önerin varsa kullan ama raporda yaz.
 

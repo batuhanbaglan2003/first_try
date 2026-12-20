@@ -270,14 +270,16 @@ public class WeaponController : MonoBehaviour
 
             Bullet bullet = pool.Get();
             // Çizimi olan mermi kendi boyunda (1 piksel = 1 piksel), olmayan beyaz kare uzatılır
-            bool drawn = w.bulletSprite != null;
+            bool hasFrames = w.bulletFrames != null && w.bulletFrames.Length > 0;
+            Sprite bulletArt = hasFrames ? w.bulletFrames[0] : w.bulletSprite;
+            bool drawn = bulletArt != null;
             bullet.transform.localScale = drawn ? Vector3.one : size;
             if (bullet.TryGetComponent(out SpriteRenderer bsr))
             {
                 if (defaultBulletSprite == null) defaultBulletSprite = bulletPrefab.GetComponent<SpriteRenderer>().sprite;
-                bsr.sprite = drawn ? w.bulletSprite : defaultBulletSprite;
+                bsr.sprite = drawn ? bulletArt : defaultBulletSprite;
             }
-            if (bullet.TryGetComponent(out BoxCollider2D box)) box.size = drawn ? (Vector2)w.bulletSprite.bounds.size : Vector2.one;
+            if (bullet.TryGetComponent(out BoxCollider2D box)) box.size = drawn ? (Vector2)bulletArt.bounds.size : Vector2.one;
             float speed = w.bulletSpeed * (1f + UnityEngine.Random.Range(-w.speedJitter, w.speedJitter));
             bullet.Launch(w.kind == WeaponKind.Mine ? (Vector2)transform.position : (Vector2)muzzle.position, dir, speed, w.damage * s.damageMultiplier, pool.Release, w.maxHits);
             bullet.SetPayload(w.colored, w.color, w.explosionRadius, w.fuseTime, explodeFx);

@@ -1,7 +1,7 @@
 # Görev A: Hızlı denge (17 Aralık test kararları)
 
 **Kime:** Kod aracı (DeepSeek tabanlı ajan, Copilot ya da Antigravity köprüsü). Önce `AGENTS.md` dosyasını oku.
-**Neden:** Oyun oyuncuyu yeterince germiyor: can 150'nin altına neredeyse hiç inmiyor, bazı özel raundlar ve harita parçaları etkisiz ya da göz yorucu (`docs/TEST_NOTLARI_2026-12-17.md`).
+**Neden:** Oyun oyuncuyu yeterince germiyor: can 150'nin altına neredeyse hiç inmiyor, bazı özel raundlar ve harita parçaları etkisiz ya da göz yorucu (`docs/arsiv/TEST_NOTLARI_2026-12-17.md`).
 **Dokunabileceğin dosyalar:** sadece aşağıda adı geçen `.cs` dosyaları. Sahne, prefab, `ProjectSettings/`, `Editor/` klasörü ve belgeler yok.
 **Unity açamazsın:** derlemeyi ve denemeyi Claude Code ve kullanıcı yapar. Bu yüzden sadece sayı ve küçük mantık değiştir; yeni dosya, yeni sınıf, yeni Unity katmanı ekleme.
 Her değişikliğin yanına kısa bir Türkçe yorum yaz: `// 0.67: ...` (neden değişti).

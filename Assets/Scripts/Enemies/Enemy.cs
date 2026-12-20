@@ -139,8 +139,8 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     private SpriteRenderer shieldRing;
     // Bekçi halkası
     private SpriteRenderer guardianRing;
-    // Güçlü tür işareti: ince, nabız gibi atan beyaz halka (oyun rengi değil)
-    private SpriteRenderer eliteRing;
+    // 0.68: güçlü tür işareti: halka (eliteRing) yerine gövde arkasında ×1,15 beyaz nabızlı kopya (T2)
+    private SpriteRenderer eliteGlow;
     // Yavaşlatma (Buz Tüfeği)
     private float slowTimer;
     private float slowFactor = 1f;
@@ -237,8 +237,8 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         transform.localScale = BaseSize;
         SetShield(0);
         RefreshGuardianRing();
-        if (IsElite && eliteRing == null) eliteRing = MakeRing("EliteRing", 1.3f, 5);
-        if (eliteRing != null) eliteRing.gameObject.SetActive(IsElite);
+        if (IsElite && eliteGlow == null) eliteGlow = MakeEliteGlow(); // 0.68: halka yerine gövde parlaması (T2)
+        if (eliteGlow != null) eliteGlow.gameObject.SetActive(IsElite);
         OnSpawn();
 
         emergeTimer = emerge ? EmergeTime : 0f;
@@ -386,6 +386,21 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         guardianRing.color = c;
     }
 
+    // 0.68: güçlü tür için gövde arkasında ×1,15 boyutunda beyaz, yarı saydam parlama kopyası (T2)
+    private SpriteRenderer MakeEliteGlow()
+    {
+        var go = new GameObject("EliteGlow");
+        go.transform.SetParent(transform, false);
+        go.transform.localScale = Vector3.one * 1.15f;
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = sprite.sprite;
+        sr.sharedMaterial = sprite.sharedMaterial;
+        sr.sortingLayerID = sprite.sortingLayerID;
+        sr.sortingOrder = sprite.sortingOrder - 1;
+        sr.color = new Color(1f, 1f, 1f, 0.25f);
+        return sr;
+    }
+
     private SpriteRenderer MakeRing(string name, float size, int order)
     {
         if (RingSprite == null) return null;
@@ -439,14 +454,24 @@ public abstract class Enemy : MonoBehaviour, IDamageable
 
         if (guardianRing != null && IsGuardian)
             guardianRing.transform.localScale = Vector3.one * (1.5f + 0.08f * Mathf.Sin(Time.time * 5f));
-        if (eliteRing != null && IsElite)
+        if (eliteGlow != null && IsElite)
         {
             float k = 0.5f + 0.5f * Mathf.Sin(Time.time * 6f);
-            eliteRing.transform.localScale = Vector3.one * (1.3f + 0.1f * k) * BodyScale;
-            eliteRing.color = new Color(1f, 1f, 1f, 0.45f + 0.4f * k);
+            eliteGlow.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.25f, 0.6f, k)); // 0.68: 0,25-0,6 arası nabız (T2)
         }
         AnimateBubble();
         OnUpdate();
+    }
+
+    private void LateUpdate()
+    {
+        // 0.68: güçlü tür parlama kopyası her karede gövde sprite'ı ve yönüyle eşitlenir (T2)
+        if (eliteGlow != null && IsElite)
+        {
+            eliteGlow.sprite = sprite.sprite;
+            eliteGlow.flipX = sprite.flipX;
+            eliteGlow.flipY = sprite.flipY;
+        }
     }
 
     // Yavaşlayan düşman hafif buz mavisine çalar

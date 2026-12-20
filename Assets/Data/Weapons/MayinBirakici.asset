@@ -17,7 +17,7 @@ MonoBehaviour:
   displayNameEn: Mine Layer
   descriptionEn: Drops a mine at your feet that blows up when stepped on. Up to 6.
   kind: 2
-  damage: 30
+  damage: 35
   fireInterval: 0.7
   bulletSpeed: 0
   projectiles: 1
@@ -62,5 +62,16 @@ MonoBehaviour:
   - {fileID: -785887025914370239, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   - {fileID: 7666069216151032230, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   fireFrameTime: 0.07
-  bulletSprite: {fileID: 21300000, guid: 972eb40ca9023c14c9cb0197d62668d1, type: 3}
+  bulletSprite: {fileID: 995809345099179745, guid: 7f9d6892d7e44214d80dbab451239753, type: 3}
+  bulletFrames:
+  - {fileID: 995809345099179745, guid: 7f9d6892d7e44214d80dbab451239753, type: 3}
+  - {fileID: 1409929690572839730, guid: 7f9d6892d7e44214d80dbab451239753, type: 3}
+  bulletFrameTime: 0.26
+  hitFrames:
+  - {fileID: -8509629988763392646, guid: b3db81b50de70af4f9b17488292ef081, type: 3}
+  - {fileID: -2273017716327223259, guid: b3db81b50de70af4f9b17488292ef081, type: 3}
+  - {fileID: 2129450450148622441, guid: b3db81b50de70af4f9b17488292ef081, type: 3}
+  - {fileID: -5842191293464689420, guid: b3db81b50de70af4f9b17488292ef081, type: 3}
+  - {fileID: 3547533335027504982, guid: b3db81b50de70af4f9b17488292ef081, type: 3}
+  hitFrameTime: 0.06
   fireSound: {fileID: 0}

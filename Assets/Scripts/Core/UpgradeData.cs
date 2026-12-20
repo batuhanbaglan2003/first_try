@@ -22,7 +22,7 @@ public class UpgradeData : ScriptableObject
 
     [Header("Silah geliştirmeleri (her silah için ayrı, silahın renginden, GDD 7.2)")]
     public int[] damageCosts = { 50, 200, 600 };
-    public float damagePerLevel = 0.25f;     // seviye başına +%25 hasar
+    public float damagePerLevel = 0.35f;     // 0.68: 0,25 → 0,35, seviye başına +%35 hasar (O4)
     public int[] rateCosts = { 50, 200, 600 };
     public float ratePerLevel = 0.12f;       // seviye başına atış aralığı -%12
     public int[] efficiencyCosts = { 150, 500 };

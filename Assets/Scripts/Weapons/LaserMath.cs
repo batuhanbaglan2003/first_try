@@ -4,8 +4,8 @@ using UnityEngine;
 // basılı tuttukça ısınır. Saf hesap: WeaponController ve görüntü buradan okur.
 public static class LaserMath
 {
-    public const float Range = 9f;           // birim, duvara kadar değil
-    public const int FullHits = 3;           // tam hasar alan ilk düşman sayısı
+    public const float Range = 13f;          // 0.68: 9 → 13, Lazer menzil artışı (O2)
+    public const int FullHits = 4;           // 0.68: 3 → 4, tam hasar alan ilk düşman sayısı (O2)
     public const float FalloffFactor = 0.5f; // sonrakilerin aldığı oran
     public const float WarmupTime = 0.5f;    // tam ısınma süresi (sn)
     public const float ColdDamage = 0.4f;    // soğukken hasar oranı

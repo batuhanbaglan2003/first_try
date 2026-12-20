@@ -112,5 +112,11 @@ public class WeaponData : ScriptableObject
     public float fireFrameTime = 0.06f;
     [Tooltip("Merminin piksel çizimi, sağa bakar. Boşsa beyaz kare bulletSize'a göre uzatılır.")]
     public Sprite bulletSprite;
+    [Tooltip("Merminin kare animasyonu (I paketi: Bullet*.aseprite). Boşsa bulletSprite tek kare.")]
+    public Sprite[] bulletFrames;
+    public float bulletFrameTime = 0.06f;
+    [Tooltip("İsabet/patlama kareleri (I paketi: Hit*.aseprite). Boşsa eski parçacık efekti.")]
+    public Sprite[] hitFrames;
+    public float hitFrameTime = 0.05f;
     public AudioClip fireSound; // GDD 15: her silahın kendi atış sesi
 }

@@ -17,7 +17,7 @@ MonoBehaviour:
   displayNameEn: Machine Gun
   descriptionEn: Very fast, weak bullets.
   kind: 0
-  damage: 5
+  damage: 6
   fireInterval: 0.08
   bulletSpeed: 16
   projectiles: 1
@@ -61,5 +61,13 @@ MonoBehaviour:
   - {fileID: -7507375844207667321, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   - {fileID: -4481646748734632803, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   fireFrameTime: 0.045
-  bulletSprite: {fileID: 21300000, guid: ade7b904878f6bb4a9d2a30c57052b21, type: 3}
+  bulletSprite: {fileID: -4585477412473699092, guid: 988cb256580636d489762b93d233f1d2, type: 3}
+  bulletFrames:
+  - {fileID: -4585477412473699092, guid: 988cb256580636d489762b93d233f1d2, type: 3}
+  - {fileID: -123709081020723133, guid: 988cb256580636d489762b93d233f1d2, type: 3}
+  bulletFrameTime: 0.06
+  hitFrames:
+  - {fileID: 4407310011941302405, guid: 8a07bf3e75aa34649a618b3b3965e2e5, type: 3}
+  - {fileID: -1337049842005583517, guid: 8a07bf3e75aa34649a618b3b3965e2e5, type: 3}
+  hitFrameTime: 0.055
   fireSound: {fileID: 0}

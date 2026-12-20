@@ -78,6 +78,7 @@ public class Bullet : MonoBehaviour
         ShotId = 0;
         trailFrom = Vector2.zero;
         trailTick = 0f;
+        bulletAnim = 0f;
         active = true;
         Serial++;
         if (targetLayerName == "Enemy" && !LivePlayer.Contains(this)) LivePlayer.Add(this);
@@ -164,6 +165,7 @@ public class Bullet : MonoBehaviour
     private void Update()
     {
         timer -= Time.deltaTime;
+        AnimateBullet();
 
         if (weapon != null)
         {
@@ -201,11 +203,22 @@ public class Bullet : MonoBehaviour
         else Despawn();
     }
 
+    // 0.68: mermi kare animasyonu (I paketi Bullet*.aseprite). Silahın bulletFrames'i dolarsa kareleri sırayla gösterir.
+    private void AnimateBullet()
+    {
+        if (weapon == null || sprite == null || weapon.bulletFrames == null || weapon.bulletFrames.Length < 2) return;
+        bulletAnim += Time.deltaTime;
+        int f = Mathf.FloorToInt(bulletAnim / Mathf.Max(0.01f, weapon.bulletFrameTime));
+        f %= weapon.bulletFrames.Length;
+        if (weapon.bulletFrames[f] != null) sprite.sprite = weapon.bulletFrames[f];
+    }
+
     // Silaha özel iz (GDD 0.41-0.42): Sniper ince beyaz çizgi, Buz Tüfeği seyrek buz kristalleri,
     // Bumerang dönen iz, Bomba fitil kıvılcımı, Roket duman izi
     private static readonly Color Smoke = new Color(0.62f, 0.62f, 0.62f);
     private Vector2 trailFrom;
     private float trailTick; // Bumerang ve Roket izi kare hızından bağımsız: sabit aralıkla
+    private float bulletAnim; // 0.68: mermi kare animasyonu zamanı (I paketi çok kareli mermiler)
     private void UpdateTrail()
     {
         var fx = ArenaFx.Instance;

@@ -17,7 +17,7 @@ MonoBehaviour:
   displayNameEn: Homing Rocket
   descriptionEn: Turns toward the nearest enemy, explodes in a 2 unit radius.
   kind: 0
-  damage: 30
+  damage: 35
   fireInterval: 0.7
   bulletSpeed: 8
   projectiles: 1
@@ -62,5 +62,16 @@ MonoBehaviour:
   - {fileID: -5149143246586122921, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   - {fileID: -1894300620258314917, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   fireFrameTime: 0.075
-  bulletSprite: {fileID: 21300000, guid: 0e09a0cf06a2b044387076123e97c638, type: 3}
+  bulletSprite: {fileID: 1386529309860874503, guid: d18d6518ee08a094bb3bea6b4e5627e6, type: 3}
+  bulletFrames:
+  - {fileID: 1386529309860874503, guid: d18d6518ee08a094bb3bea6b4e5627e6, type: 3}
+  - {fileID: 1716479398566700051, guid: d18d6518ee08a094bb3bea6b4e5627e6, type: 3}
+  bulletFrameTime: 0.07
+  hitFrames:
+  - {fileID: 7559287150785311348, guid: 15d5ade6838b029438d44d4a207346d1, type: 3}
+  - {fileID: 7522784512494164628, guid: 15d5ade6838b029438d44d4a207346d1, type: 3}
+  - {fileID: -4850586358725372638, guid: 15d5ade6838b029438d44d4a207346d1, type: 3}
+  - {fileID: 3668950907304840390, guid: 15d5ade6838b029438d44d4a207346d1, type: 3}
+  - {fileID: 5942472922303861633, guid: 15d5ade6838b029438d44d4a207346d1, type: 3}
+  hitFrameTime: 0.06
   fireSound: {fileID: 0}

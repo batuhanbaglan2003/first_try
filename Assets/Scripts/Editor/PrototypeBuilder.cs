@@ -482,7 +482,7 @@ public static partial class PrototypeBuilder
         {
             // Tepme (GDD 13.1, 0.31)
             w.gunKick = 0.22f; w.cameraKick = 0.08f;
-            w.displayName = "Üçlü Atış"; w.damage = 9f; w.fireInterval = 0.4f; w.bulletSpeed = 13f;
+            w.displayName = "Üçlü Atış"; w.damage = 10f; w.fireInterval = 0.4f; w.bulletSpeed = 13f; // 0.68: hasar 9 → 10 (+%15, O4)
             w.projectiles = 3; w.spreadAngle = 8f;
             w.description = "Dar yelpazede 3 mermi. Yakında üçü birden vurur.";
         });
@@ -490,7 +490,7 @@ public static partial class PrototypeBuilder
         {
             // Tepme (GDD 13.1, 0.31)
             w.gunKick = 0.45f; w.cameraKick = 0.35f; w.fireShake = 0.22f; w.playerRecoil = 7f; w.fireFreeze = 0.04f; w.flashScale = 1.6f;
-            w.displayName = "Sniper"; w.damage = 40f; w.fireInterval = 0.9f; // 0.67: 1,2 → 0,9 w.bulletSpeed = 30f;
+            w.displayName = "Sniper"; w.damage = 46f; w.fireInterval = 0.9f; w.bulletSpeed = 30f; // 0.68: hasar 40 → 46 (+%15, O4); bulletSpeed yorumdan kurtarıldı (0.67: 1,2 → 0,9)
             w.maxHits = 5; w.bulletSize = new Vector2(12f, 4f); // 0.67: 3 → 5 düşman deler, iki kat kalın
             w.description = "Yavaş, güçlü, 5 düşmandan geçer.";
         });
@@ -498,7 +498,7 @@ public static partial class PrototypeBuilder
         {
             // Tepme (GDD 13.1, 0.31)
             w.gunKick = 0.12f; w.cameraKick = 0.035f; w.feel = WeaponFeel.Rapid;
-            w.displayName = "Taramalı"; w.damage = 5f; w.fireInterval = 0.08f; w.bulletSpeed = 16f; // hasar 4 → 5 (GDD 0.45)
+            w.displayName = "Taramalı"; w.damage = 6f; w.fireInterval = 0.08f; w.bulletSpeed = 16f; // 0.68: hasar 5 → 6 (+%15, O4)
             w.randomSpread = 5f;
             w.description = "Çok hızlı, zayıf mermiler.";
         });
@@ -507,7 +507,7 @@ public static partial class PrototypeBuilder
             // Tepme (GDD 13.1, 0.31)
             // Tok atış, patlamada şok dalgası (GDD 0.42); ekran atışta değil, patlamada titrer
             w.gunKick = 0.45f; w.cameraKick = 0.24f; w.fireShake = 0f; w.playerRecoil = 5f; w.flashScale = 1.5f; w.feel = WeaponFeel.Bomb;
-            w.displayName = "Bomba Atar"; w.damage = 32f; w.fireInterval = 0.9f; w.bulletSpeed = 9f; // hasar 25 → 32 (GDD 0.45)
+            w.displayName = "Bomba Atar"; w.damage = 37f; w.fireInterval = 0.9f; w.bulletSpeed = 9f; // 0.68: hasar 32 → 37 (+%15, O4)
             w.bulletSize = new Vector2(6f, 6f); w.fuseTime = 0.8f;
             w.description = "Çarpınca ya da 0,8 sn sonra 2 birimde patlar.";
         });
@@ -518,16 +518,16 @@ public static partial class PrototypeBuilder
         {
             // Tepme (GDD 13.1, 0.31)
             w.gunKick = 0.4f; w.cameraKick = 0.25f;
-            w.displayName = "Pompalı"; w.damage = 6f; w.fireInterval = 0.7f; w.bulletSpeed = 16f;
-            w.projectiles = 8; w.spreadAngle = 3f; w.randomSpread = 2f; w.lifetime = 0.6f; w.bulletSize = new Vector2(5f, 5f);
-            w.speedJitter = 0.15f; w.knockback = 3f; w.fireShake = 0.18f; w.playerRecoil = 9f; w.hitStop = 0.03f; w.flashScale = 1.75f;
-            w.description = "8 iri saçma, dar küme. Vurduğunu geri savurur.";
+            w.displayName = "Pompalı"; w.damage = 9f; w.fireInterval = 0.7f; w.bulletSpeed = 16f; // 0.68: hasar 6 → 9 (O3)
+            w.projectiles = 9; w.spreadAngle = 3f; w.randomSpread = 2f; w.lifetime = 0.65f; w.bulletSize = new Vector2(5f, 5f); // 0.68: saçma 8 → 9, ömür 0,6 → 0,65 (O3)
+            w.speedJitter = 0.15f; w.knockback = 1.3f; w.fireShake = 0.18f; w.playerRecoil = 9f; w.hitStop = 0.03f; w.flashScale = 1.75f; // 0.68: itme 3 → 1,3, düşmanları dağıtmasın (O3)
+            w.description = "9 iri saçma, dar küme. Yakından çok sert.";
         });
         var ice = EnsureWeapon("BuzTufegi", w =>
         {
             // Tepme (GDD 13.1, 0.31)
             w.gunKick = 0.18f; w.cameraKick = 0.06f;
-            w.displayName = "Buz Tüfeği"; w.damage = 11f; w.fireInterval = 0.3f; w.bulletSpeed = 15f; // hasar 8 → 11 (GDD 0.45)
+            w.displayName = "Buz Tüfeği"; w.damage = 13f; w.fireInterval = 0.3f; w.bulletSpeed = 15f; // 0.68: hasar 11 → 13 (+%15, O4)
             w.slowFactor = 0.5f; w.slowTime = 1.5f;
             w.icePatchRadius = 1.8f; w.icePatchTime = 3f; w.icePatchSlow = 0.4f;
             w.description = "Çarptığı yere buz bırakır: üstündeki düşmanlar 3 sn %60 yavaşlar.";
@@ -536,16 +536,16 @@ public static partial class PrototypeBuilder
         {
             // Tepme (GDD 13.1, 0.31)
             w.gunKick = 0.2f; w.cameraKick = 0.08f; w.fireShake = 0.05f; w.flashScale = 1.3f;
-            w.displayName = "Şimşek"; w.damage = 9f; w.fireInterval = 0.4f; w.bulletSpeed = 20f;
-            w.kind = WeaponKind.Arc; w.arcRange = 10f; w.feel = WeaponFeel.Lightning; // anında giden ark (GDD 0.42)
-            w.chainCount = 2; w.chainRange = 4f; w.bulletSize = new Vector2(8f, 2f);
-            w.description = "Anında giden ark (~10 birim), 4 birimdeki 2 düşmana sıçrar.";
+            w.displayName = "Şimşek"; w.damage = 13f; w.fireInterval = 0.4f; w.bulletSpeed = 20f; // 0.68: hasar 9 → 13 (O1)
+            w.kind = WeaponKind.Arc; w.arcRange = 11f; w.feel = WeaponFeel.Lightning; // 0.68: arcRange 10 → 11 (O1)
+            w.chainCount = 3; w.chainRange = 5f; w.bulletSize = new Vector2(8f, 2f); // 0.68: chainCount 2 → 3, chainRange 4 → 5 (O1)
+            w.description = "Anında giden ark (~11 birim), 5 birimdeki 3 düşmana sıçrar.";
         });
         var mines = EnsureWeapon("MayinBirakici", w =>
         {
             // Tepme (GDD 13.1, 0.31)
             w.gunKick = 0.08f; w.feel = WeaponFeel.Mine;
-            w.displayName = "Mayın Bırakıcı"; w.damage = 30f; w.fireInterval = 0.7f; w.bulletSpeed = 0f;
+            w.displayName = "Mayın Bırakıcı"; w.damage = 35f; w.fireInterval = 0.7f; w.bulletSpeed = 0f; // 0.68: hasar 30 → 35 (+%15, O4)
             w.kind = WeaponKind.Mine; w.maxMines = 6; w.lifetime = 30f; w.bulletSize = new Vector2(6f, 6f);
             w.description = "Ayağının dibine mayın bırakır, düşman basınca patlar. En fazla 6.";
         });
@@ -553,14 +553,14 @@ public static partial class PrototypeBuilder
         {
             // Tepme (GDD 13.1, 0.31)
             w.gunKick = 0.06f; w.cameraKick = 0.015f;
-            w.displayName = "Alev Püskürtücü"; w.damage = 4f; w.fireInterval = 0.05f; w.bulletSpeed = 11f;
-            w.maxHits = 3; w.lifetime = 0.545f; // 0.67: menzil ~7,5 → ~6 birim w.randomSpread = 12f; w.bulletSize = new Vector2(8f, 8f); w.fadeOut = true;
+            w.displayName = "Alev Püskürtücü"; w.damage = 5f; w.fireInterval = 0.05f; w.bulletSpeed = 11f; // 0.68: hasar 4 → 5 (+%15, O4)
+            w.maxHits = 3; w.lifetime = 0.545f; w.randomSpread = 12f; w.bulletSize = new Vector2(8f, 8f); w.fadeOut = true; // 0.68: randomSpread/bulletSize/fadeOut yorumdan kurtarıldı (0.67: menzil ~7,5 → ~6 birim)
             w.knockback = 0f; // yakın silah: düşmanı itmez, alevin içinde kalır (GDD 0.28)
             w.description = "Alev seli (~6 birim), 3 düşmandan geçer, itmez.";
         });
         var laser = EnsureWeapon("Lazer", w =>
         {
-            w.displayName = "Lazer"; w.damage = 6f; w.fireInterval = 0.1f; w.bulletSpeed = 0f;
+            w.displayName = "Lazer"; w.damage = 7f; w.fireInterval = 0.1f; w.bulletSpeed = 0f; // 0.68: hasar 6 → 7 (O2)
             w.kind = WeaponKind.Beam;
             w.description = "Basılı tut: duvara kadar ışın, değdiği her şeye vurur.";
         });
@@ -569,7 +569,7 @@ public static partial class PrototypeBuilder
             // Tepme (GDD 13.1, 0.31)
             w.gunKick = 0.2f; w.cameraKick = 0.08f;
             w.feel = WeaponFeel.Boomerang;
-            w.displayName = "Bumerang"; w.damage = 15f; w.fireInterval = 0.55f; w.bulletSpeed = 16f; // 12/0,6 → 15/0,55 (GDD 0.45)
+            w.displayName = "Bumerang"; w.damage = 17f; w.fireInterval = 0.55f; w.bulletSpeed = 16f; // 0.68: hasar 15 → 17 (+%15, O4)
             w.returnDistance = 10f; w.returnHitDamage = 1.5f; w.lifetime = 3f; w.bulletSize = new Vector2(6f, 6f);
             w.description = "10 birim gidip döner, her şeyi deler. Dönüşte aynı düşmana 1,5 kat vurur.";
         });
@@ -578,7 +578,7 @@ public static partial class PrototypeBuilder
             // Tepme (GDD 13.1, 0.31)
             // Ağır atış (GDD 0.42). Hasar 15 → 30; kesin sayı dengede (Parça 4)
             w.gunKick = 0.45f; w.cameraKick = 0.26f; w.fireShake = 0.08f; w.playerRecoil = 5f; w.flashScale = 1.6f; w.feel = WeaponFeel.Rocket;
-            w.displayName = "Güdümlü Roket"; w.damage = 30f; w.fireInterval = 0.7f; w.bulletSpeed = 8f;
+            w.displayName = "Güdümlü Roket"; w.damage = 35f; w.fireInterval = 0.7f; w.bulletSpeed = 8f; // 0.68: hasar 30 → 35 (+%15, O4)
             w.homingTurn = 300f; w.lifetime = 3f; w.bulletSize = new Vector2(8f, 4f);
             w.description = "En yakın düşmana döner, 2 birimde patlar.";
         });

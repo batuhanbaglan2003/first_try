@@ -15,11 +15,18 @@ public class Shielder : Enemy
     const float ShieldRegrow = 4f;
     // Bekçi numarası (GDD 9.4): önde ve arkada iki kalkan, oyuncudan bağımsız sürekli döner; açık yanlar sürekli değişir
     const float GuardianSpin = 55f, GuardianShieldHealth = 90f;
+    // 0.68: Kalkanlı Bekçi 5 sn'de bir 0,6 sn titreyip uyarır, sonra 0,35 sn 3,5x hızla atılır (O8)
+    const float LungeEvery = 5f, LungeWarn = 0.6f, LungeTime = 0.35f, LungeSpeed = 3.5f, LungeShakeSpeed = 1.5f;
     private float MaxShield => IsGuardian ? GuardianShieldHealth : ShieldHealth;
 
     private float shieldHealth = ShieldHealth;
     private float brokenTimer;   // > 0: kalkan kırık
     private float shieldFlash;   // kalkan vuruş alınca kısa beyaz
+    private float lungeTimer;    // 0.68: > LungeWarn bekleme, (0, LungeWarn] uyarı, (-LungeTime, 0] atılma (O8)
+    private Vector2 lungeDir, lungeShake;
+    private int lungeStep;
+
+    public override float WarnProgress => IsGuardian && lungeTimer > 0f && lungeTimer <= LungeWarn ? 1f - lungeTimer / LungeWarn : -1f;
 
     private SpriteRenderer shield;
     private readonly SpriteRenderer[] sides = new SpriteRenderer[2]; // güçlü türün yan kalkanları
@@ -31,6 +38,9 @@ public class Shielder : Enemy
     {
         shieldHealth = MaxShield;
         brokenTimer = 0f;
+        lungeTimer = LungeEvery; // 0.68: ilk hamle 5 sn sonra (O8)
+        lungeDir = Vector2.zero;
+        lungeStep = 0;
         // Kalkan doğarken oyuncuya dönük başlar
         if (target != null)
         {
@@ -60,7 +70,41 @@ public class Shielder : Enemy
     {
         Vector2 toPlayer = (Vector2)target.position - body.position;
         if (IsGuardian)
+        {
             facing = Quaternion.Euler(0f, 0f, GuardianSpin * Time.fixedDeltaTime) * facing;
+            // 0.68: Kalkanlı Bekçi kalkan hamlesi (5 sn'de bir, 0,6 sn titreme uyarısı + 0,35 sn 3,5x atılma) (O8)
+            float prev = lungeTimer;
+            lungeTimer -= Time.fixedDeltaTime;
+            if (prev > LungeWarn && lungeTimer <= LungeWarn)
+            {
+                lungeDir = toPlayer.sqrMagnitude > 0.001f ? toPlayer.normalized : facing;
+                Sfx.Play(Sfx.Lib?.dashWarning, 0.6f);
+            }
+            if (lungeTimer > 0f && lungeTimer <= LungeWarn)
+            {
+                if (lungeStep++ % 2 == 0) lungeShake = Random.insideUnitCircle.normalized * LungeShakeSpeed;
+                else lungeShake = -lungeShake;
+                body.linearVelocity = lungeShake;
+                sprite.color = Mathf.FloorToInt(lungeTimer * 20f) % 2 == 0 ? Color.white : ColorType.ToColor();
+                return;
+            }
+            if (lungeTimer <= 0f && lungeTimer > -LungeTime)
+            {
+                if (prev > 0f)
+                {
+                    sprite.color = ColorType.ToColor();
+                    if (toPlayer.sqrMagnitude > 0.001f) lungeDir = toPlayer.normalized;
+                    SpecialFor(LungeTime);
+                }
+                body.linearVelocity = lungeDir * data.moveSpeed * LungeSpeed * SpeedMultiplier;
+                return;
+            }
+            if (lungeTimer <= -LungeTime)
+            {
+                lungeTimer = LungeEvery;
+                lungeDir = Vector2.zero;
+            }
+        }
         else if (toPlayer.sqrMagnitude > 0.001f)
             facing = Vector3.RotateTowards(facing, toPlayer.normalized, TurnSpeed * Mathf.Deg2Rad * Time.fixedDeltaTime, 0f);
         body.linearVelocity = ChaseVelocity(data.moveSpeed * SpeedMultiplier);

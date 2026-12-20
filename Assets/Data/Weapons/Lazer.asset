@@ -17,7 +17,7 @@ MonoBehaviour:
   displayNameEn: Laser
   descriptionEn: 'Hold: a beam up to the wall that hits everything it touches.'
   kind: 1
-  damage: 6
+  damage: 7
   fireInterval: 0.1
   bulletSpeed: 0
   projectiles: 1
@@ -63,4 +63,11 @@ MonoBehaviour:
   - {fileID: 1425543484746659342, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   fireFrameTime: 0.06
   bulletSprite: {fileID: 0}
+  bulletFrames: []
+  bulletFrameTime: 0.06
+  hitFrames:
+  - {fileID: 4685038825748591441, guid: 54f707e0b9029fc469e0e0c85f947de8, type: 3}
+  - {fileID: -1131304045958755885, guid: 54f707e0b9029fc469e0e0c85f947de8, type: 3}
+  - {fileID: 8577316338888924141, guid: 54f707e0b9029fc469e0e0c85f947de8, type: 3}
+  hitFrameTime: 0.06
   fireSound: {fileID: 0}

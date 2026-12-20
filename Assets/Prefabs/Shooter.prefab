@@ -87,7 +87,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -4580206338357382876, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
+  m_Sprite: {fileID: -4400070445941284599, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -202,14 +202,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySprite
   frames:
-  - {fileID: -4580206338357382876, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
-  - {fileID: -6172831463824274473, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
-  - {fileID: 8902034132708813131, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
+  - {fileID: -4400070445941284599, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
+  - {fileID: 738339226084887575, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
+  - {fileID: 3067707814252321212, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
   guardianFrames:
   - {fileID: -1482686521472688909, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
   - {fileID: 5076089555672678708, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
   - {fileID: 4621974847995731517, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
-  normalGun: {fileID: 5993146686536460183, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
+  normalGun: {fileID: 1648300958088096657, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
   guardianGun: {fileID: -737129739714319020, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
   gunRenderer: {fileID: 6361155085387741970}
   loopCount: 2
@@ -218,18 +218,18 @@ MonoBehaviour:
   directions: 1
   rotateToFacing: 0
   hitFrames:
-  - {fileID: -7171301426258167232, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
+  - {fileID: 4532885208108854892, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
   warnFrames:
-  - {fileID: -3876039825718112795, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
-  - {fileID: -7976479682050428231, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
+  - {fileID: 6710670841587546515, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
+  - {fileID: -8211408440217138972, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
   warnCount: 2
   specialFrames: []
   specialCount: 0
   deathFrames:
-  - {fileID: -3164279982115186598, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
-  - {fileID: -5873900623512751341, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
-  - {fileID: 467872818944356236, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
-  - {fileID: 2508802703424075598, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
+  - {fileID: -6727528609957838338, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
+  - {fileID: -4360625627160185627, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
+  - {fileID: 1024126897986421681, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
+  - {fileID: -4485661714394304790, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
   guardianHitFrames:
   - {fileID: 211117871992089507, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
   guardianDeathFrames:
@@ -239,6 +239,12 @@ MonoBehaviour:
   - {fileID: -7635598021628054322, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
   - {fileID: 2128887379528375043, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
   - {fileID: -4848236503784908677, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
+  guardianWarnFrames:
+  - {fileID: -943940103256016119, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
+  - {fileID: 5086047362897279869, guid: 0992932c6c5c07448a6fd5ccf9179afe, type: 3}
+  guardianWarnCount: 2
+  guardianSpecialFrames: []
+  guardianSpecialCount: 0
 --- !u!1 &9020600268340190972
 GameObject:
   m_ObjectHideFlags: 0
@@ -320,7 +326,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 6
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 5993146686536460183, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
+  m_Sprite: {fileID: 1648300958088096657, guid: 4df4f76317f53f045b35de9ce2e58a99, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

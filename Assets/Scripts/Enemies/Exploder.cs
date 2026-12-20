@@ -7,6 +7,9 @@ using UnityEngine;
 public class Exploder : Enemy
 {
     const float BlinkInterval = 0.08f;
+    const float SprintDistance = 6f, SprintSpeed = 1.5f; // 0.68: normal Bombacı 6 birimden yakınken 1,5 kat hızlanır (O10)
+    const float GuardianSpeedMult = 1.1f;                // 0.68: Bekçi hızı 0,8 → 1,1 (O10)
+    const float GuardianMineInterval = 2f / 1.5f;        // 0.68: Bekçi mayın bırakma sıklığı +%50 (2 → 1,33 sn) (O10)
 
     [SerializeField] private SpriteRenderer explosionFxPrefab; // kısa süre görünen patlama dairesi
     [SerializeField] private ParticleSystem particlesPrefab;    // patlama partikülleri
@@ -17,6 +20,7 @@ public class Exploder : Enemy
     private float Radius => Stats.radius * (IsElite ? EliteRadius : 1f);
     private float fuseTimer;
     private bool lit;
+    private bool sprinting; // 0.68: yakın mesafe koşu durumu (O10)
     private int hitMask;
     private float mineTimer;
 
@@ -31,7 +35,8 @@ public class Exploder : Enemy
     protected override void OnSpawn()
     {
         lit = false;
-        mineTimer = 2f;
+        sprinting = false;
+        mineTimer = GuardianMineInterval; // 0.68: 2 → 1,33 sn (O10)
         transform.localScale = BaseSize;
     }
 
@@ -40,11 +45,11 @@ public class Exploder : Enemy
         if (IsGuardian)
         {
             Vector2 d = (Vector2)target.position - body.position;
-            body.linearVelocity = Steer(d.normalized) * data.moveSpeed * 0.8f * SpeedMultiplier;
+            body.linearVelocity = Steer(d.normalized) * data.moveSpeed * GuardianSpeedMult * SpeedMultiplier; // 0.68: 0,8 → 1,1 (O10)
             mineTimer -= Time.fixedDeltaTime;
             if (mineTimer <= 0f)
             {
-                mineTimer = 2f;
+                mineTimer = GuardianMineInterval; // 0.68: 2 → 1,33 sn, sıklık +%50 (O10)
                 ArenaFx.Instance?.DropMine(body.position, ColorType.ToColor());
             }
             return;
@@ -53,16 +58,26 @@ public class Exploder : Enemy
         if (!lit)
         {
             Vector2 toPlayer = (Vector2)target.position - body.position;
-            if (toPlayer.magnitude <= Stats.triggerDistance * (IsElite ? EliteReach : 1f))
+            float dist = toPlayer.magnitude;
+            if (dist <= Stats.triggerDistance * (IsElite ? EliteReach : 1f))
             {
                 lit = true;
+                sprinting = false;
                 fuseTimer = Stats.fuseTime;
                 // Güçlü tür daha geniş patlar: alanı fitil boyunca beyaz halkayla gösterilir (uyarısız hasar yok)
                 if (IsElite) ArenaFx.Instance?.Ring(body.position, new Color(1f, 1f, 1f, 0.8f), Radius * 2f, Radius * 2f, Stats.fuseTime, 3);
             }
             else
             {
-                body.linearVelocity = Steer(toPlayer.normalized) * data.moveSpeed * SpeedMultiplier;
+                bool nowSprinting = dist < SprintDistance; // 0.68: 6 birimden yakınken 1,5x hızlanıp kendi renginde yanıp söner (O10)
+                if (nowSprinting)
+                {
+                    Color baseC = ColorType.ToColor();
+                    sprite.color = Mathf.FloorToInt(Time.time * 12f) % 2 == 0 ? Color.Lerp(baseC, Color.white, 0.45f) : baseC;
+                }
+                else if (sprinting) sprite.color = RestColor();
+                sprinting = nowSprinting;
+                body.linearVelocity = Steer(toPlayer.normalized) * data.moveSpeed * (nowSprinting ? SprintSpeed : 1f) * SpeedMultiplier;
                 return;
             }
         }

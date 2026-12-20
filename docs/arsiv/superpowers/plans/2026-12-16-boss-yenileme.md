@@ -8,7 +8,7 @@
 
 **Tech Stack:** Unity 6000.6.6f1, URP 2D, C#. Test çerçevesi yok: doğrulama Unity CLI ile oyun modunda (`unity command script eval`) yapılır, kullanıcı ayrıca oynar.
 
-**Spec:** `docs/superpowers/specs/2026-12-16-boss-yenileme-design.md`
+**Spec:** `docs/arsiv/superpowers/specs/2026-12-16-boss-yenileme-design.md`
 
 ## Global Constraints
 

@@ -17,7 +17,7 @@ MonoBehaviour:
   displayNameEn: Ice Rifle
   descriptionEn: 'Leaves ice where it lands: enemies on it are 60% slower for 3 s.'
   kind: 0
-  damage: 11
+  damage: 13
   fireInterval: 0.3
   bulletSpeed: 15
   projectiles: 1
@@ -62,5 +62,15 @@ MonoBehaviour:
   - {fileID: -4925120676296004274, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   - {fileID: 3121321415401391450, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   fireFrameTime: 0.065
-  bulletSprite: {fileID: 21300000, guid: ade7b904878f6bb4a9d2a30c57052b21, type: 3}
+  bulletSprite: {fileID: 5800272252426421094, guid: 7dff49177877d6b4a976df2f736b011b, type: 3}
+  bulletFrames:
+  - {fileID: 5800272252426421094, guid: 7dff49177877d6b4a976df2f736b011b, type: 3}
+  - {fileID: -7647131584532679502, guid: 7dff49177877d6b4a976df2f736b011b, type: 3}
+  bulletFrameTime: 0.09
+  hitFrames:
+  - {fileID: -8376901254911765726, guid: 8932de436ff08534992dfe9445ccc605, type: 3}
+  - {fileID: -4303591046981632759, guid: 8932de436ff08534992dfe9445ccc605, type: 3}
+  - {fileID: -861817255709231897, guid: 8932de436ff08534992dfe9445ccc605, type: 3}
+  - {fileID: 8756477469789844010, guid: 8932de436ff08534992dfe9445ccc605, type: 3}
+  hitFrameTime: 0.065
   fireSound: {fileID: 0}

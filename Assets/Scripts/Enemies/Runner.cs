@@ -5,7 +5,8 @@ using UnityEngine;
 // Bekçi numarası (0.56): 3,5 sn'de bir arkasına yavru Koşucu bırakır (aynı anda en fazla 4).
 public class Runner : Enemy
 {
-    const float GuardianDashEvery = 3f, GuardianWarn = 0.3f, GuardianDashTime = 0.3f, GuardianDashSpeed = 3.2f;
+    const float GuardianDashEvery = 1.8f, GuardianWarn = 0.3f, GuardianDashTime = 0.3f, GuardianDashSpeed = 3.2f; // 0.68: GuardianDashEvery 3 → 1,8 (O8)
+    const int GuardianRingCount = 6; const float GuardianRingSpeed = 8f; const int GuardianRingDamage = 1; // 0.68: atılma sonu 6 mermilik halka, Atıcı hız/hasarı (O8)
 
     private float dashTimer;
     private Vector2 dashDir;
@@ -65,6 +66,7 @@ public class Runner : Enemy
             {
                 dashTimer = GuardianDashEvery;
                 dashDir = Vector2.zero;
+                FireGuardianRing(); // 0.68: atılma sonunda 6 mermilik halka (O8)
             }
             else if (dashTimer < GuardianWarn)
             {
@@ -76,6 +78,22 @@ public class Runner : Enemy
             }
         }
         body.linearVelocity = ChaseVelocity(speed);
+    }
+
+    // 0.68: Bekçi atılmasının sonunda etrafına 6 mermilik halka (Atıcı hız ve hasarı) (O8)
+    private void FireGuardianRing()
+    {
+        var pool = EnemyBulletPool.Instance;
+        if (pool == null) return;
+        float startAngle = Random.Range(0f, 360f);
+        Color c = ColorType.ToColor();
+        for (int i = 0; i < GuardianRingCount; i++)
+        {
+            float a = (startAngle + i * (360f / GuardianRingCount)) * Mathf.Deg2Rad;
+            Vector2 d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            pool.Fire(body.position + d * 0.7f * BodyScale, d, GuardianRingSpeed, GuardianRingDamage, c);
+        }
+        NotifyFired();
     }
 
     protected override bool CanDodge => !IsGuardian;

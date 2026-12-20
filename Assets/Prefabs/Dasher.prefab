@@ -222,3 +222,9 @@ MonoBehaviour:
   - {fileID: 794039336238337184, guid: 1e3da10f6947c4d47bb8f4fae6f988f1, type: 3}
   - {fileID: 9177385316715253851, guid: 1e3da10f6947c4d47bb8f4fae6f988f1, type: 3}
   - {fileID: -2725795271046373319, guid: 1e3da10f6947c4d47bb8f4fae6f988f1, type: 3}
+  guardianWarnFrames:
+  - {fileID: -7309562154443008081, guid: 1e3da10f6947c4d47bb8f4fae6f988f1, type: 3}
+  - {fileID: 2565636002758894756, guid: 1e3da10f6947c4d47bb8f4fae6f988f1, type: 3}
+  guardianWarnCount: 2
+  guardianSpecialFrames: []
+  guardianSpecialCount: 0

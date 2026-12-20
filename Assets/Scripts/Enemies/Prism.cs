@@ -5,14 +5,16 @@ using UnityEngine;
 public class Prism : Enemy
 {
     const float OtherDamage = 0.2f;
-    // Güçlü tür (GDD 0.44): 4 sn'de bir, 0,6 sn uyarı çizgisinden sonra kısa bir ışın. Yön uyarının başında kilitlenir.
-    const float BeamEvery = 4f, BeamWarn = 0.6f, BeamTime = 0.25f, BeamLength = 9f, BeamHalfWidth = 0.35f;
+    // Güçlü tür (GDD 0.44): 2,5 sn'de bir, 0,6 sn uyarı çizgisinden sonra 3 ışınlık yelpaze (±20°). Yön uyarının başında kilitlenir.
+    const float BeamEvery = 2.5f, BeamWarn = 0.6f, BeamTime = 0.25f, BeamLength = 12f, BeamHalfWidth = 0.35f; // 0.68: BeamEvery 4 → 2,5, BeamLength 9 → 12 (O11)
+    const float MoveSpeedBonus = 1.3f; // 0.68: Prizma yürüme hızı +%30 (O11)
+    const float EliteFanAngle = 20f;   // 0.68: güçlü Prizma 3 ışınlık yelpaze (±20°) (O11)
 
     private Transform spinner;
     private float beamTimer;
     private Vector2 beamDir;
     private bool beamHit;
-    private SpriteRenderer beamLine;
+    private readonly SpriteRenderer[] beamLines = new SpriteRenderer[3]; // 0.68: 3 ışınlık yelpaze (O11)
     private PlayerHealth playerHealth;
     private static int wallMaskP;
     // Bekçi numarası (GDD 9.4): 7 sn'de bir 1 sn uyarı, sonra 3 sn yavaş dönen 3 kollu ışın (durur)
@@ -41,13 +43,17 @@ public class Prism : Enemy
     }
 
     protected override void OnDeath() => HideBeam();
-    private void OnDestroy() { foreach (var a in arms) if (a != null) Destroy(a.gameObject); }
+    private void OnDestroy()
+    {
+        foreach (var a in arms) if (a != null) Destroy(a.gameObject);
+        foreach (var b in beamLines) if (b != null) Destroy(b.gameObject);
+    }
 
     // Bekçi: 3 kollu dönen ışın. Uyarıda ince çizgiler, sonra kalın ışınlar; değen oyuncu 0,8 sn'de bir vurulur.
     private void GuardianArms()
     {
         armsTimer -= Time.fixedDeltaTime;
-        if (armsTimer > ArmsWarn) { HideArms(); body.linearVelocity = ChaseVelocity(data.moveSpeed * SpeedMultiplier); return; }
+        if (armsTimer > ArmsWarn) { HideArms(); body.linearVelocity = ChaseVelocity(data.moveSpeed * MoveSpeedBonus * SpeedMultiplier); return; } // 0.68: hız +%30 (O11)
         body.linearVelocity = Vector2.zero;
         if (armsTimer > 0f && armsTimer + Time.fixedDeltaTime > ArmsWarn) armsAngle = Random.Range(0f, 360f);
         bool firing = armsTimer <= 0f;
@@ -96,7 +102,7 @@ public class Prism : Enemy
     {
         if (IsGuardian) { GuardianArms(); return; }
         bool busy = IsElite && beamTimer < BeamWarn;
-        body.linearVelocity = busy ? Vector2.zero : ChaseVelocity(data.moveSpeed * SpeedMultiplier);
+        body.linearVelocity = busy ? Vector2.zero : ChaseVelocity(data.moveSpeed * MoveSpeedBonus * SpeedMultiplier); // 0.68: hız +%30 (O11)
         if (!IsElite || ArenaFx.Instance == null) return;
 
         float before = beamTimer;
@@ -109,33 +115,41 @@ public class Prism : Enemy
         }
         if (beamTimer > BeamWarn) return;
         if (wallMaskP == 0) wallMaskP = LayerMask.GetMask("Wall", "Pit"); // 0.67: ışın çukurda durur
-        RaycastHit2D wall = Physics2D.Raycast(body.position, beamDir, BeamLength, wallMaskP);
-        Vector2 end = body.position + beamDir * (wall ? wall.distance : BeamLength);
-        if (beamLine == null) beamLine = ArenaFx.Instance.MakeLine(Color.white, 0.06f, 7);
-        beamLine.gameObject.SetActive(true);
 
-        if (beamTimer > 0f)
+        // 0.68: güçlü Prizma tek ışın yerine 3 ışınlık yelpaze (-20°, 0°, +20°) atar (O11)
+        float baseAngle = Mathf.Atan2(beamDir.y, beamDir.x) * Mathf.Rad2Deg;
+        bool warning = beamTimer > 0f;
+        Color warnColor = Color.Lerp(ColorType.ToColor(), Color.white, 0.5f);
+        warnColor.a = Mathf.FloorToInt(beamTimer * 16f) % 2 == 0 ? 0.7f : 0.25f;
+        Color fireColor = Color.Lerp(ColorType.ToColor(), Color.white, 0.7f);
+
+        for (int i = 0; i < 3; i++)
         {
-            // Uyarı: ince, yanıp sönen çizgi
-            Color c = Color.Lerp(ColorType.ToColor(), Color.white, 0.5f);
-            c.a = Mathf.FloorToInt(beamTimer * 16f) % 2 == 0 ? 0.7f : 0.25f;
-            beamLine.color = c;
-            ArenaFx.PlaceLine(beamLine, body.position, end, 0.06f);
-            return;
-        }
-        // Işın: kalın, parlak; oyuncu çizgiye yakınsa bir kez vurur
-        beamLine.color = Color.Lerp(ColorType.ToColor(), Color.white, 0.7f);
-        ArenaFx.PlaceLine(beamLine, body.position, end, BeamHalfWidth * 2f * 0.7f);
-        if (!beamHit && playerHealth != null)
-        {
-            Vector2 p = playerHealth.transform.position;
-            Vector2 seg = end - body.position;
-            float t = Mathf.Clamp01(Vector2.Dot(p - body.position, seg) / Mathf.Max(seg.sqrMagnitude, 0.001f));
-            Vector2 closest = body.position + seg * t;
-            if ((p - closest).sqrMagnitude < BeamHalfWidth * BeamHalfWidth)
+            float rad = (baseAngle + (i - 1) * EliteFanAngle) * Mathf.Deg2Rad;
+            Vector2 d = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
+            RaycastHit2D wall = Physics2D.Raycast(body.position, d, BeamLength, wallMaskP);
+            Vector2 end = body.position + d * (wall ? wall.distance : BeamLength);
+            if (beamLines[i] == null) beamLines[i] = ArenaFx.Instance.MakeLine(Color.white, 0.06f, 7);
+            beamLines[i].gameObject.SetActive(true);
+            if (warning)
             {
-                beamHit = true;
-                playerHealth.TakeHit(PlayerHealth.BulletHp, beamDir);
+                beamLines[i].color = warnColor;
+                ArenaFx.PlaceLine(beamLines[i], body.position, end, 0.06f);
+                continue;
+            }
+            beamLines[i].color = fireColor;
+            ArenaFx.PlaceLine(beamLines[i], body.position, end, BeamHalfWidth * 2f * 0.7f);
+            if (!beamHit && playerHealth != null)
+            {
+                Vector2 p = playerHealth.transform.position;
+                Vector2 seg = end - body.position;
+                float t = Mathf.Clamp01(Vector2.Dot(p - body.position, seg) / Mathf.Max(seg.sqrMagnitude, 0.001f));
+                Vector2 closest = body.position + seg * t;
+                if ((p - closest).sqrMagnitude < BeamHalfWidth * BeamHalfWidth)
+                {
+                    beamHit = true;
+                    playerHealth.TakeHit(PlayerHealth.BulletHp, d);
+                }
             }
         }
         if (beamTimer <= -BeamTime)
@@ -147,7 +161,7 @@ public class Prism : Enemy
 
     private void HideBeam()
     {
-        if (beamLine != null) beamLine.gameObject.SetActive(false);
+        foreach (var b in beamLines) if (b != null) b.gameObject.SetActive(false);
         HideArms();
     }
 

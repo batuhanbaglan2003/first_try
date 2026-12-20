@@ -17,10 +17,14 @@ public class Shooter : Enemy
     private Rigidbody2D targetBody;
     private float strafeSide = 1f, strafeTimer;
     private static int wallMaskS;
-    const float SweepEvery = 6f, SweepWarn = 0.7f, SweepTime = 0.9f, SweepArc = 80f, SweepWidth = 0.35f;
+    const float SweepEvery = 6f, SweepWarn = 1.1f, SweepTime = 1.6f, SweepArc = 60f, SweepWidth = 0.35f; // 0.68: SweepWarn 0,7 → 1,1, SweepTime 0,9 → 1,6, SweepArc 80 → 60 (O9)
+    const float SweepMinDistance = 3f; // 0.68: oyuncu 3 birimden yakınsa süpürme başlamaz, yelpaze atar (O9)
+    const int ConeSegments = 12; // 0.68: uyarı konisi dilim sayısı (O9)
     private float sweepTimer, sweepT = -1f, sweepFrom, sweepDir;
     private bool sweepHit;
     private SpriteRenderer sweepLine;
+    private GameObject sweepConeObj;
+    private Mesh sweepConeMesh;
     private PlayerHealth playerHealth;
 
     public override float ActionProgress => burstLeft > 0 ? 0f : -1f;
@@ -45,6 +49,58 @@ public class Shooter : Enemy
         sweepT = -1f;
         if (sweepLine != null) Destroy(sweepLine.gameObject);
         sweepLine = null;
+        HideSweepCone();
+    }
+
+    // 0.68: uyarı süresince süpürmenin tamamını gösteren soluk koni (O9)
+    private void HideSweepCone()
+    {
+        if (sweepConeObj != null) Destroy(sweepConeObj);
+        sweepConeObj = null;
+        if (sweepConeMesh != null) Destroy(sweepConeMesh);
+        sweepConeMesh = null;
+    }
+
+    private void UpdateSweepCone(Color color)
+    {
+        if (sweepConeObj == null)
+        {
+            sweepConeObj = new GameObject("SweepCone");
+            var mf = sweepConeObj.AddComponent<MeshFilter>();
+            var mr = sweepConeObj.AddComponent<MeshRenderer>();
+            sweepConeMesh = new Mesh();
+            mf.sharedMesh = sweepConeMesh;
+            mr.sharedMaterial = sweepLine != null ? sweepLine.sharedMaterial : sprite.sharedMaterial;
+            mr.sortingOrder = 6;
+        }
+        sweepConeObj.transform.position = body.position;
+        int vertCount = ConeSegments + 2;
+        var verts = new Vector3[vertCount];
+        var colors = new Color[vertCount];
+        var tris = new int[ConeSegments * 3];
+        verts[0] = Vector3.zero;
+        colors[0] = color;
+        for (int i = 0; i <= ConeSegments; i++)
+        {
+            float frac = i / (float)ConeSegments;
+            float rad = (sweepFrom + sweepDir * SweepArc * frac) * Mathf.Deg2Rad;
+            Vector2 d = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
+            RaycastHit2D wall = Physics2D.Raycast(body.position, d, 30f, wallMaskS);
+            float dist = wall ? wall.distance : 30f;
+            verts[i + 1] = (Vector3)(d * dist);
+            colors[i + 1] = color;
+        }
+        bool ccw = sweepDir >= 0f;
+        for (int i = 0; i < ConeSegments; i++)
+        {
+            tris[i * 3] = 0;
+            tris[i * 3 + 1] = ccw ? i + 1 : i + 2;
+            tris[i * 3 + 2] = ccw ? i + 2 : i + 1;
+        }
+        sweepConeMesh.Clear();
+        sweepConeMesh.vertices = verts;
+        sweepConeMesh.colors = colors;
+        sweepConeMesh.triangles = tris;
     }
 
     // Tarama ışını (Bekçi). true dönerse bu karede başka hareket yok.
@@ -54,6 +110,7 @@ public class Shooter : Enemy
         {
             sweepTimer -= Time.fixedDeltaTime;
             if (sweepTimer > 0f || burstLeft > 0 || ArenaFx.Instance == null) return false;
+            if (Vector2.Distance(body.position, target.position) < SweepMinDistance) return false; // 0.68: 3 birimden yakınsa süpürme başlamasın (O9)
             if (Physics2D.Linecast(body.position, target.position, wallMaskS).collider != null) return false;
             // Gideceğin yerin bir yanından başlar, öbür yanına geçer
             Vector2 aim = AimDirection();
@@ -75,9 +132,13 @@ public class Shooter : Enemy
             width = 0.06f;
             c.a = Mathf.FloorToInt(sweepT * 14f) % 2 == 0 ? 0.85f : 0.3f;
             sprite.color = Mathf.FloorToInt(sweepT * 16f) % 2 == 0 ? Color.white : ColorType.ToColor();
+            Color coneColor = ColorType.ToColor();
+            coneColor.a = Mathf.FloorToInt(sweepT * 14f) % 2 == 0 ? 0.24f : 0.14f;
+            UpdateSweepCone(coneColor); // 0.68: uyarı boyunca tüm süpürme alanı soluk koni olarak görünür (O9)
         }
         else
         {
+            HideSweepCone(); // 0.68: ışın başlayınca uyarı konisi kalkar (O9)
             float k = (sweepT - SweepWarn) / SweepTime;
             if (k >= 1f)
             {

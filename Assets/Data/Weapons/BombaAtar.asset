@@ -17,7 +17,7 @@ MonoBehaviour:
   displayNameEn: Grenade Launcher
   descriptionEn: Explodes on impact or after 0.8 s, 2 unit radius.
   kind: 0
-  damage: 32
+  damage: 37
   fireInterval: 0.9
   bulletSpeed: 9
   projectiles: 1
@@ -62,5 +62,16 @@ MonoBehaviour:
   - {fileID: 1698149037784504753, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   - {fileID: -1864764771713702639, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   fireFrameTime: 0.075
-  bulletSprite: {fileID: 21300000, guid: 95b8de8819d640844a3856314da0bc05, type: 3}
+  bulletSprite: {fileID: 4690566458360389123, guid: 2410d996dce69184f8045221d7e46979, type: 3}
+  bulletFrames:
+  - {fileID: 4690566458360389123, guid: 2410d996dce69184f8045221d7e46979, type: 3}
+  - {fileID: 5189645969165550780, guid: 2410d996dce69184f8045221d7e46979, type: 3}
+  bulletFrameTime: 0.09
+  hitFrames:
+  - {fileID: 1459474371473266996, guid: 62db0bf8e9d6bf344b994b58e2a7a0d2, type: 3}
+  - {fileID: -8092121125504206297, guid: 62db0bf8e9d6bf344b994b58e2a7a0d2, type: 3}
+  - {fileID: 7321229462600742196, guid: 62db0bf8e9d6bf344b994b58e2a7a0d2, type: 3}
+  - {fileID: -3721243007260559873, guid: 62db0bf8e9d6bf344b994b58e2a7a0d2, type: 3}
+  - {fileID: -6223657968342561793, guid: 62db0bf8e9d6bf344b994b58e2a7a0d2, type: 3}
+  hitFrameTime: 0.06
   fireSound: {fileID: 0}

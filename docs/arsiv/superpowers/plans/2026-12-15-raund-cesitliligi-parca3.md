@@ -8,7 +8,7 @@
 
 **Tech Stack:** Unity 6000.6.6f1, URP 2D, C#, Unity CLI.
 
-**Spec:** `docs/superpowers/specs/2026-12-15-oynanis-derinlesme-design.md` (5.2, 6, 6b; güçlü tür listesi 15 Aralık'ta onaylandı).
+**Spec:** `docs/arsiv/superpowers/specs/2026-12-15-oynanis-derinlesme-design.md` (5.2, 6, 6b; güçlü tür listesi 15 Aralık'ta onaylandı).
 
 ## Global Constraints
 
