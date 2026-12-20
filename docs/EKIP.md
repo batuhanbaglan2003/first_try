@@ -48,9 +48,12 @@ Claude Code'un kotası darken yönetici **DeepSeek Pro** (studyo'da sağ üst, "
 | 5b | Yönetici | I2 bağlama: mermi/vuruş/Bekçi sprite'larını koda bağla (Copilot yazmadı, yönetici yazdı) | [x] |
 | 5c | Gemini | I3 çizim düzeltme: Player hit/shoot + Shooter namlu boş cel (`docs/tasks/I3-cizim-duzeltme.md`) | [x] |
 | 5d | Gemini | F2 İngilizce açıklamalar: `docs/tasks/F2-ingilizce-metin.md` (sadece `BuilderSprites.cs`) | [x] |
-| 6 | Sen | `docs/mockups/E/` içindeki 3 boss can barından birini seç (H); sarı, yeşil, kırmızı boss için fikirlerini yaz (G) | [ ] |
-| 7 | Yönetici → sen → Copilot | F'yi Unity'de derle, sahneyi eşitle → sen oyna → "commit at, pushla" de, Copilot yapar | [ ] |
+| H1 | Copilot | Boss barı %50 öfke işareti: `docs/tasks/H1-boss-bar-ofke.md` (sadece `BossHud.cs`) | [x] |
+| G | Gemini | Üç zayıf boss: `docs/tasks/G-bosslar.md` (`BossRacer.cs`, `BossShroom.cs`, `BossBrawler.cs`) | [ ] |
+| 6 | Sen | G paketini oynayınca geri bildirim ver (boss can barı zaten seçenek 3 ile bağlı, H, commit `4b33fce`) | [ ] |
+| 7 | Yönetici → sen → Copilot | F'yi Unity'de derle, sahneyi eşitle → sen oyna → "commit at, pushla" de, Copilot yapar | [x] |
 | 8 | Claude Code | Windows demo build ve GitHub Releases linki | [ ] |
 
 1 ve 2 aynı anda çalışabilir (farklı dosyalar). 5, 1 bitmeden başlamaz (ikisi de Gemini).
 Not (20 Aralık 04:17): I3 ve F2 doğrulandı; F derlendi, sahneler eşitlendi (#7'de sıra sende: oyna). Shooter.aseprite.meta içe aktarma ayarları düzeltildi (GUID aynı kaldı).
+Not (20 Aralık 13:02): F/I/I3/F2 commit + push edildi (`5ac36f8`, Copilot). H1 kodu Copilot yazdı (`BossHud.cs`, RageMark %50) — Unity kapalı, derleme + sahne eşitleme Unity açılınca yapılacak.

@@ -63,6 +63,9 @@ public class BossHud : MonoBehaviour
             if (pos > 0)
                 Ui.Image(Ui.Rect(frame, "Notch" + i, new Vector2(0f, 0.5f), new Vector2(2 + pos * (segmentW + Gap) - Gap / 2f - 0.5f, 0), new Vector2(1, SegmentH + 8)), null, Ui.White);
         }
+        // 0.68: Tek aşamalı renk boss'unda %50 öfke eşiğini dolgunun üstünde göster.
+        if (n == 1)
+            Ui.Image(Ui.Rect(frame, "RageMark", new Vector2(0f, 0.5f), new Vector2((BarW + 4f) / 2f - 0.5f, 0), new Vector2(1, SegmentH + 8)), null, Ui.White);
     }
 
     private void Update()
