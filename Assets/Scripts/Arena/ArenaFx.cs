@@ -73,7 +73,12 @@ public class ArenaFx : MonoBehaviour
         bool weaponDeath = !e.IsGuardian && (e.IsSlowed || w != null && (w.feel == WeaponFeel.Flame || w.feel == WeaponFeel.Lightning || w.feel == WeaponFeel.Ice));
         var es = e.GetComponent<EnemySprite>();
         if (!weaponDeath && es != null && es.DeathFrames is { Length: > 0 } df && e.BodySprite != null)
-            StartCoroutine(FramesRoutine(df, e.BodySprite, c, e.IsGuardian ? 0.09f : 0.07f));
+        {
+            // Yeni çizilen ölümler (asker, nişancı, dalıcı, patlayan, bölünen, kalkanlı) okunacak kadar yavaş oynar, son kare yerde kalır.
+            // Yavru da Runner sınıfıdır ama 12 piksellik eski çizimini kullanır.
+            bool redrawn = !e.IsGuardian && (e is Shooter or Dasher or Exploder or Splitter or Shielder || e is Runner && df[0] != null && df[0].rect.width > 12f);
+            StartCoroutine(FramesRoutine(df, e.BodySprite, c, e.IsGuardian ? 0.09f : redrawn ? 0.12f : 0.07f, redrawn ? 0.35f : 0f, e is Dasher && redrawn ? 2 : -1));
+        }
         Sparks(e.transform.position, e.IsGuardian ? 24 : 10, c, e.IsGuardian ? 9f : 7f, 0.35f, 0.14f);
         Sparks(e.transform.position, 4, Color.white, 4f, 0.2f, 0.1f);
         TypeDeath(e, c);
@@ -144,7 +149,7 @@ public class ArenaFx : MonoBehaviour
     }
 
     // Ölüm kareleri: düşmanın yerinde, kendi renginde bir kez oynar, son karede söner
-    private IEnumerator FramesRoutine(Sprite[] frames, SpriteRenderer source, Color color, float frameTime)
+    private IEnumerator FramesRoutine(Sprite[] frames, SpriteRenderer source, Color color, float frameTime, float lastFrameTime = 0f, int uprightFrom = -1)
     {
         var go = new GameObject("Death");
         go.transform.position = source.transform.position;
@@ -158,8 +163,14 @@ public class ArenaFx : MonoBehaviour
         for (int i = 0; i < frames.Length; i++)
         {
             if (frames[i] != null) sr.sprite = frames[i];
+            // Gittiği yöne dönük düşman (Dalıcı): yere düşen parçaları düz durur
+            if (i == uprightFrom)
+            {
+                sr.flipX = go.transform.right.x < 0f;
+                go.transform.rotation = Quaternion.identity;
+            }
             if (i == frames.Length - 1) { Color c = color; c.a = 0.6f; sr.color = c; }
-            yield return new WaitForSeconds(frameTime);
+            yield return new WaitForSeconds(i == frames.Length - 1 && lastFrameTime > 0f ? lastFrameTime : frameTime);
         }
         Destroy(go);
     }

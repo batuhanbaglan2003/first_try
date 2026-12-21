@@ -522,7 +522,7 @@ public static partial class PrototypeBuilder
             // Tepme (GDD 13.1, 0.31)
             // 0.69: daha oturaklı: kamera 0,25 → 0,42, silah tepmesi 0,4 → 0,55
             w.gunKick = 0.55f; w.cameraKick = 0.42f;
-            w.displayName = "Pompalı"; w.damage = 10f; // 0.69: 9 → 10 w.fireInterval = 0.7f; w.bulletSpeed = 16f; // 0.68: hasar 6 → 9 (O3)
+            w.displayName = "Pompalı"; w.damage = 10f; w.fireInterval = 0.7f; w.bulletSpeed = 16f; // 0.68: hasar 6 → 9 (O3), 0.69: 9 → 10
             w.projectiles = 9; w.spreadAngle = 3f; w.randomSpread = 2f; w.lifetime = 0.65f; w.bulletSize = new Vector2(5f, 5f); // 0.68: saçma 8 → 9, ömür 0,6 → 0,65 (O3)
             // 0.69: sarsıntı 0,18 → 0,32, geri itme 9 → 14, isabet donması 0,03 → 0,05, itme 1,3 → 1,8, atış donması 0,03; 2,5 birim içinde saçma 1,6 kat
             w.speedJitter = 0.15f; w.knockback = 1.8f; w.fireShake = 0.32f; w.playerRecoil = 14f; w.hitStop = 0.05f; w.flashScale = 2.1f; w.fireFreeze = 0.03f;

@@ -13,11 +13,44 @@ public class EnemyGun : MonoBehaviour
     private float angle;
     private float recoil;
 
+    // Nişancı ateşe hazırlanırken: gövde çöker, namlu geri çekilir, ağzında ışık büyür
+    const float Pixel = 1f / 16f;
+    const float ChargePull = 3f * Pixel, ChargeDrop = 2f * Pixel, MuzzleDistance = 11f * Pixel;
+    private SpriteRenderer glow;
+    private static Sprite[] glowSprites; // küçük, büyük
+
     private void Awake()
     {
         enemy = GetComponent<Enemy>();
         body = GetComponent<SpriteRenderer>();
         if (enemy != null) enemy.Fired += OnFired;
+        if (enemy is Shooter && gun != null)
+        {
+            glow = new GameObject("MuzzleGlow").AddComponent<SpriteRenderer>();
+            glow.transform.SetParent(gun.transform, false);
+            glow.transform.localPosition = new Vector3(MuzzleDistance, 0f, 0f);
+            glow.sharedMaterial = gun.sharedMaterial;
+            glow.sortingLayerID = gun.sortingLayerID;
+            glow.sortingOrder = gun.sortingOrder + 1;
+            glow.enabled = false;
+        }
+    }
+
+    private static Sprite Glow(int index)
+    {
+        if (glowSprites == null || glowSprites[0] == null) glowSprites = new[] { MakeGlow(3), MakeGlow(5) };
+        return glowSprites[index];
+    }
+
+    // Köşeleri kırpılmış küçük kare
+    private static Sprite MakeGlow(int size)
+    {
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+                tex.SetPixel(x, y, (x == 0 || x == size - 1) && (y == 0 || y == size - 1) ? Color.clear : Color.white);
+        tex.Apply();
+        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 16f);
     }
 
     private void OnDestroy()
@@ -48,7 +81,20 @@ public class EnemyGun : MonoBehaviour
         recoil = Mathf.MoveTowards(recoil, 0f, kick * 6f * Time.deltaTime);
         var t = gun.transform;
         t.localRotation = Quaternion.Euler(0f, 0f, angle);
-        t.localPosition = -(Vector3)(dir * recoil);
+        float charge = glow != null && !enemy.IsGuardian ? enemy.WarnProgress : -1f;
+        bool charging = charge >= 0f && body.enabled;
+        Vector2 offset = -dir * recoil;
+        if (charging) offset += -dir * (ChargePull * charge) + Vector2.down * ChargeDrop;
+        t.localPosition = offset;
+        if (glow != null)
+        {
+            glow.enabled = charging;
+            if (charging)
+            {
+                glow.sprite = Glow(charge < 0.5f ? 0 : 1);
+                glow.color = Color.Lerp(body.color, Color.white, 0.5f);
+            }
+        }
         gun.flipY = dir.x < 0f;              // sola bakarken gölgesi altta kalsın
         gun.color = body.color;
         gun.enabled = body.enabled;

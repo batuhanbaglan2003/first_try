@@ -246,7 +246,11 @@ MonoBehaviour:
   warnCount: 0
   specialFrames: []
   specialCount: 0
-  deathFrames: []
+  deathFrames:
+  - {fileID: 1152687896449631426, guid: 06a12f76f8ecb7e45bd19eaba8cbd14e, type: 3}
+  - {fileID: 7446690792847569635, guid: 06a12f76f8ecb7e45bd19eaba8cbd14e, type: 3}
+  - {fileID: -4968698207457086196, guid: 06a12f76f8ecb7e45bd19eaba8cbd14e, type: 3}
+  - {fileID: 386277710341257677, guid: 06a12f76f8ecb7e45bd19eaba8cbd14e, type: 3}
   guardianHitFrames:
   - {fileID: 1447201400502840089, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
   - {fileID: 6230869732188764775, guid: 029fb0b85c0cd8046a87f1f332ed22ba, type: 3}
