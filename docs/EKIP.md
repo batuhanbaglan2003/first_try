@@ -1,59 +1,40 @@
 # Stüdyo düzeni: hangi yapay zeka ne yapar
 
 Başlatma: `Tools/ajanlar/studyo.ps1` dosyasına sağ tık → "PowerShell ile çalıştır".
-Tek bir Windows Terminal penceresi açılır, iki sekme: "Ekip" (2x2: sol üst Gemini Neon, sağ üst Yönetici, sol alt Gemini Carbon, sağ alt Copilot) ve "Soru" (DeepSeek Free).
+
+**20 Aralık akşamından beri yönetici Claude Code.** İşleri o dağıtır, gelen her işi o kontrol eder, Unity'de o derler.
+Neden değişti: DeepSeek yönetimindeki I paketinde Gemini bir betikle 17 karakter dosyasını baştan üretti; ölüm, vuruş ve saldırı karelerinin çoğu düz beyaz kutuya döndü (Dasher kayarken beyaz kutu, oyuncunun vuruş karesi beyaz leke). Kontrol `git diff`'e baktığı için görsel bozukluk görülmedi. Bu dosyalar `4b33fce` hâline döndürüldü.
 
 ## Ajanlar
 
-| Bölme | Ajan | Model | İşi | Dokunduğu yer |
-|---|---|---|---|---|
-| Sol üst | **Gemini Neon** (Antigravity) | gemini-4-neon-medium | İşçi: oynanış kodu ve çizim | `Assets/Scripts/`, `Assets/Art/`, `Tools/aseprite/` |
-| Sağ üst | **Yönetici** (OpenCode) | DeepSeek V4 Pro | **Yönetici:** işleri dağıtır, Gemini'nin işini kontrol eder, görev dosyası yazar, belgeler ve README; Unity'de derleme ve sahne eşitleme (`docs/UNITY_CLI.md`) | `docs/`, `README.md`, `CLAUDE.md`, `AGENTS.md`, sahneler (sadece eşitleme) |
-| Sol alt | **Gemini Carbon** (Antigravity) | gemini-4-carbon-medium | İkinci görüş: zor hata, büyük plan; yönetici çağırır | Yöneticinin verdiği iş |
-| Sağ alt | **DeepSeek Free** (OpenCode) | deepseek-v4.1-flash-free | Soru cevap: "şu kod nerede, bu dosya ne yapıyor" | Hiçbir şey değiştirmez |
-| Sağ (uzun) | **Copilot** (CLI, Education) | Copilot'un modelleri | **İkinci kodcu ve git:** Gemini'den ayrı dosyalarda kod işleri (Gemini çizimdeyken kod ona), kod incelemesi; kullanıcı isteyince commit ve push; ekip gelince GitHub işleri | Görevde adı geçen dosyalar; git |
-| (bu uygulama) | **Claude Code** | Opus 5.5 | Büyük kararlar, düzenin kendisi, zor Unity işleri ve build; az kullanılır (kota dar) | Her yer |
-
-Not (20 Aralık): Antigravity içindeki Claude Opus'un kotası çok küçük ve bitti; yönetici DeepSeek Pro oldu. `opus.ps1` duruyor, kota yenilenince sadece çok zor işlerde kullanılır.
-Kota: Gemini Neon ve Carbon aynı Gemini kotasını paylaşır (22 Aralık'ta yenilenir); DeepSeek Pro 5$ krediden yer.
-
-## Yönetici (Claude Code yokken)
-Claude Code'un kotası darken yönetici **DeepSeek Pro** (studyo'da sağ üst, "Yonetici") olur. Kullanıcı emirlerini ona yazar. İşi:
-1. Bu dosyadaki "Sıradaki işler" tablosundan sıradaki işi seçer; bağımlılığa ve "Dokunduğu yer" kuralına bakar.
-2. İşi bir ajana gönderir (emir tek satır, Türkçe):
-   `powershell -ExecutionPolicy Bypass -File Tools\ajanlar\gonder.ps1 -Ajan <gemini|copilot|carbon|deepseek-free> -Emir "<emir>" -Baslik "<ajan: iş>"`
-   Emir ajanın kendi bölmesinde açılır (bölmedeki eski oturum kapanır, emirli yenisi gelir). **Sadece işi bitmiş ajana gönder**, çalışan ajan yarıda kalır.
-3. Biten işi `git diff` ile kontrol eder, tablodaki kutuyu `[x]` yapar, kısa rapor yazar.
-4. Kod değişince Unity'de derler ve sahneyi eşitler (`docs/UNITY_CLI.md`), sonra kullanıcıya "oynamaya hazır" der.
-5. **Yapmaz:** commit/push (Copilot'un işi, kullanıcı isteyince), GDD'ye yeni özellik ekleme, kullanıcıya sormadan büyük tasarım kararı. Bunlar Claude Code ve kullanıcının.
+| Ajan | Model | İşi | Dokunduğu yer |
+|---|---|---|---|
+| **Claude Code** (bu uygulama) | Opus 5.5 | **Yönetici.** Plan, görev dosyası, gelen işin kontrolü (çizimde eski/yeni yan yana görsel karşılaştırma), zor kod, Unity'de derleme ve sahne eşitleme, GDD/PLAN | Her yer |
+| **Copilot** (CLI) | Copilot'un modelleri | Tek dosyalık, sınırları belli kod işleri (görev dosyasıyla); kullanıcı isteyince commit ve push | Görevde adı geçen dosyalar; git |
+| **DeepSeek Pro** (OpenCode, "Yonetici" bölmesi) | DeepSeek V4 Pro | Artık yönetici değil. İkinci kodcu: Copilot doluyken tek dosyalık kod işi | Görevde adı geçen dosyalar |
+| **Gemini Neon** (Antigravity) | gemini-4-neon-medium | Sadece çizim, 22 Aralık'ta kota yenilenince. Var olan dosyaya dokunmadan önce taslak gösterir | Görevde adı geçen `.aseprite` dosyaları, `docs/mockups/` |
+| **Gemini Carbon** (Antigravity) | gemini-4-carbon-medium | İkinci görüş; Claude Code çağırırsa | Hiçbir şey değiştirmez |
+| **DeepSeek Free** (OpenCode) | deepseek-v4.1-flash-free | Soru-cevap ("şu kod nerede") | Hiçbir şey değiştirmez |
 
 ## Kurallar
-1. **Aynı anda iki ajan aynı dosyaya dokunmaz.** Yukarıdaki "Dokunduğu yer" sütunu bunun için var.
-2. **Görev dosyası olmadan iş yok.** Her iş `docs/tasks/` altında tek sayfa. Ajana verilecek söz hep aynı:
-   `AGENTS.md ve docs/tasks/<dosya>.md dosyalarını oku, görevi yap, bitince rapor ver.`
-3. **Commit ve push sadece kullanıcı isteyince, Copilot yapar.** Önce yönetici kontrol eder, kullanıcı oynar.
-4. **Unity'yi kimse açık oyun sırasında bozmasın:** derleme ve sahne eşitlemeyi yönetici yapar, önce oyunun açık olmadığını kontrol eder (`docs/UNITY_CLI.md`).
-5. Bir ajan bir komut için onay isterse oku, anlamadıysan onaylama, Claude Code'a sor.
+1. **Aynı anda iki ajan aynı dosyaya dokunmaz.**
+2. **Görev dosyası olmadan iş yok** (`docs/tasks/`). Ajana verilecek söz: `AGENTS.md ve docs/tasks/<dosya>.md dosyalarını oku, görevi yap, bitince rapor ver.`
+3. **Çizim betikleri var olan bir dosyanın tamamını yeniden üretemez.** Sadece görevde adı geçen etiketlerin kareleri değişir; diğer kareler bayt bayt aynı kalır. Claude Code her çizim işinde eski ve yeni kareleri yan yana görüntüleyip kontrol eder.
+4. **Commit ve push sadece kullanıcı isteyince.**
+5. **Unity'ye sadece Claude Code dokunur**, önce oyunun açık olmadığını kontrol eder (`docs/UNITY_CLI.md`).
+6. Bir ajan bir komut için onay isterse ve ne olduğunu anlamadıysan onaylama, Claude Code'a sor.
 
-## Sıradaki işler (pazartesiye kadar)
+## Sıradaki işler (20 Aralık planı)
 
-| # | Kim | İş | Durum |
+| Paket | İçerik | Kim | Durum |
 |---|---|---|---|
-| 1 | Gemini | F paketi: `docs/tasks/F-denge.md` (sadece .cs dosyaları) | [x] |
-| 2 | DeepSeek Pro | Belge toparlama: `docs/tasks/D-belge-toparlama.md` (sadece .md dosyaları) | [x] |
-| 3 | Yönetici | 1 bitince: Gemini'nin F değişikliklerini incele (`git diff`), sadece rapor ver | [x] |
-| 4 | Opus | PLAN.md'deki I paketinden çizim görev dosyası yaz: `docs/tasks/I-cizim.md` (ART_HANDOFF kurallarıyla) | [x] |
-| 4b | Yönetici | README'yi demo için doldur (GDD 1, 2, 3. bölümlerden kısa tanıtım ve "Nasıl oynanır"; sadece README.md) | [x] |
-| 5 | Gemini | 1 bittikten sonra: I çizim paketi | [x] |
-| 5b | Yönetici | I2 bağlama: mermi/vuruş/Bekçi sprite'larını koda bağla (Copilot yazmadı, yönetici yazdı) | [x] |
-| 5c | Gemini | I3 çizim düzeltme: Player hit/shoot + Shooter namlu boş cel (`docs/tasks/I3-cizim-duzeltme.md`) | [x] |
-| 5d | Gemini | F2 İngilizce açıklamalar: `docs/tasks/F2-ingilizce-metin.md` (sadece `BuilderSprites.cs`) | [x] |
-| H1 | Copilot | Boss barı %50 öfke işareti: `docs/tasks/H1-boss-bar-ofke.md` (sadece `BossHud.cs`) | [x] |
-| G | Gemini | Üç zayıf boss: `docs/tasks/G-bosslar.md` (`BossRacer.cs`, `BossShroom.cs`, `BossBrawler.cs`) | [ ] |
-| 6 | Sen | G paketini oynayınca geri bildirim ver (boss can barı zaten seçenek 3 ile bağlı, H, commit `4b33fce`) | [ ] |
-| 7 | Yönetici → sen → Copilot | F'yi Unity'de derle, sahneyi eşitle → sen oyna → "commit at, pushla" de, Copilot yapar | [x] |
-| 8 | Claude Code | Windows demo build ve GitHub Releases linki | [ ] |
-
-1 ve 2 aynı anda çalışabilir (farklı dosyalar). 5, 1 bitmeden başlamaz (ikisi de Gemini).
-Not (20 Aralık 04:17): I3 ve F2 doğrulandı; F derlendi, sahneler eşitlendi (#7'de sıra sende: oyna). Shooter.aseprite.meta içe aktarma ayarları düzeltildi (GUID aynı kaldı).
-Not (20 Aralık 13:02): F/I/I3/F2 commit + push edildi (`5ac36f8`, Copilot). H1 kodu Copilot yazdı (`BossHud.cs`, RageMark %50) — Unity kapalı, derleme + sahne eşitleme Unity açılınca yapılacak.
+| 1 | Sprite kurtarma (17 dosya `4b33fce`'ye), Shooter/Orbiter boş cel düzeltmesi, Bekçi yön hatası, güçlü düşman parlaması (kendi renginde nabızlı hâle), G boss kodunun kontrolü ve derleme | Claude Code | derlendi, kullanıcı testinde |
+| 2 | Silah hissi: Pompalı (sarsıntı, tepki, itme), Sniper (ileride öldürücü, tepki), Bumerang (uzaktan etkili), Mayın (avcı mayın) | Claude Code | derlendi, kullanıcı testinde |
+| 3 | Can paketi oranı canın azaldıkça artar; Bekçi can barı son vurulanı gösterir; seçili silah kartı daha belirgin; 40. dakikadan sonra sert zorluk | Claude Code | derlendi, kullanıcı testinde |
+| 4 | Bekçi çizimleri (Delici hariç 6 tane), `docs/tasks/K-bekci-cizim.md` | Gemini çizdi (çalışma kopyası), Claude Code kontrol edip aldı | derlendi, kullanıcı testinde |
+| 5 | CRT ekran bombesi ve kenar kararması, kendi tarzımız (PLAN cila maddesi); önce kullanıcıyla görünüm konuşulur | Claude Code | [ ] |
+| 6 | Warden hataları: arada kaybolma, çift sprite görünmesi (Claude Code oyunda inceler), etraftaki halka kalkar, Nişancı Warden'ı yeniden tasarım | Claude Code (kod), Gemini (çizim) | [ ] |
+| 7 | Mermiler: 13 silaha büyük ve ayırt edilir mermi çizimi (Bumerang dahil); şu an 6x3 piksel çizim + yuvarlak hale "boncuk" gibi görünüyor. Çarpışma kutusu çizimden ayrılır | Gemini (çizim), Claude Code (kod) | [ ] |
+| 8 | Düşman saldırı kareleri daha belirgin (çizim + kodda hazırlık parlaması) | Gemini, Claude Code | [ ] |
+| 9 | Ölüm efektleri ve kareleri tipe göre çeşitlenir | Gemini, Claude Code | [ ] |
+| - | Windows demo build ve GitHub Releases linki | Claude Code | [ ] |

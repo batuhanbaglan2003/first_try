@@ -71,13 +71,29 @@ public class WaveSpawner : MonoBehaviour
 
     public static WaveSpawner Instance { get; private set; }
 
+    // 0.69: Uzatma. Koşunun 40. dakikasından sonra her dakika sertleşir; iyi oyuncu da 5-10 dakikada düşsün.
+    // m = 40'ı geçen dakika. Kullanıcı iki kez fazla buldu, ilk hâlin dörtte birine indi. 60. dakikada (tavan): can x2, hız +%15, çıkış 1,6 kat sık, güçlü tür +%15, aynı anda +10 düşman, raund +%50.
+    const float OvertimeStartSec = 40f * 60f;
+    // 0.69: kullanıcı kararı: 60. dakikada (20 dk uzatma) artış durur; iyi oyuncu istediği kadar oynayabilsin
+    const float OvertimeMaxMinutes = 20f;
+    public static float OvertimeMinutes => RunTracker.Current == null ? 0f
+        : Mathf.Clamp((RunTracker.Current.Elapsed - OvertimeStartSec) / 60f, 0f, OvertimeMaxMinutes);
+    static float OvertimeHealth => 1f + 0.05f * OvertimeMinutes;
+    static float OvertimeSpeed => Mathf.Min(1.15f, 1f + 0.0075f * OvertimeMinutes);
+    static float OvertimeInterval => 1f / (1f + 0.03f * OvertimeMinutes);
+    static float OvertimeElite => Mathf.Min(0.15f, 0.01f * OvertimeMinutes);
+    int MaxEnemiesNow => maxEnemies + Mathf.Min(10, Mathf.RoundToInt(0.5f * OvertimeMinutes));
+
     // Sahnedeki Bekçi (HUD can barı için): yaşayan ilk Bekçi (baskında birden fazla). Yoksa null.
     public Enemy Guardian
     {
         get
         {
-            foreach (var g in guardians) if (g != null && g.IsAlive && g.IsGuardian) return g;
-            return null;
+            // 0.69: birden fazla Bekçi varsa en son vurulanı göster (hiç vurulmadıysa ilki)
+            Enemy best = null;
+            foreach (var g in guardians)
+                if (g != null && g.IsAlive && g.IsGuardian && (best == null || g.HitTime > best.HitTime)) best = g;
+            return best;
         }
     }
 
@@ -159,7 +175,7 @@ public class WaveSpawner : MonoBehaviour
         if (minionPool == null || player == null) return null;
         if (Physics2D.OverlapCircle(position, 0.3f, wallMask)) position = ClampToArena(position);
         Enemy e = minionPool.Get();
-        e.Spawn(position, color, player, minionPool.Release, false, healthMultiplier, speedMultiplier);
+        e.Spawn(position, color, player, minionPool.Release, false, healthMultiplier * OvertimeHealth, speedMultiplier * OvertimeSpeed); // 0.69: uzatma
         return e;
     }
 
@@ -178,7 +194,7 @@ public class WaveSpawner : MonoBehaviour
         EnemyColor color = ArenaLayout.Instance != null ? ArenaLayout.Instance.WallColor : EnemyColorExtensions.Random();
         miniBoss = Instantiate(miniBossPrefab);
         miniBoss.Spawn(point, color, player, e => { if (e != null) Destroy(e.gameObject); }, true, 1f, speedMultiplier,
-            GuardianHealthForWave(wave) * healthScale * MiniBossHealth); // 0.68: 5. dalga sonrası yarı artış (O5)
+            GuardianHealthForWave(wave) * healthScale * MiniBossHealth * OvertimeHealth); // 0.69: uzatma // 0.68: 5. dalga sonrası yarı artış (O5)
         RoundManager.Current?.AnnounceMiniBoss(miniBoss);
         return true;
     }
@@ -204,7 +220,7 @@ public class WaveSpawner : MonoBehaviour
         var pool = pools[type];
         if (avoid == null) GuardianPending = Mathf.Max(0, GuardianPending - 1);
         Enemy g = pool.Get();
-        g.Spawn(point, EnemyColorExtensions.Random(), player, pool.Release, true, 1f, speedMultiplier, GuardianHealthForWave(wave) * healthScale); // 0.68: 5. dalga sonrası yarı artış (O5)
+        g.Spawn(point, EnemyColorExtensions.Random(), player, pool.Release, true, 1f, speedMultiplier, GuardianHealthForWave(wave) * healthScale * OvertimeHealth); // 0.68: 5. dalga sonrası yarı artış (O5); 0.69: uzatma
         guardians.Add(g);
         return true;
     }
@@ -231,6 +247,7 @@ public class WaveSpawner : MonoBehaviour
         if (rule == WaveRule.Crowded) count = Mathf.RoundToInt(count * RoundManager.CrowdedCount);
         if (special == SpecialRound.GuardianRaid) count = Mathf.Max(3, Mathf.RoundToInt(count * raidNormalShare));
         if (special == SpecialRound.Invasion) count = Mathf.RoundToInt(count * InvasionCountFactor); // 0.67: tip istilasında %25 fazla düşman
+        count = Mathf.RoundToInt(count * (1f + 0.025f * OvertimeMinutes)); // 0.69: uzatmada raund başına %2,5/dk fazla düşman
         RoundTotal = toSpawn = count;
         interval = Mathf.Max(minInterval, startInterval * Mathf.Pow(intervalFactor, cappedRound - 1));
         if (special == SpecialRound.OpenField) interval *= openFieldInterval;
@@ -260,7 +277,7 @@ public class WaveSpawner : MonoBehaviour
         if (ActiveCount() + pending <= 3) siegeTimer = Mathf.Min(siegeTimer, 1.2f);
         if (siegeTimer > 0f) return;
         siegeTimer = SiegeNext;
-        int n = Mathf.Min(toSpawn, siegeGroupSize, maxEnemies - ActiveCount() - pending);
+        int n = Mathf.Min(toSpawn, siegeGroupSize, MaxEnemiesNow - ActiveCount() - pending);
         if (n <= 0) return;
         Vector2 center = player.position;
         Vector2 radius = viewHalfSize + new Vector2(1.5f, 1.5f);
@@ -406,8 +423,8 @@ public class WaveSpawner : MonoBehaviour
         spawnTimer -= Time.deltaTime;
         if (spawnTimer > 0f) return;
 
-        spawnTimer = interval;
-        if (ActiveCount() + pending >= maxEnemies) return;
+        spawnTimer = interval * OvertimeInterval; // 0.69: uzatmada düşmanlar daha sık çıkar
+        if (ActiveCount() + pending >= MaxEnemiesNow) return;
 
         sideTimer -= interval;
         if (sideTimer <= 0f && special != SpecialRound.OpenField) PickSpawnSides();
@@ -422,7 +439,7 @@ public class WaveSpawner : MonoBehaviour
             if (enemies[type].groupMax <= 1)
             {
                 group = Mathf.Min(toSpawn, Random.Range(2, 4));
-                spawnTimer = interval * group;
+                spawnTimer = interval * group * OvertimeInterval;
             }
             for (int i = 0; i < Mathf.Max(1, group); i++)
             {
@@ -497,7 +514,7 @@ public class WaveSpawner : MonoBehaviour
     {
         var pool = pools[type];
         Enemy enemy = pool.Get();
-        enemy.Spawn(point, color, player, pool.Release, emerge, healthMultiplier, speedMultiplier, 0f, elite);
+        enemy.Spawn(point, color, player, pool.Release, emerge, healthMultiplier * OvertimeHealth, speedMultiplier * OvertimeSpeed, 0f, elite); // 0.69: uzatma
     }
 
     // Güçlü tür oranı (GDD 0.44): 3. dalgada %5, her dalga +%5, en fazla %25. Arcade'de de aynı.
@@ -508,7 +525,7 @@ public class WaveSpawner : MonoBehaviour
         float chance = EliteChance(wave) * (RoundManager.Current != null && RoundManager.Current.Rule == WaveRule.Elite ? RoundManager.EliteFactor : 1f);
         if (special == SpecialRound.Invasion)
             chance = wave < 3 ? InvasionEarlyElite : chance + InvasionEliteBonus; // 0.67: tip istilasında güçlü tür +%15 (3. dalga öncesi %10)
-        return Random.value < chance;
+        return Random.value < chance + OvertimeElite; // 0.69: uzatma
     }
 
     private IEnumerator SpawnFromRift(int type, Vector2 point, EnemyColor color, bool elite)

@@ -29,7 +29,7 @@ public class CameraFollow : MonoBehaviour
         // Nişan alınan yöne doğru biraz kay: önündeki alanı daha çok gör
         if (Mouse.current != null)
         {
-            Vector3 mouse = cam.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+            Vector3 mouse = cam.ScreenToWorldPoint(CrtEffect.CorrectScreenPoint(Mouse.current.position.ReadValue()));
             Vector2 offset = Vector2.ClampMagnitude((mouse - target.position) * lookAhead, maxLookAhead);
             goal += (Vector3)offset;
         }
@@ -37,11 +37,19 @@ public class CameraFollow : MonoBehaviour
         transform.position = Vector3.SmoothDamp(transform.position, Clamp(goal), ref velocity, smoothTime);
     }
 
-    // Görüş alanı arenanın dışına taşmasın
+    // Görüş alanı arenanın dışına taşmasın. 0.69: TV'li CRT modunda görünen alan ekranın yalnızca bir kısmı (alt panel kasanın
+    // içinde): hedef o alanın ortasında tutulur, sınırlar da o alana göre hesaplanır.
     private Vector3 Clamp(Vector3 p)
     {
-        float limX = Mathf.Max(0f, boundsHalfSize.x - viewHalfSize.x);
-        float limY = Mathf.Max(0f, boundsHalfSize.y - viewHalfSize.y);
-        return new Vector3(Mathf.Clamp(p.x, -limX, limX), Mathf.Clamp(p.y, -limY, limY), -10f);
+        Rect o = CrtEffect.Opening;
+        Vector2 view = viewHalfSize * 2f;
+        p.x -= (o.center.x - 0.5f) * view.x;
+        p.y -= (o.center.y - 0.5f) * view.y;
+        float Lim(float v, float b, float lo, float hi, float size)
+        {
+            float min = -b + (0.5f - lo) * size, max = b - (hi - 0.5f) * size;
+            return min > max ? (min + max) * 0.5f : Mathf.Clamp(v, min, max);
+        }
+        return new Vector3(Lim(p.x, boundsHalfSize.x, o.xMin, o.xMax, view.x), Lim(p.y, boundsHalfSize.y, o.yMin, o.yMax, view.y), -10f);
     }
 }

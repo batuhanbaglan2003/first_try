@@ -41,6 +41,7 @@ public class EnemySprite : MonoBehaviour
     private SpriteRenderer sr;
     private Rigidbody2D body;
     private float timer;
+    private bool warnTinted;
 
     private void Awake()
     {
@@ -78,7 +79,9 @@ public class EnemySprite : MonoBehaviour
         Vector2 look = Vector2.zero;
         if (progress >= 0f && body != null && body.linearVelocity.sqrMagnitude > 1f) look = body.linearVelocity;
         else if (enemy.Target != null) look = (Vector2)enemy.Target.position - (Vector2)transform.position;
+        // 0.69: Bekçi çiziminde yön satırları yoksa tek yön (yoksa kare dizinin dışına taşıp donuyordu)
         int activeDirs = directions;
+        if (useGuardian && activeFrames.Length < (loopCount + actionCount) * 3) activeDirs = 1;
         int dir = 0;
         if (activeDirs >= 3 && Mathf.Abs(look.y) > Mathf.Abs(look.x) * 1.2f) dir = look.y < 0f ? 1 : 2;
         f += dir * (loopCount + actionCount);
@@ -110,6 +113,21 @@ public class EnemySprite : MonoBehaviour
             }
         }
         if (pick != null) sr.sprite = pick;
+
+        // 0.69 (Paket 8): saldırı hazırlığı belirgin: gövde beyaza doğru yanıp söner, saldırı yaklaştıkça hızlanır
+        float wp = enemy.WarnProgress;
+        bool warning = wp >= 0f && Time.time - enemy.HitTime >= HitShow;
+        if (warning)
+        {
+            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * Mathf.Lerp(14f, 40f, wp));
+            sr.color = Color.Lerp(enemy.RestColor(), Color.white, Mathf.Lerp(0.25f, 0.7f, wp) * pulse);
+            warnTinted = true;
+        }
+        else if (warnTinted)
+        {
+            sr.color = enemy.RestColor();
+            warnTinted = false;
+        }
 
         if (rotateToFacing)
         {

@@ -7,11 +7,13 @@ using UnityEngine;
 // Öfke: hücumlar ikişer gelir, ikinci hücum birincinin bittiği yerden döner.
 public class BossBrawler : FinalBoss
 {
-    const float DashSpeed = 18f;
-    const int ChargeWave = 13, SlamRing = 18;
-    const float SlamAir = 0.8f, SlamRise = 0.25f;
-    const float ComboRange = 4.5f, PunchWarn = 0.35f, PunchCone = 60f, PunchReach = 4f;
-    const int PunchBullets = 5;
+    // 0.68: hücum ve yere vurma güçlendirmesi (DashSpeed 18→20, ChargeWave 13→16, SlamRing 18→20, öfke 2. halka 12, SlamAir 0.8→0.65)
+    const float DashSpeed = 20f;
+    const int ChargeWave = 16, SlamRing = 20, SlamRingRage = 12;
+    const float SlamAir = 0.65f, SlamRise = 0.25f;
+    // 0.68: yumruk sıkılaştırması (PunchWarn 0.35→0.28, PunchReach 4→4.5, PunchBullets 5→6; öfke 4. yumruk 72° ve 7 mermi)
+    const float ComboRange = 4.5f, PunchWarn = 0.28f, PunchCone = 60f, PunchConeRage = 72f, PunchReach = 4.5f;
+    const int PunchBullets = 6, PunchBulletsRage = 7;
     const float ShockwaveFrameTime = 0.07f, PunchConeFrameTime = 0.095f;
 
     [SerializeField] private Sprite[] shockwaveFrames; // FxShockwave (48x48, play: 5 kare, 70 ms)
@@ -40,7 +42,8 @@ public class BossBrawler : FinalBoss
             case 1: CurrentAttack = "slam"; yield return Slam(); break;
             default: CurrentAttack = "combo"; yield return Combo(); break;
         }
-        yield return Hover(0.9f * Pace, 2.2f, 5f);
+        // 0.68: tempo artışı (Hover 0.9f*Pace, 2.2f, 5f → 0.5f*Pace, 2.8f, 6f)
+        yield return Hover(0.5f * Pace, 2.8f, 6f);
     }
 
     // ----- Hücum -----
@@ -52,12 +55,14 @@ public class BossBrawler : FinalBoss
         for (int i = 0; i < charges; i++)
         {
             bool second = rage && i % 2 == 1;
-            if (!second) yield return SeekSight(1.5f, 2.5f);
+            // 0.68: görüş arama hızlandı (SeekSight 1.5f, 2.5f → 1.0f, 3.0f)
+            if (!second) yield return SeekSight(1.0f, 3.0f);
             moveVelocity = Vector2.zero;
             Vector2 dir = Aim();
             float length = WallDistance(dir);
             var line = AddLine(ColorType.ToColor(), 0.2f);
-            float warn = second ? 0.3f : ChargeWarn * (rage ? 0.8f : 1f) + 0.1f;
+            // 0.68: hücum uyarıları kısaldı (ikinci hücum 0.3→0.25, normal +0.1→+0.02)
+            float warn = second ? 0.25f : ChargeWarn * (rage ? 0.8f : 1f) + 0.02f;
             AttackPose(warn + length / DashSpeed + 0.3f);
             PoseAs("charge", warn + length / DashSpeed + 0.3f);
             for (float t = 0f; t < warn; t += Time.deltaTime)
@@ -93,17 +98,19 @@ public class BossBrawler : FinalBoss
             bool hitWall = length < 19f;
             Vector2 hitPoint = body.position + dir * BodyRadius;
             CameraShake.Shake(0.25f, 0.35f);
+            // 0.68: hücum sonu patlama görseli 1.6 → 1.8
             if (shockwaveFrames != null && shockwaveFrames.Length > 0)
             {
                 Sfx.Play(Sfx.Lib?.explosion, 0.6f);
-                StartCoroutine(PlayShockwave(hitPoint, 1.6f, ColorType.ToColor()));
+                StartCoroutine(PlayShockwave(hitPoint, 1.8f, ColorType.ToColor()));
             }
-            else ArenaFx.Instance?.Explosion(hitPoint, 1.6f, ColorType.ToColor(), 0f);
+            else ArenaFx.Instance?.Explosion(hitPoint, 1.8f, ColorType.ToColor(), 0f);
             float away = AngleOf(-dir);
             for (int k = 0; k < ChargeWave; k++)
                 ShootFrom(hitPoint - dir * 0.4f, away - 80f + k * 160f / (ChargeWave - 1), 5.5f);
 
-            if (i == charges - 1 && hitWall) yield return Stunned(rage ? 0.75f : 1.1f);
+            // 0.68: sersemleme kısaldı (1.1 → 0.9, öfke 0.75 → 0.6)
+            if (i == charges - 1 && hitWall) yield return Stunned(rage ? 0.6f : 0.9f);
             else if (rage && !second) yield return new WaitForSeconds(0.1f); // çiftin ikincisi hemen
             else yield return new WaitForSeconds(0.45f * Pace);
         }
@@ -155,21 +162,35 @@ public class BossBrawler : FinalBoss
 
         CameraShake.Shake(0.3f, 0.4f);
         Sfx.Play(Sfx.Lib?.explosion, 0.7f);
+        // 0.68: yere vurma patlama görseli 2.2 → 2.5
         if (shockwaveFrames != null && shockwaveFrames.Length > 0)
-            StartCoroutine(PlayShockwave(body.position, 2.2f, c));
-        else fx?.Explosion(body.position, 2.2f, c, 0f);
+            StartCoroutine(PlayShockwave(body.position, 2.5f, c));
+        else fx?.Explosion(body.position, 2.5f, c, 0f);
         float off = Random.Range(0f, 360f);
         for (int k = 0; k < SlamRing; k++) Shoot(off + k * 360f / SlamRing, 5.5f);
+        // 0.68: öfkede 0.35 sn sonra dönüşümlü açıyla ikinci 12'li halka
+        if (Rage)
+        {
+            yield return new WaitForSeconds(0.35f);
+            float off2 = off + 180f / SlamRingRage;
+            for (int k = 0; k < SlamRingRage; k++) Shoot(off2 + k * 360f / SlamRingRage, 5.5f);
+            Sfx.Play(Sfx.Lib?.explosion, 0.5f);
+        }
         yield return new WaitForSeconds(0.3f * Pace);
     }
 
     // ----- Üçlü yumruk -----
-    // Her yumruktan önce oyuncuya bakan koni yanıp söner, sonra koniye 5'li yelpaze ve küçük bir adım.
+    // Her yumruktan önce oyuncuya bakan koni yanıp söner, sonra koniye yelpaze ve küçük bir adım.
+    // 0.68: öfkede 4 yumruk; dördüncüsü geniş koni (72°) ve 7 mermi; adım 0.12 → 0.16 sn
     private IEnumerator Combo()
     {
         Color c = ColorType.ToColor();
-        for (int p = 0; p < 3; p++)
+        int punches = Rage ? 4 : 3;
+        for (int p = 0; p < punches; p++)
         {
+            bool wide = p == 3;
+            float coneDeg = wide ? PunchConeRage : PunchCone;
+            int bullets = wide ? PunchBulletsRage : PunchBullets;
             moveVelocity = Vector2.zero;
             Vector2 dir = ToPlayer.normalized;
             float baseAngle = AngleOf(dir);
@@ -203,7 +224,8 @@ public class BossBrawler : FinalBoss
                         // 32x32 (16 PPU = 2 birim), sağa bakan koni; yumruk yönüne döner ve PunchReach'e ölçeklenir
                         coneArt.transform.position = body.position + dir * (BodyRadius + PunchReach * 0.5f);
                         coneArt.transform.rotation = Quaternion.Euler(0f, 0f, baseAngle);
-                        coneArt.transform.localScale = Vector3.one * (PunchReach / 2f);
+                        float reachScale = PunchReach / 2f;
+                        coneArt.transform.localScale = new Vector3(reachScale, reachScale * (coneDeg / PunchCone), 1f);
                         int fi = Mathf.FloorToInt(t / PunchConeFrameTime) % punchConeFrames.Length;
                         if (punchConeFrames[fi] != null) coneArt.sprite = punchConeFrames[fi];
                         coneArt.color = lc;
@@ -214,7 +236,7 @@ public class BossBrawler : FinalBoss
                     for (int i = 0; i < cone.Length; i++)
                     {
                         if (cone[i] == null) continue;
-                        float a = (baseAngle - PunchCone / 2f + i * PunchCone / 2f) * Mathf.Deg2Rad;
+                        float a = (baseAngle - coneDeg / 2f + i * coneDeg / 2f) * Mathf.Deg2Rad;
                         Vector2 d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
                         ArenaFx.PlaceLine(cone[i], body.position + d * BodyRadius, body.position + d * (BodyRadius + PunchReach), 0.12f);
                         cone[i].color = lc;
@@ -227,10 +249,10 @@ public class BossBrawler : FinalBoss
 
             Sfx.Play(Sfx.Lib?.dash, 0.7f);
             CameraShake.Shake(0.12f, 0.18f);
-            for (int k = 0; k < PunchBullets; k++)
-                Shoot(baseAngle - PunchCone / 2f + k * PunchCone / (PunchBullets - 1), 7f);
-            // Yumrukla birlikte öne küçük adım
-            for (float t = 0f; t < 0.12f; t += Time.deltaTime)
+            for (int k = 0; k < bullets; k++)
+                Shoot(baseAngle - coneDeg / 2f + k * coneDeg / (bullets - 1), 7f);
+            // 0.68: yumruk adımı 0.12 → 0.16 sn (daha baskıcı takip)
+            for (float t = 0f; t < 0.16f; t += Time.deltaTime)
             {
                 moveVelocity = BossSteer(dir * 6f);
                 yield return null;

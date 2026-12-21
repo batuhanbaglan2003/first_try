@@ -30,7 +30,7 @@ Düzen: Claude görev dosyası yazar ve kontrol eder; kodu ve çizimi Antigravit
 | Paket | İçerik | Kim | Durum |
 |---|---|---|---|
 | F. Denge paketi | 2. test notları: O1-O6, O8-O11, T2 (aşağıda). Ayrıca genişletilen haritalar ve Göller (kaçılamayan yer var mı), Alev/Sniper yeniden bak (A1, A2, A5). A6 = O11 | Kod Antigravity; kullanıcı oynar | [ ] |
-| G. Üç zayıf boss | Sarı: koridor-dash (madde 36); yeşil: yeni saldırılar (37); kırmızı: sık saldırı, sert öfke (32). Vezir örnek. Önce kullanıcıyla tasarım konuşması | Kod Antigravity | [ ] |
+| G. Üç zayıf boss | Sarı: koridor-dash (madde 36); yeşil: yeni saldırılar (37); kırmızı: sık saldırı, sert öfke (32). Vezir örnek. Önce kullanıcıyla tasarım konuşması. Kod 20 Aralık'ta derlendi, kullanıcı oynadı: tamam. **İleride (sarı):** belli anlarda arena daralsın, kaçacak yer azalsın (testteki asıl istek buydu) | Kod Antigravity | [x] |
 | H. Boss can barı | `docs/mockups/E/boss_bar_opt1-3.png`'den seçim, bağlama (madde 38) | Kullanıcı seçer, Claude bağlar | [ ] |
 | I. Çizim paketi | Bekçilere ayrı çizim (9a), karakter saldırı ve ölüm kareleri (33), mermi sprite'ları ve vuruş efektleri (T4), seçili silah kartına parlama (T1) (15 Aralık notuna göre yapılmış olabilir, önce kontrol) | Antigravity (çizim) | [ ] |
 | J. Tasarım konuşması | O7 (tekrar oynama, 25 dk sonrası boşluk), T3 (2.5D; Claude önerisi: yayından sonra) | Kullanıcı + Claude | [ ] |

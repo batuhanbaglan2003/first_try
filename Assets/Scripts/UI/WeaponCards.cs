@@ -22,6 +22,7 @@ public class WeaponCards : MonoBehaviour
         public int slotIndex;
         public Image bg;
         public Image glow; // seçiliyken içini dolduran renk
+        public Image halo; // 0.69: seçiliyken kartın 3 piksel dışında nabız gibi atan çerçeve
         public TextMeshProUGUI ammo; // renkli silahta eldeki orb sayısı
         public int shownAmmo = -1;
         public bool shownEmpty;
@@ -43,6 +44,7 @@ public class WeaponCards : MonoBehaviour
         cardSprite = card;
         // Yelpazenin ortası sağ kenardan içeride: seçili silah 1 iken sağdaki kartlar ekrandan taşmasın
         root = Ui.Rect(parent, "WeaponCards", new Vector2(1, 0), new Vector2(-118, 26), new Vector2(40, 60)); // 1 seçiliyken 5 kart sağa taşmasın
+        CrtEffect.RegisterPanelItem(root, new Vector2(1f, 0.5f), new Vector2(-100f, 13f)); // 0.69: TV'li modda alt panelde
         weapons.WeaponsChanged += Rebuild;
         Rebuild();
     }
@@ -74,6 +76,26 @@ public class WeaponCards : MonoBehaviour
     {
         var rt = Ui.Rect(root, "Card_" + slot.weaponIndex, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(CardW, CardH));
         rt.pivot = new Vector2(0.5f, 0f);
+        // 0.69: dış hale (kartın arkasında, 3 piksel taşar): seçili kart bir bakışta seçilsin
+        // Kartın içini örtmesin diye içi boş: 4 ince kenar (2 piksel), hepsi aynı CanvasGroup'tan söner
+        var haloRt = Ui.Stretch(rt, "Halo");
+        haloRt.offsetMin = new Vector2(-1, -1); // 0.69b: kartın hemen dışında 1 piksel (4 piksel uzak ve kalın hâli çift çerçeve gibi duruyordu)
+        haloRt.offsetMax = new Vector2(1, 1);
+        var haloGroup = haloRt.gameObject.AddComponent<CanvasGroup>();
+        haloGroup.alpha = 0f;
+        Image halo = null;
+        foreach (var (aMin, aMax, oMin, oMax) in new[] {
+            (new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -1), Vector2.zero),   // üst
+            (new Vector2(0, 0), new Vector2(1, 0), Vector2.zero, new Vector2(0, 1)),    // alt
+            (new Vector2(0, 0), new Vector2(0, 1), Vector2.zero, new Vector2(1, 0)),    // sol
+            (new Vector2(1, 0), new Vector2(1, 1), new Vector2(-1, 0), Vector2.zero) }) // sağ
+        {
+            var e = Ui.Stretch(haloRt, "Edge");
+            e.anchorMin = aMin; e.anchorMax = aMax; e.offsetMin = oMin; e.offsetMax = oMax;
+            var img = Ui.Image(e, null, Ui.White);
+            img.raycastTarget = false;
+            if (halo == null) halo = img; // rengi Place'te ilk kenardan diğerlerine kopyalanır
+        }
         var bg = Ui.Image(rt, cardSprite, slot.weapon.DisplayColor);
         bg.type = Image.Type.Sliced;
         bg.pixelsPerUnitMultiplier = 100f / 16f; // sprite pikseli = arayüz pikseli (Canvas 100 birim/piksel, sprite 16 PPU)
@@ -103,7 +125,7 @@ public class WeaponCards : MonoBehaviour
             ammo.textWrappingMode = TextWrappingModes.NoWrap;
         }
 
-        return new Card { rt = rt, group = rt.gameObject.AddComponent<CanvasGroup>(), slotIndex = index, bg = bg, glow = glow, ammo = ammo };
+        return new Card { rt = rt, group = rt.gameObject.AddComponent<CanvasGroup>(), slotIndex = index, bg = bg, glow = glow, halo = halo, ammo = ammo };
     }
 
     // Yer tutucu ikon: Tek Atış 1 nokta, Üçlü 3 nokta yelpaze, Taramalı nokta dizisi, Sniper uzun çizgi, Bomba Atar büyük kare
@@ -162,10 +184,11 @@ public class WeaponCards : MonoBehaviour
         {
             int k = c.slotIndex - current;            // seçiliye göre sırası
             bool selected = k == 0;
-            Vector2 pos = new Vector2(k * Spacing, selected ? 4f : -Mathf.Abs(k) * Drop);
-            float angle = -k * Tilt;
-            float scale = selected ? 1.15f : 0.85f;
-            float alpha = selected ? 1f : 0.45f;
+            // 0.69b: ilk deneme (1,35 / 0,75 / 0,3) seçili kartı kaba, diğerlerini okunmaz yaptı; ölçülü hâli
+            Vector2 pos = new Vector2(k * Spacing, selected ? 6f : -Mathf.Abs(k) * Drop);
+            float angle = selected ? 0f : -k * Tilt;
+            float scale = selected ? 1.2f : 0.85f;
+            float alpha = selected ? 1f : 0.5f;
 
             c.rt.anchoredPosition = Vector2.Lerp(c.rt.anchoredPosition, pos, t);
             c.rt.localRotation = Quaternion.Slerp(c.rt.localRotation, Quaternion.Euler(0, 0, angle), t);
@@ -176,8 +199,14 @@ public class WeaponCards : MonoBehaviour
             // İç parlama: seçili ve mermisi olan kartta nabız gibi; diğerlerinde sönük
             bool lit = selected && !c.shownEmpty;
             Color gc = c.bg.color;
-            gc.a = lit ? 0.35f + 0.25f * pulse + pop : 0f;
+            gc.a = lit ? 0.3f + 0.3f * pulse + pop : 0f; // 0.69b: ikon okunsun diye 0,3-0,6
             c.glow.color = Color.Lerp(c.glow.color, gc, instant ? 1f : 1f - Mathf.Exp(-20f * Time.unscaledDeltaTime));
+            // 0.69: dış hale: silah renginden beyaza nabız; seçim değişince bir an tam beyaz parlar
+            Color hc = Color.white; // 0.69b: ince beyaz çizgi, nabızla parlar
+            var haloGroup = c.halo.transform.parent.GetComponent<CanvasGroup>();
+            haloGroup.alpha = selected ? Mathf.Min(1f, 0.45f + 0.55f * pulse + pop * 4f) : 0f;
+            foreach (Transform edge in c.halo.transform.parent)
+                if (edge.TryGetComponent(out Image ei)) ei.color = hc;
         }
 
         // Seçili kart en önde, uzaktakiler en arkada (sadece seçim değişince)

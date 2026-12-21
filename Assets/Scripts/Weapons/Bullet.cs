@@ -36,6 +36,11 @@ public class Bullet : MonoBehaviour
     private Transform owner;     // Bumerang'ın döneceği oyuncu
     private Vector2 origin;
     private bool returning;
+    private float hoverTimer, hoverTick; // 0.69: Bumerang dönüş noktasında asılı kalma
+    // 0.69: avcı mayın: yakına gelen düşmana zıplar, patlayınca yakındaki mayınları zincirler
+    private Enemy mineTarget;
+    private float mineArm, mineScan, chainTimer;
+    const float MineArmTime = 0.3f, MineHuntRange = 3f, MineHopSpeed = 14f, MineChainRange = 2.8f, MineChainDelay = 0.09f;
     private bool isMine;
     private float speed;
     private readonly HashSet<Collider2D> hitOnce = new HashSet<Collider2D>(); // Bumerang: gidişte ve dönüşte birer kez
@@ -91,7 +96,12 @@ public class Bullet : MonoBehaviour
         weapon = null;
         owner = null;
         returning = false;
+        hoverTimer = 0f;
         isMine = false;
+        mineTarget = null;
+        mineArm = MineArmTime;
+        mineScan = 0f;
+        chainTimer = 0f;
         homingTarget = null;
         hitOnce.Clear();
         outbound.Clear();
@@ -129,7 +139,7 @@ public class Bullet : MonoBehaviour
     // Neon hale (GDD 14): merminin arkasında ışıksız, rengiyle aynı, soluk ve iri bir daire. Karanlıkta mermiler seçilsin.
     public static Sprite GlowSprite;
     public static Material GlowMaterial;
-    const float GlowSize = 1.6f, GlowAlpha = 0.22f;
+    const float GlowSize = 1.3f, GlowAlpha = 0.16f; // 0.69: mermi çizimleri büyüdü; büyük yuvarlak hale çizimi yutuyordu (1,6 / 0,22)
     private SpriteRenderer glow;
 
     private void SyncGlow()
@@ -188,11 +198,12 @@ public class Bullet : MonoBehaviour
             }
             if (isMine && sprite != null)
             {
-                // Mayın yanıp söner
+                // Mayın yanıp söner; avlanırken hızlı
                 Color c = sprite.color;
-                c.a = Mathf.FloorToInt(Time.time * 4f) % 2 == 0 ? 1f : 0.5f;
+                c.a = Mathf.FloorToInt(Time.time * (mineTarget != null ? 16f : 4f)) % 2 == 0 ? 1f : 0.5f;
                 sprite.color = c;
             }
+            if (isMine && UpdateHunterMine()) return;
             if (weapon.returnDistance > 0f) UpdateBoomerang();
             if (weapon.homingTurn > 0f) UpdateHoming();
             UpdateTrail();
@@ -260,8 +271,28 @@ public class Bullet : MonoBehaviour
 
     private void UpdateBoomerang()
     {
-        transform.Rotate(0, 0, 900f * Time.deltaTime);
-        if (!returning && Vector2.Distance(body.position, origin) >= weapon.returnDistance) StartReturn();
+        // 0.69: asılı kalırken daha hızlı döner ve etrafındaki düşmanları sık aralıkla vurur
+        transform.Rotate(0, 0, (hoverTimer > 0f ? 1600f : 900f) * Time.deltaTime);
+        if (hoverTimer > 0f)
+        {
+            body.linearVelocity = Vector2.zero;
+            hoverTimer -= Time.deltaTime;
+            hoverTick -= Time.deltaTime;
+            if (hoverTick <= 0f)
+            {
+                hoverTick = HoverTickTime;
+                float r = Mathf.Max(0.6f, sprite != null ? sprite.bounds.extents.x * 1.6f : 0.6f);
+                foreach (var col in Physics2D.OverlapCircleAll(body.position, r, targetMask))
+                    if (col.TryGetComponent(out IDamageable t)) Hit(t, (col.transform.position - transform.position).normalized);
+            }
+            if (hoverTimer <= 0f) StartReturn();
+            return;
+        }
+        if (!returning && Vector2.Distance(body.position, origin) >= weapon.returnDistance)
+        {
+            if (weapon.hoverTime > 0f) { hoverTimer = weapon.hoverTime; hoverTick = 0f; }
+            else StartReturn();
+        }
         if (!returning || owner == null) return;
         Vector2 toOwner = (Vector2)owner.position - body.position;
         if (toOwner.magnitude < 0.5f)
@@ -273,8 +304,11 @@ public class Bullet : MonoBehaviour
         body.linearVelocity = toOwner.normalized * speed * 1.2f;
     }
 
+    const float HoverTickTime = 0.1f;
+
     private void StartReturn()
     {
+        hoverTimer = 0f;
         returning = true;
         hitOnce.Clear(); // dönüşte aynı düşmana yeniden vurabilir
         timer = Mathf.Max(timer, 2f);
@@ -316,7 +350,10 @@ public class Bullet : MonoBehaviour
             bool second = boomerang && returning && outbound.TryGetValue(other, out int was) && was == serial;
             if (boomerang && !returning) outbound[other] = serial;
             if (second) Damage *= weapon.returnHitDamage;
+            float baseDamage = Damage;
+            Damage = baseDamage * RangeBonus() + MaxHealthBonus(target); // 0.69: Pompalı yakın, Sniper can oranlı
             Hit(target, body.linearVelocity);
+            Damage = baseDamage;
             if (second) Damage /= weapon.returnHitDamage;
             if (second && target is Enemy be && WeaponFx.Instance != null) WeaponFx.Instance.BoomerangDouble(be, body.linearVelocity);
             if (weapon != null && weapon.chainCount > 0 && target is Enemy first) Chain(first, weapon, Damage, ShotId);
@@ -340,6 +377,23 @@ public class Bullet : MonoBehaviour
             if (explosionRadius > 0f) Explode();
             else Despawn();
         }
+    }
+
+    // 0.69: Pompalı: closeRange içinde tam bonus, iki katı mesafede bonus biter
+    private float RangeBonus()
+    {
+        if (weapon == null || weapon.closeRange <= 0f || weapon.closeRangeBonus <= 1f) return 1f;
+        float d = Vector2.Distance(body.position, origin);
+        float k = 1f - Mathf.Clamp01((d - weapon.closeRange) / weapon.closeRange);
+        return Mathf.Lerp(1f, weapon.closeRangeBonus, k);
+    }
+
+    // 0.69: Sniper: hedefin en yüksek canının bir oranı kadar ek hasar; Bekçi ve ara boss'ta dörtte biri, renk boss'unda yok
+    private float MaxHealthBonus(IDamageable target)
+    {
+        if (weapon == null || weapon.maxHealthDamage <= 0f || !(target is Enemy e) || e is FinalBoss) return 0f; // boss canı sabit 9000: dışarıda
+        bool tough = e.IsGuardian || e is MiniBoss;
+        return e.MaxHealth * weapon.maxHealthDamage * (tough ? 0.25f : 1f);
     }
 
     // Renk bonusu: renkli mermi kendi rengindeki düşmana 1,5 kat vurur
@@ -423,9 +477,42 @@ public class Bullet : MonoBehaviour
         return best;
     }
 
+    // 0.69: avcı mayın. true dönerse mayın bu karede patladı.
+    private bool UpdateHunterMine()
+    {
+        if (chainTimer > 0f)
+        {
+            chainTimer -= Time.deltaTime;
+            if (chainTimer <= 0f) { Explode(); return true; }
+        }
+        if (mineArm > 0f) { mineArm -= Time.deltaTime; return false; }
+        if (mineTarget != null && !mineTarget.IsAlive) mineTarget = null;
+        if (mineTarget == null)
+        {
+            body.linearVelocity = Vector2.zero;
+            mineScan -= Time.deltaTime;
+            if (mineScan > 0f) return false;
+            mineScan = 0.1f;
+            mineTarget = Nearest(body.position, MineHuntRange, null);
+            if (mineTarget == null) return false;
+        }
+        Vector2 to = (Vector2)mineTarget.transform.position - body.position;
+        if (to.magnitude < 0.45f) { Explode(); return true; }
+        body.linearVelocity = to.normalized * MineHopSpeed;
+        // Zıplama hissi: giderken şişip iner
+        transform.localScale = baseScale * (1f + 0.35f * Mathf.Abs(Mathf.Sin(Time.time * 18f)));
+        return false;
+    }
+
     private void Explode()
     {
         if (!active) return;
+        // 0.69: patlayan mayın yakındaki mayınları sırayla patlatır (zincir)
+        if (isMine)
+            foreach (var b in LivePlayer)
+                if (b != this && b.active && b.isMine && b.chainTimer <= 0f
+                    && Vector2.Distance(b.body.position, body.position) < MineChainRange)
+                    b.chainTimer = MineChainDelay;
         Vector2 center = body.position;
         int hits = 0;
         foreach (var col in Physics2D.OverlapCircleAll(center, explosionRadius, targetMask))

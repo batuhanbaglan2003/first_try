@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: MayinBirakici
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "May\u0131n B\u0131rak\u0131c\u0131"
-  description: "Aya\u011F\u0131n\u0131n dibine may\u0131n b\u0131rak\u0131r, d\xFC\u015Fman bas\u0131nca patlar. En fazla 6."
+  description: "Avc\u0131 may\u0131n: yakla\u015Fan d\xFC\u015Fmana z\u0131plar, patlay\u0131nca yak\u0131ndaki may\u0131nlar\u0131 da patlat\u0131r. En fazla 6."
   displayNameEn: Mine Layer
-  descriptionEn: Drops a mine at your feet that blows up when stepped on. Up to 6.
+  descriptionEn: 'Hunter mines: hop onto nearby enemies and set off the mines around them. Up to 6.'
   kind: 2
   damage: 35
   fireInterval: 0.7
@@ -44,6 +44,10 @@ MonoBehaviour:
   arcRange: 10
   returnDistance: 0
   returnHitDamage: 1
+  hoverTime: 0
+  closeRangeBonus: 1
+  closeRange: 0
+  maxHealthDamage: 0
   homingTurn: 0
   maxMines: 6
   icePatchRadius: 0
@@ -53,7 +57,7 @@ MonoBehaviour:
   color: 3
   shotsPerOrb: 1
   orbsPerShot: 2
-  explosionRadius: 1.5
+  explosionRadius: 1.8
   fuseTime: 0.8
   icon: {fileID: 2688482653877570423, guid: 6df6ac8bf4b21294a882b6e174707916, type: 3}
   heldSprite: {fileID: 3195309554377120353, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}

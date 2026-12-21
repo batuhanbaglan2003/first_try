@@ -198,7 +198,7 @@ public class WeaponController : MonoBehaviour
     {
         if (Mouse.current == null) return;
 
-        Vector3 mouseWorld = cam.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+        Vector3 mouseWorld = cam.ScreenToWorldPoint(CrtEffect.CorrectScreenPoint(Mouse.current.position.ReadValue()));
         Vector2 dir = mouseWorld - gunPivot.position;
         if (dir.sqrMagnitude < 0.0001f) return;
 
@@ -279,7 +279,8 @@ public class WeaponController : MonoBehaviour
                 if (defaultBulletSprite == null) defaultBulletSprite = bulletPrefab.GetComponent<SpriteRenderer>().sprite;
                 bsr.sprite = drawn ? bulletArt : defaultBulletSprite;
             }
-            if (bullet.TryGetComponent(out BoxCollider2D box)) box.size = drawn ? (Vector2)bulletArt.bounds.size : Vector2.one;
+            // 0.69: çarpışma kutusu çizimden ayrıldı: çizim büyüse de isabet alanı bulletSize kadar kalır
+            if (bullet.TryGetComponent(out BoxCollider2D box)) box.size = drawn ? (Vector2)size : Vector2.one;
             float speed = w.bulletSpeed * (1f + UnityEngine.Random.Range(-w.speedJitter, w.speedJitter));
             bullet.Launch(w.kind == WeaponKind.Mine ? (Vector2)transform.position : (Vector2)muzzle.position, dir, speed, w.damage * s.damageMultiplier, pool.Release, w.maxHits);
             bullet.SetPayload(w.colored, w.color, w.explosionRadius, w.fuseTime, explodeFx);

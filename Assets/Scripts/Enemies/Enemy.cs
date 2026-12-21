@@ -86,6 +86,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     // Güçlü tür (GDD 0.44): beyaz işaretli, daha fazla canı ve tipine göre fazladan bir özelliği var
     public bool IsElite { get; private set; }
     public float HealthRatio => maxHealth > 0f ? Mathf.Clamp01(health / maxHealth) : 0f;
+    public float MaxHealth => maxHealth; // 0.69: Sniper'ın can oranlı ek hasarı için
     public bool IsAlive => alive;
     public int SpawnSerial { get; private set; } // havuzdan her çıkışta artar (Bumerang: aynı düşman mı)
     public bool HasShield => shieldCharges > 0;
@@ -378,12 +379,8 @@ public abstract class Enemy : MonoBehaviour, IDamageable
 
     private void RefreshGuardianRing()
     {
-        if (IsGuardian && guardianRing == null) guardianRing = MakeRing("GuardianRing", 1.5f, 4);
-        if (guardianRing == null) return;
-        guardianRing.gameObject.SetActive(IsGuardian);
-        Color c = ColorType.ToColor();
-        c.a = 0.8f;
-        guardianRing.color = c;
+        // 0.69: kullanıcı kararı: Bekçinin kendi büyük çizimi var, halka kalktı (havuzdan gelen eski halka da kapanır)
+        if (guardianRing != null) guardianRing.gameObject.SetActive(false);
     }
 
     // 0.68: güçlü tür için gövde arkasında ×1,15 boyutunda beyaz, yarı saydam parlama kopyası (T2)
@@ -391,7 +388,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     {
         var go = new GameObject("EliteGlow");
         go.transform.SetParent(transform, false);
-        go.transform.localScale = Vector3.one * 1.15f;
+        go.transform.localScale = Vector3.one * 1.2f;
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = sprite.sprite;
         sr.sharedMaterial = sprite.sharedMaterial;
@@ -456,8 +453,12 @@ public abstract class Enemy : MonoBehaviour, IDamageable
             guardianRing.transform.localScale = Vector3.one * (1.5f + 0.08f * Mathf.Sin(Time.time * 5f));
         if (eliteGlow != null && IsElite)
         {
+            // 0.69: beyaz yarı saydam kopya bulanık/çift görünüyordu → düşmanın kendi renginde, nabızla büyüyüp küçülen hâle
             float k = 0.5f + 0.5f * Mathf.Sin(Time.time * 6f);
-            eliteGlow.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.25f, 0.6f, k)); // 0.68: 0,25-0,6 arası nabız (T2)
+            Color c = Color.Lerp(ColorType.ToColor(), Color.white, 0.35f);
+            c.a = Mathf.Lerp(0.35f, 0.75f, k);
+            eliteGlow.color = c;
+            eliteGlow.transform.localScale = Vector3.one * Mathf.Lerp(1.18f, 1.32f, k);
         }
         AnimateBubble();
         OnUpdate();
@@ -475,7 +476,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     }
 
     // Yavaşlayan düşman hafif buz mavisine çalar
-    protected Color RestColor()
+    public Color RestColor()
     {
         Color c = ColorType.ToColor();
         return slowTimer > 0f ? Color.Lerp(c, new Color(0.75f, 0.9f, 1f), 0.45f) : c;

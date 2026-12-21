@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Sniper
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: Sniper
-  description: "Yava\u015F, g\xFC\xE7l\xFC, 5 d\xFC\u015Fmandan ge\xE7er."
+  description: "Yava\u015F, \xF6ld\xFCr\xFCc\xFC, 5 d\xFC\u015Fmandan ge\xE7er. G\xFC\xE7l\xFC d\xFC\u015Fmanda da sert."
   displayNameEn: Sniper
-  descriptionEn: Slow and strong, pierces 5 enemies.
+  descriptionEn: Slow and deadly, pierces 5 enemies. Hurts tough ones too.
   kind: 0
-  damage: 46
+  damage: 55
   fireInterval: 0.9
   bulletSpeed: 30
   projectiles: 1
@@ -27,15 +27,15 @@ MonoBehaviour:
   bulletSize: {x: 12, y: 4}
   lifetime: 0
   fadeOut: 0
-  fireShake: 0.22
-  playerRecoil: 7
-  gunKick: 0.45
-  cameraKick: 0.35
-  fireFreeze: 0.04
+  fireShake: 0.32
+  playerRecoil: 11
+  gunKick: 0.55
+  cameraKick: 0.5
+  fireFreeze: 0.06
   speedJitter: 0
-  knockback: 1
-  hitStop: 0
-  flashScale: 1.6
+  knockback: 2
+  hitStop: 0.04
+  flashScale: 2
   feel: 4
   slowFactor: 1
   slowTime: 0
@@ -44,6 +44,10 @@ MonoBehaviour:
   arcRange: 10
   returnDistance: 0
   returnHitDamage: 1
+  hoverTime: 0
+  closeRangeBonus: 1
+  closeRange: 0
+  maxHealthDamage: 0.3
   homingTurn: 0
   maxMines: 6
   icePatchRadius: 0

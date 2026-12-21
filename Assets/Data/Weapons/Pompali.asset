@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Pompali
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "Pompal\u0131"
-  description: "9 iri sa\xE7ma, dar k\xFCme. Yak\u0131ndan \xE7ok sert."
+  description: "9 iri sa\xE7ma, dar k\xFCme. Dibinden 1,6 kat sert."
   displayNameEn: Shotgun
-  descriptionEn: 9 big pellets in a tight cluster. Brutal up close.
+  descriptionEn: 9 big pellets in a tight cluster. 1.6x harder point-blank.
   kind: 0
-  damage: 9
+  damage: 10
   fireInterval: 0.7
   bulletSpeed: 16
   projectiles: 9
@@ -27,15 +27,15 @@ MonoBehaviour:
   bulletSize: {x: 5, y: 5}
   lifetime: 0.65
   fadeOut: 0
-  fireShake: 0.18
-  playerRecoil: 9
-  gunKick: 0.4
-  cameraKick: 0.25
-  fireFreeze: 0
+  fireShake: 0.32
+  playerRecoil: 14
+  gunKick: 0.55
+  cameraKick: 0.42
+  fireFreeze: 0.03
   speedJitter: 0.15
-  knockback: 1.3
-  hitStop: 0.03
-  flashScale: 1.75
+  knockback: 1.8
+  hitStop: 0.05
+  flashScale: 2.1
   feel: 2
   slowFactor: 1
   slowTime: 0
@@ -44,6 +44,10 @@ MonoBehaviour:
   arcRange: 10
   returnDistance: 0
   returnHitDamage: 1
+  hoverTime: 0
+  closeRangeBonus: 1.6
+  closeRange: 2.5
+  maxHealthDamage: 0
   homingTurn: 0
   maxMines: 6
   icePatchRadius: 0

@@ -44,6 +44,10 @@ MonoBehaviour:
   arcRange: 10
   returnDistance: 0
   returnHitDamage: 1
+  hoverTime: 0
+  closeRangeBonus: 1
+  closeRange: 0
+  maxHealthDamage: 0
   homingTurn: 0
   maxMines: 6
   icePatchRadius: 0

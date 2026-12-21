@@ -8,9 +8,13 @@ using UnityEngine;
 public class BossRacer : FinalBoss
 {
     const float TurnRate = 220f;            // derece/sn
-    const float CruiseSpeed = 6f, LapSpeed = 9f, RushSpeed = 20f;
-    const float LapTime = 4f, TrailEvery = 0.15f, TrailRadius = 0.45f, TrailLife = 3f, TrailLifeRage = 5f;
-    const float RushWarn = 0.6f, RushStun = 0.8f;
+    // 0.68: tempo artışı (CruiseSpeed 6→7.5, LapSpeed 9→10.5; daha baskıcı sürüş)
+    const float CruiseSpeed = 7.5f, LapSpeed = 10.5f, RushSpeed = 20f;
+    // 0.68: iz güçlendirme (LapTime 4→4.5, TrailEvery 0.15→0.12, TrailRadius 0.45→0.6, TrailLife 3→4, TrailLifeRage 5→6)
+    const float LapTime = 4.5f, TrailEvery = 0.12f, TrailRadius = 0.6f, TrailLife = 4f, TrailLifeRage = 6f;
+    // 0.68: koridor dash'ı uyarı ve kenar ölçüleri (eski serbest RushWarn 0.6 → koridor 0.9 / öfke 2. hücum 0.5, yarı genişlik 1.6, elektrikli kenar 1 sn)
+    const float RushWarn = 0.9f, RushWarnSecond = 0.5f, RushStun = 0.8f;
+    const float CorridorHalf = 1.6f, CorridorEdgeLife = 1f;
     const float DriftTime = 1.5f, DriftSpin = 540f, DriftShotEvery = 0.08f;
     const float TrailFrameTime = 0.07f;
 
@@ -55,7 +59,8 @@ public class BossRacer : FinalBoss
             case 1: CurrentAttack = "rush"; yield return Rush(); break;
             default: CurrentAttack = "drift"; yield return Spin(); break;
         }
-        yield return Cruise(1f * Pace);
+        // 0.68: saldırı arası süre 1f*Pace → 0.6f*Pace (daha sık saldırı)
+        yield return Cruise(0.6f * Pace);
     }
 
     // 8 yönlü çizim (drive/boost) gidiş yönüne göre seçilir
@@ -92,10 +97,11 @@ public class BossRacer : FinalBoss
     }
 
     // ----- Tur -----
-    // Arenanın %70'i boyutundaki oval üstünde sürer, arkasında dokunana hasar veren elektrik izi bırakır
+    // Arenanın %78'i boyutundaki oval üstünde sürer, arkasında dokunana hasar veren elektrik izi bırakır
     private IEnumerator Lap()
     {
-        Vector2 r = arenaHalf * 0.7f;
+        // 0.68: oval 0.7 → 0.78 (arenanın daha büyük kısmını izle sarar)
+        Vector2 r = arenaHalf * 0.78f;
         float dir = Random.value < 0.5f ? 1f : -1f;
         float trail = 0f;
         float life = Rage ? TrailLifeRage : TrailLife;
@@ -180,7 +186,8 @@ public class BossRacer : FinalBoss
         if (halted || trailSegs.Count == 0) return;
         trailHazardTick -= dt;
         if (trailHazardTick > 0f) return;
-        trailHazardTick = 0.1f;
+        // 0.68: iz hasar kontrolü 0.1 → 0.08 sn (daha duyarlı tehdit)
+        trailHazardTick = 0.08f;
         if (playerHealth == null) return;
         Vector2 p = PlayerPos;
         float rr = (TrailRadius + 0.25f) * (TrailRadius + 0.25f);
@@ -195,49 +202,77 @@ public class BossRacer : FinalBoss
         }
     }
 
-    // ----- Hücum -----
-    // Durur, egzoz parlar ve yerde gideceği çizgi yanıp söner; sonra düz çizgide duvara kadar gider ve sersemler.
+    // ----- Hücum (koridor dash'ı) -----
+    // 0.68: serbest nişanlı hücum → yatay koridor dash'ı (oyuncu üst/alt şeride kaçar, kenarlar elektriklenir)
     private IEnumerator Rush()
     {
         int rushes = Rage ? 2 : 1;
         Color c = ColorType.ToColor();
+        float marginY = Mathf.Min(arenaHalf.y - 0.5f, CorridorHalf + 0.5f);
+        float maxY = Mathf.Max(0f, arenaHalf.y - marginY);
+        float leftLineX = -arenaHalf.x + 0.2f;
+        float rightLineX = arenaHalf.x - 0.2f;
+
         for (int i = 0; i < rushes; i++)
         {
-            // Yavaşlayıp oyuncuya döner
-            var line = AddLine(c, 0.2f);
-            float warn = i == 0 ? RushWarn : RushWarn * 0.6f;
-            AttackPose(warn + 1.2f);
-            Vector2 dir = ToPlayer.normalized;
-            float length = WallDistance(dir);
+            // En yakın yan duvara sür ve oyuncunun y hizasına yanaş
+            bool fromLeft = body.position.x <= 0f;
+            float edgeX = fromLeft ? (-arenaHalf.x + BodyRadius + 0.2f) : (arenaHalf.x - BodyRadius - 0.2f);
+            Vector2 dir = fromLeft ? Vector2.right : Vector2.left;
+
+            for (float t = 0f; t < 1.4f; t += Time.deltaTime)
+            {
+                float targetY = Mathf.Clamp(PlayerPos.y, -maxY, maxY);
+                Vector2 entry = new Vector2(edgeX, targetY);
+                if (Vector2.Distance(body.position, entry) < 1f) break;
+                DriveToward(entry, LapSpeed * 1.25f);
+                yield return null;
+            }
+
+            // Koridor merkezini oyuncunun o anki y'sine oturt ve iki kenarı paralel çizgilerle uyar
+            float corridorY = Mathf.Clamp(PlayerPos.y, -maxY, maxY);
+            float warn = i == 0 ? RushWarn : RushWarnSecond;
+            var topLine = AddLine(c, 0.2f);
+            var botLine = AddLine(c, 0.2f);
+            AttackPose(warn + 1.4f);
+
             for (float t = 0f; t < warn; t += Time.deltaTime)
             {
-                speed = Mathf.MoveTowards(speed, 0f, 40f * Time.deltaTime);
-                if (t < warn - 0.15f)
-                {
-                    dir = ToPlayer.normalized;
-                    length = WallDistance(dir);
-                }
+                speed = Mathf.MoveTowards(speed, 0f, 45f * Time.deltaTime);
                 float a = Mathf.MoveTowardsAngle(AngleOf(Heading), AngleOf(dir), 720f * Time.deltaTime);
                 Heading = new Vector2(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad));
-                moveVelocity = Heading * speed;
-                if (line != null)
+                // Uyarı sırasında gövdeyi koridorun merkez y'sine hafifçe oturt
+                float dy = corridorY - body.position.y;
+                moveVelocity = Heading * speed + new Vector2(0f, Mathf.Clamp(dy * 5f, -6f, 6f));
+                Color lc = c;
+                lc.a = Mathf.FloorToInt(t * 14f) % 2 == 0 ? 0.9f : 0.35f;
+                if (topLine != null)
                 {
-                    ArenaFx.PlaceLine(line, body.position, body.position + dir * length, 0.2f);
-                    Color lc = c;
-                    lc.a = Mathf.FloorToInt(t * 14f) % 2 == 0 ? 0.9f : 0.35f;
-                    line.color = lc;
+                    ArenaFx.PlaceLine(topLine, new Vector2(leftLineX, corridorY + CorridorHalf), new Vector2(rightLineX, corridorY + CorridorHalf), 0.2f);
+                    topLine.color = lc;
+                }
+                if (botLine != null)
+                {
+                    ArenaFx.PlaceLine(botLine, new Vector2(leftLineX, corridorY - CorridorHalf), new Vector2(rightLineX, corridorY - CorridorHalf), 0.2f);
+                    botLine.color = lc;
                 }
                 sprite.color = Mathf.FloorToInt(t * 16f) % 2 == 0 ? Color.white : c; // egzoz parlaması
                 yield return null;
             }
-            RemoveLine(line);
+            RemoveLine(topLine);
+            RemoveLine(botLine);
             sprite.color = c;
             Heading = dir;
 
+            // Dash başlarken koridorun iki kenarını dash süresi + 1 sn elektrik yüklü bırak
+            float length = WallDistance(dir);
+            float dashEst = length / RushSpeed;
+            SpawnCorridorEdges(leftLineX, rightLineX, corridorY, dashEst + CorridorEdgeLife, c);
+
             Sfx.Play(Sfx.Lib?.dash, 0.9f);
-            PoseAs("boost", length / RushSpeed + 0.25f);
+            PoseAs("boost", dashEst + 0.25f);
             Vector2 start = body.position;
-            float maxTime = length / RushSpeed + 0.25f;
+            float maxTime = dashEst + 0.25f;
             for (float t = 0f; t < maxTime && Vector2.Distance(start, body.position) < length; t += Time.deltaTime)
             {
                 speed = RushSpeed;
@@ -250,6 +285,30 @@ public class BossRacer : FinalBoss
             ArenaFx.Instance?.Explosion(body.position + dir * BodyRadius, 1.4f, c, 0f);
             if (i == rushes - 1) yield return Stunned(Rage ? RushStun * 0.75f : RushStun);
             else yield return new WaitForSeconds(0.15f);
+        }
+    }
+
+    // 0.68: koridorun üst ve alt kenarlarını mevcut elektrik iziyle döşer
+    private void SpawnCorridorEdges(float leftX, float rightX, float centerY, float life, Color color)
+    {
+        const float step = 1.2f;
+        bool hasFrames = electricTrailFrames != null && electricTrailFrames.Length > 0;
+        for (int side = -1; side <= 1; side += 2)
+        {
+            float y = centerY + side * CorridorHalf;
+            bool hasPrev = false;
+            Vector2 prev = Vector2.zero;
+            for (float x = leftX; x <= rightX + 0.01f; x += step)
+            {
+                Vector2 pos = new Vector2(Mathf.Min(x, rightX), y);
+                if (hasFrames)
+                {
+                    SpawnTrailSeg(pos, prev, hasPrev, life, color);
+                    prev = pos;
+                    hasPrev = true;
+                }
+                else ArenaFx.Instance?.Hazard(pos, TrailRadius, life, color);
+            }
         }
     }
 
@@ -274,6 +333,12 @@ public class BossRacer : FinalBoss
                 shot = DriftShotEvery;
                 Shoot(a + 90f, 6f);
                 Shoot(a - 90f, 6f);
+                // 0.68: öfkede 2 yön → 4 yön (sol/sağ + ön/arka)
+                if (Rage)
+                {
+                    Shoot(a, 6f);
+                    Shoot(a + 180f, 6f);
+                }
             }
             yield return null;
         }

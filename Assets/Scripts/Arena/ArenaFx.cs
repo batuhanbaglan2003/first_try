@@ -76,6 +76,71 @@ public class ArenaFx : MonoBehaviour
             StartCoroutine(FramesRoutine(df, e.BodySprite, c, e.IsGuardian ? 0.09f : 0.07f));
         Sparks(e.transform.position, e.IsGuardian ? 24 : 10, c, e.IsGuardian ? 9f : 7f, 0.35f, 0.14f);
         Sparks(e.transform.position, 4, Color.white, 4f, 0.2f, 0.1f);
+        TypeDeath(e, c);
+    }
+
+    // 0.69 (Paket 9): her düşman türü kendine göre ölür; ortak kıvılcımın üstüne türün imzası eklenir
+    private void TypeDeath(Enemy e, Color c)
+    {
+        Vector2 p = e.transform.position;
+        float big = e.IsGuardian ? 1.8f : 1f;
+        Vector2 vel = e.TryGetComponent(out Rigidbody2D rb) ? rb.linearVelocity : Vector2.zero;
+        Vector2 RandDir() { float a = Random.Range(0f, Mathf.PI * 2f); return new Vector2(Mathf.Cos(a), Mathf.Sin(a)); }
+        switch (e)
+        {
+            case Dasher:
+                // Hızla giderken kopar: parçalar gidiş yönünde savrulur, arkada uzun iz
+                Vector2 d = vel.sqrMagnitude > 1f ? vel.normalized : RandDir();
+                SparksDir(p, d, 40f, (int)(12 * big), c, 14f, 0.35f, 0.12f);
+                Line(p - d * 1.6f * big, p, c, 0.12f * big, 0.18f);
+                for (int i = 0; i < 3; i++) Chunk(p, (d * 9f + RandDir() * 3f) * big, c, 0.22f * big, 0.5f);
+                break;
+            case Shielder:
+                // Kalkan kırılır: ağır beyaz levhalar dönerek düşer, kıvılcım az
+                for (int i = 0; i < 5; i++) Chunk(p, RandDir() * Random.Range(3f, 6f) * big, Color.white, 0.3f * big, 0.7f, 300f, 3f);
+                Ring(p, Color.white, 0.4f * big, 1.6f * big, 0.18f);
+                break;
+            case Splitter:
+                // Hücre gibi ikiye ayrılır: iki büyük parça zıt yönlere
+                Vector2 s = RandDir();
+                Chunk(p, s * 7f * big, c, 0.45f * big, 0.45f, 200f, 6f);
+                Chunk(p, -s * 7f * big, c, 0.45f * big, 0.45f, 200f, 6f);
+                break;
+            case Prism:
+                // Cam gibi dağılır: dört oyun rengi kırık parça
+                for (int i = 0; i < 8; i++) Chunk(p, RandDir() * Random.Range(5f, 10f) * big, ((EnemyColor)(i % 4)).ToColor(), 0.16f * big, 0.45f, 900f, 6f);
+                break;
+            case Summoner:
+            case Blinker:
+                // İçine çöker: halka küçülür, sonra küçük bir parlama
+                Ring(p, c, 2.2f * big, 0.2f, 0.22f);
+                Sparks(p, (int)(6 * big), Color.white, 2.5f, 0.3f, 0.12f);
+                break;
+            case Shooter:
+            case Orbiter:
+                // Mekanik: ağır parçalar ve duman
+                for (int i = 0; i < 3; i++) Chunk(p, RandDir() * Random.Range(4f, 7f) * big, c, 0.25f * big, 0.6f, 600f, 4f);
+                Puff(p, Vector2.up * 0.8f, new Color(0.5f, 0.5f, 0.55f), 0.5f * big, 1.6f * big, 0.5f, 0.45f);
+                break;
+            case Miner:
+                // Kazıcı: toprak parçaları yere saçılır, iz kalır
+                for (int i = 0; i < 6; i++) Chunk(p, RandDir() * Random.Range(2f, 5f) * big, new Color(0.55f, 0.55f, 0.6f), 0.14f * big, 0.8f, 200f, 7f);
+                Scorch(p, 0.9f * big, 2f);
+                break;
+            case Chameleon:
+                // Renk renk söner: kendi rengi ve bir başka renk iç içe halka
+                Ring(p, c, 0.3f, 1.8f * big, 0.25f);
+                Ring(p, ((EnemyColor)(((int)e.ColorType + 1) % 4)).ToColor(), 0.2f, 1.2f * big, 0.2f);
+                break;
+            case Swarm:
+            case Runner:
+                // Küçük ve hızlı: ufak bir patlama halkası
+                Ring(p, c, 0.2f, 1.1f * big, 0.14f);
+                break;
+            default:
+                Ring(p, c, 0.3f, 1.4f * big, 0.16f);
+                break;
+        }
     }
 
     // Ölüm kareleri: düşmanın yerinde, kendi renginde bir kez oynar, son karede söner
@@ -406,8 +471,19 @@ public class ArenaFx : MonoBehaviour
                 Pickup.Spawn(Pickup.Kind.Health, p + new Vector2(-0.5f, 0f), squareSprite, ringSprite, material);
             Pickup.Spawn(Pickup.Kind.Shield, p + new Vector2(0.5f, 0f), squareSprite, ringSprite, material);
         }
-        else if (Random.value < HealthDropChance)
+        else if (Random.value < HealthDropChanceNow())
             Pickup.Spawn(Pickup.Kind.Health, p, squareSprite, ringSprite, material);
+    }
+
+    // 0.69: can azaldıkça can paketi ihtimali artar: %60 can ve üstü %1,5, %20 ve altı %6 (4 kat), arası doğrusal
+    const float LowHealthDropChance = 0.06f;
+    private PlayerHealth playerHealth;
+    private float HealthDropChanceNow()
+    {
+        if (playerHealth == null) playerHealth = FindAnyObjectByType<PlayerHealth>();
+        if (playerHealth == null) return HealthDropChance;
+        float k = Mathf.InverseLerp(0.6f, 0.2f, playerHealth.HealthRatio);
+        return Mathf.Lerp(HealthDropChance, LowHealthDropChance, k);
     }
 
     // Patlama görüntüsü ve sesi (hasar vermez)

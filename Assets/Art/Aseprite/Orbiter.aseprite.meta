@@ -423,6 +423,48 @@ ScriptedImporter:
     uvTransform: {x: 84, y: 47}
   - name: Gun_Frame_7
     originalName: 
+    pivot: {x: 6, y: -7.0000005}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 19
+      y: 65
+      width: 1
+      height: 1
+    spriteID: 52f103bb7186e974c83588473040a395
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 19, y: 65}
+  - name: Gun_Frame_8
+    originalName: 
+    pivot: {x: 0.99999976, y: 3}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 28
+      y: 65
+      width: 1
+      height: 1
+    spriteID: f74df97b388d222448823ade87ce1fa4
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 28, y: 65}
+  - name: Gun_Frame_7
+    originalName: 
     pivot: {x: 0.09999998, y: 0.6}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
@@ -433,7 +475,7 @@ ScriptedImporter:
       y: 52
       width: 10
       height: 5
-    spriteID: 52f103bb7186e974c83588473040a395
+    spriteID: 496907bcf681f1b47907f3cdd5365b6f
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -454,7 +496,7 @@ ScriptedImporter:
       y: 52
       width: 11
       height: 5
-    spriteID: f74df97b388d222448823ade87ce1fa4
+    spriteID: c333803742570f244b08a3ba7bb758c5
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -620,6 +662,24 @@ ScriptedImporter:
         width: 24
         height: 24
       spriteId: da6db0b020c1d284ca396badb812e41f
+    - name: Gun_Frame_5
+      frameIndex: 5
+      additiveSortOrder: 0
+      cellRect:
+        x: 6
+        y: 19
+        width: 1
+        height: 1
+      spriteId: 52f103bb7186e974c83588473040a395
+    - name: Gun_Frame_6
+      frameIndex: 6
+      additiveSortOrder: 0
+      cellRect:
+        x: 11
+        y: 9
+        width: 1
+        height: 1
+      spriteId: f74df97b388d222448823ade87ce1fa4
     - name: Gun_Frame_7
       frameIndex: 7
       additiveSortOrder: 0
@@ -628,7 +688,7 @@ ScriptedImporter:
         y: 0
         width: 24
         height: 24
-      spriteId: 52f103bb7186e974c83588473040a395
+      spriteId: 496907bcf681f1b47907f3cdd5365b6f
     - name: Gun_Frame_8
       frameIndex: 8
       additiveSortOrder: 0
@@ -637,7 +697,7 @@ ScriptedImporter:
         y: 0
         width: 24
         height: 24
-      spriteId: f74df97b388d222448823ade87ce1fa4
+      spriteId: c333803742570f244b08a3ba7bb758c5
     linkedCells: []
     tileCells: []
     tileSetIndex: 0

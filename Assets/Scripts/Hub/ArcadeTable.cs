@@ -42,7 +42,7 @@ public class ArcadeTable : Interactable
         if (label == null || cam == null) return;
         label.enabled = !HubPanels.AnyOpen;
         Vector2 pos = cam.WorldToScreenPoint(transform.position + Vector3.up * 2.35f);
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(uiLayer, pos, null, out Vector2 local);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(uiLayer, pos, uiLayer.GetComponentInParent<Canvas>().rootCanvas.worldCamera, out Vector2 local); // 0.69: tuval kameraya bağlı olabilir (CRT bombesi)
         label.rectTransform.anchoredPosition = local;
     }
 

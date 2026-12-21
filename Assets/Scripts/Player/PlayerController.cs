@@ -109,7 +109,7 @@ public class PlayerController : MonoBehaviour
         // Hareket tuşuna basılıyorsa o yöne, yoksa nişan yönüne
         dashDir = moveInput;
         if (dashDir.sqrMagnitude < 0.01f && cam != null && Mouse.current != null)
-            dashDir = (Vector2)(cam.ScreenToWorldPoint(Mouse.current.position.ReadValue()) - transform.position);
+            dashDir = (Vector2)(cam.ScreenToWorldPoint(CrtEffect.CorrectScreenPoint(Mouse.current.position.ReadValue())) - transform.position);
         if (dashDir.sqrMagnitude < 0.0001f) dashDir = Vector2.right;
         dashDir.Normalize();
 

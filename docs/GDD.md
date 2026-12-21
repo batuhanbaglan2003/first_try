@@ -681,8 +681,9 @@ Oyun, eski bir televizyonun camının arkasından bakılıyormuş gibi görünü
 | Öğe | Değer |
 |---|---|
 | Tarama çizgileri | 2 ekran pikseli koyu, 2 piksel açık (1080p'de arena pikseli başına bir çizgi) |
-| Kavis | Kenarlarda çok hafif dışa bombe. Çerçeve ve yuvarlak köşe yok, görüntü ekranı doldurur |
-| Köşe kararması | Kenarlara doğru yumuşak kararma (%35), arayüzü de kaplar |
+| Kavis (0.69) | Belirgin dışa bombe: bütün görüntü, arayüz dahil, kavislenir; bombenin dışı siyah, köşeler yuvarlak, sınırda ince iç gölge. Fare nişanı bombeye göre düzeltilir |
+| Modlar (0.69) | İki mod: **TV'siz** (bombeli görüntü kenara kadar, siyah yalnızca yuvarlak köşelerde) ve **TV'li** (görüntü kasanın ekran ağzında; can, atılma, cüzdan ve silah kartları kasanın **alt panelinde**, kullanıcı seçimi; siyah bant yok). Kasa: B1 düz mat antrasit (docs/mockups/M/tv_kasasi_b2.png, doku Assets/Resources/CrtBezelB1.png, üretici Tools/aseprite/crt_bezel_b1.py). Ileride ayarlardan seçilecek, şimdilik F8; seçim hatırlanır |
+| Köşe kararması | Hafif (%20); ilk denemedeki koyu hâli "karanlık mod" gibi durdu |
 | Renk kayması | Kenarlarda kırmızı ve mavinin hafif kayması, ortada yok |
 | Işıma | Parlak renkler (oyuncu, mermiler, orb'lar, yazılar) fosfor gibi hafifçe ışır |
 | Kumlanma | Tüp ekranının ince, kumlu dokusu |
@@ -690,7 +691,7 @@ Oyun, eski bir televizyonun camının arkasından bakılıyormuş gibi görünü
 | Titreşim | Parlaklıkta fark edilmeyecek kadar hafif titreme (%1) |
 
 - Piksel sanatın okunmasını bozmamalı: oynanışta yazılar ve mermiler net kalır.
-- Hep açıktır, kapatma ayarı yok (0.28).
+- Hep açıktır, kapatma ayarı yok (0.28); yalnızca TV'li/TV'siz seçilir (0.69).
 - Referans: Color Theory'nin ekranı (kullanıcının gönderdiği görüntüler).
 
 ---

@@ -230,6 +230,7 @@ public class ArenaHud : MonoBehaviour
     private void BuildHeartBar(RectTransform root)
     {
         barRoot = Ui.Rect(root, "HealthBar", new Vector2(0, 1), new Vector2(8, -4), new Vector2(240, 18));
+        CrtEffect.RegisterPanelItem(barRoot, new Vector2(0f, 0.5f), new Vector2(12f, 0f)); // 0.69: TV'li modda kasanın alt panelinde
         tvImage = Ui.Image(Ui.Rect(barRoot, "TV", new Vector2(0, 0.5f), Vector2.zero, new Vector2(22, 18)), Pick(tvSprites, 0), Ui.White);
 
         barGroup = Ui.Rect(barRoot, "Bar", new Vector2(0, 0.5f), new Vector2(BarX - 4f, 0), new Vector2(BarW + 10f, 16));
@@ -300,6 +301,7 @@ public class ArenaHud : MonoBehaviour
         dashRoot = Ui.Rect(root, "Dash", new Vector2(0, 0), new Vector2(30, 22), new Vector2(34, 34));
         dashRoot.pivot = new Vector2(0.5f, 0.5f);
         dashRoot.anchoredPosition = new Vector2(46, 40);
+        CrtEffect.RegisterPanelItem(dashRoot, new Vector2(0f, 0.5f), new Vector2(176f, 0f));
         Ui.Image(dashRoot, dashDisc, Ui.RowFill);
         Ui.Image(Ui.Stretch(dashRoot, "Track"), dashRing, Ui.Dark);
         var fill = Ui.Stretch(dashRoot, "Fill");
@@ -482,5 +484,6 @@ public class ArenaHud : MonoBehaviour
     {
         // İkon ile sayı arasında boşluk, renkler sabit aralıklı: sayı büyüse de yerler kaymaz
         orbs = new WalletView(root, orbSprite, new Vector2(1, 1), new Vector2(-8, -7), 48f, 11f, 8f, orbIcons);
+        CrtEffect.RegisterPanelItem(orbs.Root, new Vector2(0f, 0.5f), new Vector2(214f, 0f));
     }
 }

@@ -8,11 +8,15 @@ using UnityEngine;
 // Öfke: zıplama üç kez art arda, her inişte havuz.
 public class BossShroom : FinalBoss
 {
-    const float JumpRise = 0.35f, JumpShadow = 1.2f, JumpLock = 0.5f, LandRadius = 2f;
-    const int LandPools = 4;
-    const int SporeBalls = 5;
-    const float SporeSpeed = 3f, SporeFuse = 2f, SporePool = 1f, SporePoolTime = 3f;
-    const float VineWarn = 0.8f, VineLife = 4f, VineLength = 9f, VineWidth = 0.5f, VineTick = 0.5f;
+    // 0.68: zıplama sıkılaşması (JumpShadow 1.2→1.1, LandRadius 2→2.3, gölge hızı 9→11.5; inişte 10'lu / öfke 12'li yavaş spor halkası)
+    const float JumpRise = 0.35f, JumpShadow = 1.1f, JumpLock = 0.5f, LandRadius = 2.3f, JumpShadowSpeed = 11.5f;
+    const int LandPools = 4, JumpRing = 10, JumpRingRage = 12;
+    const float JumpRingSpeed = 4.5f;
+    // 0.68: spor topları artışı (SporeBalls 5→7, öfkede 9; SporeSpeed 3→4; SporeFuse 2→1.6)
+    const int SporeBalls = 7, SporeBallsRage = 9;
+    const float SporeSpeed = 4f, SporeFuse = 1.6f, SporePool = 1f, SporePoolTime = 3f;
+    // 0.68: sarmaşık duvarı güçlendirme (VineWarn 0.8→0.7, VineLife 4→5)
+    const float VineWarn = 0.7f, VineLife = 5f, VineLength = 9f, VineWidth = 0.5f, VineTick = 0.5f;
     const float AcidSpawnFrameTime = 0.085f, AcidIdleFrameTime = 0.18f;
     const float SporeIdleFrameTime = 0.12f, SporePopFrameTime = 0.07f;
     const float VineWarnFrameTime = 0.11f, VineIdleFrameTime = 0.18f;
@@ -44,7 +48,8 @@ public class BossShroom : FinalBoss
             case 1: CurrentAttack = "spores"; yield return Spores(); break;
             default: CurrentAttack = "vines"; yield return Vines(); break;
         }
-        yield return Hover(1.4f * Pace, 1.6f, 4f, 0.5f);
+        // 0.68: tempo artışı (Hover 1.4f*Pace, 1.6, 4f → 0.8f*Pace, 2.1, 4.5f)
+        yield return Hover(0.8f * Pace, 2.1f, 4.5f, 0.5f);
     }
 
     // ----- Zıplama -----
@@ -78,7 +83,8 @@ public class BossShroom : FinalBoss
         Vector2 spot = Clamp(PlayerPos);
         for (float t = 0f; t < follow; t += Time.deltaTime)
         {
-            if (t < follow - JumpLock) spot = Clamp(Vector2.MoveTowards(spot, PlayerPos, 9f * Time.deltaTime));
+            // 0.68: gölge takip hızı 9 → 11.5 (oyuncuyu daha sıkı izler)
+            if (t < follow - JumpLock) spot = Clamp(Vector2.MoveTowards(spot, PlayerPos, JumpShadowSpeed * Time.deltaTime));
             float r = Mathf.Lerp(0.4f, LandRadius, t / follow);
             if (shadow != null) { shadow.transform.position = spot; shadow.transform.localScale = Vector3.one * r * 2f; }
             if (edge != null)
@@ -110,6 +116,10 @@ public class BossShroom : FinalBoss
             Vector2 p = Clamp(spot + (Vector2)(Quaternion.Euler(0f, 0f, off + k * 90f) * Vector2.right) * 3.2f);
             SpawnAcidPool(p, PoolRadius, PoolDelay, PoolTime, c);
         }
+        // 0.68: inişte asit havuzlarına ek 10'lu (öfkede 12'li) yavaş spor halkası
+        int ringCount = Rage ? JumpRingRage : JumpRing;
+        for (int k = 0; k < ringCount; k++)
+            Shoot(off + k * 360f / ringCount, JumpRingSpeed);
         yield return new WaitForSeconds(quick ? 0.2f : 0.5f * Pace);
     }
 
@@ -121,9 +131,11 @@ public class BossShroom : FinalBoss
         yield return Warn(0.45f);
         Color c = ColorType.ToColor();
         float off = Random.Range(0f, 360f);
-        for (int i = 0; i < SporeBalls; i++)
+        // 0.68: spor topu sayısı 5 → 7 (öfkede 9), çevre topları eşit açıyla dağılır
+        int count = Rage ? SporeBallsRage : SporeBalls;
+        for (int i = 0; i < count; i++)
         {
-            Vector2 aim = i == 0 ? Predict(1.2f) : PlayerPos + (Vector2)(Quaternion.Euler(0f, 0f, off + i * 90f) * Vector2.right) * 3f;
+            Vector2 aim = i == 0 ? Predict(1.2f) : PlayerPos + (Vector2)(Quaternion.Euler(0f, 0f, off + (i - 1) * 360f / (count - 1)) * Vector2.right) * 3f;
             StartCoroutine(SporeBall(Clamp(aim), c));
         }
         Sfx.Play(Sfx.Lib?.dashWarning, 0.5f);
@@ -167,6 +179,14 @@ public class BossShroom : FinalBoss
             yield return null;
         }
         SpawnAcidPool(pos, SporePool, 0.1f, SporePoolTime, c);
+        // 0.68: öfkede patlayan topun 1.5 birim yanında 2 küçük havuz daha bırakır
+        if (Rage)
+        {
+            float sideAng = Random.Range(0f, 360f) * Mathf.Deg2Rad;
+            Vector2 sideDir = new Vector2(Mathf.Cos(sideAng), Mathf.Sin(sideAng));
+            SpawnAcidPool(Clamp(pos + sideDir * 1.5f), SporePool * 0.75f, 0.1f, SporePoolTime, c);
+            SpawnAcidPool(Clamp(pos - sideDir * 1.5f), SporePool * 0.75f, 0.1f, SporePoolTime, c);
+        }
         if (hasPop && ball != null)
         {
             Sfx.Play(Sfx.Lib?.explosion, 0.6f);
@@ -259,7 +279,7 @@ public class BossShroom : FinalBoss
     }
 
     // ----- Sarmaşık duvarı -----
-    // İki şerit: biri oyuncunun 3 birim önünde gidişine dik, biri oyuncuyla boss arasında. Önce yanıp söner, sonra 4 sn kalır.
+    // 0.68: 2 şerit → 3 şerit (mevcut 2 + arenayı boydan boya kesen kaçış duvarı); öfkede gidiş yönüne dik 4. şerit
     private IEnumerator Vines()
     {
         PoseAs("roots", 1.5f);
@@ -267,14 +287,32 @@ public class BossShroom : FinalBoss
         Vector2 fwd = PlayerVel.sqrMagnitude > 1f ? PlayerVel.normalized : -ToPlayer.normalized;
         Vector2 a = PlayerPos + fwd * 3f;
         Vector2 mid = (PlayerPos + body.position) / 2f;
-        Vector2 toBoss = ToPlayer.normalized;
-        var segs = new[]
+        Vector2 toBoss = ToPlayer.sqrMagnitude > 0.01f ? ToPlayer.normalized : Vector2.right;
+
+        // 3. şerit: oyuncunun boss'tan uzaklaşma (kaçış) yönünü arenayı boydan boya keserek kapatır
+        Vector2 cutPoint = Clamp(PlayerPos + toBoss * 3f);
+        Vector2 spanA, spanB;
+        if (Mathf.Abs(toBoss.x) >= Mathf.Abs(toBoss.y))
         {
-            (Clamp(a - Vector2.Perpendicular(fwd) * VineLength / 2f), Clamp(a + Vector2.Perpendicular(fwd) * VineLength / 2f)),
-            (Clamp(mid - Vector2.Perpendicular(toBoss) * VineLength / 2f), Clamp(mid + Vector2.Perpendicular(toBoss) * VineLength / 2f)),
-        };
-        StartCoroutine(Vine(segs[0].Item1, segs[0].Item2));
-        StartCoroutine(Vine(segs[1].Item1, segs[1].Item2));
+            spanA = Clamp(new Vector2(cutPoint.x, -arenaHalf.y));
+            spanB = Clamp(new Vector2(cutPoint.x, arenaHalf.y));
+        }
+        else
+        {
+            spanA = Clamp(new Vector2(-arenaHalf.x, cutPoint.y));
+            spanB = Clamp(new Vector2(arenaHalf.x, cutPoint.y));
+        }
+
+        StartCoroutine(Vine(Clamp(a - Vector2.Perpendicular(fwd) * VineLength / 2f), Clamp(a + Vector2.Perpendicular(fwd) * VineLength / 2f)));
+        StartCoroutine(Vine(Clamp(mid - Vector2.Perpendicular(toBoss) * VineLength / 2f), Clamp(mid + Vector2.Perpendicular(toBoss) * VineLength / 2f)));
+        StartCoroutine(Vine(spanA, spanB));
+
+        // Öfkede 4. şerit: oyuncunun o anki gidiş yönüne dik (arkasını kapatan) ek şerit
+        if (Rage)
+        {
+            Vector2 back = PlayerPos - fwd * 2.5f;
+            StartCoroutine(Vine(Clamp(back - Vector2.Perpendicular(fwd) * VineLength / 2f), Clamp(back + Vector2.Perpendicular(fwd) * VineLength / 2f)));
+        }
         yield return new WaitForSeconds(VineWarn + 0.3f);
     }
 

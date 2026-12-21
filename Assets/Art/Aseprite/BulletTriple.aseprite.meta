@@ -137,8 +137,8 @@ ScriptedImporter:
       serializedVersion: 2
       x: 4
       y: 4
-      width: 6
-      height: 3
+      width: 10
+      height: 6
     spriteID: e41f9e4724d4f0448bc21153c0eba153
     spriteBone: []
     spriteOutline: []
@@ -157,9 +157,9 @@ ScriptedImporter:
     rect:
       serializedVersion: 2
       x: 4
-      y: 15
-      width: 6
-      height: 3
+      y: 18
+      width: 10
+      height: 6
     spriteID: fca098d61fc29984185672fe17eee515
     spriteBone: []
     spriteOutline: []
@@ -168,7 +168,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 4, y: 15}
+    uvTransform: {x: 4, y: 18}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:
@@ -190,8 +190,8 @@ ScriptedImporter:
       cellRect:
         x: 0
         y: 0
-        width: 6
-        height: 3
+        width: 10
+        height: 6
       spriteId: e41f9e4724d4f0448bc21153c0eba153
     - name: Body_Frame_1
       frameIndex: 1
@@ -199,8 +199,8 @@ ScriptedImporter:
       cellRect:
         x: 0
         y: 0
-        width: 6
-        height: 3
+        width: 10
+        height: 6
       spriteId: fca098d61fc29984185672fe17eee515
     linkedCells: []
     tileCells: []
@@ -210,5 +210,5 @@ ScriptedImporter:
   platformSettings: []
   generatePhysicsShape: 0
   secondarySpriteTextures: []
-  previousTextureSize: {x: 16, y: 32}
-  canvasSize: {x: 6, y: 3}
+  previousTextureSize: {x: 32, y: 32}
+  canvasSize: {x: 10, y: 6}

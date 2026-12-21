@@ -63,7 +63,7 @@ public class Tube : MonoBehaviour
         if (label == null || cam == null) return;
         label.enabled = ShowCount && !HubPanels.AnyOpen;
         Vector2 screen = cam.WorldToScreenPoint(transform.position + Vector3.up * 1.85f);
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(uiLayer, screen, null, out Vector2 local);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(uiLayer, screen, uiLayer.GetComponentInParent<Canvas>().rootCanvas.worldCamera, out Vector2 local); // 0.69: tuval kameraya bağlı olabilir (CRT bombesi)
         label.rectTransform.anchoredPosition = local;
     }
 
