@@ -17,6 +17,11 @@ public class BossRacer : FinalBoss
     const float CorridorHalf = 1.6f, CorridorEdgeLife = 1f;
     const float DriftTime = 1.5f, DriftSpin = 540f, DriftShotEvery = 0.08f;
     const float TrailFrameTime = 0.07f;
+    // 0.69: daralan pist (G paketi "ileride" notu: belli anlarda arena daralsın, kaçacak yer azalsın).
+    // Dört elektrikli duvar içeri kayar, arena %62'ye iner; içeride tur atar (iz daha sıkışık). Duvarın dışı yakar ve iter.
+    const float SqueezeScale = 0.62f, SqueezeWarn = 1f, SqueezeClose = 1.4f, SqueezeHold = 5.5f, SqueezeHoldRage = 7f, SqueezeOpen = 0.8f;
+    private Vector2 fullArenaHalf;
+    private bool squeezed;
 
     [SerializeField] private Sprite[] electricTrailFrames; // FxElectricTrail (16x16, play: 4 kare, 70 ms)
 
@@ -49,7 +54,9 @@ public class BossRacer : FinalBoss
     {
         // Sıra: tur → hücum → drift → hücum ... (aynısı üst üste yok); yakındaysan drift öne geçer
         int pick;
-        if (ToPlayer.magnitude < 4f && lastAttack != 2) pick = 2;
+        // Daralan pist belli anlarda: 3. turdan itibaren her 4 döngüde bir, öfkede her 3 döngüde bir
+        if (cycle >= 2 && cycle % (Rage ? 3 : 4) == 2 && lastAttack != 3) pick = 3;
+        else if (ToPlayer.magnitude < 4f && lastAttack != 2) pick = 2;
         else if (lastAttack == 1) { lapNext = !lapNext; pick = lapNext ? 0 : 2; }
         else pick = 1;
         lastAttack = pick;
@@ -57,6 +64,7 @@ public class BossRacer : FinalBoss
         {
             case 0: CurrentAttack = "lap"; yield return Lap(); break;
             case 1: CurrentAttack = "rush"; yield return Rush(); break;
+            case 3: CurrentAttack = "lap"; yield return Squeeze(); break;
             default: CurrentAttack = "drift"; yield return Spin(); break;
         }
         // 0.68: saldırı arası süre 1f*Pace → 0.6f*Pace (daha sık saldırı)
@@ -312,6 +320,82 @@ public class BossRacer : FinalBoss
         }
     }
 
+    // ----- Daralan pist -----
+    private IEnumerator Squeeze()
+    {
+        Color c = ColorType.ToColor();
+        fullArenaHalf = arenaHalf;
+        Vector2 inner = fullArenaHalf * SqueezeScale;
+        var walls = new SpriteRenderer[4];
+        for (int i = 0; i < 4; i++) walls[i] = AddLine(c, 0.25f);
+        var playerBody = target != null ? target.GetComponent<Rigidbody2D>() : null;
+
+        // Uyarı: duvarlar arenanın kenarında yanıp söner
+        for (float t = 0f; t < SqueezeWarn; t += Time.deltaTime)
+        {
+            DriveToward(Vector2.zero, CruiseSpeed);
+            PlaceWalls(walls, fullArenaHalf, c, Mathf.FloorToInt(t * 12f) % 2 == 0 ? 0.9f : 0.3f);
+            yield return null;
+        }
+        // Kapanma: duvarlar içeri kayar, dışarıda kalan oyuncu içeri itilir
+        Sfx.Play(Sfx.Lib?.dash, 0.7f);
+        for (float t = 0f; t < SqueezeClose; t += Time.deltaTime)
+        {
+            Vector2 h = Vector2.Lerp(fullArenaHalf, inner, Mathf.SmoothStep(0f, 1f, t / SqueezeClose));
+            DriveToward(Vector2.zero, CruiseSpeed);
+            PlaceWalls(walls, h, c, 0.9f);
+            KeepInside(playerBody, h);
+            yield return null;
+        }
+        // İçeride tur: Lap küçük arenayı kullanır
+        arenaHalf = inner;
+        squeezed = true;
+        float hold = Rage ? SqueezeHoldRage : SqueezeHold;
+        var lap = StartCoroutine(Lap());
+        for (float t = 0f; t < hold; t += Time.deltaTime)
+        {
+            PlaceWalls(walls, inner, c, 0.75f + 0.2f * Mathf.Sin(t * 10f));
+            KeepInside(playerBody, inner);
+            yield return null;
+        }
+        StopCoroutine(lap);
+        arenaHalf = fullArenaHalf;
+        squeezed = false;
+        // Açılma
+        for (float t = 0f; t < SqueezeOpen; t += Time.deltaTime)
+        {
+            PlaceWalls(walls, Vector2.Lerp(inner, fullArenaHalf, t / SqueezeOpen), c, 0.9f * (1f - t / SqueezeOpen));
+            DriveToward(PlayerPos, CruiseSpeed);
+            yield return null;
+        }
+        foreach (var w in walls) RemoveLine(w);
+    }
+
+    private static void PlaceWalls(SpriteRenderer[] walls, Vector2 h, Color c, float alpha)
+    {
+        Vector2 a = new Vector2(-h.x, -h.y), b = new Vector2(h.x, -h.y), d = new Vector2(h.x, h.y), e = new Vector2(-h.x, h.y);
+        Vector2[,] seg = { { a, b }, { b, d }, { d, e }, { e, a } };
+        c.a = alpha;
+        for (int i = 0; i < 4; i++)
+        {
+            if (walls[i] == null) continue;
+            ArenaFx.PlaceLine(walls[i], seg[i, 0], seg[i, 1], 0.25f);
+            walls[i].color = c;
+        }
+    }
+
+    // Duvarın dışında kalan oyuncu içeri itilir ve elektrik hasarı alır
+    private void KeepInside(Rigidbody2D pb, Vector2 h)
+    {
+        if (pb == null) return;
+        Vector2 p = pb.position;
+        Vector2 lim = new Vector2(Mathf.Max(0.5f, h.x - 0.45f), Mathf.Max(0.5f, h.y - 0.45f));
+        Vector2 q = new Vector2(Mathf.Clamp(p.x, -lim.x, lim.x), Mathf.Clamp(p.y, -lim.y, lim.y));
+        if ((q - p).sqrMagnitude < 0.0001f) return;
+        pb.position = q;
+        if (playerHealth != null && !halted) playerHealth.TakeHit(PlayerHealth.SmallContactHp, q - p);
+    }
+
     // ----- Drift -----
     // Yerinde kayarak 540° döner, her 0,08 sn'de sol ve sağ yanından birer mermi savurur
     private IEnumerator Spin()
@@ -355,6 +439,7 @@ public class BossRacer : FinalBoss
     protected override void OnHalt()
     {
         speed = 0f;
+        if (squeezed) { arenaHalf = fullArenaHalf; squeezed = false; }
         ClearTrailSegs();
         ArenaFx.Instance?.ClearHazards();
     }

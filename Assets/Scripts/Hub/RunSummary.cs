@@ -78,7 +78,7 @@ public class RunSummary : MonoBehaviour
         for (float t = 0f; t < 1f; t += Time.deltaTime / flightTime)
         {
             // Hedef her karede yeniden hesaplanır: cüzdan yazısı genişleyince kayar
-            Vector3 end = cam.ScreenToWorldPoint(hud.WalletScreenPoint(color));
+            Vector3 end = cam.ScreenToWorldPoint(CrtEffect.CorrectScreenPoint(hud.WalletScreenPoint(color)));
             end.z = 0f;
             float e = t * t * (3f - 2f * t);
             orb.transform.position = Vector3.Lerp(Vector3.Lerp(start, control, e), Vector3.Lerp(control, end, e), e);

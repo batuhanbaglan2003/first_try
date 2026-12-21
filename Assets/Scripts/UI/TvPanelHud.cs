@@ -98,55 +98,90 @@ public class TvPanelHud : MonoBehaviour
         run = FindAnyObjectByType<RunTracker>();
         weapons = health != null ? health.GetComponent<WeaponController>() : FindAnyObjectByType<WeaponController>();
 
-        // Sol: can (kalp + 10 bölmeli LED bar + sayı), altında atılma (>> + 8 bölmeli dolum)
-        var left = Module(4, 3, 200, 41, "Health");
-        Heart(left, 8, 26, new Color32(0xFF, 0x4D, 0x5E, 0xFF));
-        hpSeg = new Image[10];
-        for (int i = 0; i < 10; i++) hpSeg[i] = Fill(left, 20 + i * 13, 24, 11, 8, Ui.White);
-        hpText = Label(left, 154, 22, 42, "", Ui.White);
-        Label(left, 5, 6, 16, ">>", Grey);
-        dashSeg = new Image[8];
-        for (int i = 0; i < 8; i++) dashSeg[i] = Fill(left, 22 + i * 11, 9, 9, 4, Ui.White);
-
-        // Orta: 2x2 renk sayaçları
-        var mid = Module(210, 3, 182, 41, "Counters");
-        for (int i = 0; i < 4; i++)
+        // Görev P (kullanıcı seçimi, docs/mockups/P/tv_panel_v2.png): sol A (ibreli can göstergesi), sağ B (kanal tuşu yuvalar).
+        // Atılma: TV'nin güç düğmesi; çevresindeki halka dolar, dolunca düğme yanar.
+        var hp = Module(4, 3, 186, 41, "Health");
+        Label(hp, 5, 27, 20, "HP", Grey);
+        // Kadran: 180° yay üstünde 13 nokta (soldaki üçü kırmızı bölge), ortadan dönen ibre
+        gaugeDots = new Image[13];
+        for (int i = 0; i < gaugeDots.Length; i++)
         {
-            float cx = 6 + (i % 2) * 90, cy = i < 2 ? 22 : 4;
-            var cell = Box(mid, "Cell" + i, cx, cy, 82, 15);
-            Ui.Image(cell, null, Off);
-            var col = ((EnemyColor)i).ToColor();
-            Fill(cell, 0, 0, 2, 15, col);
-            var ic = Box(cell, "Icon", 6, 3, 9, 9);
-            if (icons[i] != null) Ui.Image(ic, icons[i], col).preserveAspect = true; else Ui.Image(ic, null, col);
-            counts[i] = Label(cell, 20, 2, 58, "0", col);
-            countPos[i] = cell;
+            float ang = Mathf.PI * (1f - i / (float)(gaugeDots.Length - 1));
+            float r = i % 3 == 0 ? 27f : 26f;
+            float sz = i % 3 == 0 ? 3f : 2f;
+            gaugeDots[i] = Fill(hp, GaugeX + Mathf.Cos(ang) * r - sz * 0.5f, GaugeY + Mathf.Sin(ang) * r - sz * 0.5f, sz, sz, Ui.White);
         }
+        needle = Fill(hp, GaugeX, GaugeY, 1, 22, Ui.White, "Needle");
+        needle.rectTransform.pivot = new Vector2(0.5f, 0f);
+        needle.rectTransform.anchoredPosition = new Vector2(GaugeX, GaugeY);
+        Fill(hp, GaugeX - 2, GaugeY - 2, 5, 5, Grey, "Hub");
+        // Sayısal gösterge: gömülü koyu cam
+        var read = Box(hp, "Readout", 120, 6, 60, 22);
+        Ui.Image(read, null, Frame);
+        var glass = Ui.Stretch(read, "Glass");
+        glass.offsetMin = new Vector2(1, 1); glass.offsetMax = new Vector2(-1, -1);
+        Ui.Image(glass, null, new Color32(0x07, 0x08, 0x0C, 0xFF));
+        hpText = Ui.Text(Ui.Stretch(read, "Num"), "", 18, TextAlignmentOptions.Center, Ui.White);
+        hpText.textWrappingMode = TextWrappingModes.NoWrap;
 
-        // Sağ: silah yuvaları sıra hâlinde
-        var right = Module(398, 3, 200, 41, "Weapons");
-        slotRoot = Box(right, "Slots", 0, 0, 200, 41);
+        var dash = Module(194, 3, 100, 41, "Dash");
+        Label(dash, 5, 27, 26, "DSH", Grey);
+        rdyLed = Fill(dash, 7, 8, 4, 4, Off, "Ready");
+        ring = new Image[20];
+        for (int i = 0; i < ring.Length; i++)
+        {
+            float ang = Mathf.PI * 0.5f - i / (float)ring.Length * Mathf.PI * 2f; // tepeden saat yönünde
+            ring[i] = Fill(dash, PowerX + Mathf.Cos(ang) * 14f - 1f, PowerY + Mathf.Sin(ang) * 14f - 1f, 2, 2, Off);
+        }
+        // Güç simgesi: tepesi açık küçük halka + dikey çizgi
+        var icon = new System.Collections.Generic.List<Image>();
+        for (int i = 0; i < 14; i++)
+        {
+            float ang = Mathf.PI * 0.5f + 0.55f + i / 13f * (Mathf.PI * 2f - 1.1f);
+            icon.Add(Fill(dash, PowerX + Mathf.Cos(ang) * 6f - 1f, PowerY + Mathf.Sin(ang) * 6f - 1f, 2, 2, Off));
+        }
+        icon.Add(Fill(dash, PowerX - 1f, PowerY, 2, 8, Off));
+        powerIcon = icon.ToArray();
+        powerRoot = dash;
+
+        // Sağ: silah yuvaları (B: dokunmatik kanal tuşları)
+        var right = Module(300, 3, 298, 41, "Weapons");
+        slotRoot = Box(right, "Slots", 0, 0, 298, 41);
     }
+
+    const float GaugeX = 62f, GaugeY = 6f, PowerX = 62f, PowerY = 20f;
+    private Image[] gaugeDots, ring, powerIcon;
+    private Image needle, rdyLed;
+    private RectTransform powerRoot;
+    private Image[] slotStrip;
+    private bool dashWasReady;
+    private float dashFlash;
 
     private void RebuildSlots()
     {
         foreach (Transform c in slotRoot) Destroy(c.gameObject);
         int n = weapons != null ? weapons.Slots.Count : 0;
+        bool showAmmo = run != null && !run.Arcade;
         slotFrame = new Image[n]; slotBack = new Image[n]; slotAmmo = new TextMeshProUGUI[n];
-        float w = 36f, gap = 3f, start = (200f - (n * w + (n - 1) * gap)) * 0.5f;
+        slotStrip = new Image[n];
+        float w = 54f, gap = 4f, start = (298f - (n * w + (n - 1) * gap)) * 0.5f, h = 35f;
         for (int i = 0; i < n; i++)
         {
             var slot = weapons.Slots[i];
-            var s = Box(slotRoot, "Slot" + i, start + i * (w + gap), 3, w, 35);
+            var s = Box(slotRoot, "Slot" + i, start + i * (w + gap), 3, w, h);
             slotFrame[i] = Ui.Image(s, null, Frame);
             var back = Ui.Stretch(s, "Back");
             back.offsetMin = new Vector2(1, 1); back.offsetMax = new Vector2(-1, -1);
             slotBack[i] = Ui.Image(back, null, Off);
-            Label(s, 2, 22, 10, (i + 1).ToString(), Grey);
-            var ic = Box(s, "Icon", 10, 11, 16, 16);
+            slotStrip[i] = Fill(s, 2, h - 4, w - 4, 2, Off, "Strip");   // üstte LED şerit
+            Label(s, 3, h - 17, 10, (i + 1).ToString(), Grey);
+            Fill(s, 6, 3, w - 12, 1, Frame, "Under");                   // altta ince çizgi
+            // İkon yuvanın tam ortasında (mermi sayısı varsa biraz yukarıda)
+            float iconY = (h - 20f) * 0.5f + (showAmmo ? 4f : 0f);
+            var ic = Box(s, "Icon", (w - 20f) * 0.5f, iconY, 20, 20);
             if (slot.weapon.icon != null) Ui.Image(ic, slot.weapon.icon, slot.weapon.DisplayColor).preserveAspect = true;
             else Ui.Image(ic, null, slot.weapon.DisplayColor);
-            slotAmmo[i] = Label(s, 0, 0, w, "", slot.weapon.DisplayColor, TextAlignmentOptions.Center);
+            slotAmmo[i] = Label(s, 0, 2, w, "", slot.weapon.DisplayColor, TextAlignmentOptions.Center);
         }
         slotsBuiltFor = n;
         slotsSelected = -1;
@@ -208,23 +243,43 @@ public class TvPanelHud : MonoBehaviour
 
     private void UpdateArena()
     {
+        Color red = new Color32(0xFF, 0x4D, 0x5E, 0xFF);
         if (health != null)
         {
-            float k = health.HealthRatio;
-            int lit = Mathf.CeilToInt(k * hpSeg.Length - 0.001f);
-            bool low = k <= 0.3f && Mathf.Repeat(Time.unscaledTime, 0.6f) < 0.3f;
-            for (int i = 0; i < hpSeg.Length; i++)
-                hpSeg[i].color = i < lit ? (low ? (Color)new Color32(0xFF, 0x4D, 0x5E, 0xFF) : Ui.White) : Off;
+            float k = Mathf.Clamp01(health.HealthRatio);
+            bool low = k <= 0.3f;
+            bool blink = low && Mathf.Repeat(Time.unscaledTime, 0.6f) < 0.3f;
+            int lit = Mathf.CeilToInt(k * (gaugeDots.Length - 1) + 0.001f);
+            for (int i = 0; i < gaugeDots.Length; i++)
+            {
+                bool zone = i < 3; // kırmızı bölge
+                gaugeDots[i].color = i <= lit ? (zone ? red : Ui.White) : (zone ? red * 0.45f : Off);
+            }
+            // İbre: boşta sol (180°), doluda sağ (0°); yumuşak ve hafif titrek (analog)
+            float want = 180f * (1f - k) + Mathf.Sin(Time.unscaledTime * 23f) * 0.8f;
+            needleAngle = Mathf.Lerp(needleAngle, want, 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime));
+            needle.rectTransform.localRotation = Quaternion.Euler(0f, 0f, needleAngle - 90f);
+            needle.color = low ? red : Ui.White;
             hpText.text = health.Health.ToString();
+            hpText.color = blink ? red : Ui.White;
         }
         if (mover != null)
         {
-            float d = mover.DashReady;
-            int lit = Mathf.FloorToInt(d * dashSeg.Length + 0.001f);
-            for (int i = 0; i < dashSeg.Length; i++) dashSeg[i].color = i < lit ? (d >= 1f ? Ui.White : Grey) : Off;
+            float d = Mathf.Clamp01(mover.DashReady);
+            bool ready = d >= 1f;
+            if (ready && !dashWasReady) dashFlash = 0.18f; // dolunca bir kez parlar
+            dashWasReady = ready;
+            dashFlash = Mathf.Max(0f, dashFlash - Time.unscaledDeltaTime);
+            int lit = Mathf.FloorToInt(d * ring.Length + 0.001f);
+            Color ringOn = ready ? Ui.White : Grey;
+            for (int i = 0; i < ring.Length; i++) ring[i].color = i < lit ? ringOn : Off;
+            Color ic = dashFlash > 0f ? Ui.White : ready ? Ui.White : Off;
+            foreach (var px in powerIcon) px.color = ic;
+            rdyLed.color = ready ? Ui.White : Off;
+            float sc = 1f + dashFlash * 0.8f;
+            powerRoot.localScale = Vector3.one;
+            foreach (var px in powerIcon) px.rectTransform.localScale = new Vector3(sc, sc, 1f);
         }
-        for (int i = 0; i < 4; i++)
-            if (run != null) counts[i].text = run.Get((EnemyColor)i).ToString();
 
         if (weapons == null) return;
         if (weapons.Slots.Count != slotsBuiltFor) RebuildSlots();
@@ -233,9 +288,13 @@ public class TvPanelHud : MonoBehaviour
         {
             var slot = weapons.Slots[i];
             bool sel = i == cur;
-            slotFrame[i].color = sel ? Ui.White : Frame;
-            slotBack[i].color = sel ? (Color)new Color32(0x2E, 0x32, 0x48, 0xFF) : Off;
-            if (slot.weapon.colored && run != null)
+            // Kullanıcı isteği: seçili kutu silahın rengine bürünür (çerçeve ve şerit tam, zemin koyu tonu)
+            Color wc = slot.weapon.DisplayColor;
+            wc.a = 1f;
+            slotFrame[i].color = sel ? wc : Frame;
+            slotBack[i].color = sel ? Color.Lerp(new Color32(0x12, 0x14, 0x1C, 0xFF), wc, 0.28f) : (Color)new Color32(0x12, 0x14, 0x1C, 0xFF);
+            slotStrip[i].color = sel ? wc : Off;
+            if (slot.weapon.colored && run != null && !run.Arcade) // arcade'de mermi sınırsız: sayı yok
             {
                 int n = run.Get(slot.weapon.color);
                 slotAmmo[i].text = n.ToString();
@@ -245,6 +304,8 @@ public class TvPanelHud : MonoBehaviour
         }
         slotsSelected = cur;
     }
+
+    private float needleAngle = 0f;
 
     private void UpdateHub()
     {

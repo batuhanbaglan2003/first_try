@@ -55,7 +55,7 @@ public static class FlowField
         {
             walls = null;
             int wallLayer = LayerMask.NameToLayer("Wall");
-            foreach (var t in Object.FindObjectsByType<Tilemap>(FindObjectsSortMode.None))
+            foreach (var t in Object.FindObjectsByType<Tilemap>())
                 if (t.gameObject.layer == wallLayer) { walls = t; break; }
             if (walls == null) return false;
             builtAt = -1f;

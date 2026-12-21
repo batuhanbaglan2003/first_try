@@ -89,7 +89,7 @@ public class EnemySprite : MonoBehaviour
         // Vurulma ve saldırı hazırlığı kareleri (varsa) döngü karesinin yerine geçer
         var hits = useGuardian ? guardianHitFrames : hitFrames;
         if (Time.time - enemy.HitTime < HitShow && hits != null && hits.Length > 0)
-            pick = hits[Mathf.Min(dir, hits.Length - 1)] ?? pick;
+            { var h = hits[Mathf.Min(dir, hits.Length - 1)]; if (h != null) pick = h; }
         else if (enemy.SpecialPose)
         {
             var special = useGuardian ? guardianSpecialFrames : specialFrames;
@@ -98,7 +98,7 @@ public class EnemySprite : MonoBehaviour
             {
                 int d = special.Length >= sc * (dir + 1) ? dir : 0;
                 int k = Mathf.FloorToInt(Time.time * 10f) % sc;
-                pick = special[d * sc + k] ?? pick;
+                { int si = d * sc + k; if (si < special.Length && special[si] != null) pick = special[si]; }
             }
         }
         else if (progress < 0f && enemy.WarnProgress >= 0f)
@@ -109,7 +109,7 @@ public class EnemySprite : MonoBehaviour
             {
                 int d = warn.Length >= wc * (dir + 1) ? dir : 0;
                 int k = Mathf.Min(wc - 1, Mathf.FloorToInt(Time.time * 12f) % wc);
-                pick = warn[d * wc + k] ?? pick;
+                { int wi = d * wc + k; if (wi < warn.Length && warn[wi] != null) pick = warn[wi]; }
             }
         }
         if (pick != null) sr.sprite = pick;

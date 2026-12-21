@@ -59,7 +59,7 @@ public class PauseMenu : MonoBehaviour
         bool canQuit = run != null || bossArena != null;
 
         // Ana panel: üstte butonlar alt alta, en altta ayrı bölümde ses ayarı
-        float height = canQuit ? 196 : 162;
+        float height = canQuit ? 230 : 196;
         mainPanel = Ui.Rect(root, "Main", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200, height));
         Ui.Monitor(mainPanel);
         Ui.Text(Ui.Rect(mainPanel, "Title", new Vector2(0.5f, 1f), new Vector2(0, -10), new Vector2(180, 22)),
@@ -73,6 +73,17 @@ public class PauseMenu : MonoBehaviour
         // Dil (GDD 13): menü hemen yeni dilde kurulur. Odada sahne yeniden yüklenir, arenada geri kalanı sonraki sahnede değişir.
         Ui.Button(mainPanel, "Language", new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(160, 24),
             Loc.En ? "Language: English" : "Dil: Türkçe", 11, ToggleLanguage);
+        y -= 34;
+
+        // CRT ekran modu (GDD 14.7): TV'siz bombeli ya da TV kasalı; F8 ile de değişir
+        Ui.Button(mainPanel, "Screen", new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(160, 24),
+            CrtEffect.Style == 1 ? Loc.T("Ekran: TV", "Screen: TV") : Loc.T("Ekran: Tüp", "Screen: Tube"), 11, () =>
+            {
+                CrtEffect.ToggleStyle();
+                Destroy(root.gameObject);
+                Build();
+                root.gameObject.SetActive(true);
+            });
         y -= 34;
 
         if (canQuit)

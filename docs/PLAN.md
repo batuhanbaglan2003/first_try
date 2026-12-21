@@ -30,12 +30,12 @@ Düzen: Claude görev dosyası yazar ve kontrol eder; kodu ve çizimi Antigravit
 | Paket | İçerik | Kim | Durum |
 |---|---|---|---|
 | F. Denge paketi | 2. test notları: O1-O6, O8-O11, T2 (aşağıda). Ayrıca genişletilen haritalar ve Göller (kaçılamayan yer var mı), Alev/Sniper yeniden bak (A1, A2, A5). A6 = O11 | Kod Antigravity; kullanıcı oynar | [ ] |
-| G. Üç zayıf boss | Sarı: koridor-dash (madde 36); yeşil: yeni saldırılar (37); kırmızı: sık saldırı, sert öfke (32). Vezir örnek. Önce kullanıcıyla tasarım konuşması. Kod 20 Aralık'ta derlendi, kullanıcı oynadı: tamam. **İleride (sarı):** belli anlarda arena daralsın, kaçacak yer azalsın (testteki asıl istek buydu) | Kod Antigravity | [x] |
-| H. Boss can barı | `docs/mockups/E/boss_bar_opt1-3.png`'den seçim, bağlama (madde 38) | Kullanıcı seçer, Claude bağlar | [ ] |
-| I. Çizim paketi | Bekçilere ayrı çizim (9a), karakter saldırı ve ölüm kareleri (33), mermi sprite'ları ve vuruş efektleri (T4), seçili silah kartına parlama (T1) (15 Aralık notuna göre yapılmış olabilir, önce kontrol) | Antigravity (çizim) | [ ] |
+| G. Üç zayıf boss | Sarı: koridor-dash (madde 36); yeşil: yeni saldırılar (37); kırmızı: sık saldırı, sert öfke (32). Vezir örnek. Önce kullanıcıyla tasarım konuşması. Kod 20 Aralık'ta derlendi, kullanıcı oynadı: tamam. 21 Aralık: sarıya "daralan pist" eklendi (4 elektrikli duvar arenayı %62'ye sıkıştırır, her 4 döngüde bir, öfkede 3); kullanıcı denemesi bekliyor | Kod Antigravity | [x] |
+| H. Boss can barı | `docs/mockups/E/boss_bar_opt1-3.png`'den seçim, bağlama (madde 38) | Kullanıcı seçer, Claude bağlar | [x] seçenek 3 bağlı (4b33fce), %50 öfke işareti (aa400a7) |
+| I. Çizim paketi | Bekçilere ayrı çizim (9a), karakter saldırı ve ölüm kareleri (33), mermi sprite'ları ve vuruş efektleri (T4), seçili silah kartına parlama (T1) (15 Aralık notuna göre yapılmış olabilir, önce kontrol) | Antigravity (çizim) | [~] 21 Aralık: Bekçi çizimleri (K), mermiler (L), seçili kart hâlesi, türe göre ölüm efektleri yapıldı; Bekçi kare kesim hatası düzeltildi. Düşman saldırı/ölüm kareleri dosyalarda var. Kullanıcı denemesi bekliyor |
 | J. Tasarım konuşması | O7 (tekrar oynama, 25 dk sonrası boşluk), T3 (2.5D; Claude önerisi: yayından sonra) | Kullanıcı + Claude | [ ] |
 
-Sonraya bırakılanlar (unutulmasın): her renge bir silah daha / yeni silah seti (madde 8), silah silah sıkma hissi (12; F ile birlikte bakılabilir), mavi boss konuşması (35), oturum incelemesi (27), hikâye ve odalar (28-31, 5d), cila (CRT ekran bombesi, kenar kararması), oyunun adı, GDD "Belki sonra" listesi.
+Sonraya bırakılanlar (unutulmasın): her renge bir silah daha / yeni silah seti (madde 8), silah silah sıkma hissi (12; F ile birlikte bakılabilir), mavi boss konuşması (35), oturum incelemesi (27), hikâye ve odalar (28-31, 5d), cila (CRT: iki mod ve TV paneli 21 Aralık'ta yapıldı, modu duraklatma menüsünden de seçilir), oyunun adı, GDD "Belki sonra" listesi.
 
 ### 2. test notları (19 Aralık, kullanıcının kâğıdından)
 Oynanış:

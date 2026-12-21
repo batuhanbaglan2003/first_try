@@ -25,6 +25,7 @@ public class CrtEffect : MonoBehaviour
     private RectTransform tearRoot;
     private readonly RawImage[] tears = new RawImage[7];
     private Image hurtTint;
+    private Texture2D tearNoiseColor, tearNoiseGrey;
     private float glitchTimer, glitchTime, glitchStrength, tearTimer;
 
     // strength 0-1: mermi ~0,4, temas ~0,6, patlama ve boss ~1
@@ -36,6 +37,7 @@ public class CrtEffect : MonoBehaviour
         c.glitchStrength = Mathf.Max(c.glitchTimer > 0f ? c.glitchStrength : 0f, strength);
         c.glitchTime = c.glitchTimer = Mathf.Lerp(0.15f, 0.28f, strength);
         c.tearTimer = 0f;
+        TvFeel.Hurt(strength);
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -150,6 +152,7 @@ public class CrtEffect : MonoBehaviour
         flicker.raycastTarget = false;
 
         BuildGlitch();
+        TvFeel.Create(transform);
     }
 
     // Bozulma katmanı CRT kapalıyken de çalışır (kendi tuvali)
@@ -177,6 +180,12 @@ public class CrtEffect : MonoBehaviour
         }
         noise.SetPixels(px);
         noise.Apply();
+        // TV'li mod için aynı parazitin gri hâli
+        tearNoiseColor = noise;
+        tearNoiseGrey = new Texture2D(64, 8, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
+        for (int i = 0; i < px.Length; i++) { float g = px[i].grayscale * 0.8f + 0.2f; px[i] = new Color(g, g, g, px[i].a); }
+        tearNoiseGrey.SetPixels(px);
+        tearNoiseGrey.Apply();
         for (int i = 0; i < tears.Length; i++)
         {
             var rt = new GameObject("Tear" + i, typeof(RectTransform)).GetComponent<RectTransform>();
@@ -200,7 +209,8 @@ public class CrtEffect : MonoBehaviour
 
         if (ca != null) ca.intensity.value = Mathf.Lerp(BaseCa, 1f, k);
         if (lens != null) lens.intensity.value = BaseLens + (on ? Random.Range(-0.12f, 0.12f) * k : 0f);
-        hurtTint.color = new Color(1f, 0f, 0.1f, 0.16f * k);
+        // TV'li modda kırmızı yerine gri karıncalanma (TvFeel); renkli yırtıklar da gri
+        hurtTint.color = new Color(1f, 0f, 0.1f, TvFeel.Active ? 0f : 0.16f * k);
 
         // Yırtık satırlar: her 0,03 sn'de yeni yer, boy ve kayma
         tearTimer -= Time.unscaledDeltaTime;
@@ -218,8 +228,9 @@ public class CrtEffect : MonoBehaviour
                 float bandH = Random.Range(2f, 14f) * h / 360f;
                 rt.sizeDelta = new Vector2(0f, bandH);
                 rt.anchoredPosition = new Vector2(Random.Range(-40f, 40f) * k, Random.Range(0f, h));
+                tears[i].texture = TvFeel.Active ? tearNoiseGrey : tearNoiseColor;
                 tears[i].uvRect = new Rect(Random.value, Random.value, Screen.width / 6f / 64f, 1f);
-                tears[i].color = new Color(1f, 1f, 1f, Random.Range(0.25f, 0.6f) * k);
+                tears[i].color = TvFeel.Active ? new Color(0.75f, 0.75f, 0.78f, Random.Range(0.2f, 0.45f) * k) : new Color(1f, 1f, 1f, Random.Range(0.25f, 0.6f) * k);
             }
         }
         if (!on)
@@ -248,9 +259,57 @@ public class CrtEffect : MonoBehaviour
     public static Rect Opening => Style == 1 ? TvOpening : new Rect(0f, 0f, 1f, 1f);
     // Arayüzün sığdığı alan: TV'de ekran ağzı, TV'sizde bombenin köşelerde kestiği yerin içi
     private static Rect bareUiRect = new Rect(0f, 0f, 1f, 1f);
-    public static Rect UiRect => Style == 1 ? TvOpening : bareUiRect;
+    private static Rect tvUiRect = TvOpening;
+    public static Rect UiRect => Style == 1 ? tvUiRect : bareUiRect;
+
+    // Bir dikdörtgenin içinde, bombenin görüntü dışına düşürdüğü yerleri (kavisli kenar, köşeler) dışarıda bırakan en büyük
+    // dikdörtgen: önce kenar ortalarından pay, sonra dört köşe de görüntünün içine girene kadar ikisi birlikte büyür.
+    // Kullanıcı (21 Aralık): üst şerit ekranın tepesinde, kendi boyunda kalsın; köşedeki yazılar (kalp, ARCADE) yalnızca
+    // yanlardan içeri alınır. Şeridin yazı satırında (tepeden ~%5 aşağı) ve alttaki satırda görüntünün başladığı yer + pay.
+    private Rect SideInset(Rect area, float pad)
+    {
+        bool Inside(Vector2 q)
+        {
+            Vector2 src = DistortUV(q);
+            return src.x >= 0f && src.x <= 1f && src.y >= 0f && src.y <= 1f;
+        }
+        float row = area.height * 0.06f;
+        float mx = 0f;
+        for (int i = 0; i < 250; i++)
+        {
+            if (Inside(new Vector2(area.xMin + mx, area.yMax - row)) && Inside(new Vector2(area.xMax - mx, area.yMax - row)) &&
+                Inside(new Vector2(area.xMin + mx, area.yMin + row)) && Inside(new Vector2(area.xMax - mx, area.yMin + row))) break;
+            mx += 0.002f;
+        }
+        mx += pad;
+        return Rect.MinMaxRect(area.xMin + mx, area.yMin, area.xMax - mx, area.yMax);
+    }
+
+    private Rect FitUiRect(Rect area, float pad)
+    {
+        bool Inside(Vector2 q)
+        {
+            Vector2 s = DistortUV(q);
+            return s.x >= 0f && s.x <= 1f && s.y >= 0f && s.y <= 1f;
+        }
+        float mx = 0f, my = 0f;
+        for (int i = 0; i < 200 && !(Inside(new Vector2(area.xMin + mx, area.center.y)) && Inside(new Vector2(area.xMax - mx, area.center.y))); i++) mx += 0.002f;
+        for (int i = 0; i < 200 && !(Inside(new Vector2(area.center.x, area.yMin + my)) && Inside(new Vector2(area.center.x, area.yMax - my))); i++) my += 0.002f;
+        for (int i = 0; i < 200; i++)
+        {
+            if (Inside(new Vector2(area.xMin + mx, area.yMin + my)) && Inside(new Vector2(area.xMax - mx, area.yMin + my)) &&
+                Inside(new Vector2(area.xMin + mx, area.yMax - my)) && Inside(new Vector2(area.xMax - mx, area.yMax - my))) break;
+            mx += 0.002f; my += 0.002f * Screen.width / Mathf.Max(1f, Screen.height); // köşede iki yönde eşit piksel
+        }
+        mx += pad; my += pad * Screen.width / Mathf.Max(1f, Screen.height);
+        return Rect.MinMaxRect(area.xMin + mx, area.yMin + my, area.xMax - mx, area.yMax - my);
+    }
     // 0.69: TV'siz modda gerçek tüp bombesi (kullanıcının örneği): kenarlar kavisli, dışı siyah; görüntü merkezde neredeyse aynı boy
-    const float BareLens = 0.45f, BareScale = 0.93f;
+    // Görev O: kullanıcının örneği gibi: görüntü neredeyse tam ekran, kavis hafif, siyah yalnızca ince kenar (0,45/0,93 çok güçlüydü)
+    const float BareLens = 0.3f, BareScale = 0.98f;
+    // En-boy düzeltmesi: URP uzaklığı 0-1 ekran koordinatında ölçer; 16:9'da yanlar üst-alttan iki kat kavisli çıkıyordu.
+    // Yatay çarpan küçültülünce üst-alt ve yan kavisleri yaklaşık eşitlenir (hesap: Görev O notu).
+    const float AxisX = 0.88f;
 
     private void SetStyle(int style)
     {
@@ -262,21 +321,16 @@ public class CrtEffect : MonoBehaviour
             lens.intensity.value = BareLens;
             lens.center.value = new Vector2(0.5f, 0.5f);
             lens.scale.value = BareScale;
+            lens.xMultiplier.value = AxisX;
+            lens.yMultiplier.value = 1f;
             CalcDistortion();
-            // Arayüz köşelerde siyahın altında kalmasın: köşegen boyunca görüntünün başladığı yere kadar içeri al
-            float lo = 0f, hi = 0.5f;
-            for (int i = 0; i < 24; i++)
-            {
-                float m = (lo + hi) * 0.5f;
-                Vector2 src = DistortUV(new Vector2(m, m));
-                if (src.x < 0f || src.y < 0f) lo = m; else hi = m;
-            }
-            float c = hi + 0.01f;
-            bareUiRect = new Rect(c, c, 1f - 2f * c, 1f - 2f * c);
+            bareUiRect = SideInset(new Rect(0f, 0f, 1f, 1f), 0.01f);
         }
         if (lens != null && style == 1)
         {
             lens.intensity.value = CurveLens;
+            lens.xMultiplier.value = AxisX;
+            lens.yMultiplier.value = 1f;
             // Bombe merkezi ekran ağzının ortası (URP: merkez = 0,5 + (değer*2 - 1))
             lens.center.value = new Vector2(0.5f, 0.5f + (o.center.y - 0.5f) * 0.5f);
             // Ağzın kenar ortaları görüntünün kenarını geçmesin (siyah bant yok), köşeler yuvarlak kesilir
@@ -294,6 +348,9 @@ public class CrtEffect : MonoBehaviour
                 if (outside) lo = lens.scale.value; else hi = lens.scale.value;
             }
             lens.scale.value = hi;
+            CalcDistortion();
+            // Görev O: "ARCADE" sağ üst köşede kesiliyordu: arayüz ağzın kavisli köşelerinin de içine sığar
+            tvUiRect = SideInset(TvOpening, 0.012f);
         }
         if (vignette != null)
         {
@@ -316,7 +373,7 @@ public class CrtEffect : MonoBehaviour
         float theta = Mathf.Deg2Rad * Mathf.Min(160f, amount);
         float sigma = 2f * Mathf.Tan(theta * 0.5f);
         Vector2 center = lens.center.value * 2f - Vector2.one;
-        distParams1 = new Vector4(center.x, center.y, 1f, 1f);
+        distParams1 = new Vector4(center.x, center.y, Mathf.Max(lens.xMultiplier.value, 1e-4f), Mathf.Max(lens.yMultiplier.value, 1e-4f));
         distParams2 = new Vector4(inten >= 0f ? theta : 1f / theta, sigma, 1f / scale, inten * 100f);
     }
 
@@ -324,7 +381,7 @@ public class CrtEffect : MonoBehaviour
     private Vector2 DistortUV(Vector2 uv)
     {
         uv = (uv - new Vector2(0.5f, 0.5f)) * distParams2.z + new Vector2(0.5f, 0.5f);
-        Vector2 ruv = uv - new Vector2(0.5f, 0.5f) - new Vector2(distParams1.x, distParams1.y);
+        Vector2 ruv = Vector2.Scale(new Vector2(distParams1.z, distParams1.w), uv - new Vector2(0.5f, 0.5f) - new Vector2(distParams1.x, distParams1.y));
         float ru = ruv.magnitude;
         if (distParams2.w > 0f)
         {
@@ -550,7 +607,6 @@ public class CrtEffect : MonoBehaviour
                 ch.SetParent(inset, false);
                 ch.SetAsFirstSibling();
             }
-
             // Panel yalnızca arena ya da Hub arayüzünün tuvalinde
             var panel = root.Find("TvPanel") as RectTransform;
             bool owner = root.GetComponentInChildren<ArenaHud>(true) != null || root.GetComponentInChildren<HubHud>(true) != null;
@@ -559,7 +615,7 @@ public class CrtEffect : MonoBehaviour
                 if (panel != null) Destroy(panel.gameObject);
                 continue;
             }
-            if (panel != null) continue;
+            if (panel != null) { FitPanelContent(panel); continue; }
             panel = Stretch(root, "TvPanel");
             panel.anchorMin = TvPanel.min;
             panel.anchorMax = TvPanel.max;
@@ -571,7 +627,19 @@ public class CrtEffect : MonoBehaviour
             // Panel çizimi 602x47 arayüz pikseline göre: tuvalin ölçeğine uyması için sabit boyutlu iç kap
             var content = Ui.Rect(panel, "Content", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(602f, 47f));
             content.gameObject.AddComponent<TvPanelHud>().Build(root.GetComponentInChildren<ArenaHud>(true) != null);
+            FitPanelContent(panel);
         }
+    }
+
+    // Ekran 16:9 değilse panel kasadaki yuvadan taşıyordu: iç kap yuvaya sığacak kadar ölçeklenir
+    private static void FitPanelContent(RectTransform panel)
+    {
+        var content = panel.Find("Content") as RectTransform;
+        if (content == null) return;
+        Vector2 size = panel.rect.size;
+        if (size.x <= 0f || size.y <= 0f) return;
+        float k = Mathf.Min(size.x / 602f, size.y / 47f);
+        content.localScale = new Vector3(k, k, 1f);
     }
 
     // Arayüz de bombelensin: kaplama tuvaller kameraya bağlanır (son işlem yalnızca kameranın çizdiğine uygulanır).
@@ -594,12 +662,19 @@ public class CrtEffect : MonoBehaviour
         }
     }
 
+    // Duraklatma menüsü ve F8: modu değiştirir ve hatırlar
+    public static void ToggleStyle()
+    {
+        if (Instance == null) return;
+        Instance.SetStyle((Style + 1) % 2);
+        PlayerPrefs.SetInt("crt_style", Style);
+    }
+
     private void Update()
     {
         if (UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.f8Key.wasPressedThisFrame)
         {
-            SetStyle((Style + 1) % 2);
-            PlayerPrefs.SetInt("crt_style", Style);
+            ToggleStyle();
         }
         canvasScan -= Time.unscaledDeltaTime;
         if (canvasScan <= 0f)
@@ -613,6 +688,7 @@ public class CrtEffect : MonoBehaviour
         if (!canvas.enabled) return;
         // Her tarama çizgisi 2 ekran pikseli koyu, 2 pikseli açık (1080p'de 270 çizgi: arena pikseli başına bir)
         scanlines.uvRect = new Rect(0, 0, 1, Screen.height / 4f);
+        scanlines.enabled = Style == 0; // kullanıcı: TV'li modda normal moddaki siyah çizgiler olmasın
         flicker.color = new Color(0, 0, 0, Random.value * 0.01f);
     }
 

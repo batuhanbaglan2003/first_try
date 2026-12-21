@@ -9,7 +9,7 @@ public static partial class PrototypeBuilder
     {
         var shockwave = TagFrames("FxShockwave", "Body", 16f, "play");
         var punchCone = TagFrames("FxPunchCone", "Body", 16f, "play");
-        foreach (var b in Object.FindObjectsByType<BossBrawler>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (var b in Object.FindObjectsByType<BossBrawler>(FindObjectsInactive.Include))
         {
             SetSprites(b, "shockwaveFrames", shockwave);
             SetSprites(b, "punchConeFrames", punchCone);
@@ -18,7 +18,7 @@ public static partial class PrototypeBuilder
 
         var chessWarn = TagFrames("FxChessLine", "Body", 16f, "warn");
         var chessPlay = TagFrames("FxChessLine", "Body", 16f, "play");
-        foreach (var b in Object.FindObjectsByType<BossQueen>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (var b in Object.FindObjectsByType<BossQueen>(FindObjectsInactive.Include))
         {
             SetSprites(b, "chessLineWarnFrames", chessWarn);
             SetSprites(b, "chessLinePlayFrames", chessPlay);
@@ -26,7 +26,7 @@ public static partial class PrototypeBuilder
         }
 
         var electricTrail = TagFrames("FxElectricTrail", "Body", 16f, "play");
-        foreach (var b in Object.FindObjectsByType<BossRacer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (var b in Object.FindObjectsByType<BossRacer>(FindObjectsInactive.Include))
         {
             SetSprites(b, "electricTrailFrames", electricTrail);
             EditorUtility.SetDirty(b);
@@ -38,7 +38,7 @@ public static partial class PrototypeBuilder
         var sporePop = TagFrames("FxSporeBall", "Body", 16f, "pop");
         var vineWarn = TagFrames("FxVineWall", "Body", 16f, "warn");
         var vineIdle = TagFrames("FxVineWall", "Body", 16f, "idle");
-        foreach (var b in Object.FindObjectsByType<BossShroom>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (var b in Object.FindObjectsByType<BossShroom>(FindObjectsInactive.Include))
         {
             SetSprites(b, "acidPoolSpawnFrames", acidSpawn);
             SetSprites(b, "acidPoolIdleFrames", acidIdle);

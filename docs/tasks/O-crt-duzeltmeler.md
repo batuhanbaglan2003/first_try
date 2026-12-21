@@ -11,3 +11,6 @@ Kullanıcı: "hemen yapma, bilgisayarı kapatıyorum". Örnek: kullanıcının g
 
 ## Yapılacak sıra
 1-2-3 (TV'siz mod bombesi, örneğe benzesin) → 4 → 5 (orta bölmeyi kaldır). Değişiklikler yalnızca `Assets/Scripts/Core/CrtEffect.cs` (ve gerekirse `TvPanelHud.cs`).
+
+## Durum (22 Aralık 2026)
+1-5 yapıldı ve derlendi: bombe 0,3 / ölçek 0,98, yatay çarpan 0,88 (en-boy), arayüz kavisli kenar ve köşelerin içine sığar (FitUiRect, iki modda), TV panelinde orta bölme kalktı. Kullanıcı testinde.
