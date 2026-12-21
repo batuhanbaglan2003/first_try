@@ -5,9 +5,9 @@ using UnityEngine.UI;
 
 // 0.69 (kullanıcı önerisi, 21 Aralık): TV'li modda "bu bir televizyon" hissi.
 // - Kasadaki yeşil LED arada bir kırpışır; hasar alınca kısa süre sarı yanar.
-// - Hasarda kırmızı yerine gri karıncalanma (tüplü TV parazit gibi).
+// - Hasarda gri karıncalanma: birkaç ince, yumuşak bant (0.71: göz yormasın, bütün ekranı kaplamasın).
 // - Ölünce yayın kopar: ekran gri karıncalanmayla dolar, ortada "SİNYAL YOK"; sonra sahne değişir.
-// TV'siz modda hiçbiri görünmez (orada eski kırmızı bozulma kalır).
+// 0.71: karıncalanma ve "SİNYAL YOK" iki modda da var; LED yalnızca kasada.
 public class TvFeel : MonoBehaviour
 {
     // Kasa çizimindeki LED (CrtBezelB1.png, 640x360, sol üstten x 629-631, y 327-329)
@@ -43,7 +43,7 @@ public class TvFeel : MonoBehaviour
     public static void Hurt(float strength)
     {
         var t = Instance;
-        if (t == null || !Active || t.signalLost) return;
+        if (t == null || t.signalLost) return;
         t.snowTime = t.snowTimer = Mathf.Lerp(0.18f, 0.32f, Mathf.Clamp01(strength));
         t.ledHurtUntil = Time.unscaledTime + 0.5f;
     }
@@ -52,7 +52,7 @@ public class TvFeel : MonoBehaviour
     public static void SignalLost()
     {
         var t = Instance;
-        if (t == null || !Active) return;
+        if (t == null) return;
         t.signalLost = true;
         t.snowTimer = 0f;
     }
@@ -127,10 +127,8 @@ public class TvFeel : MonoBehaviour
     private void Update()
     {
         bool tv = Active;
-        canvas.enabled = tv;
         // LED kendi iç tuvalinde: üst tuval kapanınca o kapanmıyor (TV'siz modda sağda yeşil piksel kalıyordu)
         if (led.gameObject.activeSelf != tv) led.gameObject.SetActive(tv);
-        if (!tv) return;
         float now = Time.unscaledTime;
 
         // Kar: hasarda kısa ve yarı saydam, ölümde tam
@@ -139,7 +137,7 @@ public class TvFeel : MonoBehaviour
         else if (snowTimer > 0f)
         {
             snowTimer -= Time.unscaledDeltaTime;
-            k = Mathf.Clamp01(snowTimer / Mathf.Max(0.01f, snowTime)) * 0.55f;
+            k = Mathf.Clamp01(snowTimer / Mathf.Max(0.01f, snowTime)) * 0.3f;
         }
         snow.enabled = k > 0f;
         if (snow.enabled)
@@ -147,7 +145,7 @@ public class TvFeel : MonoBehaviour
             noiseTick -= Time.unscaledDeltaTime;
             if (noiseTick <= 0f)
             {
-                noiseTick = 0.04f;
+                noiseTick = signalLost ? 0.09f : 0.07f; // 0.71: yavaş titreme (0,04)
                 FillNoise(signalLost);
             }
             snow.color = new Color(1f, 1f, 1f, k);
@@ -172,14 +170,17 @@ public class TvFeel : MonoBehaviour
     // Gri tüplü TV karı; satırlar hafif kayar (yatay bantlar)
     private void FillNoise(bool full)
     {
-        int band = Random.Range(0, NoiseH);
+        // Ölümde bütün ekran, ama tonlar birbirine yakın (siyah-beyaz çakma yok). Hasarda yalnızca üç ince bant.
+        int b0 = Random.Range(0, NoiseH), b1 = Random.Range(0, NoiseH), b2 = Random.Range(0, NoiseH);
         for (int y = 0; y < NoiseH; y++)
         {
-            bool bright = Mathf.Abs(y - band) < 6;
+            int near = Mathf.Min(Mathf.Abs(y - b0), Mathf.Min(Mathf.Abs(y - b1), Mathf.Abs(y - b2)));
+            float edge = Mathf.Clamp01(1f - near / 3f); // bandın kenarı yumuşak
             for (int x = 0; x < NoiseW; x++)
             {
-                byte v = (byte)Random.Range(full ? 20 : 60, bright ? 255 : 220);
-                noisePx[y * NoiseW + x] = new Color32(v, v, (byte)Mathf.Min(255, v + 6), (byte)(full ? 255 : Random.Range(90, 255)));
+                byte v = (byte)(full ? Random.Range(38, 104) + (int)(edge * 26f) : Random.Range(110, 200));
+                byte al = (byte)(full ? 255 : (int)(edge * Random.Range(110, 230)));
+                noisePx[y * NoiseW + x] = new Color32(v, v, (byte)Mathf.Min(255, v + 6), al);
             }
         }
         noise.SetPixels32(noisePx);

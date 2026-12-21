@@ -54,6 +54,7 @@ public class CrtEffect : MonoBehaviour
         Instance = this;
         BuildVolume();
         BuildOverlay();
+        BuildUiTube();
         SceneManager.sceneLoaded += OnSceneLoaded;
         Apply();
         SetStyle(PlayerPrefs.GetInt("crt_style", 0) == 1 ? 1 : 0); // 0.69: son seçilen mod (oyun kaydından ayrı anahtar)
@@ -62,10 +63,17 @@ public class CrtEffect : MonoBehaviour
     private void OnDestroy()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
+        if (uiRt != null) uiRt.Release();
+        if (panelRt != null) panelRt.Release();
         if (Instance == this) Instance = null;
     }
 
-    private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => Apply();
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        Apply();
+        AttachCanvases(); // yeni sahnenin arayüzü ilk kareden camın içinde
+        LayoutUi();
+    }
 
     private void Apply()
     {
@@ -97,15 +105,15 @@ public class CrtEffect : MonoBehaviour
         vig.rounded.Override(false);
 
         // Derinlik: parlak renkler (mermiler, orb'lar, yazılar) fosfor gibi hafifçe ışır
-        var bloom = profile.Add<Bloom>(true);
-        bloom.threshold.Override(0.75f);
-        bloom.intensity.Override(0.6f);
+        bloom = profile.Add<Bloom>(true);
+        bloom.threshold.Override(0.7f);
+        bloom.intensity.Override(0.95f); // 0.71: daha canlı, neon gibi
         bloom.scatter.Override(0.6f);
 
         // 0.69: kullanıcı: "oyuna renk katmalıyız, karartmamalıyız": biraz daha parlak ve doygun
-        var adjust = profile.Add<ColorAdjustments>(true);
-        adjust.postExposure.Override(0.25f);
-        adjust.saturation.Override(18f);
+        adjust = profile.Add<ColorAdjustments>(true);
+        adjust.postExposure.Override(0.42f); // 0.71: belirginleşen çizgilerin götürdüğü ışığı geri verir
+        adjust.saturation.Override(30f);
         adjust.contrast.Override(6f);
 
         // Tüp ekranının kumlu dokusu
@@ -131,7 +139,7 @@ public class CrtEffect : MonoBehaviour
             filterMode = FilterMode.Point,
             wrapMode = TextureWrapMode.Repeat,
         };
-        lines.SetPixels(new[] { new Color(0, 0, 0, 0.13f), new Color(0, 0, 0, 0f) }); // 0.69: ekran kararıyordu (0,22)
+        lines.SetPixels(new[] { new Color(0, 0, 0, 0.24f), new Color(0, 0, 0, 0f) }); // 0.71: belirgin çizgi; kararmayı parlaklık ayarı karşılar
         lines.Apply();
         scanlines = Stretch(cgo.transform, "Scanlines").gameObject.AddComponent<RawImage>();
         scanlines.texture = lines;
@@ -209,16 +217,16 @@ public class CrtEffect : MonoBehaviour
 
         if (ca != null) ca.intensity.value = Mathf.Lerp(BaseCa, 1f, k);
         if (lens != null) lens.intensity.value = BaseLens + (on ? Random.Range(-0.12f, 0.12f) * k : 0f);
-        // TV'li modda kırmızı yerine gri karıncalanma (TvFeel); renkli yırtıklar da gri
-        hurtTint.color = new Color(1f, 0f, 0.1f, TvFeel.Active ? 0f : 0.16f * k);
+        // 0.71: iki modda da gri karıncalanma (TvFeel); TV'siz modda çok hafif kırmızılık kalır
+        hurtTint.color = new Color(1f, 0f, 0.1f, Style == 1 ? 0f : 0.02f * k);
 
         // Yırtık satırlar: her 0,03 sn'de yeni yer, boy ve kayma
         tearTimer -= Time.unscaledDeltaTime;
         if (tearTimer <= 0f || !on)
         {
-            tearTimer = 0.03f;
+            tearTimer = 0.07f; // 0.71: göz yormasın (0,03)
             float h = Screen.height;
-            int count = on ? Mathf.CeilToInt(tears.Length * k) : 0;
+            int count = on ? Mathf.CeilToInt(4 * k) : 0;
             for (int i = 0; i < tears.Length; i++)
             {
                 bool show = i < count;
@@ -228,9 +236,9 @@ public class CrtEffect : MonoBehaviour
                 float bandH = Random.Range(2f, 14f) * h / 360f;
                 rt.sizeDelta = new Vector2(0f, bandH);
                 rt.anchoredPosition = new Vector2(Random.Range(-40f, 40f) * k, Random.Range(0f, h));
-                tears[i].texture = TvFeel.Active ? tearNoiseGrey : tearNoiseColor;
+                tears[i].texture = tearNoiseGrey;
                 tears[i].uvRect = new Rect(Random.value, Random.value, Screen.width / 6f / 64f, 1f);
-                tears[i].color = TvFeel.Active ? new Color(0.75f, 0.75f, 0.78f, Random.Range(0.2f, 0.45f) * k) : new Color(1f, 1f, 1f, Random.Range(0.25f, 0.6f) * k);
+                tears[i].color = new Color(0.75f, 0.75f, 0.78f, Random.Range(0.12f, 0.28f) * k);
             }
         }
         if (!on)
@@ -250,7 +258,6 @@ public class CrtEffect : MonoBehaviour
     private RawImage bezel;
     private int maskW, maskH, maskStyle = -1;
     private float canvasScan;
-    static readonly bool CurveUi = false;
 
     // 0.69: TV'li mod (kullanıcı seçimi: arayüz kasanın alt panelinde). Ekran ağzı (0-1, sol-alt-sağ-üst):
     static readonly Rect TvOpening = new Rect(0.03f, 0.17f, 0.94f, 0.795f);
@@ -270,8 +277,7 @@ public class CrtEffect : MonoBehaviour
     {
         bool Inside(Vector2 q)
         {
-            Vector2 src = DistortUV(q);
-            return src.x >= 0f && src.x <= 1f && src.y >= 0f && src.y <= 1f;
+            return InPicture(DistortUV(q));
         }
         float row = area.height * 0.06f;
         float mx = 0f;
@@ -283,6 +289,23 @@ public class CrtEffect : MonoBehaviour
         }
         mx += pad;
         return Rect.MinMaxRect(area.xMin + mx, area.yMin, area.xMax - mx, area.yMax);
+    }
+
+    // 0.71: arayüz de büküldüğü için alanı bükülmeden önceki görüntüde ölçülür: kenarları camın kenarına kendiliğinden oturur
+    private Rect BareUi()
+    {
+        if (uiCam == null) return SideInset(Picture, 0.01f);
+        Rect p = Picture;
+        float px = 0.012f * p.width, py = 0.008f * p.height;
+        return Rect.MinMaxRect(p.xMin + px, p.yMin + py, p.xMax - px, p.yMax - py);
+    }
+
+    // Ekrandaki bir alanın kenar ortalarının görüntüde denk geldiği dikdörtgen
+    private Rect SourceOf(Rect o, float pad)
+    {
+        float x0 = DistortUV(new Vector2(o.xMin, o.center.y)).x, x1 = DistortUV(new Vector2(o.xMax, o.center.y)).x;
+        float y0 = DistortUV(new Vector2(o.center.x, o.yMin)).y, y1 = DistortUV(new Vector2(o.center.x, o.yMax)).y;
+        return Rect.MinMaxRect(Mathf.Max(0f, x0) + pad, Mathf.Max(0f, y0) + pad * 0.5f, Mathf.Min(1f, x1) - pad, Mathf.Min(1f, y1) - pad * 0.5f);
     }
 
     private Rect FitUiRect(Rect area, float pad)
@@ -311,9 +334,19 @@ public class CrtEffect : MonoBehaviour
     // Yatay çarpan küçültülünce üst-alt ve yan kavisleri yaklaşık eşitlenir (hesap: Görev O notu).
     const float AxisX = 0.88f;
 
+    private Bloom bloom;
+    private ColorAdjustments adjust;
+
     private void SetStyle(int style)
     {
         Style = style;
+        // 0.72: koyu gri kasa görüntüyü soluk gösteriyordu; TV'li modda renk ve ışıma biraz daha güçlü
+        if (adjust != null)
+        {
+            adjust.postExposure.value = style == 1 ? 0.55f : 0.42f;
+            adjust.saturation.value = style == 1 ? 45f : 30f;
+            bloom.intensity.value = style == 1 ? 1.2f : 0.95f;
+        }
         BaseLens = style == 1 ? CurveLens : BareLens;
         Rect o = Opening;
         if (lens != null && style == 0)
@@ -324,7 +357,7 @@ public class CrtEffect : MonoBehaviour
             lens.xMultiplier.value = AxisX;
             lens.yMultiplier.value = 1f;
             CalcDistortion();
-            bareUiRect = SideInset(new Rect(0f, 0f, 1f, 1f), 0.01f);
+            bareUiRect = BareUi();
         }
         if (lens != null && style == 1)
         {
@@ -350,7 +383,7 @@ public class CrtEffect : MonoBehaviour
             lens.scale.value = hi;
             CalcDistortion();
             // Görev O: "ARCADE" sağ üst köşede kesiliyordu: arayüz ağzın kavisli köşelerinin de içine sığar
-            tvUiRect = SideInset(TvOpening, 0.012f);
+            tvUiRect = uiCam == null ? SideInset(TvOpening, 0.012f) : SourceOf(TvOpening, 0.012f);
         }
         if (vignette != null)
         {
@@ -366,19 +399,46 @@ public class CrtEffect : MonoBehaviour
     }
 
     // URP UberPostProcessPass.CalcLensDistortionParams ile aynı
-    private void CalcDistortion()
+    private void CalcDistortion() => LensParams(out distParams1, out distParams2);
+
+    private void LensParams(out Vector4 a, out Vector4 b)
     {
         float inten = lens.intensity.value, scale = lens.scale.value;
         float amount = 1.6f * Mathf.Max(Mathf.Abs(inten * 100f), 1f);
         float theta = Mathf.Deg2Rad * Mathf.Min(160f, amount);
         float sigma = 2f * Mathf.Tan(theta * 0.5f);
         Vector2 center = lens.center.value * 2f - Vector2.one;
-        distParams1 = new Vector4(center.x, center.y, Mathf.Max(lens.xMultiplier.value, 1e-4f), Mathf.Max(lens.yMultiplier.value, 1e-4f));
-        distParams2 = new Vector4(inten >= 0f ? theta : 1f / theta, sigma, 1f / scale, inten * 100f);
+        a = new Vector4(center.x, center.y, Mathf.Max(lens.xMultiplier.value, 1e-4f), Mathf.Max(lens.yMultiplier.value, 1e-4f));
+        b = new Vector4(inten >= 0f ? theta : 1f / theta, sigma, 1f / scale, inten * 100f);
     }
 
-    // Ekrandaki noktanın (0-1) görüntüde hangi noktadan geldiği (UberPost.shader DistortUV)
+    // 0.70: oyunun görüntüsü 16:9 (PixelPerfectCamera, 480x270); ekran 16:9 değilse kenarlarında düz siyah bant kalır.
+    // Bombe ekranın değil bu görüntünün içinde olur. TV'siz modda kavis, maske ve arayüz bu alana göre hesaplanır;
+    // TV'li modda kasa bantları zaten örttüğü için eski hesap (bütün ekran) aynen durur.
+    private static Rect Picture
+    {
+        get
+        {
+            if (Style != 0) return new Rect(0f, 0f, 1f, 1f);
+            float k = Screen.width / (float)Mathf.Max(1, Screen.height) / (16f / 9f);
+            return k < 1f ? new Rect(0f, (1f - k) * 0.5f, 1f, k) : new Rect((1f - 1f / k) * 0.5f, 0f, 1f / k, 1f);
+        }
+    }
+
+    private static bool InPicture(Vector2 q)
+    {
+        Rect p = Picture;
+        return q.x >= p.xMin && q.x <= p.xMax && q.y >= p.yMin && q.y <= p.yMax;
+    }
+
     private Vector2 DistortUV(Vector2 uv)
+    {
+        Rect p = Picture;
+        return p.min + Vector2.Scale(LensUV(new Vector2((uv.x - p.xMin) / p.width, (uv.y - p.yMin) / p.height)), p.size);
+    }
+
+    // Görüntüdeki noktanın (0-1) bombe öncesi yeri (UberPost.shader DistortUV)
+    private Vector2 LensUV(Vector2 uv)
     {
         uv = (uv - new Vector2(0.5f, 0.5f)) * distParams2.z + new Vector2(0.5f, 0.5f);
         Vector2 ruv = Vector2.Scale(new Vector2(distParams1.z, distParams1.w), uv - new Vector2(0.5f, 0.5f) - new Vector2(distParams1.x, distParams1.y));
@@ -410,6 +470,8 @@ public class CrtEffect : MonoBehaviour
         int w = Mathf.Max(1, Mathf.RoundToInt(h * (float)Screen.width / Mathf.Max(1, Screen.height)));
         if (w == maskW && h == maskH && maskStyle == Style && bezel.texture != null) return;
         maskW = w; maskH = h; maskStyle = Style;
+        if (Style == 0 && lens != null) bareUiRect = BareUi(); // ekran oranı değiştiyse
+        Rect pic = Picture;
         Rect o = Opening;
         var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = Style == 1 ? FilterMode.Point : FilterMode.Bilinear };
         var px = new Color32[w * h];
@@ -419,7 +481,7 @@ public class CrtEffect : MonoBehaviour
             {
                 Vector2 uv = new Vector2((x + 0.5f) / w, (y + 0.5f) / h);
                 Vector2 src = DistortUV(uv);
-                float inImg = Mathf.Min(Mathf.Min(src.x, 1f - src.x) * w, Mathf.Min(src.y, 1f - src.y) * h);
+                float inImg = Mathf.Min(Mathf.Min(src.x - pic.xMin, pic.xMax - src.x) * w, Mathf.Min(src.y - pic.yMin, pic.yMax - src.y) * h);
                 float inOpen = Mathf.Min(Mathf.Min(uv.x - o.xMin, o.xMax - uv.x) * w, Mathf.Min(uv.y - o.yMin, o.yMax - uv.y) * h);
                 float inside = Mathf.Min(inImg, inOpen);
                 depth[y * w + x] = inside;
@@ -586,6 +648,8 @@ public class CrtEffect : MonoBehaviour
             g.alpha = tv ? 0f : 1f;
             g.blocksRaycasts = !tv;
         }
+        RectTransform owner = null;
+        if (panelCam != null) panelCam.enabled = panelViewCanvas.enabled = tv;
         foreach (var cv in FindObjectsByType<Canvas>(FindObjectsInactive.Include))
         {
             if (!cv.isRootCanvas || cv.renderMode == RenderMode.WorldSpace || cv.transform.IsChildOf(transform)) continue;
@@ -607,28 +671,50 @@ public class CrtEffect : MonoBehaviour
                 ch.SetParent(inset, false);
                 ch.SetAsFirstSibling();
             }
-            // Panel yalnızca arena ya da Hub arayüzünün tuvalinde
-            var panel = root.Find("TvPanel") as RectTransform;
-            bool owner = root.GetComponentInChildren<ArenaHud>(true) != null || root.GetComponentInChildren<HubHud>(true) != null;
-            if (!tv || !owner)
-            {
-                if (panel != null) Destroy(panel.gameObject);
-                continue;
-            }
-            if (panel != null) { FitPanelContent(panel); continue; }
-            panel = Stretch(root, "TvPanel");
-            panel.anchorMin = TvPanel.min;
-            panel.anchorMax = TvPanel.max;
-            // Kasa katmanı (CRT tuvali, sıra 1000) bütün arayüzün üstünde: panel kendi sırasıyla onun da üstüne çıkar
-            var pc = panel.gameObject.AddComponent<Canvas>();
-            pc.overrideSorting = true;
-            pc.sortingOrder = 1001;
-            panel.gameObject.AddComponent<GraphicRaycaster>();
-            // Panel çizimi 602x47 arayüz pikseline göre: tuvalin ölçeğine uyması için sabit boyutlu iç kap
-            var content = Ui.Rect(panel, "Content", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(602f, 47f));
-            content.gameObject.AddComponent<TvPanelHud>().Build(root.GetComponentInChildren<ArenaHud>(true) != null);
-            FitPanelContent(panel);
+            if (root.GetComponentInChildren<ArenaHud>(true) != null || root.GetComponentInChildren<HubHud>(true) != null) owner = root;
         }
+        LayoutPanel(tv ? owner : null);
+    }
+
+    // Kasanın paneli camın dışında: bükülmesin diye arayüzün tuvalinden ayrı, kendi düz tuvalinde durur
+    private GameObject panelCanvas;
+    private RectTransform panelOwner, panelRect;
+
+    private void LayoutPanel(RectTransform owner)
+    {
+        if (panelCanvas != null && (owner == null || owner != panelOwner))
+        {
+            Destroy(panelCanvas);
+            panelCanvas = null;
+        }
+        if (owner == null) return;
+        if (panelCanvas == null)
+        {
+            panelOwner = owner;
+            panelCanvas = new GameObject("TvPanelCanvas", typeof(RectTransform));
+            panelCanvas.transform.SetParent(transform, false);
+            var pc = panelCanvas.AddComponent<Canvas>();
+            pc.renderMode = RenderMode.ScreenSpaceOverlay;
+            pc.sortingOrder = 1001; // kasa katmanının (1000) üstünde
+            if (panelCam != null)
+            {
+                pc.renderMode = RenderMode.ScreenSpaceCamera;
+                pc.worldCamera = panelCam;
+                pc.planeDistance = 10f;
+                panelCanvas.layer = UiLayer;
+            }
+            var scaler = panelCanvas.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(640f, 360f);
+            scaler.matchWidthOrHeight = 0.5f;
+            panelRect = Stretch(panelCanvas.transform, "TvPanel");
+            panelRect.anchorMin = TvPanel.min;
+            panelRect.anchorMax = TvPanel.max;
+            // Panel çizimi 602x47 arayüz pikseline göre: sabit boyutlu iç kap, yuvaya sığacak kadar ölçeklenir
+            var content = Ui.Rect(panelRect, "Content", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(602f, 47f));
+            content.gameObject.AddComponent<TvPanelHud>().Build(owner, owner.GetComponentInChildren<ArenaHud>(true) != null);
+        }
+        FitPanelContent(panelRect);
     }
 
     // Ekran 16:9 değilse panel kasadaki yuvadan taşıyordu: iç kap yuvaya sığacak kadar ölçeklenir
@@ -642,24 +728,154 @@ public class CrtEffect : MonoBehaviour
         content.localScale = new Vector3(k, k, 1f);
     }
 
-    // Arayüz de bombelensin: kaplama tuvaller kameraya bağlanır (son işlem yalnızca kameranın çizdiğine uygulanır).
-    // Sıra korunur; dünyanın üstünde kalsın diye sıra numarasına 20000 eklenir.
+    // ---- 0.71: arayüz de tüp camının içinde ----
+    // Arayüz tuvalleri kendi kamerasıyla (uiCam) ekran boyunda bir dokuya çizilir, doku TubeUi gölgelendiricisiyle oyun görüntüsüyle
+    // aynı biçimde bükülüp ekrana konur. (0.69'daki deneme oyunun 480x270 kamerasını kullandığı için yazılar bozulmuştu.)
+    // Gölgelendirici bulunamazsa arayüz eskisi gibi düz kalır.
+    const int UiLayer = 5;
+    private Camera uiCam;
+    private RenderTexture uiRt;
+    private RawImage uiView;
+    private Material uiMat;
+    static readonly int LensAId = Shader.PropertyToID("_LensA"), LensBId = Shader.PropertyToID("_LensB"), PicId = Shader.PropertyToID("_Pic"),
+                        SplitId = Shader.PropertyToID("_Split"), GlowId = Shader.PropertyToID("_Glow");
+
+    // 0.72: kasanın alt paneli de aynı gölgelendiriciden geçer, ama bükülmeden: ikonlar, can barı ve sayılar parlar, renkleri canlanır
+    private Camera panelCam;
+    private RenderTexture panelRt;
+    private RawImage panelView;
+    private Canvas panelViewCanvas;
+    private Material panelMat;
+    static readonly int FlatId = Shader.PropertyToID("_Flat"), SatId = Shader.PropertyToID("_Sat"), GainId = Shader.PropertyToID("_Gain");
+
+    private Camera MakeUiCamera(string name, float y)
+    {
+        var cgo = new GameObject(name);
+        cgo.transform.SetParent(transform, false);
+        cgo.transform.position = new Vector3(0f, y, 0f); // oyun dünyasından uzakta
+        var cam = cgo.AddComponent<Camera>();
+        cam.orthographic = true;
+        cam.orthographicSize = 5f;
+        cam.nearClipPlane = 0.1f;
+        cam.farClipPlane = 50f;
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = new Color(0f, 0f, 0f, 0f);
+        cam.cullingMask = 1 << UiLayer;
+        cam.allowHDR = false; // saydamlık korunsun
+        cam.allowMSAA = false;
+        cam.depth = -50f;
+        var data = cam.GetUniversalAdditionalCameraData();
+        data.renderPostProcessing = false;
+        data.renderShadows = false;
+        return cam;
+    }
+
+    private RawImage MakeUiView(string name, int order, Material mat)
+    {
+        var vgo = new GameObject(name);
+        vgo.transform.SetParent(transform, false);
+        var vc = vgo.AddComponent<Canvas>();
+        vc.renderMode = RenderMode.ScreenSpaceOverlay;
+        vc.sortingOrder = order;
+        var view = Stretch(vgo.transform, "View").gameObject.AddComponent<RawImage>();
+        view.material = mat;
+        view.raycastTarget = false;
+        return view;
+    }
+
+    private void BuildUiTube()
+    {
+        var shader = Resources.Load<Shader>("TubeUi");
+        if (shader == null || !shader.isSupported) { Debug.LogWarning("TubeUi gölgelendiricisi yok: arayüz düz kalıyor"); return; }
+        uiMat = new Material(shader);
+
+        uiView = MakeUiView("UiTube", 998, uiMat); // karıncalanma (999) ve kasa (1000) bunun üstünde
+        uiCam = MakeUiCamera("UiCamera", -5000f);
+
+        panelMat = new Material(shader);
+        panelMat.SetFloat(FlatId, 1f);
+        panelMat.SetVector(PicId, new Vector4(0f, 0f, 1f, 1f));
+        panelMat.SetFloat(GlowId, 0.9f);
+        panelMat.SetFloat(SatId, 1.3f);
+        panelMat.SetFloat(GainId, 1.05f);
+        panelCam = MakeUiCamera("PanelCamera", -6000f);
+        panelView = MakeUiView("PanelView", 1001, panelMat); // kasa katmanının (1000) üstünde
+        panelViewCanvas = panelView.GetComponentInParent<Canvas>(true); // Graphic.canvas kurulurken boş dönebiliyor
+        // Yalnızca panelin olduğu bölge çizilir
+        Rect pr = TvPanel;
+        const float pad = 0.01f;
+        pr = Rect.MinMaxRect(pr.xMin - pad, pr.yMin - pad, pr.xMax + pad, pr.yMax + pad);
+        panelView.rectTransform.anchorMin = pr.min;
+        panelView.rectTransform.anchorMax = pr.max;
+        panelView.uvRect = pr;
+        panelCam.enabled = panelViewCanvas.enabled = Style == 1;
+
+        FitUiTexture();
+        AttachCanvases();
+    }
+
+    private static RenderTexture MakeUiTexture(string name, int w, int h)
+    {
+        var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { name = name, filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp, useMipMap = true, autoGenerateMips = true };
+        rt.Create();
+        return rt;
+    }
+
+    private void FitUiTexture()
+    {
+        int w = Mathf.Max(1, Screen.width), h = Mathf.Max(1, Screen.height);
+        if (uiCam == null || (uiRt != null && uiRt.width == w && uiRt.height == h && uiRt.IsCreated())) return;
+        var old = uiRt;
+        uiRt = MakeUiTexture("UiTube", w, h);
+        uiCam.targetTexture = uiRt;
+        var oldPanel = panelRt;
+        panelRt = MakeUiTexture("TvPanel", w, h);
+        panelCam.targetTexture = panelRt;
+        panelView.texture = panelRt;
+        if (oldPanel != null) { oldPanel.Release(); Destroy(oldPanel); }
+        uiView.texture = uiRt;
+        if (old != null) { old.Release(); Destroy(old); }
+    }
+
     private void AttachCanvases()
     {
-        // 0.69: kapalı: kameraya bağlanan arayüzde yazılar bozuldu (üstteki cüzdan okunmuyordu). Arayüz düz kalır.
-        if (!CurveUi) return;
-        var cam = Camera.main;
-        if (cam == null) return;
-        foreach (var cv in FindObjectsByType<Canvas>(FindObjectsInactive.Exclude))
+        if (uiCam == null) return;
+        foreach (var cv in FindObjectsByType<Canvas>(FindObjectsInactive.Include))
         {
-            if (!cv.isRootCanvas || cv.renderMode != RenderMode.ScreenSpaceOverlay) continue;
             if (cv.transform.IsChildOf(transform)) continue; // CRT'nin kendi katmanları düz kalır
-            int order = cv.sortingOrder;
+            if (!cv.isRootCanvas)
+            {
+                if (cv.rootCanvas != null && cv.rootCanvas.worldCamera == uiCam) cv.gameObject.layer = UiLayer;
+                continue;
+            }
+            if (cv.renderMode != RenderMode.ScreenSpaceOverlay) continue;
             cv.renderMode = RenderMode.ScreenSpaceCamera;
-            cv.worldCamera = cam;
-            cv.planeDistance = 1f;
-            cv.sortingOrder = Mathf.Clamp(order + 20000, -32768, 32767);
+            cv.worldCamera = uiCam;
+            cv.planeDistance = 10f;
+            cv.gameObject.layer = UiLayer;
+            if (cv.TryGetComponent(out GraphicRaycaster old) && old is not TubeRaycaster)
+            {
+                old.enabled = false;
+                Destroy(old);
+                cv.gameObject.AddComponent<TubeRaycaster>();
+            }
         }
+    }
+
+    // Bükme değerleri her karede merceğin o anki hâlinden alınır: hasar titremesinde arayüz de görüntüyle birlikte titrer
+    private void LateUpdate()
+    {
+        if (uiCam == null || lens == null) return;
+        FitUiTexture();
+        LensParams(out var a, out var b);
+        Rect p = Picture;
+        uiMat.SetVector(LensAId, new Vector4(a.x, a.y, a.z, a.w));
+        uiMat.SetVector(LensBId, b);
+        uiMat.SetVector(PicId, new Vector4(p.x, p.y, p.width, p.height));
+        uiMat.SetFloat(SplitId, ca != null ? ca.intensity.value : 0f);
+        uiMat.SetFloat(GlowId, Style == 1 ? 0.7f : 0.55f);
+        uiMat.SetFloat(SatId, Style == 1 ? 1.2f : 1f);
+        uiMat.SetFloat(GainId, 1f);
     }
 
     // Duraklatma menüsü ve F8: modu değiştirir ve hatırlar
@@ -688,7 +904,7 @@ public class CrtEffect : MonoBehaviour
         if (!canvas.enabled) return;
         // Her tarama çizgisi 2 ekran pikseli koyu, 2 pikseli açık (1080p'de 270 çizgi: arena pikseli başına bir)
         scanlines.uvRect = new Rect(0, 0, 1, Screen.height / 4f);
-        scanlines.enabled = Style == 0; // kullanıcı: TV'li modda normal moddaki siyah çizgiler olmasın
+        scanlines.color = new Color(1f, 1f, 1f, Style == 0 ? 1f : 0.45f); // TV'li modda daha hafif
         flicker.color = new Color(0, 0, 0, Random.value * 0.01f);
     }
 

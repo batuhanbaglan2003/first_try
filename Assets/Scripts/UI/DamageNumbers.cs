@@ -21,13 +21,13 @@ public class DamageNumbers : MonoBehaviour
     private RectTransform root;
     private readonly Entry[] entries = new Entry[Max];
     private int next;
-    private Transform cam;
-    private Vector2 viewHalf;
+    private Camera cam;
+    private Canvas canvas;
 
     public void Build(RectTransform parent, Vector2 viewHalfSize)
     {
         root = Ui.Stretch(parent, "DamageNumbers");
-        viewHalf = viewHalfSize;
+        canvas = parent.GetComponentInParent<Canvas>().rootCanvas;
         for (int i = 0; i < Max; i++)
         {
             var t = Ui.Text(Ui.Rect(root, "Num" + i, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40, 16)),
@@ -60,11 +60,9 @@ public class DamageNumbers : MonoBehaviour
     private void LateUpdate()
     {
         if (root == null) return;
-        if (cam == null && Camera.main != null) cam = Camera.main.transform;
+        if (cam == null && Camera.main != null) cam = Camera.main;
         if (cam == null) return;
 
-        Vector2 center = cam.position;
-        Vector2 half = root.rect.size * 0.5f;
         for (int i = 0; i < Max; i++)
         {
             ref Entry e = ref entries[i];
@@ -80,8 +78,9 @@ public class DamageNumbers : MonoBehaviour
 
             float k = e.age / Life;
             Vector2 world = e.world + Vector2.up * Rise * (1f - (1f - k) * (1f - k));
-            Vector2 d = world - center;
-            e.text.rectTransform.anchoredPosition = new Vector2(d.x / viewHalf.x * half.x, d.y / viewHalf.y * half.y);
+            // 0.71: arayüz görüntüyle aynı camda büküldüğü için dünya noktası doğrudan tuvale çevrilir, sayı düşmanın tam üstünde kalır
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(root, cam.WorldToScreenPoint(world), canvas.worldCamera, out Vector2 local);
+            e.text.rectTransform.anchoredPosition = local;
             Color c = e.color;
             c.a = k < 0.5f ? 1f : 1f - (k - 0.5f) * 2f;
             e.text.color = c;

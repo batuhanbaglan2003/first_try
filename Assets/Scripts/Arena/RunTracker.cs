@@ -48,7 +48,7 @@ public class RunTracker : MonoBehaviour
         else GameState.Instance.AddRunResult(this, escaped: false, RoundReached, WavesCleared);
         // TV'li modda yayın kopar ("SİNYAL YOK"), görünsün diye dönüş biraz gecikir
         TvFeel.SignalLost();
-        StartCoroutine(ReturnToHub(returnDelay + (TvFeel.Active ? 1.2f : 0f)));
+        StartCoroutine(ReturnToHub(returnDelay + 1.2f));
     }
 
     // Duraklatma menüsünden "Odaya dön" (GDD 13): arcade'de rekor yazılır;

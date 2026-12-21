@@ -5,7 +5,10 @@ using UnityEngine.SceneManagement;
 // Ses seviyesi duraklatma menüsünden ayarlanır ve PlayerPrefs'te saklanır.
 public class AudioManager : MonoBehaviour
 {
-    public const string VolumeKey = "dorttup_volume";
+    // 0.72: müzik ve efekt ayrı ayarlanır. Ayarlanmamışsa eski tek ses ayarından başlar.
+    const string OldVolumeKey = "dorttup_volume", MusicKey = "dorttup_music", EffectsKey = "dorttup_effects";
+    public static float MusicVolume => PlayerPrefs.GetFloat(MusicKey, PlayerPrefs.GetFloat(OldVolumeKey, 0.8f));
+    public static float EffectsVolume => PlayerPrefs.GetFloat(EffectsKey, PlayerPrefs.GetFloat(OldVolumeKey, 0.8f));
 
     [SerializeField] private SoundLibrary library;
 
@@ -31,7 +34,8 @@ public class AudioManager : MonoBehaviour
         lowSfx.pitch = 0.7f;
         music = gameObject.AddComponent<AudioSource>();
         music.loop = true;
-        AudioListener.volume = PlayerPrefs.GetFloat(VolumeKey, 0.8f);
+        AudioListener.volume = 1f;
+        ApplyVolumes();
 
         SceneManager.activeSceneChanged += OnSceneChanged;
         PlayMusicFor(SceneManager.GetActiveScene().name);
@@ -61,6 +65,7 @@ public class AudioManager : MonoBehaviour
         {
             varied = new AudioSource[4];
             for (int i = 0; i < varied.Length; i++) varied[i] = gameObject.AddComponent<AudioSource>();
+            ApplyVolumes();
         }
         var src = varied[variedNext];
         variedNext = (variedNext + 1) % varied.Length;
@@ -83,11 +88,22 @@ public class AudioManager : MonoBehaviour
         if (clip != null) music.Play(); else music.Stop();
     }
 
-    public static void SetVolume(float v)
+    public static void SetMusicVolume(float v) => Save(MusicKey, v);
+    public static void SetEffectsVolume(float v) => Save(EffectsKey, v);
+
+    private static void Save(string key, float v)
     {
-        AudioListener.volume = v;
-        PlayerPrefs.SetFloat(VolumeKey, v);
+        PlayerPrefs.SetFloat(key, Mathf.Clamp01(v));
         PlayerPrefs.Save();
+        if (Instance != null) Instance.ApplyVolumes();
+    }
+
+    private void ApplyVolumes()
+    {
+        float fx = EffectsVolume;
+        music.volume = MusicVolume;
+        sfx.volume = lowSfx.volume = fx;
+        if (varied != null) foreach (var s in varied) s.volume = fx;
     }
 }
 

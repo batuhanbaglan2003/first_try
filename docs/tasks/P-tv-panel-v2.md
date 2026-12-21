@@ -36,3 +36,9 @@ Kullanıcı seçimi: sol A (ibreli can), sağ B (kanal tuşları, seçili ışı
 2. **TV'siz modda üst kısım "bozuk":** şu an `bareUiRect = SideInset(0..1)` → üst şerit (`Ui.TopStrip`, 30 birim) ekranın en tepesinde düz bir bant; bombenin üst kavisi görünmüyor. Kullanıcı her denemede başka bir şeye itiraz etti; tahmin etme, **önce TV'siz mod için 2-3 seçenekli taslak göster** (ör. şerit kavisin içinde ve köşeleri yuvarlak / şeritsiz, yazılar doğrudan görüntü üstünde / şerit kavisle aynı eğride). TV'li modu bozma (orada şerit ağzın tepesinde, kullanıcı itiraz etmedi).
 3. **Can ve atılma göstergesi anlaşılmıyor (TV'li panel).** Claude önerisi: TV'siz moddaki tanıdık simgeleri panele taşı: can için küçük TV-yüz simgesi + büyük sayı + yatay dolum çubuğu (ibreli kadran süs olarak küçülür ya da kalkar); atılma halkasının ortasına güç simgesi yerine TV'siz moddaki koşan adam simgesi, "DASH" yazısı, dolunca simge yanar. Önce taslak.
 Kural hatırlatma: bir yeri düzeltirken öbür modu bozma; her değişiklikte iki modu da düşün (kullanıcının en büyük şikâyeti bu).
+
+## Durum (21 Aralık gece, Claude Opus 5.6): 2. ve 3. açık iş kodlandı, kullanıcı denemesi bekliyor
+Taslak: `docs/mockups/Q/` (üretici `node Tools/aseprite/task_q/build.js`). Kullanıcı seçimi: üst **B**, panel **3**.
+- **TV'siz mod üstü (B):** şerit yok; can, dalga, renk sayaçları/ARCADE, boss barı ve odadaki cüzdan ayrı küçük kutularda. Yerleşim farkı tek yerde: `TubeLayout.cs` (TV'li modda parçalar eski yerinde, şerit aynen durur).
+- **Düz siyah bantların sebebi:** oyun görüntüsü 16:9 (PixelPerfectCamera), ekran 16:10 olunca üstte ve altta bant kalıyor; kavis ve arayüz bütün ekrana göre hesaplanıyordu. `CrtEffect.Picture` ile TV'siz modda gerçek görüntü alanına bağlandı.
+- **TV paneli (3):** ibreli kadran ve güç düğmesi kalktı; `TvPanelHud` ArenaHud'daki can barının iki kat büyük, atılma dairesinin aynı boy canlı kopyasını gösterir (kalkan, karlanma, göz kırpma dahil). Can sayısı yok.

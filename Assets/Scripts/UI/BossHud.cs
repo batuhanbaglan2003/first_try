@@ -29,6 +29,10 @@ public class BossHud : MonoBehaviour
         fillImages = new Image[n];
         float totalW = IconBox + IconGap + BarW + 4;
         root = Ui.Rect(transform, "BossBar", new Vector2(0.5f, 1f), new Vector2(0, -4), new Vector2(totalW, IconBox));
+        // 0.70: TV'siz modda şerit yok: bar kavisin içine iner, arkasında küçük kutu
+        var tube = TubeLayout.On(gameObject);
+        tube.Move(root, new Vector2(0, -4));
+        tube.Plate(root, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(totalW + 10, IconBox + 6));
 
         // İkon: beyaz çerçeve, koyu iç, boss'un çizimi (beyaz, oranı korunur)
         var box = Ui.Rect(root, "IconFrame", new Vector2(0f, 0.5f), Vector2.zero, new Vector2(IconBox, IconBox));

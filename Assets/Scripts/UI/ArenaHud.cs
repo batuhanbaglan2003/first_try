@@ -43,6 +43,10 @@ public class ArenaHud : MonoBehaviour
     private int lastHealth = -1, shieldsShown = -1;
     private float lagRatio = 1f, lagHold, tvHit, jitter, blinkTimer = 3f;
     private RectTransform barRoot;
+    private TubeLayout tube;
+    // 0.70: TV panelindeki büyük can barı ve atılma dairesi bunların canlı kopyası (TvPanelHud)
+    public RectTransform HealthBarRoot => barRoot;
+    public RectTransform DashRoot => dashRoot;
     private WalletView orbs;
     private readonly int[] shownOrbs = { -1, -1, -1, -1 };
     private readonly float[] orbFlash = new float[4]; // orb harcanınca sayı kısa bir an beyaz parlar
@@ -82,7 +86,8 @@ public class ArenaHud : MonoBehaviour
     {
         var root = (RectTransform)transform;
         // Üst şerit: kalpler, raund yazısı ve orb'lar aynı koyu bandın içinde dursun
-        Ui.TopStrip(root);
+        tube = TubeLayout.On(gameObject);
+        tube.ShowOnly(Ui.TopStrip(root).gameObject, false); // 0.70: TV'siz modda şerit yok, küçük kutular var
         // Oklar en altta: HUD parçaları üstlerinde kalsın
         gameObject.AddComponent<OffscreenArrows>().Build(root, arrowSprite, viewHalfSize);
         gameObject.AddComponent<DamageNumbers>().Build(root, viewHalfSize);
@@ -92,8 +97,12 @@ public class ArenaHud : MonoBehaviour
         RefreshShields();
         if (tracker != null && !tracker.Arcade) BuildOrbCounters(root);
         else if (tracker != null) // arcade: orb sayaçlarının yerinde rekor
-            Ui.Text(Ui.Rect(root, "Arcade", new Vector2(1, 1), new Vector2(-10, -7), new Vector2(300, 16)),
-                "ARCADE", 10, TextAlignmentOptions.Right, SoftText).textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+        {
+            var arcade = Ui.Rect(root, "Arcade", new Vector2(1, 1), new Vector2(-10, -7), new Vector2(300, 16));
+            Ui.Text(arcade, "ARCADE", 10, TextAlignmentOptions.Right, SoftText).textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+            tube.Move(arcade, new Vector2(0, -2));
+            tube.Plate(root, new Vector2(1, 1), new Vector2(-2, -5), new Vector2(54, 24));
+        }
 
         BuildRoundCounter(root);
         exitText = Ui.Text(Ui.Rect(root, "Exit", new Vector2(0.5f, 1f), new Vector2(0, -48), new Vector2(200, 16)),
@@ -115,6 +124,7 @@ public class ArenaHud : MonoBehaviour
 
         timerText = Ui.Text(Ui.Rect(root, "Timer", new Vector2(0.5f, 0f), new Vector2(0, 6), new Vector2(80, 16)),
             "0:00", 12, TextAlignmentOptions.Bottom);
+        tube.Move(timerText.rectTransform, new Vector2(0, 2));
 
         cards = gameObject.AddComponent<WeaponCards>();
         cards.Build(root, weapons, cardSprite);
@@ -247,6 +257,8 @@ public class ArenaHud : MonoBehaviour
         healthText = Ui.Text(Ui.Rect(barRoot, "Value", new Vector2(0, 0.5f), new Vector2(BarX + BarW + 10f, 1), new Vector2(30, 14)),
             "100", 11, TMPro.TextAlignmentOptions.Left, Ui.White);
         lagRatio = player.HealthRatio;
+        tube.Move(barRoot, new Vector2(-1, -4)); // 0.71: arayüz de büküldüğü için kutular tek hizada, kenara yakın
+        tube.Plate(barRoot, new Vector2(0, 0.5f), new Vector2(-5, 0), new Vector2(154, 24));
     }
 
     static float Px(float k) => Mathf.Round(Mathf.Clamp01(k) * BarW) / BarW;   // piksel piksel kırp
@@ -364,6 +376,12 @@ public class ArenaHud : MonoBehaviour
         roundProgress = Ui.Image(Ui.Rect(track, "Fill", new Vector2(0, 0.5f), Vector2.zero, new Vector2(0, 2)), null, Ui.White);
         roundText.fontStyle = FontStyles.Bold;
         roundText.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+        if (rounds != null) // boss'ta raund yazısı yok, orada kutuyu BossHud koyar
+        {
+            tube.Move(roundText.rectTransform, new Vector2(0, -4));
+            tube.Move(track, new Vector2(0, -4));
+            tube.Plate(root, new Vector2(0.5f, 1f), new Vector2(0, -5), new Vector2(152, 24));
+        }
 
         var group = Ui.Rect(root, "Announce", new Vector2(0.5f, 0.5f), new Vector2(0, 50), new Vector2(500, 60));
         announceGroup = group.gameObject.AddComponent<CanvasGroup>();
@@ -485,5 +503,7 @@ public class ArenaHud : MonoBehaviour
         // İkon ile sayı arasında boşluk, renkler sabit aralıklı: sayı büyüse de yerler kaymaz
         orbs = new WalletView(root, orbSprite, new Vector2(1, 1), new Vector2(-8, -7), 48f, 11f, 8f, orbIcons);
         CrtEffect.RegisterPanelItem(orbs.Root, new Vector2(0f, 0.5f), new Vector2(214f, 0f));
+        tube.Move(orbs.Root, new Vector2(18, -2)); // sayaçlar sağa yaslansın, ortadaki kutuya değmesin
+        tube.Plate(orbs.Root, new Vector2(0, 0.5f), new Vector2(-8, 0), new Vector2(188, 24));
     }
 }

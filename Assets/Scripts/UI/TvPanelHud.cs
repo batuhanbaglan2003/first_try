@@ -15,31 +15,29 @@ public class TvPanelHud : MonoBehaviour
     static readonly Color Grey = new Color32(0x8A, 0x8F, 0xA8, 0xFF);
 
     private bool arena;
+    private RectTransform source;
     private RectTransform root;
     private PlayerHealth health;
-    private PlayerController mover;
     private RunTracker run;
     private WeaponController weapons;
     private HubHud hub;
     private Sprite[] icons = new Sprite[4];
 
-    private Image[] hpSeg, dashSeg;
-    private TextMeshProUGUI hpText;
     private readonly TextMeshProUGUI[] counts = new TextMeshProUGUI[4];
     private readonly RectTransform[] countPos = new RectTransform[4];
     private RectTransform slotRoot;
     private int slotsBuiltFor = -1, slotsSelected = -1;
     private Image[] slotFrame, slotBack;
     private TextMeshProUGUI[] slotAmmo;
-    private Image[] volBars;
 
-    public void Build(bool arenaMode)
+    public void Build(RectTransform owner, bool arenaMode)
     {
         Instance = this;
         arena = arenaMode;
+        source = owner; // arayüzün tuvali (panel ayrı tuvalde)
         root = (RectTransform)transform;
         // Cüzdan ikonları gizlenen normal cüzdandan alınır (üçgen, damla, elmas, kare)
-        foreach (var w in root.GetComponentInParent<Canvas>().rootCanvas.GetComponentsInChildren<RectTransform>(true))
+        foreach (var w in source.GetComponentsInChildren<RectTransform>(true))
         {
             if (w.name != "Wallet") continue;
             for (int i = 0; i < 4; i++)
@@ -83,80 +81,91 @@ public class TvPanelHud : MonoBehaviour
         return t;
     }
 
-    private void Heart(Transform p, float x, float y, Color c)
-    {
-        Fill(p, x, y + 3, 2, 3, c); Fill(p, x + 4, y + 3, 2, 3, c);
-        Fill(p, x - 1, y + 2, 8, 2, c); Fill(p, x, y + 1, 6, 1, c); Fill(p, x + 1, y, 4, 1, c);
-        Fill(p, x + 2, y - 1, 2, 1, c);
-    }
-
     // ---- Arena A: üç bölmeli konsol ----
     private void BuildArena()
     {
         health = FindAnyObjectByType<PlayerHealth>();
-        mover = health != null ? health.GetComponent<PlayerController>() : null;
         run = FindAnyObjectByType<RunTracker>();
         weapons = health != null ? health.GetComponent<WeaponController>() : FindAnyObjectByType<WeaponController>();
 
-        // Görev P (kullanıcı seçimi, docs/mockups/P/tv_panel_v2.png): sol A (ibreli can göstergesi), sağ B (kanal tuşu yuvalar).
-        // Atılma: TV'nin güç düğmesi; çevresindeki halka dolar, dolunca düğme yanar.
-        var hp = Module(4, 3, 186, 41, "Health");
-        Label(hp, 5, 27, 20, "HP", Grey);
-        // Kadran: 180° yay üstünde 13 nokta (soldaki üçü kırmızı bölge), ortadan dönen ibre
-        gaugeDots = new Image[13];
-        for (int i = 0; i < gaugeDots.Length; i++)
-        {
-            float ang = Mathf.PI * (1f - i / (float)(gaugeDots.Length - 1));
-            float r = i % 3 == 0 ? 27f : 26f;
-            float sz = i % 3 == 0 ? 3f : 2f;
-            gaugeDots[i] = Fill(hp, GaugeX + Mathf.Cos(ang) * r - sz * 0.5f, GaugeY + Mathf.Sin(ang) * r - sz * 0.5f, sz, sz, Ui.White);
-        }
-        needle = Fill(hp, GaugeX, GaugeY, 1, 22, Ui.White, "Needle");
-        needle.rectTransform.pivot = new Vector2(0.5f, 0f);
-        needle.rectTransform.anchoredPosition = new Vector2(GaugeX, GaugeY);
-        Fill(hp, GaugeX - 2, GaugeY - 2, 5, 5, Grey, "Hub");
-        // Sayısal gösterge: gömülü koyu cam
-        var read = Box(hp, "Readout", 120, 6, 60, 22);
-        Ui.Image(read, null, Frame);
-        var glass = Ui.Stretch(read, "Glass");
-        glass.offsetMin = new Vector2(1, 1); glass.offsetMax = new Vector2(-1, -1);
-        Ui.Image(glass, null, new Color32(0x07, 0x08, 0x0C, 0xFF));
-        hpText = Ui.Text(Ui.Stretch(read, "Num"), "", 18, TextAlignmentOptions.Center, Ui.White);
-        hpText.textWrappingMode = TextWrappingModes.NoWrap;
-
-        var dash = Module(194, 3, 100, 41, "Dash");
-        Label(dash, 5, 27, 26, "DSH", Grey);
-        rdyLed = Fill(dash, 7, 8, 4, 4, Off, "Ready");
-        ring = new Image[20];
-        for (int i = 0; i < ring.Length; i++)
-        {
-            float ang = Mathf.PI * 0.5f - i / (float)ring.Length * Mathf.PI * 2f; // tepeden saat yönünde
-            ring[i] = Fill(dash, PowerX + Mathf.Cos(ang) * 14f - 1f, PowerY + Mathf.Sin(ang) * 14f - 1f, 2, 2, Off);
-        }
-        // Güç simgesi: tepesi açık küçük halka + dikey çizgi
-        var icon = new System.Collections.Generic.List<Image>();
-        for (int i = 0; i < 14; i++)
-        {
-            float ang = Mathf.PI * 0.5f + 0.55f + i / 13f * (Mathf.PI * 2f - 1.1f);
-            icon.Add(Fill(dash, PowerX + Mathf.Cos(ang) * 6f - 1f, PowerY + Mathf.Sin(ang) * 6f - 1f, 2, 2, Off));
-        }
-        icon.Add(Fill(dash, PowerX - 1f, PowerY, 2, 8, Off));
-        powerIcon = icon.ToArray();
-        powerRoot = dash;
+        // Görev Q (kullanıcı seçimi, docs/mockups/Q/panel.png seçenek 3): solda TV-yüz simgesi ve iki kat büyük can barı
+        // (kalkan katlarıyla), yanında koşan adamlı atılma dairesi. İkisi de TV'siz moddaki parçaların canlı kopyası (BuildMirrors).
+        hud = source.GetComponentInChildren<ArenaHud>(true);
+        leftModule = Module(4, 3, 290, 41, "Health");
 
         // Sağ: silah yuvaları (B: dokunmatik kanal tuşları)
         var right = Module(300, 3, 298, 41, "Weapons");
         slotRoot = Box(right, "Slots", 0, 0, 298, 41);
     }
 
-    const float GaugeX = 62f, GaugeY = 6f, PowerX = 62f, PowerY = 20f;
-    private Image[] gaugeDots, ring, powerIcon;
-    private Image needle, rdyLed;
-    private RectTransform powerRoot;
-    private Image[] slotStrip;
-    private bool dashWasReady;
-    private float dashFlash;
+    private ArenaHud hud;
+    private RectTransform leftModule;
+    private readonly System.Collections.Generic.List<(Image from, Image to)> mirrors = new();
+    private RectTransform dashFrom, dashTo, barFrom, barTo;
 
+    // ArenaHud parçalarını kendi Start'ında kurar; panel ondan önce açılabildiği için kopyalar hazır olunca alınır
+    private void BuildMirrors()
+    {
+        if (dashTo != null || hud == null || hud.HealthBarRoot == null || hud.DashRoot == null) return;
+        var hp = Mirror(hud.HealthBarRoot, new Vector2(5f, 0f), new Vector2(0f, 0.5f), 2f);
+        barFrom = hud.HealthBarRoot.Find("Bar") as RectTransform;
+        barTo = hp.Find("Bar") as RectTransform;
+        dashFrom = hud.DashRoot;
+        dashTo = Mirror(dashFrom, new Vector2(264f, 0f), new Vector2(0.5f, 0.5f), 1f);
+    }
+
+    private RectTransform Mirror(RectTransform source, Vector2 pos, Vector2 pivot, float scale)
+    {
+        // Kopya, ölçekli bir kabın içinde durur: kaynağın kendi ölçeği (dolunca büyüme) ayrıca taşınabilsin
+        var holder = Ui.Rect(leftModule, source.name + "Holder", new Vector2(0f, 0.5f), pos, Vector2.zero);
+        holder.localScale = new Vector3(scale, scale, 1f);
+        var copy = Instantiate(source, holder, false);
+        copy.name = source.name + "Mirror";
+        copy.anchorMin = copy.anchorMax = new Vector2(0.5f, 0.5f);
+        copy.pivot = pivot;
+        copy.anchoredPosition = Vector2.zero;
+        if (copy.TryGetComponent(out CanvasGroup g)) { g.alpha = 1f; g.blocksRaycasts = false; } // kaynak TV'li modda gizli
+        Pair(source, copy);
+        return copy;
+    }
+
+    private void Pair(Transform from, Transform to)
+    {
+        if (from.TryGetComponent(out Image a) && to.TryGetComponent(out Image b)) mirrors.Add((a, b));
+        for (int i = 0; i < from.childCount; i++)
+        {
+            var c = to.GetChild(i);
+            // Kutu ve küçük sayı panelde yok
+            if (from.GetChild(i).name is "Plate" or "Value") { c.gameObject.SetActive(false); continue; }
+            Pair(from.GetChild(i), c);
+        }
+    }
+
+    // ArenaHud Update'te oynatır (karlanma, göz kırpma, kalkan kırılması, dolum); aynı karede buraya geçer
+    private void LateUpdate()
+    {
+        if (!arena) return;
+        BuildMirrors();
+        foreach (var (from, to) in mirrors)
+        {
+            if (from == null || to == null) continue;
+            to.enabled = from.enabled;
+            to.sprite = from.sprite;
+            to.color = from.color;
+            to.fillAmount = from.fillAmount;
+            RectTransform a = from.rectTransform, b = to.rectTransform;
+            if (a == dashFrom) continue; // kökün yeri panelde farklı
+            b.pivot = a.pivot;
+            b.sizeDelta = a.sizeDelta;
+            b.anchorMin = a.anchorMin;
+            b.anchorMax = a.anchorMax;
+            b.anchoredPosition = a.anchoredPosition;
+        }
+        if (barFrom != null) barTo.anchoredPosition = barFrom.anchoredPosition; // vuruşta sinyal kayması
+        if (dashFrom != null && dashTo != null) dashTo.localScale = dashFrom.localScale;
+    }
+
+    private Image[] slotStrip;
     private void RebuildSlots()
     {
         foreach (Transform c in slotRoot) Destroy(c.gameObject);
@@ -175,55 +184,95 @@ public class TvPanelHud : MonoBehaviour
             slotBack[i] = Ui.Image(back, null, Off);
             slotStrip[i] = Fill(s, 2, h - 4, w - 4, 2, Off, "Strip");   // üstte LED şerit
             Label(s, 3, h - 17, 10, (i + 1).ToString(), Grey);
-            Fill(s, 6, 3, w - 12, 1, Frame, "Under");                   // altta ince çizgi
-            // İkon yuvanın tam ortasında (mermi sayısı varsa biraz yukarıda)
-            float iconY = (h - 20f) * 0.5f + (showAmmo ? 4f : 0f);
+            if (!showAmmo) Fill(s, 6, 3, w - 12, 1, Frame, "Under");    // altta ince çizgi
+            // İkon her zaman yuvanın ortasında; mermi sayısı sağ alt köşede
+            float iconY = (h - 20f) * 0.5f;
             var ic = Box(s, "Icon", (w - 20f) * 0.5f, iconY, 20, 20);
             if (slot.weapon.icon != null) Ui.Image(ic, slot.weapon.icon, slot.weapon.DisplayColor).preserveAspect = true;
             else Ui.Image(ic, null, slot.weapon.DisplayColor);
-            slotAmmo[i] = Label(s, 0, 2, w, "", slot.weapon.DisplayColor, TextAlignmentOptions.Center);
+            slotAmmo[i] = Label(s, 0, 2, w - 4, "", slot.weapon.DisplayColor, TextAlignmentOptions.Right);
         }
         slotsBuiltFor = n;
         slotsSelected = -1;
     }
 
-    // ---- Hub A: büyük LED sayaçlar + yanlarda TV kontrolleri (süs) ----
+    // ---- Hub (Görev R, docs/mockups/R/panel4.png seçenek E): TV-yüz, oyun kaseti biçiminde dört orb sayacı, gerçek ses ayarı ----
+    private Image face;
+    private Sprite[] faceFrames;
+    private float faceTimer = 3f;
+    private Image[] musicBars, effectBars;
+
     private void BuildHub()
     {
         hub = FindAnyObjectByType<HubHud>();
-        var left = Module(4, 3, 110, 41, "Channel");
-        var ch = Box(left, "Screen", 6, 10, 46, 22);
-        Ui.Image(ch, null, new Color32(0x10, 0x18, 0x14, 0xFF));
-        Label(ch, 3, 12, 20, "CH", Grey);
-        Label(ch, 14, 3, 30, "04", new Color32(0x5C, 0xE0, 0x7A, 0xFF));
-        Fill(left, 58, 24, 10, 8, Frame); Fill(left, 58, 12, 10, 8, Frame); // kanal tuşları
-        Fill(left, 61, 27, 4, 2, Grey); Fill(left, 61, 15, 4, 2, Grey);
-        var knob = Box(left, "Knob", 80, 10, 22, 22);
-        Ui.Image(knob, null, Frame);
-        Fill(knob, 10, 11, 2, 9, Ui.White);
+        var left = Module(4, 3, 58, 41, "Face");
+        // Arenadaki TV-yüz (HudTV'nin normal ve göz kırpma kareleri); odanın sahnesinde ArenaHud olmadığı için Resources'tan
+        var sheet = Resources.Load<Texture2D>("HudTvFace");
+        if (sheet != null)
+        {
+            const float fw = 22f; // kare eni; dosyada HudTV'nin beş karesi yan yana, ilk ikisi kullanılır
+            faceFrames = new Sprite[2];
+            for (int i = 0; i < 2; i++) faceFrames[i] = Sprite.Create(sheet, new Rect(i * fw, 0, fw, sheet.height), new Vector2(0.5f, 0.5f), 100f);
+            face = Ui.Image(Box(left, "Face", 7, 3, fw * 2f, sheet.height * 2f), faceFrames[0], Color.white);
+        }
 
-        var mid = Module(120, 3, 362, 41, "Counters");
+        var mid = Module(68, 3, 418, 41, "Counters");
         for (int i = 0; i < 4; i++)
         {
-            var cell = Box(mid, "Cell" + i, 6 + i * 89, 5, 84, 31);
-            Ui.Image(cell, null, Off);
+            var cell = Cartridge(mid, 5 + i * 103, ((EnemyColor)i).ToColor());
             var col = ((EnemyColor)i).ToColor();
-            Fill(cell, 0, 29, 84, 2, col);
-            var ic = Box(cell, "Icon", 5, 9, 10, 10);
+            var ic = Box(cell, "Icon", 11, 11, 12, 12);
             if (icons[i] != null) Ui.Image(ic, icons[i], col).preserveAspect = true; else Ui.Image(ic, null, col);
-            var t = Ui.Text(Box(cell, "Count", 18, 3, 64, 24), "0", 24, TextAlignmentOptions.Left, col);
+            var t = Ui.Text(Box(cell, "Count", 24, 5, 66, 24), "0", 24, TextAlignmentOptions.Right, col);
             t.textWrappingMode = TextWrappingModes.NoWrap;
             counts[i] = t;
             countPos[i] = cell;
         }
 
-        var right = Module(488, 3, 110, 41, "Volume");
-        Label(right, 6, 26, 30, "VOL", Grey);
-        volBars = new Image[8];
-        for (int i = 0; i < 8; i++) volBars[i] = Fill(right, 6 + i * 6, 6, 4, 4 + i * 2, i < 6 ? Ui.White : Off);
-        Fill(right, 64, 24, 12, 10, Frame); Fill(right, 64, 8, 12, 10, Frame);
-        Fill(right, 67, 28, 6, 2, Grey); Fill(right, 69, 26, 2, 6, Grey); Fill(right, 67, 12, 6, 2, Grey);
-        for (int i = 0; i < 5; i++) Fill(right, 84, 8 + i * 6, 20, 2, Frame); // havalandırma yarıkları
+        var right = Module(492, 3, 106, 41, "Volume");
+        // Nota ve hoparlör simgesi: x, y (üstten), en, boy
+        Icon(right, 8, 34, new[] { 3, 0, 1, 8, 3, 0, 5, 2, 7, 0, 1, 7, 1, 7, 3, 2, 5, 6, 3, 2 });
+        Icon(right, 8, 17, new[] { 0, 3, 2, 4, 2, 2, 1, 6, 3, 1, 1, 8, 4, 0, 1, 10, 6, 3, 1, 4, 8, 1, 1, 8 });
+        musicBars = Bars(right, 26, 22);
+        effectBars = Bars(right, 26, 4);
+    }
+
+    // Konsola takılan oyun kaseti: köşesi kırık gövde, yanlarda tutma çentikleri, renk şeritli koyu etiket, altta altın uçlar
+    private RectTransform Cartridge(Transform parent, float x, Color color)
+    {
+        Color edge = new Color32(0x5A, 0x61, 0x86, 0xFF), body = new Color32(0x36, 0x3C, 0x58, 0xFF), notch = new Color32(0x20, 0x24, 0x3A, 0xFF);
+        var c = Box(parent, "Cartridge", x, 3, 99, 35);
+        Fill(c, 18, 0, 63, 5, notch, "Socket");
+        for (int k = 0; k < 14; k++) Fill(c, 22 + k * 4, 0, 2, 3, new Color32(0xC9, 0xA2, 0x4A, 0xFF), "Pin");
+        Fill(c, 0, 5, 99, 28, edge, "Edge");
+        Fill(c, 1, 4, 97, 30, edge, "Edge");
+        Fill(c, 1, 5, 97, 28, body, "Body");
+        for (int k = 0; k < 3; k++)
+        {
+            Fill(c, 2, 10 + k * 7, 4, 2, notch, "Grip");
+            Fill(c, 93, 10 + k * 7, 4, 2, notch, "Grip");
+        }
+        Fill(c, 8, 7, 83, 24, Well, "Label");
+        Fill(c, 8, 28, 83, 3, color, "Strip");
+        return c;
+    }
+
+    private void Icon(Transform parent, float x, float top, int[] r)
+    {
+        for (int i = 0; i < r.Length; i += 4) Fill(parent, x + r[i], top - r[i + 1] - r[i + 3], r[i + 2], r[i + 3], Grey);
+    }
+
+    private Image[] Bars(Transform parent, float x, float y)
+    {
+        var bars = new Image[OsdRow.Steps];
+        for (int i = 0; i < bars.Length; i++) bars[i] = Fill(parent, x + i * 7, y, 5, 5 + i, Off, "Bar");
+        return bars;
+    }
+
+    private static void Light(Image[] bars, float volume)
+    {
+        int lit = Mathf.RoundToInt(volume * bars.Length);
+        for (int i = 0; i < bars.Length; i++) bars[i].color = i < lit ? Ui.White : Off;
     }
 
     // Hub'da orb'lar eve dönerken bu sayaçlara uçar
@@ -243,44 +292,6 @@ public class TvPanelHud : MonoBehaviour
 
     private void UpdateArena()
     {
-        Color red = new Color32(0xFF, 0x4D, 0x5E, 0xFF);
-        if (health != null)
-        {
-            float k = Mathf.Clamp01(health.HealthRatio);
-            bool low = k <= 0.3f;
-            bool blink = low && Mathf.Repeat(Time.unscaledTime, 0.6f) < 0.3f;
-            int lit = Mathf.CeilToInt(k * (gaugeDots.Length - 1) + 0.001f);
-            for (int i = 0; i < gaugeDots.Length; i++)
-            {
-                bool zone = i < 3; // kırmızı bölge
-                gaugeDots[i].color = i <= lit ? (zone ? red : Ui.White) : (zone ? red * 0.45f : Off);
-            }
-            // İbre: boşta sol (180°), doluda sağ (0°); yumuşak ve hafif titrek (analog)
-            float want = 180f * (1f - k) + Mathf.Sin(Time.unscaledTime * 23f) * 0.8f;
-            needleAngle = Mathf.Lerp(needleAngle, want, 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime));
-            needle.rectTransform.localRotation = Quaternion.Euler(0f, 0f, needleAngle - 90f);
-            needle.color = low ? red : Ui.White;
-            hpText.text = health.Health.ToString();
-            hpText.color = blink ? red : Ui.White;
-        }
-        if (mover != null)
-        {
-            float d = Mathf.Clamp01(mover.DashReady);
-            bool ready = d >= 1f;
-            if (ready && !dashWasReady) dashFlash = 0.18f; // dolunca bir kez parlar
-            dashWasReady = ready;
-            dashFlash = Mathf.Max(0f, dashFlash - Time.unscaledDeltaTime);
-            int lit = Mathf.FloorToInt(d * ring.Length + 0.001f);
-            Color ringOn = ready ? Ui.White : Grey;
-            for (int i = 0; i < ring.Length; i++) ring[i].color = i < lit ? ringOn : Off;
-            Color ic = dashFlash > 0f ? Ui.White : ready ? Ui.White : Off;
-            foreach (var px in powerIcon) px.color = ic;
-            rdyLed.color = ready ? Ui.White : Off;
-            float sc = 1f + dashFlash * 0.8f;
-            powerRoot.localScale = Vector3.one;
-            foreach (var px in powerIcon) px.rectTransform.localScale = new Vector3(sc, sc, 1f);
-        }
-
         if (weapons == null) return;
         if (weapons.Slots.Count != slotsBuiltFor) RebuildSlots();
         int cur = weapons.CurrentIndex;
@@ -292,7 +303,9 @@ public class TvPanelHud : MonoBehaviour
             Color wc = slot.weapon.DisplayColor;
             wc.a = 1f;
             slotFrame[i].color = sel ? wc : Frame;
-            slotBack[i].color = sel ? Color.Lerp(new Color32(0x12, 0x14, 0x1C, 0xFF), wc, 0.28f) : (Color)new Color32(0x12, 0x14, 0x1C, 0xFF);
+            Color.RGBToHSV(wc, out _, out float sat, out _);
+            float tint = sat < 0.2f ? 0.1f : 0.28f; // beyaz silahta zemin düz gri olmasın
+            slotBack[i].color = sel ? Color.Lerp(new Color32(0x12, 0x14, 0x1C, 0xFF), wc, tint) : (Color)new Color32(0x12, 0x14, 0x1C, 0xFF);
             slotStrip[i].color = sel ? wc : Off;
             if (slot.weapon.colored && run != null && !run.Arcade) // arcade'de mermi sınırsız: sayı yok
             {
@@ -305,17 +318,15 @@ public class TvPanelHud : MonoBehaviour
         slotsSelected = cur;
     }
 
-    private float needleAngle = 0f;
-
     private void UpdateHub()
     {
         if (hub != null)
             for (int i = 0; i < 4; i++) counts[i].text = hub.WalletShown(i).ToString();
-        // Ses barları hafifçe oynar (süs)
-        if (volBars != null)
-        {
-            int lit = 5 + Mathf.RoundToInt(Mathf.PerlinNoise(Time.unscaledTime * 1.5f, 0f) * 3f);
-            for (int i = 0; i < volBars.Length; i++) volBars[i].color = i < lit ? Ui.White : Off;
-        }
+        Light(musicBars, AudioManager.MusicVolume);   // duraklatma menüsündeki ayar
+        Light(effectBars, AudioManager.EffectsVolume);
+        if (face == null) return;
+        faceTimer -= Time.unscaledDeltaTime;
+        if (faceTimer < -0.12f) faceTimer = Random.Range(2.5f, 4.5f);
+        face.sprite = faceFrames[faceTimer < 0f ? 1 : 0]; // arada göz kırpar
     }
 }

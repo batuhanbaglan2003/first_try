@@ -29,9 +29,12 @@ public class HubHud : MonoBehaviour
     {
         var root = (RectTransform)transform;
         // Üst şeridin ortasında, kutusuz, ikonlu cüzdan (GDD 13)
-        Ui.TopStrip(root);
+        var tube = TubeLayout.On(gameObject);
+        tube.ShowOnly(Ui.TopStrip(root).gameObject, false); // 0.70: TV'siz modda şerit yok, cüzdanın kendi kutusu var
         wallet = new WalletView(root, orbIcon, new Vector2(0.5f, 1), new Vector2(0, -7), 60f, 13f, 9f, orbIcons);
         CrtEffect.RegisterPanelItem(wallet.Root, new Vector2(0.5f, 0.5f), Vector2.zero); // 0.69: TV'li modda alt panelde
+        tube.Move(wallet.Root, new Vector2(8, -2));
+        tube.Plate(wallet.Root, new Vector2(0, 0.5f), new Vector2(-10, 0), new Vector2(238, 24));
         // Şeridin sağı boş: ileride ses/müzik düğmeleri (GDD 13)
         cam = Camera.main;
 
@@ -47,6 +50,7 @@ public class HubHud : MonoBehaviour
 
         hintBox = Ui.Rect(root, "HintBox", new Vector2(0.5f, 0f), new Vector2(0, 6), new Vector2(200, 18));
         Ui.Border(Ui.Image(hintBox, null, new Color(0.08f, 0.09f, 0.14f, 0.9f)), Ui.Mid);
+        tube.Move(hintBox, new Vector2(0, 2));
         hintText = Ui.Text(Ui.Stretch(hintBox, "Hint"), "", 12, TextAlignmentOptions.Center);
         hint = "";
         hintOwner = null;
@@ -82,13 +86,13 @@ public class HubHud : MonoBehaviour
 
     public Vector2 WalletScreenPoint(EnemyColor color)
     {
-        if (TvPanelHud.Instance != null) return TvPanelHud.Instance.CounterScreenPoint(color); // 0.69: TV'li modda orb'lar panele uçar
+        if (TvPanelHud.Instance != null) return CrtEffect.CorrectScreenPoint(TvPanelHud.Instance.CounterScreenPoint(color)); // 0.69: TV'li modda orb'lar panele uçar
         // Kaplama tuval: dünya noktası = ekran noktası. Sayının sol başı (ikonun hemen yanı).
         var t = wallet.Text((int)color).rectTransform;
         // 0.69: tuval kameraya bağlıysa (CRT bombesi) dünya noktası ekran noktasına çevrilir
         Vector3 p = t.TransformPoint(new Vector3(t.rect.xMin + 6f, t.rect.center.y, 0f));
         var cv = t.GetComponentInParent<Canvas>().rootCanvas;
-        return cv.renderMode == RenderMode.ScreenSpaceOverlay ? (Vector2)p : RectTransformUtility.WorldToScreenPoint(cv.worldCamera, p);
+        return cv.renderMode == RenderMode.ScreenSpaceOverlay ? CrtEffect.CorrectScreenPoint(p) : RectTransformUtility.WorldToScreenPoint(cv.worldCamera, p);
     }
 
     // Tur özeti çağırır (RunSummary): eve giden orb'lar renk renk.
