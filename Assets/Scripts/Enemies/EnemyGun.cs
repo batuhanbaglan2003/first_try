@@ -13,9 +13,9 @@ public class EnemyGun : MonoBehaviour
     private float angle;
     private float recoil;
 
-    // Nişancı ateşe hazırlanırken: gövde çöker, namlu geri çekilir, ağzında ışık büyür
+    // Nişancı ve Yörüngeci ateşe hazırlanırken: gövde çöker, namlu geri çekilir, ağzında ışık büyür
     const float Pixel = 1f / 16f;
-    const float ChargePull = 3f * Pixel, ChargeDrop = 2f * Pixel, MuzzleDistance = 11f * Pixel;
+    const float ChargePull = 3f * Pixel, ChargeDrop = 2f * Pixel, MuzzleDistance = 11f * Pixel, OrbiterMuzzle = 9.5f * Pixel;
     private SpriteRenderer glow;
     private static Sprite[] glowSprites; // küçük, büyük
 
@@ -24,11 +24,11 @@ public class EnemyGun : MonoBehaviour
         enemy = GetComponent<Enemy>();
         body = GetComponent<SpriteRenderer>();
         if (enemy != null) enemy.Fired += OnFired;
-        if (enemy is Shooter && gun != null)
+        if (enemy is Shooter or Orbiter && gun != null)
         {
             glow = new GameObject("MuzzleGlow").AddComponent<SpriteRenderer>();
             glow.transform.SetParent(gun.transform, false);
-            glow.transform.localPosition = new Vector3(MuzzleDistance, 0f, 0f);
+            glow.transform.localPosition = new Vector3(enemy is Orbiter ? OrbiterMuzzle : MuzzleDistance, 0f, 0f);
             glow.sharedMaterial = gun.sharedMaterial;
             glow.sortingLayerID = gun.sortingLayerID;
             glow.sortingOrder = gun.sortingOrder + 1;
@@ -84,7 +84,7 @@ public class EnemyGun : MonoBehaviour
         float charge = glow != null && !enemy.IsGuardian ? enemy.WarnProgress : -1f;
         bool charging = charge >= 0f && body.enabled;
         Vector2 offset = -dir * recoil;
-        if (charging) offset += -dir * (ChargePull * charge) + Vector2.down * ChargeDrop;
+        if (charging) offset += -dir * (ChargePull * charge) + Vector2.down * (enemy is Orbiter ? 0f : ChargeDrop); // Yörüngeci havada, çökmez
         t.localPosition = offset;
         if (glow != null)
         {

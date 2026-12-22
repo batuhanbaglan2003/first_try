@@ -74,10 +74,10 @@ public class ArenaFx : MonoBehaviour
         var es = e.GetComponent<EnemySprite>();
         if (!weaponDeath && es != null && es.DeathFrames is { Length: > 0 } df && e.BodySprite != null)
         {
-            // Yeni çizilen ölümler (asker, nişancı, dalıcı, patlayan, bölünen, kalkanlı) okunacak kadar yavaş oynar, son kare yerde kalır.
-            // Yavru da Runner sınıfıdır ama 12 piksellik eski çizimini kullanır.
-            bool redrawn = !e.IsGuardian && (e is Shooter or Dasher or Exploder or Splitter or Shielder || e is Runner && df[0] != null && df[0].rect.width > 12f);
-            StartCoroutine(FramesRoutine(df, e.BodySprite, c, e.IsGuardian ? 0.09f : redrawn ? 0.12f : 0.07f, redrawn ? 0.35f : 0f, e is Dasher && redrawn ? 2 : -1));
+            // Bütün düşmanların ölümü yeni çizildi: okunacak kadar yavaş oynar, son kare yerde kalır. Küçükler (yavru, sürü) kalabalık
+            // geldiği için kısa kalır; Bekçiler eski hızında.
+            bool redrawn = !e.IsGuardian, small = df[0] != null && df[0].rect.width <= 12f;
+            StartCoroutine(FramesRoutine(df, e.BodySprite, c, e.IsGuardian ? 0.09f : redrawn ? 0.12f : 0.07f, !redrawn ? 0f : small ? 0.12f : 0.35f, e is Dasher && redrawn ? 2 : -1));
         }
         Sparks(e.transform.position, e.IsGuardian ? 24 : 10, c, e.IsGuardian ? 9f : 7f, 0.35f, 0.14f);
         Sparks(e.transform.position, 4, Color.white, 4f, 0.2f, 0.1f);

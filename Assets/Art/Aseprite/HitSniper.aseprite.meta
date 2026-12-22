@@ -135,10 +135,10 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 24
-      y: 24
-      width: 14
-      height: 8
+      x: 4
+      y: 4
+      width: 16
+      height: 16
     spriteID: be930ddf040d1be4babeacf7e8c3801a
     spriteBone: []
     spriteOutline: []
@@ -147,7 +147,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 23, y: 20}
+    uvTransform: {x: 4, y: 4}
   - name: Body_Frame_1
     originalName: 
     pivot: {x: 0.5, y: 0.5}
@@ -157,9 +157,9 @@ ScriptedImporter:
     rect:
       serializedVersion: 2
       x: 4
-      y: 4
+      y: 28
       width: 16
-      height: 12
+      height: 16
     spriteID: 8ee4f3e687916c14dbe311dbed41ced2
     spriteBone: []
     spriteOutline: []
@@ -168,10 +168,10 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 4, y: 2}
+    uvTransform: {x: 4, y: 28}
   - name: Body_Frame_2
     originalName: 
-    pivot: {x: 0.53846157, y: 0.5}
+    pivot: {x: 0.5, y: 0.5}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -179,8 +179,8 @@ ScriptedImporter:
       serializedVersion: 2
       x: 28
       y: 4
-      width: 13
-      height: 12
+      width: 16
+      height: 16
     spriteID: 8225e72b4c52407409f6fc579acc468c
     spriteBone: []
     spriteOutline: []
@@ -189,7 +189,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 27, y: 2}
+    uvTransform: {x: 28, y: 4}
   - name: Body_Frame_3
     originalName: 
     pivot: {x: 0.5, y: 0.5}
@@ -198,10 +198,10 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 4
-      y: 24
-      width: 12
-      height: 14
+      x: 28
+      y: 28
+      width: 16
+      height: 16
     spriteID: 85b1b76c7171902498a438d756c4f294
     spriteBone: []
     spriteOutline: []
@@ -210,7 +210,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 2, y: 23}
+    uvTransform: {x: 28, y: 28}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:

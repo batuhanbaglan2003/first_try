@@ -1,6 +1,6 @@
 # Dört Tüp — Oyun Tasarım Belgesi (GDD)
 
-> Çalışma adı. Sürüm 0.67, 18 Aralık 2026.
+> Çalışma adı. Sürüm 0.73, 22 Aralık 2026.
 > Bu belge hem tasarım hem uygulama referansıdır. Sayısal değerler başlangıç değerleridir, oynanış testinden sonra ayarlanacaktır.
 > Değişiklik geçmişi: docs/arsiv/GDD_GECMIS.md
 
@@ -516,11 +516,13 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 ## 13. Arayüz
 
 - **Arena HUD:**
-  - Üstte 30 piksel, koyu, altında ince çizgi olan bir şerit; üst HUD'un hepsi (can, kalkan, raund, orb'lar) bu şeridin dikey ortasında durur. Odada da aynı şerit var.
+  - Üstte 30 piksel, koyu, altında ince çizgi olan bir şerit; üst HUD'un hepsi (can, kalkan, raund, orb'lar) bu şeridin dikey ortasında durur. Odada da aynı şerit var. Şerit tam opaktır ve camın tepesine kadar örter: parlak duvarlar yazının arkasından görünmez (0.73).
+  - Ekran moduna göre yerleşim (14.7): **TV'li** modda can, atılma ve silahlar kasanın alt panelindedir; **Tüp** (TV'siz) modunda şerit yoktur, her parça bombenin kavisi içinde kendi opak koyu kutusunda durur (0.70, 0.73).
+  - TV'li alt panel, arena: solda TV-yüz ve büyük can barı (kalkan katlarıyla), yanında atılma dairesi; sağda 5 silah yuvası (numara, ikon, eldeki orb). Seçili yuva silahın rengine bürünür.
   - Sol üstte küçük TV (ekranda çocuğun yüzü), yanında beyaz dilimli can barı ve sayısı; kalkanlar barı saran zırh katları (0.38).
   - Sol altta, köşeden biraz içeride atılma göstergesi (34 piksel, ikon 2 kat): duvar stili koyu daire, ince halka ve beyaz ikon. Space'e basınca halka boşalır, saat yönünde dolar, dolunca kısa bir an parlayıp büyür.
   - Sağ üstte eldeki orb değeri (4 renk, her birinin önünde kendi şekliyle ikon: kırmızı üçgen, mavi damla, sarı elmas, yeşil kare; sabit aralıklı). Ateş edilen rengin sayısı harcanınca kısa bir an parlar.
-  - Üst ortada "DALGA 2 · RAUND 3/5", altında ince bir ilerleme çizgisi: düşman öldükçe dolar (sayı yazmaz), raund arasında kapı renginde. Bekçi varken şeridin altında onun can barı. Arcade'de orb sayaçlarının yerinde, tek satırda "ARCADE · En iyi: ...".
+  - Üst ortada "DALGA 2 · RAUND 3/5", altında ince bir ilerleme çizgisi: düşman öldükçe dolar (sayı yazmaz), raund arasında kapı renginde. Bekçi varken şeritten sarkan küçük koyu kutuda adı ve can barı (0.73). Arcade'de orb sayaçlarının yerinde, tek satırda "ARCADE · En iyi: ...".
   - Ekran dışı düşman okları üst şeridin, silah kartlarının ve atılma dairesinin üstüne binmez.
   - Altta geçen süre.
   - Sağ altta silah kartları (5 kart). Her silahın koddan çizilmiş 10x10 ikonu kartta 2 kat büyür (saçma öbeği, nişangâh, kar tanesi, şimşek, bumerang, roket...).
@@ -531,6 +533,7 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 - **Silah kartları:** Sağ altta yelpaze şeklinde 3 kart. Seçili silah önde ve büyük. Kartın üstünde tuş numarası, kenarı silahın renginde, altında o rengin eldeki değeri. Orb'u biten kart grileşir.
 - **Oda:** Tüplerin doluluk sayısı sadece oyuncu o tüpün önündeyken görünür (dolgu zaten anlatıyor). Üst şeridin ortasında kutusuz cüzdan (0.28) (her rengin önünde küçük orb ikonu, sabit aralıklı), sağı şimdilik boş (ileride ses ve müzik düğmeleri). Odada rekor yazmaz; arcade rekoru masaya yaklaşınca ipucunda yazar.
 - **Silah standı ekranı (0.18):** Sol üstte başlık, sağ üstte ikonlu cüzdan. Solda, silah kartlarının altında tura götürülenler: arenadaki gibi 1-5 numaralı ikonlu kartlar (1 temel silah, 2-5 renkler; tıklayınca o silah seçilir). En üstte 4 renk sekmesi (Red / Blue / Yellow / Green; tıklanır ya da Q / E ile değişir, tuş yazmaz); 0.20'den beri sekmeler üstte, tura götürülenler altta. Seçili sekmede sadece o rengin 3 silahı büyük ikon kartları olarak durur: koyu gövde, silahın renginde ince kenar, ortada ikon, altında ad ve durum (Unlocked / EQUIPPED / fiyat); seçili kart beyaz kalın kenarlı, turadaki kartın üstünde renkli çizgi. Sağda seçili silahın ayrıntısı: ad, açıklama, değerler, açma ya da tura götürme, geliştirmeler. Kapat düğmesi ayrıntı panelinin altında ortada.
+- **Oda, TV'li alt panel (0.72):** TV-yüz, konsola takılan oyun kaseti biçiminde dört orb sayacı (renk şeritli etiket, altın uçlar) ve gerçek ses ayarı (müzik ve efekt ayrı). Eve dönerken orb'lar bu kasetlere uçar.
 - **Menü stili:** Arenadaki duvarlar gibi: koyu gövde, ince renkli kenar. Düğmeler de bu stilde.
 - **Gelişim standı ekranı:** Her gelişim, kenarı kendi renginde ince çizgili koyu bir satır (Can kırmızı, Hız yeşil, Çekim sarı, Atılma mavi, Kalkan beyaz). Solda renkli ad, ortada büyük değer ve soluk "→ sonraki değer", sağda fiyat ya da "TAM", satırın altında seviyeyi gösteren ince dolum çizgisi. Satırın kendisine tıklanınca satın alınır. Ne işe yaradığı, satırın üstüne gelince altta tek satır yazar.
 - **Stand ekranları:** Silah standında silah kartları (açma, tura götürme, geliştirmeler), gelişim standında yükseltme satırları. Her öğe kilitli (gri), alınabilir (beyaz çerçeve), alındı (dolu). Fiyat, ödenecek rengin renginde yazar. Üzerine gelince etki yazar.
@@ -542,7 +545,10 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 
 - **Hasar sayıları:** Vurulan düşmanın üstünden hasar yazan küçük bir sayı yükselip söner. Renk bonusuyla vurulanın sayısı onun renginde ve kalın yazar.
 - **Duraklama (hit stop):** Düşman ölünce 0,045 sn, oyuncu hasar alınca 0,08 sn. En fazla 0,15 sn'de bir.
-- **Oyuncu hasar alınca (0.17):** Karakter 0,16 sn önce beyaz, sonra kırmızı yanar; vuruş yönünde basılıp geri esner ve birkaç piksel titrer. Ekran hasara göre sarsılır. Aynı anda 0,15-0,28 sn CRT bozulması: renk kanalları kayar, tüp camı titrer, birkaç yatay satır renkli parazitle yırtılır ve ekran hafifçe kırmızıya çalar. Şiddet hasara göre (mermi hafif, patlama ve boss ışını sert); kalkan kırılınca hafif sürümü.
+- **Oyuncu hasar alınca (0.17):** Karakter 0,16 sn önce beyaz, sonra kırmızı yanar; vuruş yönünde basılıp geri esner ve birkaç piksel titrer. Ekran hasara göre sarsılır. Aynı anda 0,15-0,28 sn CRT bozulması: renk kanalları kayar, tüp camı titrer, birkaç ince yatay bant gri karıncalanır (0.71: göz yormasın diye yumuşak; Tüp modunda çok hafif kırmızılık kalır). Şiddet hasara göre (mermi hafif, patlama ve boss ışını sert); kalkan kırılınca hafif sürümü.
+- **Ölüm (0.71):** Yayın kopar: ekran gri karıncalanır, ortada "SİNYAL YOK" yazar, sonra sahne değişir.
+- **Ateş duruşu (0.73):** Oyuncu ateş ederken ayakları yerinde kalır, yalnızca üst gövdesi 1 piksel geri teper.
+- **Düşman ölümleri (0.73):** Yeni çizilen düşmanlar 4 karede parçalanır (kare başına 0,12 sn), son kare kısa süre yerde kalır. Nişancı ve Yörüngeci ateşten önce namlusunu geri çeker, ağzında ışık büyür.
 - **Namlu parlaması:** Her atışta namlu ucunda 0,05 sn silahın renginde parlama, silah hafifçe geri teper.
 - **Neon mermiler:** Her merminin (oyuncu ve düşman) arkasında kendi renginin doygun hâlinde, ışıksız, merminin 1,6 katı, çok soluk bir hale vardır; karanlıkta mermiler seçilir.
 - **Kıvılcım:** Her isabette vurulan düşmandan 4 küçük kare fırlar (renk bonusuyla vurulduysa düşmanın renginde). Düşman ölünce kendi renginde 10 parça ve 4 beyaz parça dağılır (Bekçide 24).
@@ -604,25 +610,29 @@ Durum (0.32): 14 düşmanın ve minyonun yeni taslakları oyunda. Kalkanlı'nın
 
 | Tip | Boyut | Kareler | Fikir |
 |---|---|---|---|
-| Koşucu | 24 | Koşu 4, 3 yön (0.34) | Bozuk piyon: miğferli, yanaklıklı asker, karanlık yüzde yarık gözler |
-| Küçük koşucu (minyon) | 12 | Yürüme 2, 3 yön | Piyonun küçüğü; Çağıran ve Bölünen bunu çıkarır |
+| Koşucu | 24 | Koşu 4, 3 yön; vurulma, ölüm 4 | Ağır zırhlı asker (0.73): kalın miğfer ve omuzluklar, karanlık vizörde gözler |
+| Küçük koşucu (minyon) | 12 | Yürüme 4, 3 yön; ölüm 2 | Askerin küçüğü (0.73): iri miğferli; Çağıran ve Bölünen bunu çıkarır |
 | Nişancı | 24 | Bekleme 2, ateş 1 + namlu | Bozuk taret: kısa robot bacaklı kubbe, tek göz vizörü; namlu ayrı katman, oyuncuya döner (0.33) |
-| Patlayan | 24 | Yürüme 2, şişme 3 | Fitilli şişkin balon (eski fikir, büyütüldü) |
-| Atılan | 24 | Bekleme 2, atılma 1 | Bozuk uzay gemisi, yukarıdan; gittiği yöne döner, atılırken motorlar parlar (0.33) |
-| Bölünen | 24 | Yürüme 2 | Çift görüntü: ortası çatlak yaratık, arkasında kaymış kopyası |
-| Sürü | 10 | Uçma 2 | Parazit karesi: karlı, köşeleri kırık küçük kare |
-| Kalkanlı | 32 | Yürüme 2, 3 yön | Bozuk şövalye: kova miğfer, omuzluklar, arkada kılıç |
-| Çağıran | 24 | Bekleme 2, çağırma 2 | Tüplü TV: ekranı karlanır, piyon belirir |
-| Bukalemun | 24 | Yürüme 2 | Palet hatası: kayan yatay şeritli gövde, maske yüz |
-| Yörüngeci | 24 | Uçma 2 + namlu | UFO: kubbede göz, kenar ışıkları sırayla yanar; öndeki top oyuncuya döner (0.33) |
-| Prizma | 32 | Dönme 4 | Bozuk kristal: dönen baklava, ortada göz, etrafında kırık parçalar |
-| Renk Kalkancısı | 32 | Yürüme 2, 3 yön | Verici: paletli kutu robot, çanak anten, yayılan dalgalar |
-| Mayıncı | 24 | Yürüme 2, 3 yön | Tekerlekli bomba robotu, arkasından bomba düşer |
-| Işınlanan | 24 | Süzülme 2, kaybolma 3 | Kasma hayaleti: arkasında eski karesinin izi, piksel piksel dağılır |
+| Patlayan | 24 | Yürüme, şişme 3, 3 yön; ölüm 4 | Fitilli çelik küre (0.73): perçinli kuşak, yüz ekranı; şiştikçe çatlar ve paniğe kapılır |
+| Atılan | 24 | Bekleme 2, atılma 1, uyarı 2, ölüm 4 | Bozuk uzay gemisi, yukarıdan (0.73): kanatları gerilir, motorları dolar, sonra atılır |
+| Bölünen | 24 | Yürüme 4, 3 yön; ölüm 4 | Fermuar gibi dişli dikişle birleşen iki yarı (0.73); ölünce ortadan ayrılır |
+| Sürü | 10 | Uçma 2, ölüm 2 | Parazit karesi (0.73): karlı, köşeleri kırık küçük kare |
+| Kalkanlı | 32 | Yürüme 4, 3 yön; siper, ölüm 4 | Bozuk şövalye (0.73): sorguçlu kova miğfer, iri omuzluklar |
+| Çağıran | 24 | Bekleme 2, çağırma 2, 3 yön; ölüm 4 | V antenli, kızgın yüzlü tüplü TV (0.73): ekranı karlanır, sonra halka açılır, antenlerden sinyal çıkar |
+| Bukalemun | 24 | Yürüme 4, renk 2, 3 yön; ölüm 4 | Yarısı açık yarısı koyu maske (0.73); renk değiştirince yarılar yer değiştirir |
+| Yörüngeci | 24 | Uçma 2, uyarı 2, ölüm 4 + namlu | Cam kubbeli UFO (0.73): kenar ışıkları, iki itici; ateşten önce ışıkları yanar |
+| Prizma | 32 | Dönme 4, uyarı 2, ölüm 4 | Kesme taş (0.73): dönerken daralır, ortada tek göz, çevresinde dönen iki kırık parça |
+| Renk Kalkancısı | 32 | Yürüme 4, güç 2, 3 yön; ölüm 4 | Ekran yüzlü ağır zırh (0.73): tepesinde dönen dört tonlu halka, güç verirken parlar |
+| Mayıncı | 24 | Yürüme 4, mayın 2, 3 yön; ölüm 4 | Paletli zırhlı araç (0.73): arkada uyarı çizgili mayın yuvası, tepede mayın bırakırken yanan lamba |
+| Işınlanan | 24 | Süzülme 2, kaybolma 3, 3 yön; ölüm 4 | Başlığı boş, yalnız gözleri parlayan hayalet (0.73): eteği piksellere dağılır, ışınlanırken kayarak silinir |
 
 Çarpışma yarıçapı: 24 piksel düşman 0,6 birim, 32 piksel 0,8 birim; düşmanın üstündeki halkalar ve Kalkanlı'nın kalkanı gövdeyle büyür.
 
-Bekçi, tipinin sprite'ının 2 katı büyütülmüş hâlidir (ayrı çizim yok).
+Bekçilerin ayrı, daha ayrıntılı çizimleri vardır (`Guardian*.aseprite`, 0.70).
+
+**Çizim turu (0.73):** Düşmanlar baştan değil, var olan fikirleri korunarak beş tonla (koyu çizgi, beyaz, üç gri) yeniden güncellenir. Bütün düşmanlar, eldeki 13 silah (ateş kareleriyle) ve 13 vuruş efekti yeni hâliyle oyundadır. Eski ara boss'lar da yenilendi: Koç zırhlı koçbaşı, Gözcü gözetleme merceği, Kovan drone taşıyan zırhlı makine (petek değil), Spor kızgın mantar.
+
+**Arena çizimleri (0.73):** Duvar üstleri köşeleri cıvatalı, havalandırma yarıklı metal blok; ön yüz 8 piksel; orta desen esnemez, döşenir. Zemin çok soluk metal plaka. Neon kapı: açıkken soluk düğümler, uyarıda kesik ışınlar, kapalıyken ağ. Renk bariyeri akan çapraz ışık. Hız şeridi seyrek iri oklar. Kayan blokta dört yöne ok, elektrikli zeminde şimşek işareti. Çukurun iç duvarı aşağı doğru kararır.
 
 **Aşama 4: Boss'lar** (48x48, beyaz çizilir, renk koddan)
 
@@ -632,7 +642,7 @@ Bekçi, tipinin sprite'ının 2 katı büyütülmüş hâlidir (ayrı çizim yok
 | Vezir (0.55) | Bekleme 2, nişan 1; piyon 2 kare | Bozuk satranç veziri: taç, uzun gövde |
 | Yarışçı (0.55) | 8 yön sürüş, drift 1, sersemleme 1 | Üstten görünen yarış arabası |
 | Mantar (0.55) | Bekleme 2, havada 1, iniş 1 | Platform oyunu mantar canavarı, benekli şapka |
-| Çekirdek | Bekleme 2, saldırı 2, aşama değişimi 3 | Kare işlemci çipi, kenarlarında bacaklar, ortada yüz; aşama rengine bürünür |
+| Çekirdek | Bekleme 2, saldırı 2, aşama değişimi 3 | Zırhlı işlemci çipi (0.73): kalın ayrık pimler, köşe cıvataları, gövdeye gömülü ekranda öfkeli yüz, altında dört tüp yuvası; saldırıda pimler sırayla yanar, aşama değişiminde ekranı karıncalanır; aşama rengine bürünür |
 
 **Aşama 5: Oda eşyaları** (yerleşim 12'deki gibi, konsolun iç dünyasına uygun)
 
@@ -676,14 +686,16 @@ Toplam 9 tile, tek bir 48x48 ya da 64x48 PNG'de.
 
 ### 14.7 Tüplü televizyon (CRT) ekranı
 
-Oyun, eski bir televizyonun camının arkasından bakılıyormuş gibi görünür. Bombe, renk kayması ve köşe kararması bir URP Volume'üyle, tarama çizgileri, cam ve titreme bütün arayüzün üstündeki bir ekran katmanıyla yapılır. İkisi de WebGL'de ucuzdur. Oyun açılınca kendiliğinden kurulur (CrtEffect).
+Oyun, eski bir televizyonun camının arkasından bakılıyormuş gibi görünür. Bombe ve renk kayması bir URP Volume'üyle, tarama çizgileri, cam ve titreme bütün arayüzün üstündeki bir ekran katmanıyla yapılır. İkisi de WebGL'de ucuzdur. Oyun açılınca kendiliğinden kurulur (CrtEffect).
 
 | Öğe | Değer |
 |---|---|
 | Tarama çizgileri | 2 ekran pikseli koyu, 2 piksel açık (1080p'de arena pikseli başına bir çizgi) |
 | Kavis (0.69) | Belirgin dışa bombe: bütün görüntü, arayüz dahil, kavislenir; bombenin dışı siyah, köşeler yuvarlak, sınırda ince iç gölge. Fare nişanı bombeye göre düzeltilir |
-| Modlar (0.69) | İki mod: **TV'siz** (bombeli görüntü kenara kadar, siyah yalnızca yuvarlak köşelerde) ve **TV'li** (görüntü kasanın ekran ağzında; can, atılma, cüzdan ve silah kartları kasanın **alt panelinde**, kullanıcı seçimi; siyah bant yok). Kasa: B1 düz mat antrasit (docs/mockups/M/tv_kasasi_b2.png, doku Assets/Resources/CrtBezelB1.png, üretici Tools/aseprite/crt_bezel_b1.py). Ileride ayarlardan seçilecek, şimdilik F8; seçim hatırlanır |
-| Köşe kararması | Hafif (%20); ilk denemedeki koyu hâli "karanlık mod" gibi durdu |
+| Modlar (0.69) | İki mod: **TV'siz** (bombeli görüntü kenara kadar, siyah yalnızca yuvarlak köşelerde) ve **TV'li** (görüntü kasanın ekran ağzında; can, atılma, cüzdan ve silah kartları kasanın **alt panelinde**, kullanıcı seçimi; siyah bant yok). Kasa: B1 düz mat antrasit (docs/mockups/M/tv_kasasi_b2.png, doku Assets/Resources/CrtBezelB1.png, üretici Tools/aseprite/crt_bezel_b1.py). Duraklatma menüsünden ("Ekran") ya da F8 ile seçilir; seçim hatırlanır |
+| Köşe kararması | Yok (kullanıcı kararı, 0.71); renkler canlı, ışıma güçlü |
+| Arayüz (0.71) | Tüp camının içinde: oyunla aynı biçimde bükülür, renk kayması ve ışıma alır. Yalnızca kasanın alt paneli düzdür |
+| Kasa ışığı (0.69) | TV'li modda yeşil LED arada kırpışır, hasarda sarı, ölümde kırmızı yanar |
 | Renk kayması | Kenarlarda kırmızı ve mavinin hafif kayması, ortada yok |
 | Işıma | Parlak renkler (oyuncu, mermiler, orb'lar, yazılar) fosfor gibi hafifçe ışır |
 | Kumlanma | Tüp ekranının ince, kumlu dokusu |

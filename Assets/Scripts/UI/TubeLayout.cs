@@ -32,7 +32,7 @@ public class TubeLayout : MonoBehaviour
     public RectTransform Plate(Transform parent, Vector2 anchor, Vector2 pos, Vector2 size)
     {
         var rt = Ui.Rect(parent, "Plate", anchor, pos, size);
-        Ui.Image(rt, null, new Color(0.03f, 0.035f, 0.06f, 0.88f));
+        Ui.Image(rt, null, new Color(0.03f, 0.035f, 0.06f, 1f));
         Ui.Image(Ui.Rect(rt, "T", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(size.x, 1)), null, Ui.Mid);
         Ui.Image(Ui.Rect(rt, "B", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(size.x, 1)), null, Ui.Mid);
         Ui.Image(Ui.Rect(rt, "L", new Vector2(0f, 0.5f), Vector2.zero, new Vector2(1, size.y)), null, Ui.Mid);

@@ -445,6 +445,13 @@ public class ArenaHud : MonoBehaviour
         {
             var root = (RectTransform)transform;
             guardianRoot = Ui.Rect(root, "GuardianBar", new Vector2(0.5f, 1f), new Vector2(0, -36), new Vector2(GuardianBarW + 2, 12));
+            // Duvarın üstüne denk gelince ad okunmuyordu: üst şeritten sarkan küçük koyu kutu
+            float tabW = GuardianBarW + 14, tabTop = 36f - Ui.StripH;
+            var tab = Ui.Rect(guardianRoot, "Tab", new Vector2(0.5f, 1f), new Vector2(0, tabTop), new Vector2(tabW, tabTop + 16f));
+            Ui.Image(tab, null, Ui.StripColor);
+            Ui.Image(Ui.Rect(tab, "B", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(tabW, 1)), null, Ui.Mid);
+            Ui.Image(Ui.Rect(tab, "L", new Vector2(0f, 0.5f), Vector2.zero, new Vector2(1, tabTop + 16f)), null, Ui.Mid);
+            Ui.Image(Ui.Rect(tab, "R", new Vector2(1f, 0.5f), Vector2.zero, new Vector2(1, tabTop + 16f)), null, Ui.Mid);
             guardianLabel = Ui.Text(Ui.Rect(guardianRoot, "Label", new Vector2(0.5f, 1f), new Vector2(0, 2), new Vector2(120, 10)),
                 Loc.T("BEKÇİ", "WARDEN"), 9, TextAlignmentOptions.Center);
             var frame = Ui.Rect(guardianRoot, "Frame", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(GuardianBarW + 2, 5));

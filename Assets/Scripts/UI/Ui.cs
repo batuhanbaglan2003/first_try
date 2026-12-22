@@ -82,10 +82,13 @@ public static class Ui
 
     // Üst şerit: opak koyu bant ve altında ince çizgi. İçindekiler bandın dikey ortasına hizalanır.
     public const float StripH = 30f;
+    public static readonly Color StripColor = new Color(0.02f, 0.025f, 0.04f, 1f);
     public static RectTransform TopStrip(Transform parent)
     {
         var strip = Rect(parent, "TopStrip", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(4000, StripH));
-        Image(strip, null, new Color(0.02f, 0.025f, 0.04f, 0.94f));
+        // Tam opak: parlak duvar çizgileri yazının içinden geçmesin. Üst parça camın tepesine kadar örter (arada parlak çizgi kalıyordu).
+        Image(strip, null, StripColor);
+        Image(Rect(strip, "Over", new Vector2(0.5f, 1f), new Vector2(0, 40), new Vector2(4000, 41)), null, StripColor);
         Image(Rect(strip, "Line", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(4000, 1)), null, Mid);
         return strip;
     }

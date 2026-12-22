@@ -295,7 +295,7 @@ public class ArenaLayout : MonoBehaviour
         go.transform.SetParent(transform, false);
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = Ui.Sliced(frameSprite, new Vector4(16, 16, 16, 16));
-        sr.drawMode = SpriteDrawMode.Sliced;
+        sr.drawMode = SpriteDrawMode.Tiled;
         if (edgeMaterial != null) sr.sharedMaterial = edgeMaterial;
         sr.sortingOrder = order;
         movingFrames.Add(sr);
@@ -319,7 +319,7 @@ public class ArenaLayout : MonoBehaviour
 
     // Kayan duvarın rengini duvarların şu anki rengine döndürür (uyarı yanıp sönmesinden sonra)
     public void Repaint() => ApplyWallColor();
-    const float FaceH = 6f / 16f;          // ön yüz yüksekliği (3/4 bakış)
+    const float FaceH = 8f / 16f;          // ön yüz yüksekliği (3/4 bakış)
     const float WallGlowBoost = 1.35f;     // çizgiler ışımaya girsin diye renk biraz yükseltilir
 
     private void Awake()
@@ -441,7 +441,7 @@ public class ArenaLayout : MonoBehaviour
         Line(new Vector2(x1, (y0 + y1) / 2f), new Vector2(EdgeWidth, sy));
     }
 
-    // Çizimli duvar: iç blokta üst yüz + ön yüz, çevrede bir karo kalınlığında halka (hepsi 9 dilimli)
+    // Çizimli duvar: iç blokta üst yüz + ön yüz, çevrede bir karo kalınlığında halka (hepsi 9 dilimli, ortası döşenir)
     private void AddDrawn(RectInt r, System.Collections.Generic.List<SpriteRenderer> list, bool block)
     {
         SpriteRenderer Part(string name, Sprite s, Vector4 border, Vector2 center, Vector2 size)
@@ -451,7 +451,7 @@ public class ArenaLayout : MonoBehaviour
             go.transform.position = center;
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = Ui.Sliced(s, border);
-            sr.drawMode = SpriteDrawMode.Sliced;
+            sr.drawMode = SpriteDrawMode.Tiled; // orta desen esnemez, tekrar eder
             sr.size = size;
             if (edgeMaterial != null) sr.sharedMaterial = edgeMaterial;
             sr.sortingOrder = 2;

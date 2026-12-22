@@ -46,7 +46,9 @@ Shader "Hidden/DortTup/TubeUi"
             float4 frag(v2f i) : SV_Target
             {
                 float2 p = _Flat > 0.5 ? i.uv : Lens((i.uv - _Pic.xy) / _Pic.zw);
-                if (any(p < 0.0) || any(p > 1.0)) return 0;
+                // Kenarda birkaç piksellik pay: görüntü camın kenarına arayüzden önce ulaşınca ince parlak çizgi kalıyordu
+                if (any(p < -0.006) || any(p > 1.006)) return 0;
+                p = saturate(p);
                 float2 d = p - 0.5;
                 float2 shift = d * dot(d, d) * _Split * 0.012 * _Pic.zw;
                 float2 s = p * _Pic.zw + _Pic.xy;
