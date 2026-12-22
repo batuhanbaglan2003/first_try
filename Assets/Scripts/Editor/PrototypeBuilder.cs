@@ -959,9 +959,9 @@ public static partial class PrototypeBuilder
 
         // Çizim Aseprite'tan (GDD 14.4): 16x24, ayaklar çarpışma dairesinin altında (pivot 7. pikselde)
         var pivotPos = new Vector2(0.5f, 7f / 24f);
-        // 30 kare: yeni vurulma ve ateş etme kareleriyle (16 Aralık); dosya eskiyse 21
-        var bodyFrames = AsepriteLayer("Player", "Body", 30, pivotPos);
-        if (bodyFrames != null && bodyFrames[29] == null) bodyFrames = AsepriteLayer("Player", "Body", 21, pivotPos);
+        // 33 kare: vurulma, ateş etme ve atılmanın ikinci karesiyle (0.74); dosya eskiyse 21
+        var bodyFrames = AsepriteLayer("Player", "Body", 33, pivotPos);
+        if (bodyFrames != null && bodyFrames[32] == null) bodyFrames = AsepriteLayer("Player", "Body", 21, pivotPos);
         int pf = bodyFrames != null ? bodyFrames.Length : 21;
         var scarfFrames = bodyFrames != null ? AsepriteLayer("Player", "Scarf", pf, pivotPos) : null;
 

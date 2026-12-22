@@ -1,6 +1,6 @@
 # Dört Tüp — Oyun Tasarım Belgesi (GDD)
 
-> Çalışma adı. Sürüm 0.73, 22 Aralık 2026.
+> Çalışma adı. Sürüm 0.76, 22 Aralık 2026.
 > Bu belge hem tasarım hem uygulama referansıdır. Sayısal değerler başlangıç değerleridir, oynanış testinden sonra ayarlanacaktır.
 > Değişiklik geçmişi: docs/arsiv/GDD_GECMIS.md
 
@@ -256,7 +256,7 @@ Tablodaki can ve hız değerleri temel değerlerdir. 0.16'dan beri düşman say�
 - Bekçi, o ana kadar açılmış tiplerden birinin büyük ve elit hâlidir: 2 kat boy, can 300 + dalga başına 300, etrafında kendi renginde parlayan bir halka.
 - Tipine göre bir ek saldırısı vardır: Koşucu Bekçisi kısa atılmalar yapar, Nişancı Bekçisi 5'li yelpaze atar, Patlayan Bekçisi giderken mayın bırakır, Atılan Bekçisi üst üste 3 kez atılır.
 - **Bekçi numaraları (0.56):** Koşucu Bekçisi 3,5 sn'de bir arkasına yavru Koşucu bırakır (aynı anda en fazla 4). Nişancı Bekçisi 6 sn'de bir durur, gideceğin yerin bir yanından öbürüne 80° tarayan ışın atar (0,7 sn başlangıç çizgisi yanıp söner, 0,9 sn tarar, duvarda durur, tarama başına bir kez 24 hasar). Patlayan Bekçisi ölünce 6 parça saçar, parçalar düştüğü yerde 1 sn yanıp sönüp patlar (1,3 birim). Atılan Bekçisi atılırken duvara çarparsa seker ve atılmaya devam eder (atılma başına 2 sekme).
-- Ekranın üstünde Bekçi'nin can barı görünür.
+- Ekranın üstünde Bekçi'nin can barı görünür (0.76: dalga yazısının altında aynı genişlikte kutu; solda bekçinin resmi, yanında adı, altında beyaz çerçeveli bar; giden can kısa süre soluk kalır).
 - Ölünce kendi renginde 20 orb (o dalganın değerinde) saçar.
 - Raund başladıktan 4 sn sonra çıkar, ortada "BEKÇİ" yazar. Düşmanların patlamaları ona vurmaz.
 
@@ -522,7 +522,7 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
   - Sol üstte küçük TV (ekranda çocuğun yüzü), yanında beyaz dilimli can barı ve sayısı; kalkanlar barı saran zırh katları (0.38).
   - Sol altta, köşeden biraz içeride atılma göstergesi (34 piksel, ikon 2 kat): duvar stili koyu daire, ince halka ve beyaz ikon. Space'e basınca halka boşalır, saat yönünde dolar, dolunca kısa bir an parlayıp büyür.
   - Sağ üstte eldeki orb değeri (4 renk, her birinin önünde kendi şekliyle ikon: kırmızı üçgen, mavi damla, sarı elmas, yeşil kare; sabit aralıklı). Ateş edilen rengin sayısı harcanınca kısa bir an parlar.
-  - Üst ortada "DALGA 2 · RAUND 3/5", altında ince bir ilerleme çizgisi: düşman öldükçe dolar (sayı yazmaz), raund arasında kapı renginde. Bekçi varken şeritten sarkan küçük koyu kutuda adı ve can barı (0.73). Arcade'de orb sayaçlarının yerinde, tek satırda "ARCADE · En iyi: ...".
+  - Üst ortada "DALGA 2 · RAUND 3/5", altında ince bir ilerleme çizgisi: düşman öldükçe dolar (sayı yazmaz). Çizgi dolunca ve yeni raund başlarken yazı kısa süre arenanın o anki renginde yanar, dolu çizgi raund arasında o renkte kalır; geri kalan her zaman beyazdır (0.76). Bekçi varken altındaki kutuda resmi, adı ve can barı (0.76). Arcade'de orb sayaçlarının yerinde, tek satırda "ARCADE · En iyi: ...".
   - Ekran dışı düşman okları üst şeridin, silah kartlarının ve atılma dairesinin üstüne binmez.
   - Altta geçen süre.
   - Sağ altta silah kartları (5 kart). Her silahın koddan çizilmiş 10x10 ikonu kartta 2 kat büyür (saçma öbeği, nişangâh, kar tanesi, şimşek, bumerang, roket...).
@@ -601,7 +601,7 @@ Düşmanlar, orb'lar ve tüp dolgusu **beyaz ya da açık gri** çizilir. Renk U
 
 | Ne | Boyut | Kareler | Fikir |
 |---|---|---|---|
-| Oyuncu | 16x24 | 4 yön (sol, sağın aynası): bekleme 2, yürüme 4, atılma 1 | Kısa saçlı, iri kafalı, nokta gözlü; atkı ayrı katmanda beyaz, rengi silahtan (14.1) |
+| Oyuncu | 16x24 | 4 yön (sol, sağın aynası): bekleme 2, yürüme 4, atılma 2, vurulma 1, ateş 2; ölüm 6 | Kısa dağınık saçlı, iri kafalı, nokta gözlü; atkı ayrı katmanda beyaz, rengi silahtan (14.1) |
 | 13 silah | 16x8 | 1'er | Oyuncudan ayrı, fareye döner. Beyaz çizilir, renk koddan. Taslak oyunda (`Weapons.aseprite`, 0.28) |
 
 **Aşama 2: İlk düşmanlar** ve **Aşama 3: Kalan düşmanlar** (0.32'de bozuk konsol temasıyla yeniden çizildi; üretici `Tools/aseprite/enemies2_gen.py`)
@@ -632,6 +632,12 @@ Bekçilerin ayrı, daha ayrıntılı çizimleri vardır (`Guardian*.aseprite`, 0
 
 **Çizim turu (0.73):** Düşmanlar baştan değil, var olan fikirleri korunarak beş tonla (koyu çizgi, beyaz, üç gri) yeniden güncellenir. Bütün düşmanlar, eldeki 13 silah (ateş kareleriyle) ve 13 vuruş efekti yeni hâliyle oyundadır. Eski ara boss'lar da yenilendi: Koç zırhlı koçbaşı, Gözcü gözetleme merceği, Kovan drone taşıyan zırhlı makine (petek değil), Spor kızgın mantar.
 
+**Bekçi ve boss çizimleri (0.76):** Hepsi yeniden çizildi. Bekçiler: boynuzlu miğferli komutan (Koşucu), füzelikli ağır topçu (Nişancı), zırhlı jet (Atılan), sırıtan bomba (Patlayan), kalkanlı şövalye (Kalkanlı), taçlı televizyon (Çağıran), yüzlü kesme taş (Prizma); ölünce parçalara ayrılır. Ara boss'lar: zırhlı koçbaşı, göz kapaklı mercek, dört hangarlı drone gemisi, kızgın mantar. Renk boss'ları: kemerli dövüşçü Dev, taçlı ve mızraklı Vezir, öfkeli ön camlı Yarışçı, dişli Mantar. **Ana boss** ekranın içine yerleşmiş virüs: dört tüplü taç, boynuzlar, yırtık pelerin, havada duran iki el; çevresindeki halka kalktı.
+
+**Boss saldırı efektleri (0.75):** Oyundaki gerçek boyutunda çizilir, büyütülmez. Şok dalgası: zemin levha levha kırılır, taşlar fırlar. Yumruk alanı: net kenarlı koni, içinde dışa akan oklar. Asit gölü: köpürür, kabarcıklar şişip patlar. Sarmaşık duvarı: kesintisiz kalın gövde, iri yuvarlak yapraklar. Spor topu: benekli mantar topu. Vuruş alanları ve hasarlar değişmedi.
+
+**Oyuncu çizimi (0.74):** Aynı çocuk, cilalı: dağınık gölgeli saç, nokta gözler, pembe yanak, ceket, şort, spor ayakkabı ve silahın rengini alan dolgun atkı. Yandan koşuda bacaklar yer değiştirir; atılma 2 kare, öne eğilir. Vurulunca gözlerini sıkar. Ölünce dizlerinin üstüne çöker, piksellere dağılır, yerde atkısı kalır (1,57 sn; kalabalığın üstünde çizilir). Yayın ancak bundan sonra kopar ("SİNYAL YOK"); boss savaşında seçim penceresi de animasyonu bekler. Alt paneldeki küçük TV'de aynı yüz görünür.
+
 **Arena çizimleri (0.73):** Duvar üstleri köşeleri cıvatalı, havalandırma yarıklı metal blok; ön yüz 8 piksel; orta desen esnemez, döşenir. Zemin çok soluk metal plaka. Neon kapı: açıkken soluk düğümler, uyarıda kesik ışınlar, kapalıyken ağ. Renk bariyeri akan çapraz ışık. Hız şeridi seyrek iri oklar. Kayan blokta dört yöne ok, elektrikli zeminde şimşek işareti. Çukurun iç duvarı aşağı doğru kararır.
 
 **Aşama 4: Boss'lar** (48x48, beyaz çizilir, renk koddan)
@@ -642,7 +648,7 @@ Bekçilerin ayrı, daha ayrıntılı çizimleri vardır (`Guardian*.aseprite`, 0
 | Vezir (0.55) | Bekleme 2, nişan 1; piyon 2 kare | Bozuk satranç veziri: taç, uzun gövde |
 | Yarışçı (0.55) | 8 yön sürüş, drift 1, sersemleme 1 | Üstten görünen yarış arabası |
 | Mantar (0.55) | Bekleme 2, havada 1, iniş 1 | Platform oyunu mantar canavarı, benekli şapka |
-| Çekirdek | Bekleme 2, saldırı 2, aşama değişimi 3 | Zırhlı işlemci çipi (0.73): kalın ayrık pimler, köşe cıvataları, gövdeye gömülü ekranda öfkeli yüz, altında dört tüp yuvası; saldırıda pimler sırayla yanar, aşama değişiminde ekranı karıncalanır; aşama rengine bürünür |
+| Çekirdek | Bekleme 2, saldırı 2, aşama değişimi 3 | Virüsün kendisi (0.76): ekran yüzlü, boynuzlu; tacı dört tüp, göğsünde çip, yırtık pelerin, havada iki el. Saldırıda elleri kalkar, tüpler sırayla yanar; aşama değişiminde yayını bozulur; aşama rengine bürünür |
 
 **Aşama 5: Oda eşyaları** (yerleşim 12'deki gibi, konsolun iç dünyasına uygun)
 

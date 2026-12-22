@@ -129,15 +129,15 @@ ScriptedImporter:
   animatedSpriteImportData:
   - name: Body_Frame_0
     originalName: 
-    pivot: {x: 0.42857146, y: 0.5}
+    pivot: {x: 0.45454547, y: 0.5}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 46
+      x: 45
       y: 4
-      width: 7
+      width: 11
       height: 16
     spriteID: 6c6b052ebe963fa41816d5d21c91b8ef
     spriteBone: []
@@ -147,10 +147,10 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 41, y: 4}
+    uvTransform: {x: 42, y: 4}
   - name: Body_Frame_1
     originalName: 
-    pivot: {x: 0.42857146, y: 0.5}
+    pivot: {x: 0.36363637, y: 0.5}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -158,7 +158,7 @@ ScriptedImporter:
       serializedVersion: 2
       x: 4
       y: 28
-      width: 7
+      width: 11
       height: 16
     spriteID: f566fe9a75a5b7044aba71ecedef5de3
     spriteBone: []
@@ -168,18 +168,18 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: -1, y: 28}
+    uvTransform: {x: 0, y: 28}
   - name: Body_Frame_2
     originalName: 
-    pivot: {x: 0.53846157, y: 0.5}
+    pivot: {x: 0.4166667, y: 0.5}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 4
+      x: 25
       y: 4
-      width: 13
+      width: 12
       height: 16
     spriteID: f7d2ea656054cce4eaa455c4e332eed8
     spriteBone: []
@@ -189,16 +189,16 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 3, y: 4}
+    uvTransform: {x: 22, y: 4}
   - name: Body_Frame_3
     originalName: 
-    pivot: {x: 0.4615385, y: 0.5}
+    pivot: {x: 0.3846154, y: 0.5}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 25
+      x: 4
       y: 4
       width: 13
       height: 16
@@ -210,7 +210,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 23, y: 4}
+    uvTransform: {x: 1, y: 4}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:

@@ -21,10 +21,10 @@ public class BossShroom : FinalBoss
     const float SporeIdleFrameTime = 0.12f, SporePopFrameTime = 0.07f;
     const float VineWarnFrameTime = 0.11f, VineIdleFrameTime = 0.18f;
 
-    [SerializeField] private Sprite[] acidPoolSpawnFrames; // FxAcidPool (32x32, spawn: 3 kare, 85 ms)
-    [SerializeField] private Sprite[] acidPoolIdleFrames;  // FxAcidPool (32x32, idle: 2 kare, 180 ms)
-    [SerializeField] private Sprite[] sporeBallIdleFrames; // FxSporeBall (12x12, idle: 2 kare, 120 ms)
-    [SerializeField] private Sprite[] sporeBallPopFrames;  // FxSporeBall (12x12, pop: 3 kare, 70 ms)
+    [SerializeField] private Sprite[] acidPoolSpawnFrames; // FxAcidPool (48x48, spawn: 3 kare, 85 ms)
+    [SerializeField] private Sprite[] acidPoolIdleFrames;  // FxAcidPool (48x48, idle: 2 kare, 180 ms)
+    [SerializeField] private Sprite[] sporeBallIdleFrames; // FxSporeBall (16x16, idle: 2 kare, 120 ms)
+    [SerializeField] private Sprite[] sporeBallPopFrames;  // FxSporeBall (16x16, pop: 3 kare, 70 ms)
     [SerializeField] private Sprite[] vineWallWarnFrames;  // FxVineWall (16x16, warn: 2 kare, 110 ms)
     [SerializeField] private Sprite[] vineWallIdleFrames;  // FxVineWall (16x16, idle: 2 kare, 180 ms)
 
@@ -169,7 +169,7 @@ public class BossShroom : FinalBoss
             ball.transform.position = pos;
             if (hasIdle)
             {
-                // 12x12 (16 PPU = 0,75 birim): eski 0,7 çapla eşleşir
+                // 16x16 (16 PPU = 1 birim), topun kendisi 0,7 birim
                 ball.transform.localScale = Vector3.one * (1f + 0.15f * Mathf.Sin(t * 12f));
                 int fi = Mathf.FloorToInt(t / SporeIdleFrameTime) % sporeBallIdleFrames.Length;
                 if (sporeBallIdleFrames[fi] != null) ball.sprite = sporeBallIdleFrames[fi];
@@ -225,7 +225,7 @@ public class BossShroom : FinalBoss
 
         var go = new GameObject("FxAcidPool");
         go.transform.position = position;
-        go.transform.localScale = Vector3.one * radius; // 2 birim * radius = 2*radius çap
+        go.transform.localScale = Vector3.one * (radius * 2f / 3f); // çizim 48x48 = 3 birim çap
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sortingOrder = 1;
         if (sprite != null && sprite.sharedMaterial != null) sr.sharedMaterial = sprite.sharedMaterial;

@@ -65,13 +65,19 @@ public class ArenaHud : MonoBehaviour
 
     private RectTransform guardianRoot;
     private RectTransform guardianFill;
-    private Image guardianFillImage;
     private TextMeshProUGUI guardianLabel;
-    const float GuardianBarW = 160f;
+    private Image guardianIcon;
+    private RectTransform guardianGhost;
+    private Enemy guardianShown;
+    private float guardianLast, guardianGhostK, guardianHold;
+    const float GuardianBoxW = 152f, GuardianBarW = 118f; // kutu dalga kutusuyla aynı genişlikte
+    static readonly Color GuardianGhostColor = new Color32(0x8A, 0x8F, 0xA8, 0xFF);
     private TextMeshProUGUI roundText;
     private Image roundProgress;
     const float RoundBarW = 130f;
     private float roundFlash;
+    private bool roundFull;
+    const float RoundFlashTime = 0.6f;
     private string shownRound = "";
     private CanvasGroup announceGroup;
     private TextMeshProUGUI announceTitle;
@@ -394,7 +400,7 @@ public class ArenaHud : MonoBehaviour
             "", 12, TextAlignmentOptions.Center, SoftText);
     }
 
-    private void OnRoundStarted() => roundFlash = 0.3f;
+    private void OnRoundStarted() => roundFlash = RoundFlashTime;
 
     // Kalkan zırhı (0.38): kalkan başına barı saran bir kat. Boş kat sönük durur (yer gösterir),
     // kalkan gidince o kat çatlayıp parazitle dağılır, kalkan dolunca kat kısa beyaz parlar.
@@ -435,7 +441,8 @@ public class ArenaHud : MonoBehaviour
         }
     }
 
-    // Bekçi can barı: üst ortada, kalan düşman yazısının altında (GDD 8.1)
+    // Bekçi can barı (GDD 8.1): dalga kutusunun altına aynı genişlikte oturur. Solda bekçinin resmi, yanında adı,
+    // altında beyaz çerçeveli bar (boss barının küçüğü; HUD'da oyun rengi yok). Giden can kısa süre soluk kalır.
     private void RefreshGuardian()
     {
         // Ara boss varsa onun adı ve canı, yoksa Bekçi'ninki
@@ -443,27 +450,48 @@ public class ArenaHud : MonoBehaviour
         var g = mini != null ? mini : spawner != null ? spawner.Guardian : null;
         if (guardianRoot == null)
         {
-            var root = (RectTransform)transform;
-            guardianRoot = Ui.Rect(root, "GuardianBar", new Vector2(0.5f, 1f), new Vector2(0, -36), new Vector2(GuardianBarW + 2, 12));
-            // Duvarın üstüne denk gelince ad okunmuyordu: üst şeritten sarkan küçük koyu kutu
-            float tabW = GuardianBarW + 14, tabTop = 36f - Ui.StripH;
-            var tab = Ui.Rect(guardianRoot, "Tab", new Vector2(0.5f, 1f), new Vector2(0, tabTop), new Vector2(tabW, tabTop + 16f));
-            Ui.Image(tab, null, Ui.StripColor);
-            Ui.Image(Ui.Rect(tab, "B", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(tabW, 1)), null, Ui.Mid);
-            Ui.Image(Ui.Rect(tab, "L", new Vector2(0f, 0.5f), Vector2.zero, new Vector2(1, tabTop + 16f)), null, Ui.Mid);
-            Ui.Image(Ui.Rect(tab, "R", new Vector2(1f, 0.5f), Vector2.zero, new Vector2(1, tabTop + 16f)), null, Ui.Mid);
-            guardianLabel = Ui.Text(Ui.Rect(guardianRoot, "Label", new Vector2(0.5f, 1f), new Vector2(0, 2), new Vector2(120, 10)),
-                Loc.T("BEKÇİ", "WARDEN"), 9, TextAlignmentOptions.Center);
-            var frame = Ui.Rect(guardianRoot, "Frame", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(GuardianBarW + 2, 5));
-            Ui.Image(frame, null, Ui.Dark);
-            guardianFill = Ui.Rect(frame, "Fill", new Vector2(0, 0.5f), new Vector2(1, 0), new Vector2(GuardianBarW, 3));
-            guardianFillImage = Ui.Image(guardianFill, null, Ui.White);
+            guardianRoot = Ui.Rect((RectTransform)transform, "GuardianBar", new Vector2(0.5f, 1f), new Vector2(0, -30), new Vector2(GuardianBoxW, 24));
+            Ui.Image(guardianRoot, null, new Color(0.03f, 0.035f, 0.06f, 1f));
+            Ui.Image(Ui.Rect(guardianRoot, "B", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(GuardianBoxW, 1)), null, Ui.Mid);
+            Ui.Image(Ui.Rect(guardianRoot, "L", new Vector2(0f, 0.5f), Vector2.zero, new Vector2(1, 24)), null, Ui.Mid);
+            Ui.Image(Ui.Rect(guardianRoot, "R", new Vector2(1f, 0.5f), Vector2.zero, new Vector2(1, 24)), null, Ui.Mid);
+
+            var box = Ui.Rect(guardianRoot, "IconFrame", new Vector2(0f, 0.5f), new Vector2(4, 0), new Vector2(18, 18));
+            Ui.Image(box, null, Ui.White);
+            var inner = Ui.Rect(box, "Inner", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(16, 16));
+            Ui.Image(inner, null, Ui.Dark);
+            guardianIcon = Ui.Image(Ui.Rect(inner, "Icon", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(15, 15)), null, Ui.White);
+            guardianIcon.preserveAspect = true;
+
+            guardianLabel = Ui.Text(Ui.Rect(guardianRoot, "Label", new Vector2(0f, 1f), new Vector2(26, -2), new Vector2(GuardianBarW, 10)),
+                Loc.T("BEKÇİ", "WARDEN"), 9, TextAlignmentOptions.Left);
+            var frame = Ui.Rect(guardianRoot, "Frame", new Vector2(0f, 0f), new Vector2(26, 3), new Vector2(GuardianBarW + 4, 8));
+            Ui.Image(frame, null, Ui.White);
+            var well = Ui.Rect(frame, "Well", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(GuardianBarW + 2, 6));
+            Ui.Image(well, null, Ui.Dark);
+            guardianGhost = Ui.Rect(well, "Ghost", new Vector2(0f, 0.5f), new Vector2(1, 0), new Vector2(GuardianBarW, 4));
+            Ui.Image(guardianGhost, null, GuardianGhostColor);
+            guardianFill = Ui.Rect(well, "Fill", new Vector2(0f, 0.5f), new Vector2(1, 0), new Vector2(GuardianBarW, 4));
+            Ui.Image(guardianFill, null, Ui.White);
         }
         guardianRoot.gameObject.SetActive(g != null);
-        if (g == null) return;
-        guardianFill.sizeDelta = new Vector2(GuardianBarW * g.HealthRatio, 3);
-        if (guardianLabel != null) guardianLabel.text = mini != null ? mini.DisplayName : Loc.T("BEKÇİ", "WARDEN");
-        guardianFillImage.color = g.ColorType.ToColor();
+        if (g == null) { guardianShown = null; return; }
+        float k = g.HealthRatio;
+        if (g != guardianShown)
+        {
+            guardianShown = g;
+            guardianLast = guardianGhostK = k;
+            guardianLabel.text = mini != null ? mini.DisplayName : Loc.T("BEKÇİ", "WARDEN");
+            guardianIcon.sprite = g.BodySprite != null ? g.BodySprite.sprite : null; // ilk karesi: bar boyunca aynı kalır
+            guardianIcon.enabled = guardianIcon.sprite != null;
+        }
+        if (k < guardianLast) guardianHold = 0.25f;
+        guardianLast = k;
+        if (guardianHold > 0f) guardianHold -= Time.deltaTime;
+        else guardianGhostK = Mathf.MoveTowards(guardianGhostK, k, Time.deltaTime * 0.6f);
+        guardianGhostK = Mathf.Max(guardianGhostK, k);
+        guardianFill.sizeDelta = new Vector2(Mathf.Ceil(GuardianBarW * k), 4);
+        guardianGhost.sizeDelta = new Vector2(Mathf.Ceil(GuardianBarW * guardianGhostK), 4);
     }
 
     // Ortada büyük duyuru (dalga yazıları, boss'un aşama rengi)
@@ -472,6 +500,13 @@ public class ArenaHud : MonoBehaviour
         announceTitle.text = title;
         announceSub.text = subtitle;
         announceTimer = AnnounceTime;
+    }
+
+    // O anki arenanın duvar rengi (düzen yoksa eski mor)
+    private static Color ArenaColor()
+    {
+        var layout = ArenaLayout.Instance;
+        return layout != null ? Color.Lerp(ArenaLayout.Neon(layout.WallColor), Color.white, 0.15f) : ExitColor;
     }
 
     private void RefreshRound()
@@ -483,10 +518,15 @@ public class ArenaHud : MonoBehaviour
         float total = spawner != null ? Mathf.Max(1, spawner.RoundTotal) : 1f;
         float prog = left < 0 ? 1f : Mathf.Clamp01(1f - left / total);
         roundProgress.rectTransform.sizeDelta = new Vector2(RoundBarW * prog, 2);
-        roundProgress.color = left < 0 ? ExitColor : Ui.White;
+        // Çizgi dolunca (raund bitti) ve yeni raund başlarken o anki arenanın rengi görünür, gerisi beyaz
+        Color theme = ArenaColor();
+        bool full = left < 0;
+        if (full && !roundFull) roundFlash = RoundFlashTime;
+        roundFull = full;
+        roundProgress.color = full ? theme : Ui.White;
 
         if (roundFlash > 0f) roundFlash -= Time.deltaTime;
-        roundText.color = roundFlash > 0f ? ExitColor : Ui.White;
+        roundText.color = Color.Lerp(Ui.White, theme, Mathf.Clamp01(roundFlash / 0.3f));
 
     }
 

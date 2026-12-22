@@ -9,14 +9,16 @@ public class PlayerSprite : MonoBehaviour
     private const int Down = 0, Up = 1, Side = 2;
     private const float IdleFrameTime = 0.4f, WalkFrameTime = 0.12f, MoveThreshold = 0.25f;
 
-    [SerializeField] private Sprite[] bodyFrames;  // 21 kare (yeni hareketlerle 30: vurulma 21-23, ateş 24-29)
+    [SerializeField] private Sprite[] bodyFrames;  // 21 kare (yeni hareketlerle 33: vurulma 21-23, ateş 24-29, atılmanın ikinci karesi 30-32)
     [SerializeField] private Sprite[] scarfFrames; // 21 kare, beyaz çizili
     [SerializeField] private Sprite[] deathBodyFrames;  // 6 kare (PlayerDeath.aseprite)
     [SerializeField] private Sprite[] deathScarfFrames; // 6 kare, beyaz çizili
     [SerializeField] private SpriteRenderer body;
     [SerializeField] private SpriteRenderer scarf;
 
-    private static readonly float[] DeathFrameTimes = { 0.14f, 0.14f, 0.12f, 0.13f, 0.14f, 0.22f };
+    private static readonly float[] DeathFrameTimes = { 0.25f, 0.32f, 0.16f, 0.16f, 0.18f, 0.5f };
+    // Ölüm animasyonunun süresi: yayın bundan sonra kopar (RunTracker, BossArena)
+    public const float DeathTime = 1.57f;
 
     private PlayerController controller;
     private WeaponController weapons;
@@ -30,7 +32,7 @@ public class PlayerSprite : MonoBehaviour
     private bool playingDeath;
     private float hurtTime = -10f;
     private PlayerHealth health;
-    const float HurtShow = 0.18f, ShootShow = 0.15f, ShootFrameTime = 0.07f;
+    const float HurtShow = 0.3f, ShootShow = 0.15f, ShootFrameTime = 0.07f, DashFrameTime = 0.06f;
     private float deathTimer;
 
     public bool HasDeathAnim => deathBodyFrames != null && deathBodyFrames.Length > 0;
@@ -41,6 +43,7 @@ public class PlayerSprite : MonoBehaviour
         playingDeath = true;
         deathTimer = 0f;
         if (gun != null) gun.enabled = false;
+        if (body != null) body.sortingOrder += 20; // kalabalığın altında kalmasın
         if (scarf != null)
             scarf.color = weapons != null && weapons.Weapon != null ? weapons.Weapon.DisplayColor : Color.white;
         ApplyDeathFrame(0);
@@ -90,7 +93,7 @@ public class PlayerSprite : MonoBehaviour
         {
             deathTimer += Time.unscaledDeltaTime;
             float acc = 0f;
-            int idx = deathBodyFrames.Length;
+            int idx = deathBodyFrames.Length - 1; // son kare (yerdeki atkı) sahne değişene kadar kalır
             for (int i = 0; i < deathBodyFrames.Length; i++)
             {
                 acc += i < DeathFrameTimes.Length ? DeathFrameTimes[i] : 0.15f;
@@ -124,7 +127,7 @@ public class PlayerSprite : MonoBehaviour
         timer += Time.deltaTime;
 
         int frame;
-        if (state == 2) frame = 18 + dir;
+        if (state == 2) frame = (bodyFrames.Length >= 33 && (int)(timer / DashFrameTime) % 2 == 1 ? 30 : 18) + dir;
         else if (state == 1) frame = 6 + dir * 4 + (int)(timer / WalkFrameTime) % 4;
         else frame = dir * 2 + (int)(timer / IdleFrameTime) % 2;
         // Yeni hareketler: vurulma (her durumda) ve dururken ateş etme

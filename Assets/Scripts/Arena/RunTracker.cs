@@ -46,9 +46,15 @@ public class RunTracker : MonoBehaviour
         Ended = true;
         if (Arcade) GameState.Instance.EndArcade(RoundReached);
         else GameState.Instance.AddRunResult(this, escaped: false, RoundReached, WavesCleared);
-        // TV'li modda yayın kopar ("SİNYAL YOK"), görünsün diye dönüş biraz gecikir
+        StartCoroutine(DeathThenHub());
+    }
+
+    // Önce ölüm animasyonu görünür, sonra yayın kopar ("SİNYAL YOK"), sonra odaya dönülür
+    private IEnumerator DeathThenHub()
+    {
+        yield return new WaitForSeconds(PlayerSprite.DeathTime);
         TvFeel.SignalLost();
-        StartCoroutine(ReturnToHub(returnDelay + 1.2f));
+        yield return ReturnToHub(returnDelay + 0.3f);
     }
 
     // Duraklatma menüsünden "Odaya dön" (GDD 13): arcade'de rekor yazılır;

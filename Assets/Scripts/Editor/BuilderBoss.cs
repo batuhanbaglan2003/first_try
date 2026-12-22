@@ -283,8 +283,8 @@ public static partial class PrototypeBuilder
 
         var boss = go.AddComponent<FinalBoss>();
         SetRefs(boss, ("data", data), ("ring", rsr), ("core", core.transform), ("glow", glow));
-        // Aseprite çizimi (işlemci çipi, yüzü var): içteki baklava gizlenir, halka kalır
-        if (AddBossArt(go, "BossCekirdek", 2, 2, 3, 48f)) csr.enabled = false;
+        // Aseprite çizimi (0.76: taçlı, boynuzlu virüs): içteki baklava ve çevredeki halka gizlenir
+        if (AddBossArt(go, "BossCekirdek", 2, 2, 3, 48f)) csr.enabled = rsr.enabled = false;
         return boss;
     }
 }

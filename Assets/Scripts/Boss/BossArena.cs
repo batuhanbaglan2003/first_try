@@ -150,7 +150,7 @@ public class BossArena : MonoBehaviour
 
     private IEnumerator ReturnAfterDeath()
     {
-        yield return new WaitForSeconds(1.2f);
+        yield return new WaitForSeconds(PlayerSprite.DeathTime); // önce ölüm animasyonu görünür
 
         var canvas = hud.transform.parent;
         var panel = Ui.Rect(canvas, "DeathChoice", new Vector2(0.5f, 0.5f), new Vector2(0, -20), new Vector2(220, 90));

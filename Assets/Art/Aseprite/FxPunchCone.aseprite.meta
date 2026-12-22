@@ -137,8 +137,8 @@ ScriptedImporter:
       serializedVersion: 2
       x: 4
       y: 4
-      width: 26
-      height: 30
+      width: 70
+      height: 72
     spriteID: 9245bd5abf53e5d4b9d1e9c0137a4611
     spriteBone: []
     spriteOutline: []
@@ -147,7 +147,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 1, y: 3}
+    uvTransform: {x: 3, y: -2}
   - name: Body_Frame_1
     originalName: 
     pivot: {x: 0.5, y: 0.5}
@@ -157,9 +157,9 @@ ScriptedImporter:
     rect:
       serializedVersion: 2
       x: 4
-      y: 42
-      width: 26
-      height: 30
+      y: 84
+      width: 70
+      height: 72
     spriteID: 64008cb2c204ae442a0204687f8fb451
     spriteBone: []
     spriteOutline: []
@@ -168,7 +168,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 1, y: 41}
+    uvTransform: {x: 3, y: 78}
   - name: Body_Frame_2
     originalName: 
     pivot: {x: 0.5, y: 0.5}
@@ -178,9 +178,9 @@ ScriptedImporter:
     rect:
       serializedVersion: 2
       x: 4
-      y: 80
-      width: 26
-      height: 30
+      y: 164
+      width: 70
+      height: 72
     spriteID: b8450e13e34ef1b4a9ffd6635b09d97e
     spriteBone: []
     spriteOutline: []
@@ -189,7 +189,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 1, y: 79}
+    uvTransform: {x: 3, y: 158}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:
@@ -211,8 +211,8 @@ ScriptedImporter:
       cellRect:
         x: 0
         y: 0
-        width: 32
-        height: 32
+        width: 72
+        height: 84
       spriteId: 9245bd5abf53e5d4b9d1e9c0137a4611
     - name: Body_Frame_1
       frameIndex: 1
@@ -220,8 +220,8 @@ ScriptedImporter:
       cellRect:
         x: 0
         y: 0
-        width: 32
-        height: 32
+        width: 72
+        height: 84
       spriteId: 64008cb2c204ae442a0204687f8fb451
     - name: Body_Frame_2
       frameIndex: 2
@@ -229,8 +229,8 @@ ScriptedImporter:
       cellRect:
         x: 0
         y: 0
-        width: 32
-        height: 32
+        width: 72
+        height: 84
       spriteId: b8450e13e34ef1b4a9ffd6635b09d97e
     linkedCells: []
     tileCells: []
@@ -240,5 +240,5 @@ ScriptedImporter:
   platformSettings: []
   generatePhysicsShape: 0
   secondarySpriteTextures: []
-  previousTextureSize: {x: 64, y: 128}
-  canvasSize: {x: 32, y: 32}
+  previousTextureSize: {x: 128, y: 256}
+  canvasSize: {x: 72, y: 84}

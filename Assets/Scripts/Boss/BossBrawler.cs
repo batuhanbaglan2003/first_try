@@ -16,8 +16,8 @@ public class BossBrawler : FinalBoss
     const int PunchBullets = 6, PunchBulletsRage = 7;
     const float ShockwaveFrameTime = 0.07f, PunchConeFrameTime = 0.095f;
 
-    [SerializeField] private Sprite[] shockwaveFrames; // FxShockwave (48x48, play: 5 kare, 70 ms)
-    [SerializeField] private Sprite[] punchConeFrames; // FxPunchCone (32x32, play: 3 kare, 95 ms)
+    [SerializeField] private Sprite[] shockwaveFrames; // FxShockwave (80x80, play: 5 kare, 70 ms)
+    [SerializeField] private Sprite[] punchConeFrames; // FxPunchCone (72x84, play: 3 kare, 95 ms)
 
     private readonly List<GameObject> marks = new List<GameObject>();
     private readonly List<GameObject> fxObjects = new List<GameObject>();
@@ -221,10 +221,10 @@ public class BossBrawler : FinalBoss
                 {
                     if (coneArt != null)
                     {
-                        // 32x32 (16 PPU = 2 birim), sağa bakan koni; yumruk yönüne döner ve PunchReach'e ölçeklenir
+                        // 72x84 (16 PPU = 4,5 birim uzun, 60 derece), sağa bakan koni; yumruk yönüne döner ve PunchReach'e ölçeklenir
                         coneArt.transform.position = body.position + dir * (BodyRadius + PunchReach * 0.5f);
                         coneArt.transform.rotation = Quaternion.Euler(0f, 0f, baseAngle);
-                        float reachScale = PunchReach / 2f;
+                        float reachScale = PunchReach / 4.5f;
                         coneArt.transform.localScale = new Vector3(reachScale, reachScale * (coneDeg / PunchCone), 1f);
                         int fi = Mathf.FloorToInt(t / PunchConeFrameTime) % punchConeFrames.Length;
                         if (punchConeFrames[fi] != null) coneArt.sprite = punchConeFrames[fi];
@@ -262,12 +262,12 @@ public class BossBrawler : FinalBoss
         }
     }
 
-    // 48x48 (16 PPU = 3 birim) şok dalgası çizimini yarıçapa ölçekleyip oynatır
+    // 80x80 (16 PPU = 5 birim) şok dalgası çizimini yarıçapa ölçekleyip oynatır
     private IEnumerator PlayShockwave(Vector2 pos, float radius, Color color)
     {
         var go = new GameObject("FxShockwave");
         go.transform.position = pos;
-        go.transform.localScale = Vector3.one * (radius * 2f / 3f);
+        go.transform.localScale = Vector3.one * (radius * 2f / 5f);
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sortingOrder = 12;
         if (sprite != null && sprite.sharedMaterial != null) sr.sharedMaterial = sprite.sharedMaterial;
