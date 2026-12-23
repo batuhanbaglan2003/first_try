@@ -129,7 +129,7 @@ ScriptedImporter:
   animatedSpriteImportData:
   - name: Back
     originalName: 
-    pivot: {x: 0.50000006, y: 0.5027323}
+    pivot: {x: 0.50000006, y: 0.5185185}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -138,7 +138,7 @@ ScriptedImporter:
       x: 4
       y: 4
       width: 214
-      height: 183
+      height: 189
     spriteID: 6059b8253e916754f83692455d67f936
     spriteBone: []
     spriteOutline: []
@@ -147,59 +147,17 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 1, y: -2}
-  - name: Washers
-    originalName: 
-    pivot: {x: 0.65753424, y: -0.12727267}
-    alignment: 9
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 4
-      y: 195
-      width: 73
-      height: 55
-    spriteID: 9a91c54c3150d154fb5d2cbc197d0f18
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: -58, y: 90}
-  - name: WashersGlow
-    originalName: 
-    pivot: {x: 2.8461535, y: -0.33333316}
-    alignment: 9
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 4
-      y: 420
-      width: 13
-      height: 21
-    spriteID: 8e6e2695a14209c4b945ee78eb5a5957
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: -69, y: 315}
+    uvTransform: {x: 1, y: 4}
   - name: TapeGlow
     originalName: 
-    pivot: {x: 3.6, y: -1.7000004}
+    pivot: {x: 4.1, y: -1.7000004}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 66
-      y: 313
+      x: 83
+      y: 233
       width: 10
       height: 10
     spriteID: 1b4fc8013f5608d448987578fd2da8d1
@@ -210,19 +168,19 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: -8, y: 198}
+    uvTransform: {x: 14, y: 118}
   - name: Ironing
     originalName: 
-    pivot: {x: -0.6666668, y: -0.37037018}
+    pivot: {x: -0.7692308, y: 0.119999945}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
       x: 4
-      y: 313
-      width: 54
-      height: 27
+      y: 201
+      width: 52
+      height: 25
     spriteID: f9fb4ad1f2430174bb54cdb2b417d8cc
     spriteBone: []
     spriteOutline: []
@@ -231,19 +189,19 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: -142, y: 205}
+    uvTransform: {x: -146, y: 106}
   - name: Basket
     originalName: 
-    pivot: {x: 2.5333333, y: 2.1785715}
+    pivot: {x: 2.5277777, y: 2.25}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 4
-      y: 348
-      width: 30
-      height: 28
+      x: 64
+      y: 201
+      width: 36
+      height: 24
     spriteID: 1e805cd6fcb933d45b3729111c652e09
     spriteBone: []
     spriteOutline: []
@@ -252,17 +210,17 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: -30, y: 311}
+    uvTransform: {x: 45, y: 157}
   - name: Plant
     originalName: 
-    pivot: {x: -3.0952382, y: 2.107143}
+    pivot: {x: -3.2857144, y: 2.107143}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 4
-      y: 384
+      x: 134
+      y: 201
       width: 21
       height: 28
     spriteID: aee4b9d7c20e00e46b33e604a5e31ae5
@@ -273,20 +231,20 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: -171, y: 345}
-  - name: CablesGlow
+    uvTransform: {x: -45, y: 162}
+  - name: Micro
     originalName: 
-    pivot: {x: 1.1884058, y: 0.5744681}
+    pivot: {x: 5.6363635, y: -3.7999997}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 4
-      y: 258
-      width: 69
-      height: 47
-    spriteID: e2f2b880b20e3bf44bdaba067ad2f466
+      x: 64
+      y: 233
+      width: 11
+      height: 15
+    spriteID: 4ff77b747da4c0b4b8e9ed5ae55dc811
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -294,7 +252,70 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: -24, y: 187}
+    uvTransform: {x: 16, y: 78}
+  - name: Bucket
+    originalName: 
+    pivot: {x: 0.33333337, y: -0.13636357}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 108
+      y: 201
+      width: 18
+      height: 44
+    spriteID: 1bb75762f6b655a408ccbfd076e135e4
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 97}
+  - name: CableTopGlow
+    originalName: 
+    pivot: {x: 33, y: -1.7499992}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 15
+      y: 234
+      width: 1
+      height: 4
+    spriteID: df421b373b284a24f9f58837d9e6efe2
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -62, y: 129}
+  - name: CableTopOpenGlow
+    originalName: 
+    pivot: {x: 11.666667, y: -0.8749996}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 234
+      width: 3
+      height: 8
+    spriteID: 9794cbe5864aeb944824741b20e2ef39
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -71, y: 129}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:
@@ -325,17 +346,17 @@ ScriptedImporter:
     parentIndex: -1
   - layerIndex: 1
     uuid:
-      value0: 3965222285
+      value0: 2173128954
       value1: 0
       value2: 0
       value3: 0
     guid: 0
-    name: Washers
+    name: Micro
     layerFlags: 3
     layerType: 0
     blendMode: 0
     cells:
-    - name: Washers
+    - name: Micro
       frameIndex: 0
       additiveSortOrder: 0
       cellRect:
@@ -343,24 +364,24 @@ ScriptedImporter:
         y: 0
         width: 220
         height: 196
-      spriteId: 9a91c54c3150d154fb5d2cbc197d0f18
+      spriteId: 4ff77b747da4c0b4b8e9ed5ae55dc811
     linkedCells: []
     tileCells: []
     tileSetIndex: 0
     parentIndex: -1
   - layerIndex: 2
     uuid:
-      value0: 1000100506
+      value0: 4265925388
       value1: 0
       value2: 0
       value3: 0
     guid: 0
-    name: WashersGlow
+    name: Bucket
     layerFlags: 3
     layerType: 0
     blendMode: 0
     cells:
-    - name: WashersGlow
+    - name: Bucket
       frameIndex: 0
       additiveSortOrder: 0
       cellRect:
@@ -368,37 +389,12 @@ ScriptedImporter:
         y: 0
         width: 220
         height: 196
-      spriteId: 8e6e2695a14209c4b945ee78eb5a5957
+      spriteId: 1bb75762f6b655a408ccbfd076e135e4
     linkedCells: []
     tileCells: []
     tileSetIndex: 0
     parentIndex: -1
   - layerIndex: 3
-    uuid:
-      value0: 3182056523
-      value1: 0
-      value2: 0
-      value3: 0
-    guid: 0
-    name: TapeGlow
-    layerFlags: 3
-    layerType: 0
-    blendMode: 0
-    cells:
-    - name: TapeGlow
-      frameIndex: 0
-      additiveSortOrder: 0
-      cellRect:
-        x: 0
-        y: 0
-        width: 220
-        height: 196
-      spriteId: 1b4fc8013f5608d448987578fd2da8d1
-    linkedCells: []
-    tileCells: []
-    tileSetIndex: 0
-    parentIndex: -1
-  - layerIndex: 4
     uuid:
       value0: 2024752064
       value1: 0
@@ -423,7 +419,7 @@ ScriptedImporter:
     tileCells: []
     tileSetIndex: 0
     parentIndex: -1
-  - layerIndex: 5
+  - layerIndex: 4
     uuid:
       value0: 3131459288
       value1: 0
@@ -448,7 +444,7 @@ ScriptedImporter:
     tileCells: []
     tileSetIndex: 0
     parentIndex: -1
-  - layerIndex: 6
+  - layerIndex: 5
     uuid:
       value0: 3342596931
       value1: 0
@@ -473,19 +469,19 @@ ScriptedImporter:
     tileCells: []
     tileSetIndex: 0
     parentIndex: -1
-  - layerIndex: 7
+  - layerIndex: 6
     uuid:
-      value0: 3539425385
+      value0: 1443934137
       value1: 0
       value2: 0
       value3: 0
     guid: 0
-    name: CablesGlow
+    name: CableTopGlow
     layerFlags: 3
     layerType: 0
     blendMode: 0
     cells:
-    - name: CablesGlow
+    - name: CableTopGlow
       frameIndex: 0
       additiveSortOrder: 0
       cellRect:
@@ -493,7 +489,57 @@ ScriptedImporter:
         y: 0
         width: 220
         height: 196
-      spriteId: e2f2b880b20e3bf44bdaba067ad2f466
+      spriteId: df421b373b284a24f9f58837d9e6efe2
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 7
+    uuid:
+      value0: 3182056523
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: TapeGlow
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: TapeGlow
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 220
+        height: 196
+      spriteId: 1b4fc8013f5608d448987578fd2da8d1
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 8
+    uuid:
+      value0: 777097529
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: CableTopOpenGlow
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: CableTopOpenGlow
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 220
+        height: 196
+      spriteId: 9794cbe5864aeb944824741b20e2ef39
     linkedCells: []
     tileCells: []
     tileSetIndex: 0
@@ -502,5 +548,5 @@ ScriptedImporter:
   platformSettings: []
   generatePhysicsShape: 0
   secondarySpriteTextures: []
-  previousTextureSize: {x: 256, y: 512}
+  previousTextureSize: {x: 256, y: 256}
   canvasSize: {x: 220, y: 196}

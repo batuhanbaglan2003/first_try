@@ -27,6 +27,7 @@ public class SaveData
     public int bestRound;
     public bool[] bossesDefeated = new bool[4]; // eski (0.8) dört boss, kullanılmıyor
     public bool[] sealedTubes = new bool[4]; // renk boss'u yenilen tüp mühürlenir (GDD 11.1)
+    public bool[] cassettes = new bool[4]; // evde bulunan renk kasetleri (5d)
     public bool bossDefeated;  // final boss yenildi mi (GDD 11.2): arcade masası açılır
     public float playTime;     // toplam oynama süresi, saniye (bitiş ekranı için)
     public int arcadeBestRound; // arcade rekoru: ulaşılan en yüksek raund (GDD 11.3)
@@ -94,6 +95,7 @@ public class SaveData
         efficiencyLevels = Fit(efficiencyLevels, MaxWeapons);
         bossesDefeated = Fit(bossesDefeated, 4);
         sealedTubes = Fit(sealedTubes, 4);
+        cassettes = Fit(cassettes, 4);
         loadout = Fit(loadout ?? new[] { -1, -1, -1, -1 }, 4);
         for (int c = 0; c < 4; c++)
         {

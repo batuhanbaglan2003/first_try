@@ -48,27 +48,25 @@ def night():
         for i, j in on:
             m = sum(im[j][i][:3]) / 3; k.p(cx_ + 7 + i, y_ + j, CK[n][0] if m < 90 else CK[n][1] if m < 190 else CK[n][2])
     N['ChestWeapons'] = k.d
-    # dört kablo: gerçek kablo gibi gevşek, dolanmış, birbirinin üstünden geçer; halının altından yamuk yumuk çıkar
+    # dört kablo: konsolun arkasından demet hâlinde çıkar, sehpanın sağından iner, halının yanından gevşekçe kapıya gider
     PT = dict(
-        r=[(130, 154), (126, 163), (137, 171), (150, 168), (153, 177), (144, 181), (141, 174), (152, 171), (166, 183), (157, 197), (163, 211), (156, 228)],
-        b=[(152, 154), (158, 162), (146, 173), (157, 186), (174, 188), (179, 200), (167, 207), (160, 215), (164, 228)],
-        g=[(203, 154), (208, 164), (196, 173), (205, 184), (214, 177), (205, 169), (194, 181), (181, 192), (168, 196), (182, 211), (177, 228)],
-        y=[(122, 100), (113, 111), (120, 122), (111, 137), (119, 150), (138, 160), (160, 165), (181, 172), (174, 185), (158, 191), (170, 205), (175, 215), (170, 228)])
-    c = C(); P_ = {n: spline(p) for n, p in PT.items()}
+        r=[(212, 88), (226, 92), (236, 102), (235, 120), (238, 140), (231, 156), (212, 166), (190, 172), (171, 184), (160, 204), (157, 228)],
+        b=[(212, 90), (224, 96), (240, 108), (239, 126), (242, 144), (236, 162), (214, 172), (194, 178), (177, 190), (165, 206), (162, 228)],
+        y=[(212, 92), (222, 99), (233, 110), (243, 126), (236, 142), (239, 160), (226, 172), (204, 181), (185, 188), (174, 204), (168, 228)],
+        g=[(212, 94), (220, 102), (232, 116), (232, 134), (245, 150), (247, 166), (232, 178), (208, 186), (192, 196), (184, 210), (174, 228)])
+    P_ = {n: spline(p) for n, p in PT.items()}; seen = set() # her renk ayrı katman: kaset alınınca kablosu gider
     for n in 'rbgy':
+        c = C()
         for a_, b_ in P_[n]: # üstten geçerken alttakini kısa bir gölgeyle keser
-            for u, v in ((-1, 0), (1, 0), (0, -1)): c.p(a_ + u, b_ + v, '2A1C30') if (a_ + u, b_ + v) in c.d else None
+            for u, v in ((-1, 0), (1, 0), (0, -1)): c.p(a_ + u, b_ + v, '2A1C30') if (a_ + u, b_ + v) in seen else None
             c.p(a_, b_ + 1, '1E1428')
         for j, (a_, b_) in enumerate(P_[n]): c.p(a_, b_, CK[n][1] if j % 11 > 1 else CK[n][2])
-    N['Cables'] = c.d; hump = C()
-    for n, H_ in (('r', [(146, 102), (138, 116), (127, 128), (137, 142), (130, 153)]), ('b', [(158, 102), (150, 118), (160, 140), (152, 153)]), ('g', [(186, 102), (207, 114), (196, 124), (210, 141), (203, 153)])):
-        for a_, b_ in spline(H_): hump.d[a_, b_] = (*X('F0A8A0'), 34); hump.d[a_, b_ + 1] = (*X('20122A'), 52)
-    N['RugHumps'] = hump.d
-    global FLOW; FLOW = [{q: X(CK[n][2]) for n in 'rbgy' for j, q in enumerate(P_[n]) if (j - f * 3) % 48 < 3 and c.d.get(q) is not None} for f in range(16)] # TV'den odalara akan sinyal
+        N['Cable' + n.upper()] = c.d; seen |= set(c.d)
+    global FLOW; FLOW = {n: [{q: X(CK[n][2]) for j, q in enumerate(P_[n]) if (j - f * 3) % 48 < 3} for f in range(16)] for n in 'rbgy'} # TV'den odalara akan sinyal
     return D, N
 if __name__ == '__main__':
-    kg, kp = kid(); D, N = night(); print({k: len(v) for k, v in N.items()}); ase('HomeNight', W0, H0, [(k, [v]) for k, v in N.items()]); ase('HomeCables', W0, H0, [('Flow', FLOW)], .06)
+    kg, kp = kid(); D, N = night(); print({k: len(v) for k, v in N.items()}); ase('HomeNight', W0, H0, [(k, [v]) for k, v in N.items()]); ase('HomeCables', W0, H0, [('Flow' + n.upper(), f) for n, f in FLOW.items()], .06)
     P = {}
-    for d in [D['Back'], N['NightSky'], N['NightBeam'], N['NightBulbs'], N['RugHumps'], N['Cables'], FLOW[0], D['Shelf'], N['PhotoMissing'], N['ShelfBooks'], D['Tv'], D['ScreenOn'], D['Desk'], N['DeskClear'], N['Disk'], D['Bag'], D['Chair'], D['Bed'], D['Nightstand'], N['LampOff'], D['Castle'], D['Truck'], D['Chest'], N['ChestWeapons'], D['Cushion'], D['PadFloor']]:
+    for d in [D['Back'], N['NightSky'], N['NightBeam'], N['NightBulbs'], *[N['Cable' + n] for n in 'RBGY'], D['Shelf'], N['PhotoMissing'], N['ShelfBooks'], D['Tv'], D['ScreenOn'], D['Desk'], N['DeskClear'], N['Disk'], D['Bag'], D['Chair'], D['Bed'], D['Nightstand'], N['LampOff'], D['Castle'], D['Truck'], D['Chest'], N['ChestWeapons'], D['Cushion'], D['PadFloor']]:
         for q, v in d.items(): a = v[3] / 255 if len(v) > 3 else 1; o = P.get(q, (0, 0, 0)); P[q] = tuple(o[t] * (1 - a) + v[t] * a for t in range(3))
     big([[P.get((x, y), (14, 11, 22)) for x in range(W0)] for y in range(H0)], 'docs/mockups/5d/oda/gece_parca_denetim.png', 4)

@@ -14,6 +14,7 @@ public class HomeSeat : Interactable
     [SerializeField] private GameObject menu;       // ekrandaki kaset seçimi
     [SerializeField] private Transform frame;       // seçili kasetin çerçevesi
     [SerializeField] private Transform[] cassettes; // soldan sağa: kırmızı, mavi, kendi, sarı, yeşil
+    [SerializeField] private Sprite[] found;        // bulunan kasetlerin kilitsiz hâli, EnemyColor sırasıyla
     [SerializeField] private SpriteRenderer flash;  // ekrana girerken beyazlık
     [SerializeField] private Vector2 seat;          // çocuğun oturduğu yer (ayak)
     [SerializeField] private Vector2 screenCenter;
@@ -57,6 +58,11 @@ public class HomeSeat : Interactable
         yield return new WaitForSeconds(0.35f);
         cam.Focus(screenCenter, screenHeight * 1.35f, ZoomTime);
         yield return new WaitForSeconds(ZoomTime * 0.7f);
+        for (int i = 0; night && i < cassettes.Length; i++)
+        {
+            int color = i < Own ? i : i - 1;
+            if (i != Own && GameState.Instance.HasCassette((EnemyColor)color)) cassettes[i].GetComponent<SpriteRenderer>().sprite = found[color];
+        }
         Place();
         menu.SetActive(true);
         while (cam.Moving) yield return null;
@@ -74,7 +80,7 @@ public class HomeSeat : Interactable
                 if (k.eKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame)
                 {
                     if (selected == Own) { yield return Enter(); yield break; }
-                    shake = 0.25f; // kilitli: yerinde titrer
+                    shake = 0.25f; // kilitli ya da görevi henüz yok: yerinde titrer
                 }
             }
             shake = Mathf.Max(0f, shake - Time.deltaTime);

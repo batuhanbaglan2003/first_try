@@ -21,7 +21,8 @@ public class TubeLoader : Interactable
     protected override void Interact() { } // basılı tutma WhileHeld'de
 
     // Tüpler 2 birim arayla dizili: oyuncu hangisinin önündeyse sadece o
-    protected override bool CanReach() => Mathf.Abs(Player.position.x - transform.position.x) < 0.9f;
+    protected override bool CanReach() => Mathf.Abs(Player.position.x - transform.position.x) < 0.9f
+        && !(tube.IsDoor && GameState.Instance.IsTubeFull(tube.Color)); // dolan kapıda E yoktur, itilir
 
     protected override void WhileHeld(float dt)
     {
@@ -78,6 +79,7 @@ public class TubeLoader : Interactable
         var state = GameState.Instance;
         string hint = state.IsTubeFull(tube.Color) ? Loc.T("Tüp dolu", "Tube full")
                     : state.GetWallet(tube.Color) <= 0 ? Loc.T("Bu renkte orb'un yok", "No orbs of this color")
+                    : tube.IsDoor ? Loc.T("E basılı tut: orb ver", "Hold E: give orbs")
                     : Loc.T("E basılı tut: tüpe yükle", "Hold E: fill the tube");
         HubHud.SetHint(this, hint);
     }

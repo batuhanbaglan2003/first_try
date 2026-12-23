@@ -87,7 +87,7 @@ public static partial class PrototypeBuilder
         Part("Nightstand", At(205));
         var lampGlow = Part("LampGlow", At(205) + 1, false);
         Part("Castle", At(196));
-        Part("Truck", At(202));
+        var truck = Part("Truck", At(202));
         var chest = Part("Chest", At(202));
         padCable.gameObject.SetActive(false);
 
@@ -126,11 +126,6 @@ public static partial class PrototypeBuilder
             Night("NightSky", -999);
             Night("NightBulbs", -998);
             Night("NightBeam", -997);
-            Night("RugHumps", -996, true);
-            Night("Cables", -995, true);
-            // Kablolardan TV'den odalara akan sinyal
-            var flowFrames = AsepriteLayer("HomeCables", "Flow", 16, center);
-            AddFlow(root, flowFrames);
             Night("PhotoMissing", At(110) + 1, true);
             Night("ShelfBooks", At(110) + 1);
             Night("DeskClear", At(116) + 1, true);
@@ -144,14 +139,25 @@ public static partial class PrototypeBuilder
             Lamp("TvLight", 166, 92, "#58A8FF", 9f, 1.3f), Lamp("ChestLight", 294, 164, "#A8D4FF", 4.5f, 1.3f),
             Lamp("ShelfLight", 45, 74, "#FFC890", 3.2f, 0.8f), Lamp("DiskLight", 288, 90, "#B8C8FF", 2.6f, 0.7f),
             Lamp("MoonLeft", 100, 104, "#8CA8FF", 3.5f, 0.5f), Lamp("MoonRight", 246, 104, "#8CA8FF", 3.5f, 0.5f),
-            Lamp("CableRed", 146, 186, "#FF4058", 3f, 0.55f), Lamp("CableBlue", 158, 208, "#4080FF", 3f, 0.55f),
-            Lamp("CableYellow", 174, 208, "#FFC030", 3f, 0.45f), Lamp("CableGreen", 187, 186, "#40E080", 3f, 0.5f),
+            // Sırası CableLayers'la aynı: her rengin ışığı kablosuyla söner
+            Lamp("CableRed", 166, 194, "#FF4058", 3f, 0.55f), Lamp("CableBlue", 240, 116, "#4080FF", 3f, 0.55f),
+            Lamp("CableYellow", 218, 176, "#FFC030", 3f, 0.45f), Lamp("CableGreen", 246, 158, "#40E080", 3f, 0.5f),
         } : new[]
         {
             Lamp("BedLamp", 20, 172, "#FFA83C", 5.2f, 1.25f), Lamp("DeskLamp", 298, 94, "#FFC058", 3.8f, 1.1f),
             Lamp("TvLight", 166, 96, "#7AB8F0", 6f, 0.7f),
             Lamp("BulbsLeft", 41, 36, "#FFB450", 2.6f, 0.6f), Lamp("BulbsRight", 289, 36, "#FFB450", 2.6f, 0.6f),
         };
+
+        if (night)
+            for (int i = 0; i < CableLayers.Length; i++) // dört kablo TV'den kapıya, üstünde odalara akan sinyal
+            {
+                var (color, layer) = CableLayers[i];
+                var cable = Part("Cable" + layer, -995 + (layer == "B" ? 1 : layer == "G" ? 2 : layer == "Y" ? 3 : 0), true, "HomeNight");
+                var flow = AddFlow(root, AsepriteLayer("HomeCables", "Flow" + layer, 16, center));
+                flow.GetComponent<SpriteRenderer>().sortingOrder = -991;
+                AddCable(root, color, 0f, new[] { lights[lights.Length - CableLayers.Length + i] }, cable.gameObject, flow);
+            }
 
         // Çocuk: ayağı pivot, küçük ayak kutusuyla çarpar
         var input = AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputAssetPath);
@@ -221,6 +227,8 @@ public static partial class PrototypeBuilder
         SetRefs(seat, ("inputActions", input), ("player", childGo.transform), ("prompt", prompt), ("child", child), ("cam", homeCam),
             ("padFloor", padFloor.gameObject), ("padCable", padCable.gameObject), ("menu", menu), ("frame", frame.transform), ("flash", flash));
         var so = new SerializedObject(seat);
+        SetSprites(seat, "found", CableLayers.Select(c => AsepriteLayer("HomeTvMenu", "Found" + c.layer, 1, center, 80f)[0]).ToArray());
+        so.Update();
         so.FindProperty("night").boolValue = night;
         so.FindProperty("seat").vector2Value = HomePos(166, 136);
         so.FindProperty("screenCenter").vector2Value = screenCenter;
@@ -238,6 +246,7 @@ public static partial class PrototypeBuilder
         {
             so.FindProperty("night").boolValue = true;
             so.ApplyModifiedPropertiesWithoutUndo();
+            AddTruck(root, truck, input, childGo.transform);
             BuildHomeNightUses(input, childGo.transform, chest.gameObject, shelf.gameObject, desk.gameObject, screen.transform);
             return;
         }

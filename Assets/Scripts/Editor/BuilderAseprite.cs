@@ -13,7 +13,7 @@ public static partial class PrototypeBuilder
     /// Dosyayı oyunun ayarlarıyla içe aktarır (16 PPU, keskin piksel, her katman ayrı sprite, kanvasa göre pivot)
     /// ve "Katman_Frame_n" sprite'larını kare sırasıyla döndürür. Dosya yoksa null.
     /// </summary>
-    static Sprite[] AsepriteLayer(string file, string layer, int frames, Vector2 pivot, float ppu = 16f)
+    static Sprite[] AsepriteLayer(string file, string layer, int frames, Vector2 pivot, float ppu = 16f, bool gaps = false) // gaps: boş kare olabilir
     {
         string path = $"{AsepriteDir}/{file}.aseprite";
         if (AssetImporter.GetAtPath(path) is not AsepriteImporter imp) return null;
@@ -55,7 +55,7 @@ public static partial class PrototypeBuilder
         var result = new Sprite[frames];
         for (int i = 0; i < frames; i++)
             sprites.TryGetValue(frames == 1 ? layer : $"{layer}_Frame_{i}", out result[i]);
-        return result[0] != null ? result : null;
+        return (gaps ? result.Any(s => s != null) : result[0] != null) ? result : null;
     }
 
     // Arayüz çizimleri (GDD 0.36, hud_gen.py). Dosya yoksa null: kurucu eski koddan çizilmiş ikonu kullanır.

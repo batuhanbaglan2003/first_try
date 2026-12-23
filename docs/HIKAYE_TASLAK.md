@@ -60,7 +60,20 @@ Elenen adaylar, `mockups/5d/oda/` (`esya/odalar.py`), her birinin gündüzü ve 
 **Kullanıcı eleştirileri (23 Aralık 2026):** yandan yürüyüş yeniden çizildi (`esya/yuru.py`, `HomeWalk*.aseprite`); kablolar boru gibiydi, gevşek ve dolanık oldu, üstlerinden sinyal akar (`HomeCables.aseprite`); kol minderin üstünden halıya indi, kablosu konsola bağlı; TV'nin yanındaki dosya kulesi ve renkli kutu kalktı, yerine oyunun geldiği açık kargo kutusu kondu. Çocuk hızlandı, öbür boyutta atılabilir.
 **Diğer odalar (taslaklar onaylandı, 23 Aralık 2026; Unity'de kuruldu, kullanıcının denemesi bekleniyor):** `ev_odalar.py katman <klasör>` her odayı eşya eşya katmanlara ayırır (`Ev*.aseprite`), kurucu `BuilderHouse.cs`, geçişler `HomeHouse.cs`. Kasetler şimdilik yalnız görünür; alınıp TV'ye takılması 4. adım. Çizimler: `mockups/5d/ev/` (`esya/ev_odalar.py`): `koridor_antre`, `salon`, `mutfak_sari`, `banyo_mavi`, `anne_baba_kirmizi`, `camasirlik_yesil`. Her renk odasında kablo kapıdan girip o rengin kasetine gider: masanın üstünde, küvette yüzerken, yatakta, çamaşır makinesinin içinde. Renkli kapının yanındaki tüp verilen orb'la dolar. Aile fotoğraflarının bazılarında biri eksik.
 
-Sıra (23 Aralık 2026'da yenilendi): 1 öbür boyutun odası görünüş (yapıldı), 2 işlevleri (yapıldı, deneme bekliyor), 3 koridor ve antre (kuruldu, deneme bekliyor), 4 renk kasetleri ve görevleri, 5 salon (kuruldu; eski Hub'ın kalkması kaldı), 6 maskot ve öğretici, 7 açılış (ev önü, kargo, animasyon). Kat planı, çocuğun ev hali ve gerçek oda bitti.
+**İkinci tur (onaylandı ve oyuna kondu, 23 Aralık 2026; kullanıcının denemesi bekleniyor):** `mockups/5d/ev2/`, çizen `esya/ev_yeni.py`, eşyalar `esya/ev_esya.py`.
+- Kullanıcının istekleri: dört renkli kapı aynı duvarda olmaz; kapılar kapalı durur, itilerek açılır; alttaki tüpler kötü duruyor; eşyalar çocuğun odası kadar ayrıntılı olur; mavi kaset sudan çıkar; yeşil kaset sağdaki makinenin içinden alınır; kaset alınınca kablosu kalkar; her odada çevreyle etkileşim artar; kablolar daha az dolanır ve konsolun arkasından çıkar; kol minderden uzak, kablosu kesintisiz.
+- Kademeli koridor, her kapı kendi duvarında ve önden görünür. Tüp yok, kapı orb verildikçe alttan yukarı kendi rengiyle dolar.
+- Kaset yerleri (E: aç, E: al; uzaklaşınca eşya kapanır): mavi aynalı dolapta, yeşil sağdaki makinede, sarı masadaki kapağın altında, kırmızı yorganın altında.
+- Küçük etkileşimler (E, ödülsüz, hepsi kare kare; 23 Aralık'ta zenginleştirildi, kullanıcının denemesi bekleniyor):
+  - Çocuğun odası: kurmalı kamyon. Koridor: telefon (çalar, ahize kalkar, cızırtı gelir), montlar, iki saksı, fotoğraftaki silik iz.
+  - Salon: ayaklı lamba, saat (akrep ve yelkovan döner, vurur), yastık, dergi, silik iz.
+  - Mutfak: buzdolabı, tost makinesi, çaydanlık, musluk, yarış pisti.
+  - Banyo: perde, ördek, satranç, çamaşır sepeti, sifon. Anne babanın odası: iki lamba, gardırop, top, silik iz.
+  - Çamaşırlık: çamaşır makinesi, mikroskop, ütü, çamaşır ipi.
+  - Kareler `esya/ev_oyun.py`'den çıkar (`Ev*Oyun`, `HomeOyun`, `EvBits`); sıraları ve hızları `BuilderHouse.cs` içindeki `AddToy` satırlarında.
+- Unity: katmanları `esya/ev_katman.py` yazar (`Ev*`, `EvKapi`, `Ev*Kablo`, `Ev*Oyun`), kurucu `BuilderHouse.cs`. Kod: `HomeDoor` (kapının dolması ve açılması), `HomeCassette` (saklı kaset), `HomeCable` (kablo geri çekilir, ışık söner), `HomeToy` (küçük etkileşim). Bulunan kaset kayda yazılır ve TV'de kilitsiz görünür; seçilince açılacak görevler henüz yok. Etkileşim sesleri geçici.
+
+Sıra (23 Aralık 2026'da yenilendi): 1 öbür boyutun odası görünüş (yapıldı), 2 işlevleri (yapıldı, deneme bekliyor), 3 koridor ve antre (kuruldu, deneme bekliyor), 4 renk kasetleri (bulup alma kuruldu) ve görevleri (sırada), 5 salon (kuruldu; eski Hub'ın kalkması kaldı), 6 maskot ve öğretici, 7 açılış (ev önü, kargo, animasyon). Kat planı, çocuğun ev hali ve gerçek oda bitti.
 
 ## 2. Maskotla öğretici (öneri)
 Her adımda maskot tek cümle söyler, oyuncu yapınca sıradaki gelir.

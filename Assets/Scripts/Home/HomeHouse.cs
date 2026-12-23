@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
 
 // Öbür boyutun evi (5d): bütün odalar aynı sahnede, birbirinden uzakta durur. Çocuk bir kapıya doğru
-// yürüyünce ekran kısaca kararır ve öbür odada açılır. Renkli kapılar, yanındaki tüp dolunca açılır.
+// yürüyünce ekran kısaca kararır ve öbür odada açılır. Renkli kapılar orb'la dolunca itilerek açılır.
 public class HomeHouse : MonoBehaviour
 {
     [Serializable]
@@ -31,30 +31,19 @@ public class HomeHouse : MonoBehaviour
     [SerializeField] private SpriteRenderer fade;
     [SerializeField] private Room[] rooms;
     [SerializeField] private Door[] doors;
-    [SerializeField] private GameObject[] leaves = new GameObject[4]; // kapalı kapılar, EnemyColor sırasıyla
+    [SerializeField] private HomeDoor[] leaves = new HomeDoor[4]; // renkli kapılar, EnemyColor sırasıyla
 
-    private const float FadeOut = 0.12f, FadeIn = 0.18f;
+    private const float FadeOut = 0.12f, FadeIn = 0.18f, PushTime = 0.09f, CloseDelay = 0.3f;
 
-    private int current;
+    private int current, entered = -1; // entered: içine girilen renk odası
     private bool passing, allOpen;
 
     private void Start()
     {
         fade.gameObject.SetActive(false);
-        RefreshLeaves();
     }
 
     private bool IsOpen(int color) => color < 0 || allOpen || GameState.Instance.IsTubeFull((EnemyColor)color);
-
-    // Tüpe yükleme sürerken kapı hemen açılsın diye her karede bakılır (ucuz)
-    private void RefreshLeaves()
-    {
-        for (int i = 0; i < leaves.Length; i++)
-        {
-            bool closed = !IsOpen(i);
-            if (leaves[i].activeSelf != closed) leaves[i].SetActive(closed);
-        }
-    }
 
     private void Update()
     {
@@ -62,7 +51,6 @@ public class HomeHouse : MonoBehaviour
         // Sadece denemede: K renkli kapıları açar ve kapatır, kayda dokunmaz
         if (Keyboard.current != null && Keyboard.current.kKey.wasPressedThisFrame) allOpen = !allOpen;
 #endif
-        RefreshLeaves();
         if (passing) return;
         foreach (var door in doors)
         {
@@ -76,6 +64,15 @@ public class HomeHouse : MonoBehaviour
     private IEnumerator Pass(Door door)
     {
         passing = true;
+        if (door.color >= 0) // kapı itilir
+        {
+            entered = door.color;
+            Sfx.Play(Sfx.Lib?.exitOpen, 0.5f);
+            leaves[entered].SetOpen(HomeDoor.Ajar);
+            yield return new WaitForSeconds(PushTime);
+            leaves[entered].SetOpen(HomeDoor.Open);
+            yield return new WaitForSeconds(PushTime);
+        }
         fade.gameObject.SetActive(true);
         yield return Fade(0f, 1f, FadeOut);
         current = door.to;
@@ -87,6 +84,13 @@ public class HomeHouse : MonoBehaviour
         yield return Fade(1f, 0f, FadeIn);
         fade.gameObject.SetActive(false);
         passing = false;
+        if (door.color >= 0 || entered < 0) yield break;
+        var leaf = leaves[entered]; // odadan çıkınca arkasından kapanır
+        entered = -1;
+        yield return new WaitForSeconds(CloseDelay);
+        leaf.SetOpen(HomeDoor.Ajar);
+        yield return new WaitForSeconds(PushTime);
+        leaf.SetOpen(HomeDoor.Closed);
     }
 
     private IEnumerator Fade(float from, float to, float time)

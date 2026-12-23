@@ -3,7 +3,8 @@
 import os, struct, sys, tempfile, zlib
 from oda_son2 import *
 W0, H0 = 332, 240; cx = W0 // 2; x0, x1 = 10, W0 - 10; AL = 95; BA = 81
-OUT = 'Assets/Art/Aseprite/'
+import os
+OUT = os.environ.get('EV_OUT', 'Assets/Art/Aseprite/') # EV_OUT: taslağı oyuna koymadan denemek için
 class SC(C): # boş yere düşen gölgeyi ayrıca toplar
     def __init__(s): super().__init__(); s.sh = {}
     def mix(s, x, y, col, a):
@@ -87,8 +88,8 @@ def build_layers():
     add('Bed', lambda c: bed(c, x0 + 3, 174)); add('Nightstand', lambda c: night2(c, x0 + 3, 205))
     L['LampGlow'] = {q: v for q, v in L['Nightstand'].items() if 205 - 40 <= q[1] < 205 - 28 and v[0] > 200 and v[1] > 130}
     add('Chest', lambda c: chest3(c, x1 - 39, 202)); add('Castle', lambda c: castle(c, x1 - 92, 196)); add('Truck', lambda c: truck(c, x1 - 124, 202))
-    add('Cushion', lambda c: cush4(c, cx, kb + 1, ('3E5A66', '5A7C88', '7C9CA6'))); add('PadFloor', lambda c: (cord(c, [(cx + 32, BA), (cx + 33, 92), (cx + 32, 102), (cx + 40, 108), (cx + 34, 117), (cx + 22, 112), (cx + 26, 104), (cx + 14, 104), (cx + 4, 106), (cx + 1, 112)]), pad(c, cx - 6, 113)), False)
-    add('PadCable', lambda c: cord(c, [(cx + 32, BA), (cx + 33, 92), (cx + 32, 102), (cx + 40, 108), (cx + 34, 117), (cx + 22, 114), (cx + 24, 107), (cx + 15, 110), (cx + 14, 120), (cx + 7, 127)]), False)
+    add('Cushion', lambda c: cush4(c, cx, kb + 1, ('3E5A66', '5A7C88', '7C9CA6'))); add('PadFloor', lambda c: (cord(c, [(cx + 32, BA), (cx + 33, 92), (cx + 33, 100), (cx + 36, 107), (cx + 28, 113), (cx + 19, 111), (cx + 14, 104), (cx + 7, 100), (cx + 1, 104)]), pad(c, cx - 6, 105)), False)
+    add('PadCable', lambda c: cord(c, [(cx + 32, BA), (cx + 33, 92), (cx + 33, 100), (cx + 36, 107), (cx + 28, 113), (cx + 18, 113), (cx + 12, 118), (cx + 7, 127)]), False)
     # arka plan: kabuk, pencereler, duvardakiler, halı ve bütün eşya gölgeleri
     c = C(); frame2(c, R, ('17101C', '3E2C38', '5E4450', '9A7468')); fill_room(c, R, wall, planks(['7A5E56', '725850', '80645A'], '4C3A40'))
     dark = X('0E0B16'); sky = {}
@@ -117,6 +118,7 @@ def menu(): # TV ekranındaki kaset seçimi, 160x130 (ekrana 5 kat ince)
     for x, k in zip((5, 36, 67, 98, 129), 'rboyg'):
         q = C(); large(q, x, 50, k)
         if k != 'o':
+            L['Found' + k.upper()] = dict(q.d) # kaseti bulununca kilitsiz
             for u, col in list(q.d.items()): m = sum(col) / 3; q.d[u] = tuple(col[n] * .22 + X('20264A')[n] * .55 + m * .05 for n in range(3))
             q.r(x + 6, 54, 14, 14, '262C4C') # etiketin üstü kapanır, yalnız kilit görünür
             q.r(x + 9, 60, 8, 7, 'A8B0D0'); q.r(x + 10, 56, 6, 4, 'A8B0D0'); q.r(x + 11, 57, 4, 3, '2A3050'); q.r(x + 12, 62, 2, 3, '2A3050')

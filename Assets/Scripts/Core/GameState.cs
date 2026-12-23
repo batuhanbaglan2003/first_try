@@ -77,6 +77,14 @@ public class GameState : MonoBehaviour
         data.sealedTubes[(int)color] = true;
         Commit();
     }
+    // Renk kasetleri (5d): evdeki renk odasında bulunur, TV'de o rengin görevini açar
+    public bool HasCassette(EnemyColor color) => data.cassettes[(int)color];
+    public void TakeCassette(EnemyColor color)
+    {
+        data.cassettes[(int)color] = true;
+        Commit();
+    }
+
     public int GetLastRunKept(EnemyColor color) => lastRunKept[(int)color];
 
     // Tur özeti bir kez gösterildikten sonra çağrılır.

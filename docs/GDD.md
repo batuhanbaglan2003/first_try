@@ -81,7 +81,8 @@ Oyuncunun iki büyük kararı vardır: arenada "elimdekiyle çıkayım mı, daha
 | Space / sağ tık | Atılma (dash) |
 | 1 2 3 4 5 / fare tekerleği | Silahlar arasında geçiş: 1 temel silah, 2 kırmızı, 3 mavi, 4 sarı, 5 yeşil (o renkte silah seçilmediyse tuş boştur) |
 | E | Portal, boss kapısı, standlar, çıkış masası ve arcade masasıyla etkileşim |
-| E (tüpün önünde, basılı tut) | Cüzdandan o tüpe orb yükleme |
+| E (renkli kapının önünde, basılı tut) | Cüzdandan o kapıya orb verme. Kapı alttan yukarı kendi rengiyle dolar (1500), dolunca itilerek açılır; evde ayrı tüp yoktur |
+| E (renk odasında) | Kasetin saklandığı eşyayı açma, sonra kaseti alma. Alınınca kablosu TV'ye çekilir. Öbür eşyalarla küçük, ödülsüz etkileşimler de E iledir |
 | Fare (stand ekranlarında) | Satın alma ve silah seçme |
 | Esc | Duraklatma / açık paneli kapatma |
 

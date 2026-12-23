@@ -1,0 +1,1870 @@
+fileFormatVersion: 2
+guid: 8881f00316b6da6488a0cb5c751db590
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: 62a9f0aa5b59740cfbadc7e5f9823bb0, type: 3}
+  importerVersion: 2
+  textureImporterSettings:
+    alphaSource: 1
+    mipMapMode: 0
+    enableMipMap: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+    convertToNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+    swizzle: 50462976
+    isReadable: 0
+    streamingMipmaps: 0
+    streamingMipmapsPriority: 0
+    vTOnly: 0
+    ignoreMipmapLimit: 0
+    nPOTScale: 1
+    sRGBTexture: 1
+    spriteMode: 2
+    spriteExtrude: 1
+    spriteMeshType: 1
+    alignment: 0
+    spritePivot: {x: 0.5, y: 0.5}
+    spritePixelsToUnits: 16
+    spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+    spriteGenerateFallbackPhysicsShape: 0
+    generateCubemap: 6
+    cubemapConvolution: 0
+    seamlessCubemap: 0
+    alphaIsTransparency: 1
+    spriteTessellationMethod: 0
+    spriteTessellationDetail: -1
+    spriteGeometrySubdivision: 0
+    textureType: 8
+    textureShape: 1
+    singleChannelComponent: 0
+    flipbookRows: 0
+    flipbookColumns: 0
+    ignorePngGamma: 0
+    cookieMode: 0
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+    normalMap: 0
+    textureFormat: 0
+    maxTextureSize: 0
+    lightmap: 0
+    compressionQuality: 0
+    linearTexture: 0
+    grayScaleToAlpha: 0
+    rGBM: 0
+    cubemapConvolutionSteps: 0
+    cubemapConvolutionExponent: 0
+    maxTextureSizeSet: 0
+    compressionQualitySet: 0
+    textureFormatSet: 0
+    applyGammaDecoding: 0
+  previousAsepriteImporterSettings:
+    fileImportMode: 1
+    importHiddenLayers: 0
+    layerImportMode: 0
+    defaultPivotSpace: 0
+    defaultPivotAlignment: 9
+    customPivotPosition: {x: 0.5, y: 0.5}
+    mosaicPadding: 4
+    spritePadding: 0
+    generateModelPrefab: 0
+    generateAnimationClips: 0
+    addSortingGroup: 1
+    addShadowCasters: 0
+    generateIndividualEvents: 1
+    generateSpriteAtlas: 1
+  asepriteImporterSettings:
+    fileImportMode: 1
+    importHiddenLayers: 0
+    layerImportMode: 0
+    defaultPivotSpace: 0
+    defaultPivotAlignment: 9
+    customPivotPosition: {x: 0.5, y: 0.5}
+    mosaicPadding: 4
+    spritePadding: 0
+    generateModelPrefab: 0
+    generateAnimationClips: 0
+    addSortingGroup: 1
+    addShadowCasters: 0
+    generateIndividualEvents: 1
+    generateSpriteAtlas: 1
+  platformSettingsDirtyTick: 0
+  singleSpriteImportData:
+  - name: 
+    originalName: 
+    pivot: {x: 0, y: 0}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    spriteID: 
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 0, y: 0}
+  animatedSpriteImportData:
+  - name: Clock_Frame_0
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 169
+      width: 20
+      height: 20
+    spriteID: 5ca433b6644acc642bbd1f97813aee2e
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -269, y: 26}
+  - name: Clock_Frame_1
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 197
+      width: 20
+      height: 20
+    spriteID: e39f1aae85bc2c742af5bee51c601058
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -269, y: 54}
+  - name: Clock_Frame_2
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 225
+      width: 20
+      height: 20
+    spriteID: fc0430d9a6a16f340b5da1ca0e784ba4
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -269, y: 82}
+  - name: Clock_Frame_3
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 33
+      y: 4
+      width: 20
+      height: 20
+    spriteID: 339570e48146ecb4abff31d427f67ab5
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -240, y: -139}
+  - name: Clock_Frame_4
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 33
+      y: 32
+      width: 20
+      height: 20
+    spriteID: 14c44b74d92f2934190485c797c310d7
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -240, y: -111}
+  - name: Clock_Frame_5
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 33
+      y: 60
+      width: 20
+      height: 20
+    spriteID: 4fc4240150a0c384280e33aee3344065
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -240, y: -83}
+  - name: Clock_Frame_6
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 33
+      y: 88
+      width: 20
+      height: 20
+    spriteID: 799eb24331ad5bb47831770763a9fe30
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -240, y: -55}
+  - name: Clock_Frame_7
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 33
+      y: 116
+      width: 20
+      height: 20
+    spriteID: dbf9a9bd74591f84f86b917c1cd6d142
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -240, y: -27}
+  - name: Clock_Frame_8
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 33
+      y: 144
+      width: 20
+      height: 20
+    spriteID: d27deb49123442e4a870d15cd2c1e23d
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -240, y: 1}
+  - name: Clock_Frame_9
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 33
+      y: 172
+      width: 20
+      height: 20
+    spriteID: fb9251d8b9719504487457ff5d44625f
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -240, y: 29}
+  - name: Clock_Frame_10
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 33
+      y: 200
+      width: 20
+      height: 20
+    spriteID: f4879725bdee7c1488d2587eab3baf77
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -240, y: 57}
+  - name: Clock_Frame_11
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 33
+      y: 228
+      width: 20
+      height: 20
+    spriteID: 42b46b720ac11264d977fd7f212b4ab9
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -240, y: 85}
+  - name: Clock_Frame_12
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 61
+      y: 4
+      width: 20
+      height: 20
+    spriteID: d168d2e90d64bb443b48fdc4bb9e6592
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -212, y: -139}
+  - name: Clock_Frame_13
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 61
+      y: 32
+      width: 20
+      height: 20
+    spriteID: b1ab9bef43a4a7741b177a2cb285066d
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -212, y: -111}
+  - name: Clock_Frame_14
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 61
+      y: 60
+      width: 20
+      height: 20
+    spriteID: 6a221e4b427a3704080db0521cb8fb66
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -212, y: -83}
+  - name: Clock_Frame_15
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 61
+      y: 88
+      width: 20
+      height: 20
+    spriteID: a8485e5174e2cc146955cdef0566231b
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -212, y: -55}
+  - name: Clock_Frame_16
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 61
+      y: 116
+      width: 20
+      height: 20
+    spriteID: 205f2952ce866fa46b547545f1fb0164
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -212, y: -27}
+  - name: Clock_Frame_17
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 61
+      y: 144
+      width: 20
+      height: 20
+    spriteID: a96a27e44640c0e4f81ec2861fd1d49d
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -212, y: 1}
+  - name: Clock_Frame_18
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 61
+      y: 172
+      width: 20
+      height: 20
+    spriteID: adddff81f91d47441849ea77847a4208
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -212, y: 29}
+  - name: Clock_Frame_19
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 61
+      y: 200
+      width: 20
+      height: 20
+    spriteID: 7d6aeae697103ef49a58c7298b934df6
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -212, y: 57}
+  - name: Clock_Frame_20
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 61
+      y: 228
+      width: 20
+      height: 20
+    spriteID: 4447a85d3a68ce941942dbafec30c293
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -212, y: 85}
+  - name: Clock_Frame_21
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 89
+      y: 4
+      width: 20
+      height: 20
+    spriteID: a6e653197aa8a1943bd5fdc1af68519a
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -184, y: -139}
+  - name: Clock_Frame_22
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 89
+      y: 32
+      width: 20
+      height: 20
+    spriteID: 9cc34e5161e453548ac6e14fd59f7b29
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -184, y: -111}
+  - name: Clock_Frame_23
+    originalName: 
+    pivot: {x: -5.1500006, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 89
+      y: 60
+      width: 20
+      height: 20
+    spriteID: 43262869149e92a4bbc09152098b68c8
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -184, y: -83}
+  - name: Clock_Frame_24
+    originalName: 
+    pivot: {x: -5.1000004, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 89
+      y: 88
+      width: 20
+      height: 20
+    spriteID: fc74a02142dbb7645a84fc315975c666
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -183, y: -55}
+  - name: Clock_Frame_25
+    originalName: 
+    pivot: {x: -5.2, y: -1.7999997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 89
+      y: 116
+      width: 20
+      height: 20
+    spriteID: c070e6d9b6ebff749a27a6552750384e
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -185, y: -27}
+  - name: FloorLamp_Frame_0
+    originalName: 
+    pivot: {x: 6.523809, y: 1.6808511}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 4
+      width: 21
+      height: 47
+    spriteID: f99300a7c777e9f42958234853526ee8
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -29, y: -24}
+  - name: FloorLamp_Frame_1
+    originalName: 
+    pivot: {x: 6.523809, y: 1.6808511}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 59
+      width: 21
+      height: 47
+    spriteID: f2e19eeb520bc19428f6f7d19c9e010d
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -29, y: 31}
+  - name: FloorLamp_Frame_2
+    originalName: 
+    pivot: {x: 6.523809, y: 1.6808511}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 114
+      width: 21
+      height: 47
+    spriteID: a9fcbabe0d129984baaf417baa799208
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -29, y: 86}
+  - name: FloorLampGlow_Frame_0
+    originalName: 
+    pivot: {x: 7.157895, y: 3.3571427}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 89
+      y: 144
+      width: 19
+      height: 14
+    spriteID: 1b4eebc133a8fa647bce8f689ef508a4
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 55, y: 84}
+  - name: FloorLampGlow_Frame_1
+    originalName: 
+    pivot: {x: 7.157895, y: 3.3571427}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 89
+      y: 166
+      width: 19
+      height: 14
+    spriteID: 0ea80ea19dc89b3499bf7bfeabe92d4c
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 55, y: 106}
+  - name: Pillow_Frame_0
+    originalName: 
+    pivot: {x: 2.5882351, y: 4.307692}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 89
+      y: 188
+      width: 17
+      height: 13
+    spriteID: b2063513414771b429f56070dcf5669a
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -37, y: 137}
+  - name: Pillow_Frame_1
+    originalName: 
+    pivot: {x: 2.190476, y: 6.2222223}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 169
+      y: 4
+      width: 21
+      height: 9
+    spriteID: ee87047037c472b4bbe64efcb8ef8668
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 45, y: -47}
+  - name: Pillow_Frame_2
+    originalName: 
+    pivot: {x: 2.5882351, y: 3.9999998}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 89
+      y: 209
+      width: 17
+      height: 13
+    spriteID: d82f529e99c1591469f881df1403e116
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -37, y: 154}
+  - name: Pillow_Frame_3
+    originalName: 
+    pivot: {x: 2.5882351, y: 3.6923077}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 89
+      y: 230
+      width: 17
+      height: 13
+    spriteID: 282b7fb7692c7c24da30b9b50a8f3f59
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -37, y: 171}
+  - name: Pillow_Frame_4
+    originalName: 
+    pivot: {x: 2.5882351, y: 3.5384614}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 117
+      y: 4
+      width: 17
+      height: 13
+    spriteID: 7b185770fcd1ae84a8c226355b85248e
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -9, y: -57}
+  - name: Pillow_Frame_5
+    originalName: 
+    pivot: {x: 2.5882351, y: 3.6153843}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 117
+      y: 25
+      width: 17
+      height: 13
+    spriteID: b1406651bb9a5734f90991e617cdd5f9
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -9, y: -35}
+  - name: Pillow_Frame_6
+    originalName: 
+    pivot: {x: 2.5882351, y: 3.9230769}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 117
+      y: 46
+      width: 17
+      height: 13
+    spriteID: 44104fc1770999b4c993d417f352b353
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -9, y: -10}
+  - name: Pillow_Frame_7
+    originalName: 
+    pivot: {x: 2.190476, y: 6.2222223}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 169
+      y: 21
+      width: 21
+      height: 9
+    spriteID: dab13d723c83015448d18441345a5151
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 45, y: -30}
+  - name: Pillow_Frame_8
+    originalName: 
+    pivot: {x: 2.5882351, y: 4.153846}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 117
+      y: 67
+      width: 17
+      height: 13
+    spriteID: 5e9583d82e9c02e4f91a765bf368ecf9
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -9, y: 14}
+  - name: Pillow_Frame_9
+    originalName: 
+    pivot: {x: 2.5882351, y: 4.0769234}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 117
+      y: 88
+      width: 17
+      height: 13
+    spriteID: 0d161c86af8b95a449e27334c9553d66
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -9, y: 34}
+  - name: Pillow_Frame_10
+    originalName: 
+    pivot: {x: 2.3684213, y: 5.090909}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 142
+      y: 4
+      width: 19
+      height: 11
+    spriteID: 1d1b5c1dad0f0c74daed067a6ec9b43c
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 17, y: -47}
+  - name: Book_Frame_1
+    originalName: 
+    pivot: {x: 0.11111167, y: 3.9999998}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 117
+      y: 109
+      width: 9
+      height: 8
+    spriteID: 6bab3ad5a9ef3dd45bbb5f9fdb7fad84
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -52, y: 34}
+  - name: Book_Frame_2
+    originalName: 
+    pivot: {x: 0.14285786, y: 3.9999998}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 169
+      y: 38
+      width: 7
+      height: 8
+    spriteID: b6821e2f93999794593659105222ffe3
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 0, y: -37}
+  - name: Book_Frame_3
+    originalName: 
+    pivot: {x: 0.25000125, y: 3.9999998}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 184
+      y: 38
+      width: 4
+      height: 8
+    spriteID: 15b2ae02554dd42479bf4a84eacc2569
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 15, y: -37}
+  - name: Book_Frame_4
+    originalName: 
+    pivot: {x: 0.99999994, y: 3.625}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 169
+      y: 70
+      width: 4
+      height: 8
+    spriteID: d1fce3b2f08b9a74b8500722d7504cb8
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 3, y: -8}
+  - name: Book_Frame_5
+    originalName: 
+    pivot: {x: 1.0000007, y: 3.7499998}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 169
+      y: 54
+      width: 7
+      height: 8
+    spriteID: b7e55ca1eef951947a56e6f51aead2c0
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 6, y: -23}
+  - name: Book_Frame_6
+    originalName: 
+    pivot: {x: 1.0000005, y: 3.8750002}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 117
+      y: 125
+      width: 9
+      height: 8
+    spriteID: 0c04174d1efdb1c41b05154f69f407f5
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -44, y: 49}
+  - name: NoiseGlow_Frame_0
+    originalName: 
+    pivot: {x: -21.166668, y: -6.1000004}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 117
+      y: 141
+      width: 6
+      height: 10
+    spriteID: 46b4afc5b2d67e74ba8c6382d1694127
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -180, y: -27}
+  - name: NoiseGlow_Frame_1
+    originalName: 
+    pivot: {x: -21.166668, y: -6.1000004}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 117
+      y: 159
+      width: 6
+      height: 10
+    spriteID: 2257b6d27e48e3b46acd9622057e6129
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -180, y: -9}
+  - name: NoiseGlow_Frame_2
+    originalName: 
+    pivot: {x: -21.166668, y: -6.1000004}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 117
+      y: 177
+      width: 6
+      height: 10
+    spriteID: 4367a751f43afcc4f889c0123d4c0f9b
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -180, y: 9}
+  - name: NoiseGlow_Frame_3
+    originalName: 
+    pivot: {x: -21.166668, y: -6.1000004}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 117
+      y: 195
+      width: 6
+      height: 10
+    spriteID: 809bcf3cacdb57d4590d68787c3c36bf
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -180, y: 27}
+  - name: NoiseGlow_Frame_4
+    originalName: 
+    pivot: {x: -21.166668, y: -6.1000004}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 117
+      y: 213
+      width: 6
+      height: 10
+    spriteID: df43da2800221b84baf221489192a8a6
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -180, y: 45}
+  - name: NoiseGlow_Frame_5
+    originalName: 
+    pivot: {x: -21.166668, y: -6.1000004}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 117
+      y: 231
+      width: 6
+      height: 10
+    spriteID: dac096e5410e48648ac1be0abfc2ae73
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -180, y: 63}
+  spriteSheetImportData: []
+  tileSetImportData: []
+  asepriteLayers:
+  - layerIndex: 0
+    uuid:
+      value0: 3745863156
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Clock
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: Clock_Frame_0
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 5ca433b6644acc642bbd1f97813aee2e
+    - name: Clock_Frame_1
+      frameIndex: 1
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: e39f1aae85bc2c742af5bee51c601058
+    - name: Clock_Frame_2
+      frameIndex: 2
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: fc0430d9a6a16f340b5da1ca0e784ba4
+    - name: Clock_Frame_3
+      frameIndex: 3
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 339570e48146ecb4abff31d427f67ab5
+    - name: Clock_Frame_4
+      frameIndex: 4
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 14c44b74d92f2934190485c797c310d7
+    - name: Clock_Frame_5
+      frameIndex: 5
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 4fc4240150a0c384280e33aee3344065
+    - name: Clock_Frame_6
+      frameIndex: 6
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 799eb24331ad5bb47831770763a9fe30
+    - name: Clock_Frame_7
+      frameIndex: 7
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: dbf9a9bd74591f84f86b917c1cd6d142
+    - name: Clock_Frame_8
+      frameIndex: 8
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: d27deb49123442e4a870d15cd2c1e23d
+    - name: Clock_Frame_9
+      frameIndex: 9
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: fb9251d8b9719504487457ff5d44625f
+    - name: Clock_Frame_10
+      frameIndex: 10
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: f4879725bdee7c1488d2587eab3baf77
+    - name: Clock_Frame_11
+      frameIndex: 11
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 42b46b720ac11264d977fd7f212b4ab9
+    - name: Clock_Frame_12
+      frameIndex: 12
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: d168d2e90d64bb443b48fdc4bb9e6592
+    - name: Clock_Frame_13
+      frameIndex: 13
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: b1ab9bef43a4a7741b177a2cb285066d
+    - name: Clock_Frame_14
+      frameIndex: 14
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 6a221e4b427a3704080db0521cb8fb66
+    - name: Clock_Frame_15
+      frameIndex: 15
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: a8485e5174e2cc146955cdef0566231b
+    - name: Clock_Frame_16
+      frameIndex: 16
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 205f2952ce866fa46b547545f1fb0164
+    - name: Clock_Frame_17
+      frameIndex: 17
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: a96a27e44640c0e4f81ec2861fd1d49d
+    - name: Clock_Frame_18
+      frameIndex: 18
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: adddff81f91d47441849ea77847a4208
+    - name: Clock_Frame_19
+      frameIndex: 19
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 7d6aeae697103ef49a58c7298b934df6
+    - name: Clock_Frame_20
+      frameIndex: 20
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 4447a85d3a68ce941942dbafec30c293
+    - name: Clock_Frame_21
+      frameIndex: 21
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: a6e653197aa8a1943bd5fdc1af68519a
+    - name: Clock_Frame_22
+      frameIndex: 22
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 9cc34e5161e453548ac6e14fd59f7b29
+    - name: Clock_Frame_23
+      frameIndex: 23
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 43262869149e92a4bbc09152098b68c8
+    - name: Clock_Frame_24
+      frameIndex: 24
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: fc74a02142dbb7645a84fc315975c666
+    - name: Clock_Frame_25
+      frameIndex: 25
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: c070e6d9b6ebff749a27a6552750384e
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 1
+    uuid:
+      value0: 3003781138
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: FloorLamp
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: FloorLamp_Frame_0
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: f99300a7c777e9f42958234853526ee8
+    - name: FloorLamp_Frame_1
+      frameIndex: 1
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: f2e19eeb520bc19428f6f7d19c9e010d
+    - name: FloorLamp_Frame_2
+      frameIndex: 2
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: a9fcbabe0d129984baaf417baa799208
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 2
+    uuid:
+      value0: 1250254527
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: FloorLampGlow
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: FloorLampGlow_Frame_0
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 1b4eebc133a8fa647bce8f689ef508a4
+    - name: FloorLampGlow_Frame_1
+      frameIndex: 1
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 0ea80ea19dc89b3499bf7bfeabe92d4c
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 3
+    uuid:
+      value0: 1393832649
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Pillow
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: Pillow_Frame_0
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: b2063513414771b429f56070dcf5669a
+    - name: Pillow_Frame_1
+      frameIndex: 1
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: ee87047037c472b4bbe64efcb8ef8668
+    - name: Pillow_Frame_2
+      frameIndex: 2
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: d82f529e99c1591469f881df1403e116
+    - name: Pillow_Frame_3
+      frameIndex: 3
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 282b7fb7692c7c24da30b9b50a8f3f59
+    - name: Pillow_Frame_4
+      frameIndex: 4
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 7b185770fcd1ae84a8c226355b85248e
+    - name: Pillow_Frame_5
+      frameIndex: 5
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: b1406651bb9a5734f90991e617cdd5f9
+    - name: Pillow_Frame_6
+      frameIndex: 6
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 44104fc1770999b4c993d417f352b353
+    - name: Pillow_Frame_7
+      frameIndex: 7
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: dab13d723c83015448d18441345a5151
+    - name: Pillow_Frame_8
+      frameIndex: 8
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 5e9583d82e9c02e4f91a765bf368ecf9
+    - name: Pillow_Frame_9
+      frameIndex: 9
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 0d161c86af8b95a449e27334c9553d66
+    - name: Pillow_Frame_10
+      frameIndex: 10
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 1d1b5c1dad0f0c74daed067a6ec9b43c
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 4
+    uuid:
+      value0: 963907309
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Book
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: Book_Frame_1
+      frameIndex: 1
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 6bab3ad5a9ef3dd45bbb5f9fdb7fad84
+    - name: Book_Frame_2
+      frameIndex: 2
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: b6821e2f93999794593659105222ffe3
+    - name: Book_Frame_3
+      frameIndex: 3
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 15b2ae02554dd42479bf4a84eacc2569
+    - name: Book_Frame_4
+      frameIndex: 4
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: d1fce3b2f08b9a74b8500722d7504cb8
+    - name: Book_Frame_5
+      frameIndex: 5
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: b7e55ca1eef951947a56e6f51aead2c0
+    - name: Book_Frame_6
+      frameIndex: 6
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 0c04174d1efdb1c41b05154f69f407f5
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 5
+    uuid:
+      value0: 82805956
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Noise
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells: []
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 6
+    uuid:
+      value0: 2267595953
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: NoiseGlow
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: NoiseGlow_Frame_0
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 46b4afc5b2d67e74ba8c6382d1694127
+    - name: NoiseGlow_Frame_1
+      frameIndex: 1
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 2257b6d27e48e3b46acd9622057e6129
+    - name: NoiseGlow_Frame_2
+      frameIndex: 2
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 4367a751f43afcc4f889c0123d4c0f9b
+    - name: NoiseGlow_Frame_3
+      frameIndex: 3
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: 809bcf3cacdb57d4590d68787c3c36bf
+    - name: NoiseGlow_Frame_4
+      frameIndex: 4
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: df43da2800221b84baf221489192a8a6
+    - name: NoiseGlow_Frame_5
+      frameIndex: 5
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 340
+        height: 214
+      spriteId: dac096e5410e48648ac1be0abfc2ae73
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  tileSets: []
+  platformSettings: []
+  generatePhysicsShape: 0
+  secondarySpriteTextures: []
+  previousTextureSize: {x: 256, y: 256}
+  canvasSize: {x: 340, y: 214}

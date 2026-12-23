@@ -44,13 +44,13 @@ def fill_room(c, R, wall, floor):
             for q in (x - s, x + s):
                 for y in range(R.top(x), R.bot(x), 1):
                     if not R.inside(q, y) and (R.inside(q + (1 if q < x else -1), y)): tint(c, x, y, .30 - s * .045)
-def planks(tones, line, h=8, seed=5): # sakin tahta zemin: az ek yeri, seyrek damar
+def planks(tones, line, h=8, seed=5, far=420): # sakin tahta zemin: az ek yeri, seyrek damar
     rnd = random.Random(seed); rows_ = {}
     def f(x, y):
         n, j = divmod(y, h)
         if n not in rows_:
             r = []; a = -rnd.randrange(60)
-            while a < 420: L = rnd.randrange(64, 110); r.append((a, a + L, X(rnd.choice(tones)), [(a + rnd.randrange(L), rnd.randrange(6, 16), rnd.randrange(2, h - 2)) for _ in range(2)])); a += L
+            while a < far: L = rnd.randrange(64, 110); r.append((a, a + L, X(rnd.choice(tones)), [(a + rnd.randrange(L), rnd.randrange(6, 16), rnd.randrange(2, h - 2)) for _ in range(2)])); a += L
             rows_[n] = r
         for a, e, t, g in rows_[n]:
             if a <= x < e:

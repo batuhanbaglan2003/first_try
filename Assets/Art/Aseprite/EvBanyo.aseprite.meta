@@ -150,16 +150,16 @@ ScriptedImporter:
     uvTransform: {x: 1, y: 4}
   - name: Tub
     originalName: 
-    pivot: {x: 1.1, y: 0.07692304}
+    pivot: {x: 1.1794872, y: 0.1999999}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 65
+      x: 4
       y: 201
-      width: 80
-      height: 39
+      width: 78
+      height: 30
     spriteID: 25afae19008c51c4e9c51c5750e3f291
     spriteBone: []
     spriteOutline: []
@@ -168,40 +168,19 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 43, y: 106}
-  - name: TubGlow
-    originalName: 
-    pivot: {x: 25, y: 0.10526311}
-    alignment: 9
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 40
-      y: 299
-      width: 2
-      height: 19
-    spriteID: 572273445ea54254780f97da05a8d303
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: -20, y: 203}
+    uvTransform: {x: -14, y: 109}
   - name: TapeGlow
     originalName: 
-    pivot: {x: 5.4, y: -1.9000003}
+    pivot: {x: -1.0000004, y: -5.666667}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 42
-      y: 350
+      x: 90
+      y: 239
       width: 10
-      height: 10
+      height: 9
     spriteID: 85bc88aebeb8f444e980751fa8a6a5fa
     spriteBone: []
     spriteOutline: []
@@ -210,40 +189,19 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: -14, y: 233}
-  - name: Sink
-    originalName: 
-    pivot: {x: -0.33333346, y: -0.40625018}
-    alignment: 9
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 4
-      y: 350
-      width: 30
-      height: 32
-    spriteID: fbf040fa4e1aff942993c55f04587414
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: -116, y: 239}
+    uvTransform: {x: -30, y: 90}
   - name: Toilet
     originalName: 
-    pivot: {x: -2.0357141, y: -0.116279006}
+    pivot: {x: -1.8260869, y: -0.026315777}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 4
-      y: 299
-      width: 28
-      height: 43
+      x: 128
+      y: 201
+      width: 23
+      height: 38
     spriteID: 4e76114c3ee2e2044916100adfed09f5
     spriteBone: []
     spriteOutline: []
@@ -252,41 +210,20 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: -163, y: 196}
-  - name: Basket
+    uvTransform: {x: -24, y: 102}
+  - name: Basin
     originalName: 
-    pivot: {x: -3.090909, y: 1.8846154}
+    pivot: {x: 0, y: -0.1999999}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 4
-      y: 390
-      width: 22
-      height: 26
-    spriteID: 59dfd8b2c68cd684582a86a10770302a
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: -174, y: 341}
-  - name: CablesGlow
-    originalName: 
-    pivot: {x: 0.94339615, y: 1.0222223}
-    alignment: 9
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 4
+      x: 90
       y: 201
-      width: 53
-      height: 90
-    spriteID: d3a248e853f6ebd47a0cf3f405e1ecb0
+      width: 30
+      height: 30
+    spriteID: a2ccdd8698038c44da26d07284ebde37
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -294,7 +231,49 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: -56, y: 195}
+    uvTransform: {x: -20, y: 97}
+  - name: CableTopGlow
+    originalName: 
+    pivot: {x: -0.33333302, y: -16.333334}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 239
+      width: 3
+      height: 3
+    spriteID: da5ae7f2c6b0f9343bfda4b6da4f15db
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -107, y: 92}
+  - name: CableTopOpenGlow
+    originalName: 
+    pivot: {x: -0.099999905, y: -9.8}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 108
+      y: 239
+      width: 10
+      height: 5
+    spriteID: 59db61b08b7c77a47bcffe59016dfff8
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -3, y: 92}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:
@@ -350,17 +329,17 @@ ScriptedImporter:
     parentIndex: -1
   - layerIndex: 2
     uuid:
-      value0: 4218754656
+      value0: 4128944155
       value1: 0
       value2: 0
       value3: 0
     guid: 0
-    name: TubGlow
+    name: Basin
     layerFlags: 3
     layerType: 0
     blendMode: 0
     cells:
-    - name: TubGlow
+    - name: Basin
       frameIndex: 0
       additiveSortOrder: 0
       cellRect:
@@ -368,62 +347,12 @@ ScriptedImporter:
         y: 0
         width: 220
         height: 196
-      spriteId: 572273445ea54254780f97da05a8d303
+      spriteId: a2ccdd8698038c44da26d07284ebde37
     linkedCells: []
     tileCells: []
     tileSetIndex: 0
     parentIndex: -1
   - layerIndex: 3
-    uuid:
-      value0: 3182056523
-      value1: 0
-      value2: 0
-      value3: 0
-    guid: 0
-    name: TapeGlow
-    layerFlags: 3
-    layerType: 0
-    blendMode: 0
-    cells:
-    - name: TapeGlow
-      frameIndex: 0
-      additiveSortOrder: 0
-      cellRect:
-        x: 0
-        y: 0
-        width: 220
-        height: 196
-      spriteId: 85bc88aebeb8f444e980751fa8a6a5fa
-    linkedCells: []
-    tileCells: []
-    tileSetIndex: 0
-    parentIndex: -1
-  - layerIndex: 4
-    uuid:
-      value0: 325352507
-      value1: 0
-      value2: 0
-      value3: 0
-    guid: 0
-    name: Sink
-    layerFlags: 3
-    layerType: 0
-    blendMode: 0
-    cells:
-    - name: Sink
-      frameIndex: 0
-      additiveSortOrder: 0
-      cellRect:
-        x: 0
-        y: 0
-        width: 220
-        height: 196
-      spriteId: fbf040fa4e1aff942993c55f04587414
-    linkedCells: []
-    tileCells: []
-    tileSetIndex: 0
-    parentIndex: -1
-  - layerIndex: 5
     uuid:
       value0: 2638214519
       value1: 0
@@ -448,19 +377,19 @@ ScriptedImporter:
     tileCells: []
     tileSetIndex: 0
     parentIndex: -1
-  - layerIndex: 6
+  - layerIndex: 4
     uuid:
-      value0: 3131459288
+      value0: 1443934137
       value1: 0
       value2: 0
       value3: 0
     guid: 0
-    name: Basket
+    name: CableTopGlow
     layerFlags: 3
     layerType: 0
     blendMode: 0
     cells:
-    - name: Basket
+    - name: CableTopGlow
       frameIndex: 0
       additiveSortOrder: 0
       cellRect:
@@ -468,24 +397,24 @@ ScriptedImporter:
         y: 0
         width: 220
         height: 196
-      spriteId: 59dfd8b2c68cd684582a86a10770302a
+      spriteId: da5ae7f2c6b0f9343bfda4b6da4f15db
     linkedCells: []
     tileCells: []
     tileSetIndex: 0
     parentIndex: -1
-  - layerIndex: 7
+  - layerIndex: 5
     uuid:
-      value0: 3539425385
+      value0: 3182056523
       value1: 0
       value2: 0
       value3: 0
     guid: 0
-    name: CablesGlow
+    name: TapeGlow
     layerFlags: 3
     layerType: 0
     blendMode: 0
     cells:
-    - name: CablesGlow
+    - name: TapeGlow
       frameIndex: 0
       additiveSortOrder: 0
       cellRect:
@@ -493,7 +422,32 @@ ScriptedImporter:
         y: 0
         width: 220
         height: 196
-      spriteId: d3a248e853f6ebd47a0cf3f405e1ecb0
+      spriteId: 85bc88aebeb8f444e980751fa8a6a5fa
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 6
+    uuid:
+      value0: 777097529
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: CableTopOpenGlow
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: CableTopOpenGlow
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 220
+        height: 196
+      spriteId: 59db61b08b7c77a47bcffe59016dfff8
     linkedCells: []
     tileCells: []
     tileSetIndex: 0
@@ -502,5 +456,5 @@ ScriptedImporter:
   platformSettings: []
   generatePhysicsShape: 0
   secondarySpriteTextures: []
-  previousTextureSize: {x: 256, y: 512}
+  previousTextureSize: {x: 256, y: 256}
   canvasSize: {x: 220, y: 196}

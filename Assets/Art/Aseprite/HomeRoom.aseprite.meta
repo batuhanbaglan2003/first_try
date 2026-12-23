@@ -240,7 +240,7 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 106
+      x: 53
       y: 287
       width: 294
       height: 6
@@ -252,7 +252,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 88, y: 84}
+    uvTransform: {x: 35, y: 84}
   - name: Shelf
     originalName: 
     pivot: {x: 2.7592592, y: -0.12658234}
@@ -303,8 +303,8 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 455
-      y: 287
+      x: 4
+      y: 415
       width: 39
       height: 30
     spriteID: 627ec3bc376459548a07e4a234ac5201
@@ -315,7 +315,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 309, y: 125}
+    uvTransform: {x: -142, y: 253}
   - name: Desk
     originalName: 
     pivot: {x: -1.6379309, y: -0.06976737}
@@ -430,7 +430,7 @@ ScriptedImporter:
     rect:
       serializedVersion: 2
       x: 4
-      y: 360
+      y: 453
       width: 27
       height: 40
     spriteID: 393b3505cfea3b64c91585093386a86c
@@ -441,7 +441,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: -7, y: 325}
+    uvTransform: {x: -7, y: 418}
   - name: LampGlow
     originalName: 
     pivot: {x: 9.625, y: 5.1818185}
@@ -549,16 +549,16 @@ ScriptedImporter:
     uvTransform: {x: 329, y: 112}
   - name: PadFloor
     originalName: 
-    pivot: {x: 0.13333324, y: 0.15555558}
+    pivot: {x: 0.13953479, y: -0.18181801}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
       x: 53
-      y: 287
-      width: 45
-      height: 45
+      y: 301
+      width: 43
+      height: 33
     spriteID: b3bc5a1bd68959346a75750b7d2d4604
     spriteBone: []
     spriteOutline: []
@@ -567,19 +567,19 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: -107, y: 174}
+    uvTransform: {x: -107, y: 175}
   - name: PadCable
     originalName: 
-    pivot: {x: 0, y: 0.049999952}
+    pivot: {x: -0.23333302, y: 0.17021275}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 408
-      y: 287
-      width: 39
-      height: 40
+      x: 4
+      y: 360
+      width: 30
+      height: 47
     spriteID: afd2c1eccdd2a264cb7b77a00c56a07f
     spriteBone: []
     spriteOutline: []
@@ -588,7 +588,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 242, y: 169}
+    uvTransform: {x: -169, y: 248}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:

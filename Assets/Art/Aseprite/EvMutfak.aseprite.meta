@@ -129,7 +129,7 @@ ScriptedImporter:
   animatedSpriteImportData:
   - name: Back
     originalName: 
-    pivot: {x: 0.50000006, y: 0.5026178}
+    pivot: {x: 0.50000006, y: 0.5177665}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -138,7 +138,7 @@ ScriptedImporter:
       x: 4
       y: 4
       width: 262
-      height: 191
+      height: 197
     spriteID: 6172e00f92d1d7847853e4d377139d74
     spriteBone: []
     spriteOutline: []
@@ -147,17 +147,17 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 1, y: -2}
+    uvTransform: {x: 1, y: 4}
   - name: BackGlow
     originalName: 
-    pivot: {x: 1.5416667, y: -1.46875}
+    pivot: {x: 1.9583334, y: -1.59375}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 232
-      y: 203
+      x: 480
+      y: 4
       width: 24
       height: 32
     spriteID: 5b5b1adc153c73549ba16a14433b310c
@@ -168,19 +168,19 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 135, y: 54}
+    uvTransform: {x: 393, y: -149}
   - name: Counter
     originalName: 
-    pivot: {x: 0.54545456, y: -0.361111}
+    pivot: {x: 0.42929292, y: -0.26315805}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 4
-      y: 203
-      width: 132
-      height: 36
+      x: 274
+      y: 4
+      width: 198
+      height: 38
     spriteID: f5475bff625b4fa43b561dbb1557e352
     spriteBone: []
     spriteOutline: []
@@ -189,38 +189,17 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: -58, y: 88}
-  - name: Fridge
-    originalName: 
-    pivot: {x: -1.6842103, y: -0.17647058}
-    alignment: 9
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 354
-      y: 4
-      width: 38
-      height: 68
-    spriteID: 4952f9299c671994bacee1035a4afec1
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 156, y: -110}
+    uvTransform: {x: 225, y: -108}
   - name: ChairsBack
     originalName: 
-    pivot: {x: 0.39285707, y: 0.9200001}
+    pivot: {x: -0.28571433, y: 1.1199999}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 400
-      y: 4
+      x: 362
+      y: 50
       width: 56
       height: 25
     spriteID: 06a52a46eebb4af438defc7636b30462
@@ -231,19 +210,19 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 288, y: -75}
+    uvTransform: {x: 212, y: -24}
   - name: Table
     originalName: 
-    pivot: {x: 0.42500004, y: 1.3783784}
+    pivot: {x: -0.049999956, y: 1.5714285}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 144
-      y: 203
+      x: 274
+      y: 50
       width: 80
-      height: 37
+      height: 35
     spriteID: ce8a05bea13ade74fb8a28832c54b4ca
     spriteBone: []
     spriteOutline: []
@@ -252,38 +231,17 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 44, y: 152}
-  - name: TableGlow
-    originalName: 
-    pivot: {x: 1.0000001, y: 3.7777774}
-    alignment: 9
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 232
-      y: 243
-      width: 34
-      height: 9
-    spriteID: 2b18e269f13f0054a9ba775dca2d148e
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 132, y: 175}
+    uvTransform: {x: 136, y: 3}
   - name: TapeGlow
     originalName: 
-    pivot: {x: -0.10000071, y: 2.9}
+    pivot: {x: -3.9000006, y: 3.5}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 464
-      y: 4
+      x: 490
+      y: 50
       width: 10
       height: 10
     spriteID: cf8771b3ba96d8047b2a3660550815cb
@@ -294,17 +252,17 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 329, y: -69}
+    uvTransform: {x: 317, y: -17}
   - name: ChairsFront
     originalName: 
-    pivot: {x: 0.39285707, y: 2.7199998}
+    pivot: {x: -0.28571433, y: 2.96}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 400
-      y: 37
+      x: 426
+      y: 50
       width: 56
       height: 25
     spriteID: b12c44d0630248d4b8d54d0ecc2c6aa6
@@ -315,20 +273,20 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 288, y: 3}
-  - name: CablesGlow
+    uvTransform: {x: 276, y: 22}
+  - name: CableTopGlow
     originalName: 
-    pivot: {x: 1.4722222, y: 0.69444436}
+    pivot: {x: -0.13793093, y: 3.4166667}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
       x: 274
-      y: 4
-      width: 72
-      height: 72
-    spriteID: 03c10558e35d9ad468ee7bda7974aab9
+      y: 93
+      width: 29
+      height: 12
+    spriteID: 4a121fae9df01164aba801197a91eb42
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -336,7 +294,28 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 246, y: -48}
+    uvTransform: {x: 136, y: 32}
+  - name: CableTopOpenGlow
+    originalName: 
+    pivot: {x: -0.13793093, y: 3.4166667}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 311
+      y: 93
+      width: 29
+      height: 12
+    spriteID: 87bd77d2c9f5d7444b3b139e62684e7e
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 173, y: 32}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:
@@ -417,31 +396,6 @@ ScriptedImporter:
     parentIndex: -1
   - layerIndex: 3
     uuid:
-      value0: 1413046779
-      value1: 0
-      value2: 0
-      value3: 0
-    guid: 0
-    name: Fridge
-    layerFlags: 3
-    layerType: 0
-    blendMode: 0
-    cells:
-    - name: Fridge
-      frameIndex: 0
-      additiveSortOrder: 0
-      cellRect:
-        x: 0
-        y: 0
-        width: 268
-        height: 204
-      spriteId: 4952f9299c671994bacee1035a4afec1
-    linkedCells: []
-    tileCells: []
-    tileSetIndex: 0
-    parentIndex: -1
-  - layerIndex: 4
-    uuid:
       value0: 3288232165
       value1: 0
       value2: 0
@@ -465,7 +419,7 @@ ScriptedImporter:
     tileCells: []
     tileSetIndex: 0
     parentIndex: -1
-  - layerIndex: 5
+  - layerIndex: 4
     uuid:
       value0: 593506430
       value1: 0
@@ -490,19 +444,19 @@ ScriptedImporter:
     tileCells: []
     tileSetIndex: 0
     parentIndex: -1
-  - layerIndex: 6
+  - layerIndex: 5
     uuid:
-      value0: 2924506573
+      value0: 3271615743
       value1: 0
       value2: 0
       value3: 0
     guid: 0
-    name: TableGlow
+    name: ChairsFront
     layerFlags: 3
     layerType: 0
     blendMode: 0
     cells:
-    - name: TableGlow
+    - name: ChairsFront
       frameIndex: 0
       additiveSortOrder: 0
       cellRect:
@@ -510,7 +464,32 @@ ScriptedImporter:
         y: 0
         width: 268
         height: 204
-      spriteId: 2b18e269f13f0054a9ba775dca2d148e
+      spriteId: b12c44d0630248d4b8d54d0ecc2c6aa6
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 6
+    uuid:
+      value0: 1443934137
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: CableTopGlow
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: CableTopGlow
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 268
+        height: 204
+      spriteId: 4a121fae9df01164aba801197a91eb42
     linkedCells: []
     tileCells: []
     tileSetIndex: 0
@@ -542,17 +521,17 @@ ScriptedImporter:
     parentIndex: -1
   - layerIndex: 8
     uuid:
-      value0: 3271615743
+      value0: 777097529
       value1: 0
       value2: 0
       value3: 0
     guid: 0
-    name: ChairsFront
+    name: CableTopOpenGlow
     layerFlags: 3
     layerType: 0
     blendMode: 0
     cells:
-    - name: ChairsFront
+    - name: CableTopOpenGlow
       frameIndex: 0
       additiveSortOrder: 0
       cellRect:
@@ -560,32 +539,7 @@ ScriptedImporter:
         y: 0
         width: 268
         height: 204
-      spriteId: b12c44d0630248d4b8d54d0ecc2c6aa6
-    linkedCells: []
-    tileCells: []
-    tileSetIndex: 0
-    parentIndex: -1
-  - layerIndex: 9
-    uuid:
-      value0: 3539425385
-      value1: 0
-      value2: 0
-      value3: 0
-    guid: 0
-    name: CablesGlow
-    layerFlags: 3
-    layerType: 0
-    blendMode: 0
-    cells:
-    - name: CablesGlow
-      frameIndex: 0
-      additiveSortOrder: 0
-      cellRect:
-        x: 0
-        y: 0
-        width: 268
-        height: 204
-      spriteId: 03c10558e35d9ad468ee7bda7974aab9
+      spriteId: 87bd77d2c9f5d7444b3b139e62684e7e
     linkedCells: []
     tileCells: []
     tileSetIndex: 0

@@ -28,14 +28,12 @@ public class HubHud : MonoBehaviour
     private void Awake()
     {
         var root = (RectTransform)transform;
-        // Üst şeridin ortasında, kutusuz, ikonlu cüzdan (GDD 13)
+        // Evde üst şerit yok: TV'li modda cüzdan alt panelde, TV'siz modda kendi kutusunda durur. Şerit yalnız arenada (ArenaHud).
         var tube = TubeLayout.On(gameObject);
-        tube.ShowOnly(Ui.TopStrip(root).gameObject, false); // 0.70: TV'siz modda şerit yok, cüzdanın kendi kutusu var
         wallet = new WalletView(root, orbIcon, new Vector2(0.5f, 1), new Vector2(0, -7), 60f, 13f, 9f, orbIcons);
         CrtEffect.RegisterPanelItem(wallet.Root, new Vector2(0.5f, 0.5f), Vector2.zero); // 0.69: TV'li modda alt panelde
         tube.Move(wallet.Root, new Vector2(8, -2));
         tube.Plate(wallet.Root, new Vector2(0, 0.5f), new Vector2(-10, 0), new Vector2(238, 24));
-        // Şeridin sağı boş: ileride ses/müzik düğmeleri (GDD 13)
         cam = Camera.main;
 
         var gain = Ui.Rect(root, "GainGroup", new Vector2(0.5f, 0.5f), new Vector2(0, -50), new Vector2(300, 56));

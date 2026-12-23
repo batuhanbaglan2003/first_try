@@ -62,7 +62,7 @@ public abstract class Interactable : MonoBehaviour
         }
 
         // Mesafe nesnenin merkezine değil kenarına göre ölçülür.
-        Vector3 closest = sprite.bounds.ClosestPoint(player.position);
+        Vector3 closest = ClosestPoint(player.position);
         float d = Vector2.Distance(closest, player.position);
         distance = d <= range && CanReach() ? d : float.PositiveInfinity;
         SetNear(!float.IsPositiveInfinity(distance) && IsNearest());
@@ -79,6 +79,8 @@ public abstract class Interactable : MonoBehaviour
         else EndHold();
     }
 
+    // Nesnenin oyuncuya en yakın noktası; duvardaki eşya için yerdeki alanı verilir (HomeToy)
+    protected virtual Vector3 ClosestPoint(Vector3 from) => sprite.bounds.ClosestPoint(from);
     protected abstract void Interact();
     protected virtual void WhileHeld(float deltaTime) { }
     protected virtual void HoldEnded() { }
