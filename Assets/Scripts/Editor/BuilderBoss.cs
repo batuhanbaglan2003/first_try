@@ -50,6 +50,8 @@ public static partial class PrototypeBuilder
         for (int i = 0; i < pillars.Length; i++) bp.GetArrayElementAtIndex(i).rectIntValue = pillars[i];
         nso.ApplyModifiedPropertiesWithoutUndo();
 
+        BindBossRooms();
+
         // Ortak efektler (mayın, uyarı çizgileri, patlama)
         var arenaFx = new GameObject("ArenaFx").AddComponent<ArenaFx>();
         BindShieldArt(arenaFx); // 0.67: kalkan çizimleri

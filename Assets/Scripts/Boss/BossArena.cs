@@ -56,6 +56,7 @@ public class BossArena : MonoBehaviour
         boss = bosses[pick];
         boss.PhaseStarted += OnPhaseStarted;
         boss.Spawn(bossStart, boss.StartColor, player.transform, _ => OnBossDefeated());
+        WallNeon.Instance?.SetRoom(pick); // boss'un kendi odası (0.77)
         WallNeon.Instance?.SetColor(boss.StartColor, withFlash: false); // duvarlar baştan boss'un renginde
         yield return null; // HUD kendini Start'ta kurar
         player.RefillShields(); // kalkanlar dolu başlar (yükleme sırası yüzünden boş kalıyordu)

@@ -5,6 +5,26 @@ using UnityEngine;
 // FxElectricTrail, FxAcidPool, FxSporeBall, FxVineWall) açık sahnedeki boss bileşenlerine bağlar.
 public static partial class PrototypeBuilder
 {
+    // Boss odaları (0.77, task_s/boss_rooms.py): BossArena sırasıyla zemin ve duvar çizimleri
+    static void BindBossRooms()
+    {
+        string[] names = { "Dev", "Vezir", "Yarisci", "Mantar", "Cekirdek" };
+        var floors = new Sprite[names.Length];
+        var walls = new Sprite[names.Length];
+        var center = new Vector2(0.5f, 0.5f);
+        for (int i = 0; i < names.Length; i++)
+        {
+            floors[i] = AsepriteLayer("BossRoom" + names[i], "Floor", 1, center)?[0];
+            walls[i] = AsepriteLayer("BossRoom" + names[i], "Wall", 1, center)?[0];
+        }
+        foreach (var w in Object.FindObjectsByType<WallNeon>(FindObjectsInactive.Include))
+        {
+            SetSprites(w, "roomFloors", floors);
+            SetSprites(w, "roomWalls", walls);
+            EditorUtility.SetDirty(w);
+        }
+    }
+
     static void BindBossFx()
     {
         var shockwave = TagFrames("FxShockwave", "Body", 16f, "play");

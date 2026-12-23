@@ -10,12 +10,18 @@ public class WallNeon : MonoBehaviour
     [SerializeField] private Material edgeMaterial;
     [SerializeField] private RectInt outer = new RectInt(-18, -11, 36, 22); // iç alan
     [SerializeField] private RectInt[] blocks;                              // sütunlar
+    // Boss odaları (0.77): her boss'un kendi zemini ve duvarı, BossArena'daki sırayla (Dev, Vezir, Yarışçı, Mantar, Çekirdek)
+    [SerializeField] private Sprite[] roomFloors;
+    [SerializeField] private Sprite[] roomWalls;
 
     public static WallNeon Instance { get; private set; }
 
     const float EdgeWidth = 1.5f / 16f, EdgeFlashWidth = 3f / 16f, GlowScale = 4f, FlashTime = 0.7f, Tint = 0.75f;
     private readonly List<SpriteRenderer> parts = new List<SpriteRenderer>();
     private EnemyColor color = EnemyColor.Red;
+    private SpriteRenderer roomFloor;
+    const float FloorTint = 0.4f;
+    public bool HasRoom => roomFloor != null;
     private float flash;
 
     private void Awake()
@@ -29,6 +35,29 @@ public class WallNeon : MonoBehaviour
     private void OnDestroy()
     {
         if (Instance == this) Instance = null;
+    }
+
+    // Seçilen boss'un odasını açar. Eski karolar görünmez olur, duvar çarpışması onlarda kalır.
+    public void SetRoom(int index)
+    {
+        if (roomFloors == null || roomWalls == null || index >= roomFloors.Length || index >= roomWalls.Length) return;
+        if (roomFloors[index] == null || roomWalls[index] == null || HasRoom) return;
+        foreach (var old in GetComponentsInChildren<UnityEngine.Tilemaps.TilemapRenderer>()) old.enabled = false;
+        SpriteRenderer Make(string name, Sprite s, int order)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);
+            go.transform.position = outer.center;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = s;
+            sr.sortingOrder = order;
+            return sr;
+        }
+        roomFloor = Make("RoomFloor", roomFloors[index], -10);
+        var wall = Make("WallFrame", roomWalls[index], 2); // adı ArenaLayout.Paint'in boyadığı duvar parçası
+        if (edgeMaterial != null) wall.sharedMaterial = edgeMaterial;
+        parts.Add(wall);
+        Apply();
     }
 
     public void SetColor(EnemyColor c, bool withFlash)
@@ -57,6 +86,7 @@ public class WallNeon : MonoBehaviour
             tint = Color.Lerp(tint, bright, f * f);
         }
         if (walls != null) walls.color = tint;
+        if (roomFloor != null) roomFloor.color = Color.Lerp(Color.white, neon, FloorTint * (1f - 0.5f * f));
         Color core = Color.Lerp(neon, Color.white, 0.35f + 0.55f * f);
         Color glow = neon; glow.a = Mathf.Lerp(0.4f, 0.8f, f);
         Color fill = neon; fill.a = Mathf.Lerp(0.12f, 0.4f, f);

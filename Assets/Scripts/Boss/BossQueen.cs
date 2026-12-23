@@ -96,7 +96,7 @@ public class BossQueen : FinalBoss
     private void BuildBoard()
     {
         var fx = ArenaFx.Instance;
-        if (fx == null) return;
+        if (fx == null || (WallNeon.Instance != null && WallNeon.Instance.HasRoom)) return; // tahta odanın zemininde çizili
         var n = Cells;
         for (int x = 0; x < n.x; x++)
             for (int y = 0; y < n.y; y++)

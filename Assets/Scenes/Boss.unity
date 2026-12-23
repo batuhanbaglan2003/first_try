@@ -12670,6 +12670,18 @@ MonoBehaviour:
     width: 36
     height: 22
   blocks: []
+  roomFloors:
+  - {fileID: -6414667948684561711, guid: 8020938b112acfa4eb6f72a84b4aa007, type: 3}
+  - {fileID: 7307261966992864983, guid: c24bd15c6b929bc4cade003f2d1bda71, type: 3}
+  - {fileID: -8236978216808787293, guid: 67ab760c638f41647af89eeae51e1cda, type: 3}
+  - {fileID: -4611561023024992720, guid: 8f8dcf0c94be4654383ac82ae17424f8, type: 3}
+  - {fileID: -4631090673572721381, guid: 52d60e5d39e7f12428c60478f761168f, type: 3}
+  roomWalls:
+  - {fileID: -8702419098270847902, guid: 8020938b112acfa4eb6f72a84b4aa007, type: 3}
+  - {fileID: 5595090771893684514, guid: c24bd15c6b929bc4cade003f2d1bda71, type: 3}
+  - {fileID: -2515474082136996638, guid: 67ab760c638f41647af89eeae51e1cda, type: 3}
+  - {fileID: -4515532861983654602, guid: 8f8dcf0c94be4654383ac82ae17424f8, type: 3}
+  - {fileID: 552159247656402783, guid: 52d60e5d39e7f12428c60478f761168f, type: 3}
 --- !u!156049354 &2101219736
 Grid:
   m_ObjectHideFlags: 0
