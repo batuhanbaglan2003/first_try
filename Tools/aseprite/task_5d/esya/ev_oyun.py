@@ -113,7 +113,7 @@ def m_wardrobe():
         c.r(x + 5, b - 16, 9, 3, O); c.r(x + 6, b - 16, 7, 2, '8A5A3C'); c.r(x + 27, b - 16, 9, 3, O); c.r(x + 28, b - 16, 7, 2, '5A3A4C')
     base = over(a, R(inn)); L_ = cut(a, lambda u, v: x + 3 <= u <= x + 21 and b - 50 <= v <= b - 13); R_ = cut(a, lambda u, v: x + 22 <= u <= x + 40 and b - 50 <= v <= b - 13)
     return [a] + [over(over(base, squash(L_, x + 3, x + 21, w, x + 3)), squash(R_, x + 22, x + 40, w, x + 41 - w)) for w in (15, 10, 6, 4)]
-def m_bed(): return [R(lambda c: bed2(c, 134, 138, s)) for s in (0, .2, .45, .75, 1.08, 1)]
+def m_bed(): return [R(lambda c: takim.bed3(c, 134, 138, s)) for s in (0, .2, .45, .75, 1.06, 1)]
 # ---- çamaşırlık
 def m_washdoor():
     x, b = 57, 92; X_, Y_ = x + 17, b - 17; a, z = R(lambda c: washer(c, x, b, 0)), R(lambda c: washer(c, x, b, 1)); near = lambda u, v: u < x + 6 and Y_ - 12 <= v <= Y_ + 12; base = over(cut(z, lambda u, v: not near(u, v)), cut(a, near)); leaf = cut(a, lambda u, v: (u - X_) ** 2 + (v - Y_) ** 2 <= 127)
@@ -171,14 +171,13 @@ def m_clock(): # akrep ve yelkovan bir tur döner, sonra vurur (24-25)
             for L_, t in ((3.6, i * 30), (2.4, 90 + i * 15)): s = math.radians(t); [c.p(x + 9 + round(math.sin(s) * q / 2), b - 11 - round(math.cos(s) * q / 2), O) for q in range(int(L_ * 2) + 1)]
         return over(a, R(g))
     return fr + [f(i) for i in range(1, 24)] + [shift(a, -1), shift(a, 1)]
-def m_pillow():
-    def f(h, s):
-        def g(c): rr(c, 126 - s, 163 - 13 + 2 * s - h, 17 + 2 * s, 13 - 2 * s, BLU, 3); [c.p(130 + i * 4, 156 + s - h + (i % 2) * 2 - 1, BLU[0]) for i in range(3)]
-        return R(g)
-    return [f(*p) for p in ((0, 0), (0, 2), (4, 0), (8, 0), (10, 0), (9, 0), (5, 0), (0, 2), (2, 0), (3, 0), (0, 1))]
+def m_pillow(): # kanepenin kırlenti: ezilir (ortadan satır eksilir), zıplar
+    a = R(lambda c: takim.cushion(c, 133, 120, BLU))
+    def f(h, s): q = cut(a, lambda u, v: not 112 <= v < 112 + s); return shift(shift(q, 0, s, lambda u, v: v < 112), 0, -h)
+    return [f(*p) for p in ((0, 0), (0, 3), (4, 0), (8, 0), (10, 0), (9, 0), (5, 0), (0, 3), (2, 0), (3, 0), (0, 1))]
 def m_book(): # dergide sayfa çevrilir
     def f(w, h): # w: sayfanın ucu, sırttan sağa ya da sola
-        def g(c): a = min(0, w); n = abs(w); [(c.r(169 + a - (1 if w < 0 else 0), 131 - h * (abs(i - (0 if w > 0 else n)) and 1) + j, n + 2, 1, O if j in (0, 7) else 'FFFFFF' if w > 0 else 'E4E0F0') if i == 0 else None) for i in range(1) for j in range(8)]; n > 3 and c.r(169 + a + 1, 134 - h, n - 2, 1, '8C90A0')
+        def g(c): a = min(0, w); n = abs(w); [(c.r(169 + a - (1 if w < 0 else 0), 150 - h * (abs(i - (0 if w > 0 else n)) and 1) + j, n + 2, 1, O if j in (0, 7) else 'FFFFFF' if w > 0 else 'E4E0F0') if i == 0 else None) for i in range(1) for j in range(8)]; n > 3 and c.r(169 + a + 1, 153 - h, n - 2, 1, '8C90A0')
         return R(g)
     return [NONE, f(7, 1), f(5, 2), f(2, 3), f(-2, 3), f(-5, 2), f(-7, 1)]
 def m_noise(x, y, gap): # fotoğraftaki silik iz karıncalanır
@@ -191,7 +190,7 @@ MOVES = dict(
     yatak=dict(LampL=lambda: m_lamp(lambda c, o: lamp_(c, 69, 69, o)), LampR=lambda: m_lamp(lambda c, o: lamp_(c, 188, 69, o)), Ball=m_ball, Wardrobe=m_wardrobe, Hide=m_bed, Noise=lambda: m_noise(117, 24, 2)),
     camasir=dict(WasherL=m_washer, MicroView=m_lens, Iron=m_iron, Line=m_line, Hide=m_washdoor),
     koridor=dict(Phone=m_phone, Coats=m_coats, PlantL=lambda: m_plant(108), PlantR=lambda: m_plant(534), Noise=lambda: m_noise(180, 54, 2)),
-    salon=dict(Clock=m_clock, FloorLamp=lambda: m_lamp(lambda c, o: flamp(c, 34, 186, o)), Pillow=m_pillow, Book=m_book, Noise=lambda: m_noise(272, 29, 3)))
+    salon=dict(Clock=m_clock, FloorLamp=lambda: m_lamp(lambda c, o: flamp(c, 95, 134, o)), Pillow=m_pillow, Book=m_book, Noise=lambda: m_noise(272, 29, 3)))
 SIZE = dict(mutfak=('EvMutfakOyun', 268, 204), banyo=('EvBanyoOyun', 220, 196), yatak=('EvYatakOyun', 268, 204), camasir=('EvCamasirOyun', 220, 196), koridor=('EvKoridorOyun', 660, 262), salon=('EvSalonOyun', 340, 214))
 def write(f, W, H, S, chk): # katman başına kareler, kısa olanın sonu boş
     n = max(len(v) for v in S.values()); L = []

@@ -150,14 +150,14 @@ ScriptedImporter:
     uvTransform: {x: 1, y: 4}
   - name: TapeGlow
     originalName: 
-    pivot: {x: -1.8000001, y: 1.9000002}
+    pivot: {x: -2.5000002, y: 1.9000002}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
       x: 474
-      y: 25
+      y: 4
       width: 10
       height: 10
     spriteID: 5afa970434996e04e93352550b7abcde
@@ -168,7 +168,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 322, y: -58}
+    uvTransform: {x: 315, y: -79}
   - name: Vanity
     originalName: 
     pivot: {x: -1.5869564, y: -0.18867935}
@@ -240,7 +240,7 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 474
+      x: 448
       y: 4
       width: 18
       height: 13
@@ -252,19 +252,19 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 437, y: -68}
+    uvTransform: {x: 411, y: -68}
   - name: CableTopGlow
     originalName: 
-    pivot: {x: -1.111111, y: 1.9285715}
+    pivot: {x: -19, y: 14.500001}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 448
+      x: 502
       y: 4
-      width: 18
-      height: 14
+      width: 2
+      height: 2
     spriteID: aab2dc1709c83f54899167e810a9eb64
     spriteBone: []
     spriteOutline: []
@@ -273,19 +273,19 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 294, y: -71}
+    uvTransform: {x: 330, y: -69}
   - name: CableTopOpenGlow
     originalName: 
-    pivot: {x: -1.5333337, y: 2.0769231}
+    pivot: {x: -18, y: 4.2500005}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 328
-      y: 43
-      width: 15
-      height: 13
+      x: 492
+      y: 4
+      width: 2
+      height: 4
     spriteID: 2c820808b72473841a291bf127fcd13c
     spriteBone: []
     spriteOutline: []
@@ -294,7 +294,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 171, y: -32}
+    uvTransform: {x: 322, y: -81}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:

@@ -1,6 +1,7 @@
 # Öbür boyutun evi, ikinci tur taslaklar: ayrıntılı eşyalar (ev_esya.py), kademeli koridor, her odada kaseti alma etkileşimi.
 # python Tools/aseprite/task_5d/esya/ev_yeni.py [koridor mutfak banyo yatak camasir salon etkilesim] → docs/mockups/5d/ev2/
 from ev_esya import *
+import takim
 OUT2 = 'docs/mockups/5d/ev2'
 def out(c, R, n, k=4):
     if isinstance(c, LC): return c, R
@@ -82,8 +83,8 @@ def banyo(op=False):
 def yatak_(op=False):
     W, H = 268, 204; m = 134; c, R = make(W, H, paper('8E4A50', '84424A', 'A25E60', ('C8A890', 'A8866E', '6E5044')), planks(['74504A', '6C4844', '7C564E'], '462E34'), 14, 78, bot_(W, H, m, 18)); b = 92
     rug2(c, m, 108, 132, 50, ('4A1E2C', 'A8763C', '6E2C38', 'D8AE6A')); under2(c, 18, b, 40); on(c, 'Wardrobe', lambda: wardrobe(c, 16, b)); under2(c, 68, b, 18); on(c, 'Stands', lambda: nstand(c, 67, b, 0)); under2(c, 181, b, 18); on(c, 'Stands', lambda: nstand(c, 179, b, 1)); under2(c, 209, b, 40); on(c, 'Vanity', lambda: vanity(c, 208, b))
-    under2(c, m - 38, 138, 78); on(c, 'Hide', lambda: bed2(c, m, 138, 1 if op else 0)); ell2(c, 230, 108, 12, 3); on(c, 'Stool', lambda: stool_(c, 219, 108)); photo_(c, m - 17, 24, 'dmks', gap=2); ell2(c, 36, 132, 18, 4); on(c, 'Weights', lambda: sports(c, 20, 132))
-    rope(c, [(132, 196), (128, 184), (142, 176), (160, 180), (156, 168), (144, 172), (150, 180), (176, 172), (194, 158), (186, 142), (180, 130), (166, 126), (160, 118)] + ([(157, 116)] if op else [(154, 115)]), 'r')
+    under2(c, m - 38, 138, 78); on(c, 'Hide', lambda: takim.bed3(c, m, 138, 1 if op else 0)); ell2(c, 230, 108, 12, 3); on(c, 'Stool', lambda: stool_(c, 219, 108)); photo_(c, m - 17, 24, 'dmks', gap=2); ell2(c, 36, 132, 18, 4); on(c, 'Weights', lambda: sports(c, 20, 132))
+    rope(c, [(132, 196), (128, 184), (142, 176), (160, 180), (156, 168), (144, 172), (150, 180), (176, 172), (194, 158), (186, 142), (180, 130)] + ([(175, 122), (170, 115)] if op else [(172, 129)]), 'r')
     who(c, 214, 154); finish2(c, (.76, .70, .88), [(150, 118, 70, 46, (.30, .08, .12), 1, None), (77, 56, 60, 54, (.50, .32, .12), 1, None), (196, 56, 60, 54, (.50, .32, .12), 1, None), (m, 196, 50, 36, (.28, .22, .44), 1, None)]); return c, R
 
 def camasir_(op=False):
@@ -100,7 +101,7 @@ def salon_():
     c, R = make(W, H, paper('4E7470', '466A68', '64908A', ('B8A890', '94846E', '5E5048')), FLOOR, t, f); b = 82
     bx(c, m - 30, b - 60, 60, 61, ('CCC0A6', 'A0957F', '6E6458')); c.r(m - 26, b - 56, 52, 56, O); c.r(m - 25, b - 55, 50, 55, '3A2E58'); [c.r(m - 25, b - 20 + j, 50, 1, ('6A5088', '5A4478')[j % 5 == 0]) for j in range(20)]
     c.r(m - 25, b - 26, 50, 2, '8A7CA0'); [(c.r(m + s, b - 55, 6, 55, WD['a']), c.r(m + s + (5 if s < 0 else 0), b - 55, 1, 55, O), c.r(m + s + (0 if s < 0 else 1), b - 55, 1, 55, WD['hi']), c.r(m + s + 3, b - 28, 1, 4, 'F0D898')) for s in (-25, 19)]
-    [night_win(c, m + s, 28, ('7A4A6A', '9A6688', '5A3450')) for s in (-54, 54)]; b = 94; rug2(c, m, 112, 150, 62, ('2A3A44', 'B08A50', '3E5A62', 'E0C080'))
+    [night_win(c, m + s, 28, ('7A4A6A', '9A6688', '5A3450')) for s in (-54, 54)]; b = 94; rug2(c, m, 122, 164, 58, ('2A3A44', 'B08A50', '3E5A62', 'E0C080'))
     x = 22; under2(c, x, b + 14, 40); part(c, 'Arcade'); PU = ('8E7AD0', '54429A', '332860', '') # arcade
     rr(c, x, b - 64, 40, 78, PU, 2); c.r(x + 36, b - 60, 3, 72, '332860'); rr(c, x + 3, b - 61, 34, 12, ('FFE8A8', 'F2B84C', 'B87830', ''), 1); glow(c, lambda c: (c.r(x + 5, b - 59, 30, 8, 'F8C860'), [sp(c, x + 7 + i * 7, b - 52, '..k.. .kkk. kkkkk .kkk. ..k..', dict(k=q)) for i, q in enumerate(('C83A4C', '3A62B8', 'A8641C', '2E8A4C'))]))
     c.r(x + 4, b - 47, 32, 27, O); c.r(x + 5, b - 46, 30, 25, '2A2E3A'); part(c, 'ArcadeScreen'); glow(c, lambda c: (c.r(x + 7, b - 44, 26, 20, '18204A'), c.r(x + 7, b - 44, 26, 1, '34407A'), [sp(c, x + 9 + i * 6, b - 37 + (i % 2) * 3, '.a. aaa a.a', dict(a=CK[k][1])) for i, k in enumerate('rbyg')], sp(c, x + 18, b - 25, '.w. www', dict(w='F4F6FF')), c.r(x + 19, b - 30, 1, 2, 'FFF2A8'), c.p(x + 28, b - 41, 'FFFFFF'), c.p(x + 10, b - 29, 'FFFFFF')))
@@ -108,15 +109,12 @@ def salon_():
     rr(c, x + 11, b - 6, 18, 15, ('5A5E6E', '2E323E', '1A1C24', ''), 1); [(c.r(x + 14 + i * 7, b - 3, 4, 6, O), c.r(x + 15 + i * 7, b - 2, 2, 4, 'E0AE3E')) for i in (0, 1)]; [c.p(x + 4 + i, b - 8 + i * 2 + s, '8E7AD0') for i in range(6) for s in (0, 1)]
     part(c, 'Back'); x = 266; under2(c, x, b + 10, 52); part(c, 'Buffet'); [c.r(x + a, b + 9, 4, 3, O) for a in (2, 48)]; wood(c, x, b - 20, 54, 30, 'b', 5); rr(c, x - 2, b - 24, 58, 6, WOD, 1); [(rr(c, x + 3 + i * 24, b - 16, 24, 23, WOD, 1), rr(c, x + 6 + i * 24, b - 13, 18, 17, (WD['c'], WD['b'], WD['hi'], ''), 2, WD['d']), c.r(x + (24 if i == 0 else 29), b - 7, 1, 5, 'F0D898')) for i in (0, 1)]
     c.r(x + 3, b - 24, 50, 3, 'F2E8DC'); [c.p(x + 3 + i, b - 21, 'F2E8DC') for i in range(0, 50, 2)]; on(c, 'Clock', lambda: shelfclock(c, x + 8, b - 23)); vase(c, x + 34, b - 23); part(c, 'Back'); photo_(c, x + 6, 29, 'ndmks', gap=3); lampw(c, 80, 40)
-    y = 126; ell2(c, m, y + 20, 34, 6); part(c, 'CoffeeTable'); [c.r(m + s, y + 15, 4, 8, O) or c.r(m + s + 1, y + 15, 2, 7, WD['b']) for s in (-26, 22)]; rr(c, m - 28, y, 56, 18, WOD, 2); board(c, m - 26, y + 2, 52, 11, 'a', 9); c.r(m - 27, y + 13, 54, 1, WD['d']); c.r(m - 14, y + 2, 28, 10, 'F2E8DC'); [c.p(m - 14 + i, y + 12, 'F2E8DC') for i in range(0, 28, 2)]
+    part(c, 'Back'); under2(c, m - 47, 134, 94); on(c, 'Sofa', lambda: takim.couch(c, m - 49, 134, 3)); on(c, 'Pillow', lambda: takim.cushion(c, m - 37, 120, BLU)); on(c, 'Throw', lambda: (takim.cushion(c, m + 20, 120, YEL), takim.throw_(c, m + 37, 134)))
+    part(c, 'Back'); under2(c, 240, 146, 42); on(c, 'Armchair', lambda: takim.couch(c, 238, 146, 1))
+    y = 145; ell2(c, m, y + 20, 34, 6); part(c, 'CoffeeTable'); [c.r(m + s, y + 15, 4, 8, O) or c.r(m + s + 1, y + 15, 2, 7, WD['b']) for s in (-26, 22)]; rr(c, m - 28, y, 56, 18, WOD, 2); board(c, m - 26, y + 2, 52, 11, 'a', 9); c.r(m - 27, y + 13, 54, 1, WD['d']); c.r(m - 14, y + 2, 28, 10, 'F2E8DC'); [c.p(m - 14 + i, y + 12, 'F2E8DC') for i in range(0, 28, 2)]
     teaglass(c, m - 24, y + 11); teaglass(c, m + 16, y + 11); sp(c, m - 9, y + 11, 'wwwwwwwwowwwwwwww waaawwwwowrrrrwww wwwwwwwwowrrrrwbb waaaaawwowwwwwwww waaawwwwowbbbbbww wwwwwwwwowwwwwwww', dict(w='FFFFFF', o='B8AC94', a='8C90A0', r='BE4A44', b='5A88B8'))
-    SF = ('C890A4', '9A6078', '6A4058', ''); y = 164; part(c, 'Back'); ell2(c, m, y + 18, 58, 6); part(c, 'Sofa'); rr(c, m - 50, y - 6, 100, 25, SF, 2); [c.r(m + s, y - 3, 1, 17, '5C3850') for s in (-17, 16)]; [c.p(m - 34 + i * 33 + s, y + 5, '5C3850') for i in range(3) for s in (-8, 8)]
-    on(c, 'Pillow', lambda: pillow(c, m - 44, y - 1, BLU)); pillow(c, m - 26, y, YEL); [rr(c, m + s, y - 11, 13, 31, SF, 3) for s in (-58, 45)]; [c.r(m + s, y + 19, 5, 2, O) for s in (-54, 49)]
-    for j in range(17): c.r(m + 14, y - 9 + j, 26, 1, ('D8AE6A', 'BE4A44', 'D8AE6A', 'F2E8DC')[j // 2 % 4]) # battaniye
-    c.r(m + 13, y - 10, 28, 1, O); c.r(m + 13, y - 9, 1, 17, O); c.r(m + 40, y - 9, 1, 17, O); [c.r(m + 14 + i * 2, y + 8, 1, 3, 'D8AE6A') for i in range(13)]
-    part(c, 'Back'); x = 246; y = 150; ell2(c, x + 16, y + 3, 22, 5); part(c, 'Armchair'); G = ('A8CCB4', '6A9080', '456458', ''); rr(c, x + 20, y - 38, 14, 40, G, 4); rr(c, x - 1, y - 18, 27, 20, G, 3); rr(c, x + 1, y - 24, 23, 8, G, 2); c.r(x + 4, y - 14, 18, 1, '456458'); [c.r(x + a, y + 1, 4, 3, O) for a in (2, 27)]; pillow(c, x + 7, y - 21, RED) if False else None
-    part(c, 'Back'); ell2(c, 43, 184, 9, 3); on(c, 'FloorLamp', lambda: flamp(c, 34, 186)); alt(c, 'FloorLampOff', lambda: flamp(c, 34, 186, False)); who(c, 112, 118)
-    finish2(c, (.74, .72, .92), [(43, 148, 90, 66, (.52, .34, .10), 1, None), (80, 48, 60, 50, (.36, .23, .07), .9, None), (42, 60, 54, 60, (.26, .20, .56), 1, None), (m, 86, 60, 44, (.24, .18, .46), 1, None), (300, 70, 54, 54, (.24, .18, .16), 1, None)]); return out(c, R, 'salon')
+    part(c, 'Back'); ell2(c, 104, 132, 9, 3); on(c, 'FloorLamp', lambda: flamp(c, 95, 134)); who(c, 62, 160)
+    finish2(c, (.74, .72, .92), [(104, 96, 90, 66, (.52, .34, .10), 1, None), (80, 48, 60, 50, (.36, .23, .07), .9, None), (42, 60, 54, 60, (.26, .20, .56), 1, None), (m, 86, 60, 44, (.24, .18, .46), 1, None), (300, 70, 54, 54, (.24, .18, .16), 1, None)]); return out(c, R, 'salon')
 
 def crop(c, x, y, w, h): return [[c.d.get((x + i, y + j), (14, 11, 22)) for i in range(w)] for j in range(h)]
 def etkilesim(): # önce / sonra çiftleri tek sayfada
@@ -131,5 +129,5 @@ def etkilesim(): # önce / sonra çiftleri tek sayfada
     for i, (q, s) in enumerate(((0, 0), (.35, 0), (.75, 0), (1, 0), (1, 1), (1, 2))): pdoor(c, 6 + i * 43, 64, 'b', q, s)
     big([[c.d[x, y] for x in range(262)] for y in range(72)], f'{OUT2}/kapi.png', 5); print('etkilesim')
 if __name__ == '__main__':
-    import os; os.makedirs(OUT2, exist_ok=True); F = dict(koridor=koridor, salon=salon_, etkilesim=etkilesim, mutfak=lambda: out(*mutfak(), 'mutfak'), banyo=lambda: out(*banyo(), 'banyo'), yatak=lambda: out(*yatak_(), 'yatak_odasi'), camasir=lambda: out(*camasir_(), 'camasirlik'))
+    import os; os.makedirs(OUT2, exist_ok=True); F = dict(koridor=koridor, salon=salon_, etkilesim=etkilesim, mutfak=lambda: out(*mutfak(), 'mutfak'), banyo=lambda: out(*banyo(), 'banyo'), yatak=lambda: out(*yatak_(), 'yatak_odasi'), yatak_acik=lambda: out(*yatak_(True), 'yatak_acik'), camasir=lambda: out(*camasir_(), 'camasirlik'))
     for n in (sys.argv[1:] or F): F[n]()

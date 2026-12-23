@@ -54,10 +54,10 @@ public static partial class PrototypeBuilder
         new HouseRoom
         {
             file = "EvSalon", w = 340, h = 214, ambient = new Color(.70f, .68f, .90f),
-            items = new[] { ("Arcade", 108f, 0), ("ArcadeScreen", 108f, 2), ("Buffet", 104f, 0), ("CoffeeTable", 149f, 0), ("Sofa", 185f, 0), ("Armchair", 154f, 0) },
-            blocks = new[] { new Rect(22, 95, 40, 13), new Rect(267, 94, 54, 10), new Rect(142, 134, 56, 14), new Rect(112, 164, 116, 20), new Rect(246, 136, 34, 17), new Rect(37, 182, 13, 5) },
+            items = new[] { ("Arcade", 108f, 0), ("ArcadeScreen", 108f, 2), ("Buffet", 104f, 0), ("CoffeeTable", 168f, 0), ("Sofa", 134f, 0), ("Throw", 134f, 4), ("Armchair", 146f, 0) },
+            blocks = new[] { new Rect(22, 95, 40, 13), new Rect(267, 94, 54, 10), new Rect(142, 153, 56, 14), new Rect(122, 121, 96, 12), new Rect(239, 133, 44, 12), new Rect(97, 129, 13, 5) },
             edge = new float[] { 10, 95, 95, 95, 95, 83, 246, 83, 246, 95, 330, 95, 330, 187, 319, 198, 21, 198, 10, 187 },
-            lights = new[] { (43f, 148f, 90f, 66f, .54f, .35f, .10f), (80f, 48f, 60f, 50f, .36f, .23f, .07f), (42f, 60f, 54f, 60f, .26f, .20f, .58f), (170f, 86f, 60f, 44f, .24f, .18f, .46f), (300f, 70f, 54f, 54f, .24f, .18f, .16f) },
+            lights = new[] { (104f, 96f, 90f, 66f, .54f, .35f, .10f), (80f, 48f, 60f, 50f, .36f, .23f, .07f), (42f, 60f, 54f, 60f, .26f, .20f, .58f), (170f, 86f, 60f, 44f, .24f, .18f, .46f), (300f, 70f, 54f, 54f, .24f, .18f, .16f) },
         },
         // Renk odalarında ilk ışık odanın rengidir: kaset alınınca söner
         new HouseRoom
@@ -78,7 +78,7 @@ public static partial class PrototypeBuilder
         },
         new HouseRoom
         {
-            file = "EvYatak", w = 268, h = 204, ambient = new Color(.72f, .66f, .86f), cassette = (new Rect(134, 100, 38, 37), 157f, 92f),
+            file = "EvYatak", w = 268, h = 204, ambient = new Color(.72f, .66f, .86f), cassette = (new Rect(134, 100, 38, 37), 164f, 90f),
             items = new[] { ("Stands", 92f, 0), ("Vanity", 92f, 0), ("Stool", 108f, 0), ("Weights", 132f, 0) }, hide = (6, 138f, 0),
             blocks = new[] { new Rect(16, 79, 45, 12), new Rect(67, 79, 24, 13), new Rect(179, 79, 23, 13), new Rect(91, 79, 86, 22), new Rect(96, 100, 76, 37), new Rect(208, 79, 44, 12), new Rect(219, 100, 22, 8), new Rect(38, 125, 18, 7) },
             edge = new float[] { 10, 79, 258, 79, 258, 175, 247, 186, 151, 186, 151, 198, 117, 198, 117, 186, 21, 186, 10, 175 },
@@ -441,17 +441,17 @@ public static partial class PrototypeBuilder
         AddToy(hall, "PlantR 9", 182f, 0, new Rect(538, 175, 13, 7), 544, 146, input, child, new ToySpec { start = "1-8" });
         AddToy(hall, "Noise 6", 0f, -940, new Rect(184, 98, 28, 8), 197, 46, input, child, new ToySpec { idle = -1, loop = "0-5", loopFps = 14f, loopTime = 1.5f });
         // Salon
-        AddToy(living, "FloorLamp 3", 187f, 0, new Rect(37, 182, 13, 5), 43, 132, input, child, new ToySpec { start = "2 1 0 2 1 2", end = "2 0 2 1 0 1", fps = 16f, stays = true, lamp = 0 });
+        AddToy(living, "FloorLamp 3", 135f, 0, new Rect(97, 129, 13, 5), 104, 78, input, child, new ToySpec { start = "2 1 0 2 1 2", end = "2 0 2 1 0 1", fps = 16f, stays = true, lamp = 0 });
         AddToy(living, "Clock 26", 104f, 2, new Rect(272, 94, 24, 10), 283, 42, input, child, new ToySpec
         {
             start = "1-23 0*3 24 25 24 25 24 25 0*5 24 25 24 25 24 25 0*3", fps = 20f, puffs = new[] { ("Note", 283f, 48f, 0f, 1.4f, 7f, 0f, 24, 1) },
         });
         AddToy(living, "Noise 6", 0f, -940, new Rect(302, 94, 18, 10), 293, 22, input, child, new ToySpec { idle = -1, loop = "0-5", loopFps = 14f, loopTime = 1.5f });
-        AddToy(living, "Pillow 11", 185f, 2, new Rect(112, 164, 24, 20), 134, 138, input, child, new ToySpec
+        AddToy(living, "Pillow 11", 134f, 2, new Rect(128, 121, 26, 12), 141, 88, input, child, new ToySpec
         {
-            start = "1*2 2-10", fps = 16f, puffs = new[] { ("Dust", 134f, 160f, 0f, .9f, 8f, 0f, 7, 4) },
+            start = "1*2 2-10", fps = 16f, puffs = new[] { ("Dust", 141f, 118f, 0f, .9f, 8f, 0f, 7, 4) },
         });
-        AddToy(living, "Book 7", 149f, 2, new Rect(158, 134, 22, 14), 169, 118, input, child, new ToySpec { start = "1-6 0*4 1-6", fps = 14f });
+        AddToy(living, "Book 7", 168f, 2, new Rect(158, 153, 22, 14), 169, 136, input, child, new ToySpec { start = "1-6 0*4 1-6", fps = 14f });
         // Mutfak
         AddToy(kitchen, "Fridge 6", 92f, 0, new Rect(18, 79, 32, 13), 34, 26, input, child, new ToySpec
         {
