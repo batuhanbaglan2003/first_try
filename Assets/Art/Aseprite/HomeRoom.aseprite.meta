@@ -1,0 +1,1150 @@
+fileFormatVersion: 2
+guid: bd40bf0086bc98244a7d27d1e383cfe2
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: 62a9f0aa5b59740cfbadc7e5f9823bb0, type: 3}
+  importerVersion: 2
+  textureImporterSettings:
+    alphaSource: 1
+    mipMapMode: 0
+    enableMipMap: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+    convertToNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+    swizzle: 50462976
+    isReadable: 0
+    streamingMipmaps: 0
+    streamingMipmapsPriority: 0
+    vTOnly: 0
+    ignoreMipmapLimit: 0
+    nPOTScale: 1
+    sRGBTexture: 1
+    spriteMode: 2
+    spriteExtrude: 1
+    spriteMeshType: 1
+    alignment: 0
+    spritePivot: {x: 0.5, y: 0.5}
+    spritePixelsToUnits: 16
+    spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+    spriteGenerateFallbackPhysicsShape: 0
+    generateCubemap: 6
+    cubemapConvolution: 0
+    seamlessCubemap: 0
+    alphaIsTransparency: 1
+    spriteTessellationMethod: 0
+    spriteTessellationDetail: -1
+    spriteGeometrySubdivision: 0
+    textureType: 8
+    textureShape: 1
+    singleChannelComponent: 0
+    flipbookRows: 0
+    flipbookColumns: 0
+    ignorePngGamma: 0
+    cookieMode: 0
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+    normalMap: 0
+    textureFormat: 0
+    maxTextureSize: 0
+    lightmap: 0
+    compressionQuality: 0
+    linearTexture: 0
+    grayScaleToAlpha: 0
+    rGBM: 0
+    cubemapConvolutionSteps: 0
+    cubemapConvolutionExponent: 0
+    maxTextureSizeSet: 0
+    compressionQualitySet: 0
+    textureFormatSet: 0
+    applyGammaDecoding: 0
+  previousAsepriteImporterSettings:
+    fileImportMode: 1
+    importHiddenLayers: 0
+    layerImportMode: 0
+    defaultPivotSpace: 0
+    defaultPivotAlignment: 9
+    customPivotPosition: {x: 0.5, y: 0.5}
+    mosaicPadding: 4
+    spritePadding: 0
+    generateModelPrefab: 0
+    generateAnimationClips: 0
+    addSortingGroup: 1
+    addShadowCasters: 0
+    generateIndividualEvents: 1
+    generateSpriteAtlas: 1
+  asepriteImporterSettings:
+    fileImportMode: 1
+    importHiddenLayers: 0
+    layerImportMode: 0
+    defaultPivotSpace: 0
+    defaultPivotAlignment: 9
+    customPivotPosition: {x: 0.5, y: 0.5}
+    mosaicPadding: 4
+    spritePadding: 0
+    generateModelPrefab: 0
+    generateAnimationClips: 0
+    addSortingGroup: 1
+    addShadowCasters: 0
+    generateIndividualEvents: 1
+    generateSpriteAtlas: 1
+  platformSettingsDirtyTick: 0
+  singleSpriteImportData:
+  - name: 
+    originalName: 
+    pivot: {x: 0, y: 0}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    spriteID: 
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 0, y: 0}
+  animatedSpriteImportData:
+  - name: Back
+    originalName: 
+    pivot: {x: 0.5, y: 0.50212765}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 4
+      width: 326
+      height: 235
+    spriteID: 99b3167e86e0082428bdb12e6eeda83c
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 1, y: 2}
+  - name: SkyDay
+    originalName: 
+    pivot: {x: 0.5, y: -1.84375}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 338
+      y: 74
+      width: 168
+      height: 32
+    spriteID: 7ac0ce5446e27e64f8f1f0f499bb8d7f
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 256, y: -105}
+  - name: SkyEvening
+    originalName: 
+    pivot: {x: 0.5, y: -1.84375}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 338
+      y: 114
+      width: 168
+      height: 32
+    spriteID: 1d8f1d18fada2ee479965a53db354ac8
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 256, y: -65}
+  - name: BeamDay
+    originalName: 
+    pivot: {x: 0.45856354, y: -0.03124997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 247
+      width: 181
+      height: 32
+    spriteID: a627f02a06028fb45918b4793bbb883c
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -79, y: 126}
+  - name: BeamEvening
+    originalName: 
+    pivot: {x: 0.45856354, y: -0.03124997}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 193
+      y: 247
+      width: 181
+      height: 32
+    spriteID: cc3bed65d52ce7740a6c4c8cca4c11b5
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 110, y: 126}
+  - name: BulbGlow
+    originalName: 
+    pivot: {x: 0.5034014, y: -13.833334}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 106
+      y: 287
+      width: 294
+      height: 6
+    spriteID: 34a0474be6a17e14e894089caa655b72
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 88, y: 84}
+  - name: Shelf
+    originalName: 
+    pivot: {x: 2.7592592, y: -0.12658234}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 338
+      y: 154
+      width: 54
+      height: 79
+    spriteID: 68318be9255e6354984ef8bc05032cb9
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 321, y: 24}
+  - name: Tv
+    originalName: 
+    pivot: {x: 0.50000006, y: -0.32258055}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 338
+      y: 4
+      width: 98
+      height: 62
+    spriteID: 1667a45109a79db438a962372ede1938
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 221, y: -136}
+  - name: ScreenOn
+    originalName: 
+    pivot: {x: 0.5128204, y: -1.4000001}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 455
+      y: 287
+      width: 39
+      height: 30
+    spriteID: 627ec3bc376459548a07e4a234ac5201
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 309, y: 125}
+  - name: Desk
+    originalName: 
+    pivot: {x: -1.6379309, y: -0.06976737}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 444
+      y: 4
+      width: 58
+      height: 43
+    spriteID: 7e05d9f1260e9ab4d8789490838b0e14
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 183, y: -119}
+  - name: DeskGlow
+    originalName: 
+    pivot: {x: -19.285715, y: -38.000008}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 482
+      y: 234
+      width: 7
+      height: 1
+    spriteID: 52ef235136599da458f63801c6663dc2
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 181, y: 76}
+  - name: Bag
+    originalName: 
+    pivot: {x: -8, y: 0.111111}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 400
+      y: 219
+      width: 17
+      height: 18
+    spriteID: 2bdc435e4bdad4a45a4d8322839f46bb
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 98, y: 101}
+  - name: Chair
+    originalName: 
+    pivot: {x: -7.0624995, y: 0.15384628}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 482
+      y: 154
+      width: 16
+      height: 26
+    spriteID: f56e0d0c38d596a48a4a44c7c34f65f3
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 203, y: 38}
+  - name: Bed
+    originalName: 
+    pivot: {x: 2.0675676, y: 0.94736844}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 400
+      y: 154
+      width: 74
+      height: 57
+    spriteID: b3e205bdab4aa874bb22923cd448c16d
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 387, y: 88}
+  - name: Nightstand
+    originalName: 
+    pivot: {x: 5.740741, y: 2.125}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 360
+      width: 27
+      height: 40
+    spriteID: 393b3505cfea3b64c91585093386a86c
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -7, y: 325}
+  - name: LampGlow
+    originalName: 
+    pivot: {x: 9.625, y: 5.1818185}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 425
+      y: 219
+      width: 16
+      height: 11
+    spriteID: ef9d4481d677e184cbd21355ec85b2b5
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 413, y: 156}
+  - name: Chest
+    originalName: 
+    pivot: {x: -2.7804875, y: 1.2769231}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 287
+      width: 41
+      height: 65
+    spriteID: d3589bc0f4d646d4a81b856adf6173d5
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -276, y: 250}
+  - name: Castle
+    originalName: 
+    pivot: {x: -1.6756759, y: 2.7499998}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 382
+      y: 247
+      width: 37
+      height: 28
+    spriteID: 13f1fc2f244abeb478fa70f7e457c18e
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 154, y: 204}
+  - name: Truck
+    originalName: 
+    pivot: {x: -1.3913044, y: 4.882353}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 482
+      y: 188
+      width: 23
+      height: 17
+    spriteID: 298a46c23f0a60444aba2d06af26f987
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 284, y: 151}
+  - name: Cushion
+    originalName: 
+    pivot: {x: 0.49999985, y: 1.4615387}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 482
+      y: 213
+      width: 26
+      height: 13
+    spriteID: b8e6a25f990431a44941dddae9a446cf
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 329, y: 112}
+  - name: PadFloor
+    originalName: 
+    pivot: {x: 0.13333324, y: 0.15555558}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 53
+      y: 287
+      width: 45
+      height: 45
+    spriteID: b3bc5a1bd68959346a75750b7d2d4604
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -107, y: 174}
+  - name: PadCable
+    originalName: 
+    pivot: {x: 0, y: 0.049999952}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 408
+      y: 287
+      width: 39
+      height: 40
+    spriteID: afd2c1eccdd2a264cb7b77a00c56a07f
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 242, y: 169}
+  spriteSheetImportData: []
+  tileSetImportData: []
+  asepriteLayers:
+  - layerIndex: 0
+    uuid:
+      value0: 2778558511
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Back
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: Back
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 332
+        height: 240
+      spriteId: 99b3167e86e0082428bdb12e6eeda83c
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 1
+    uuid:
+      value0: 616438317
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: SkyDay
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: SkyDay
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 332
+        height: 240
+      spriteId: 7ac0ce5446e27e64f8f1f0f499bb8d7f
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 2
+    uuid:
+      value0: 3751512249
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: SkyEvening
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: SkyEvening
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 332
+        height: 240
+      spriteId: 1d8f1d18fada2ee479965a53db354ac8
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 3
+    uuid:
+      value0: 2081058679
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: BeamDay
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: BeamDay
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 332
+        height: 240
+      spriteId: a627f02a06028fb45918b4793bbb883c
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 4
+    uuid:
+      value0: 332848079
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: BeamEvening
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: BeamEvening
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 332
+        height: 240
+      spriteId: cc3bed65d52ce7740a6c4c8cca4c11b5
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 5
+    uuid:
+      value0: 722469328
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: BulbGlow
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: BulbGlow
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 332
+        height: 240
+      spriteId: 34a0474be6a17e14e894089caa655b72
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 6
+    uuid:
+      value0: 1131308474
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Shelf
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: Shelf
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 332
+        height: 240
+      spriteId: 68318be9255e6354984ef8bc05032cb9
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 7
+    uuid:
+      value0: 2706768688
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Tv
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: Tv
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 332
+        height: 240
+      spriteId: 1667a45109a79db438a962372ede1938
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 8
+    uuid:
+      value0: 3018842717
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: ScreenOn
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: ScreenOn
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 332
+        height: 240
+      spriteId: 627ec3bc376459548a07e4a234ac5201
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 9
+    uuid:
+      value0: 2213908457
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Desk
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: Desk
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 332
+        height: 240
+      spriteId: 7e05d9f1260e9ab4d8789490838b0e14
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 10
+    uuid:
+      value0: 4206482154
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: DeskGlow
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: DeskGlow
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 332
+        height: 240
+      spriteId: 52ef235136599da458f63801c6663dc2
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 11
+    uuid:
+      value0: 696030452
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Bag
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: Bag
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 332
+        height: 240
+      spriteId: 2bdc435e4bdad4a45a4d8322839f46bb
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 12
+    uuid:
+      value0: 1534575721
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Chair
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: Chair
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 332
+        height: 240
+      spriteId: f56e0d0c38d596a48a4a44c7c34f65f3
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 13
+    uuid:
+      value0: 3021629283
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Bed
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: Bed
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 332
+        height: 240
+      spriteId: b3e205bdab4aa874bb22923cd448c16d
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 14
+    uuid:
+      value0: 3440499644
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Nightstand
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: Nightstand
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 332
+        height: 240
+      spriteId: 393b3505cfea3b64c91585093386a86c
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 15
+    uuid:
+      value0: 717408631
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: LampGlow
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: LampGlow
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 332
+        height: 240
+      spriteId: ef9d4481d677e184cbd21355ec85b2b5
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 16
+    uuid:
+      value0: 3598052397
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Chest
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: Chest
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 332
+        height: 240
+      spriteId: d3589bc0f4d646d4a81b856adf6173d5
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 17
+    uuid:
+      value0: 3749812642
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Castle
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: Castle
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 332
+        height: 240
+      spriteId: 13f1fc2f244abeb478fa70f7e457c18e
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 18
+    uuid:
+      value0: 2348064819
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Truck
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: Truck
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 332
+        height: 240
+      spriteId: 298a46c23f0a60444aba2d06af26f987
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 19
+    uuid:
+      value0: 44810437
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Cushion
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: Cushion
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 332
+        height: 240
+      spriteId: b8e6a25f990431a44941dddae9a446cf
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 20
+    uuid:
+      value0: 3901186765
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: PadFloor
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: PadFloor
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 332
+        height: 240
+      spriteId: b3bc5a1bd68959346a75750b7d2d4604
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 21
+    uuid:
+      value0: 3223516508
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: PadCable
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: PadCable
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 332
+        height: 240
+      spriteId: afd2c1eccdd2a264cb7b77a00c56a07f
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  tileSets: []
+  platformSettings: []
+  generatePhysicsShape: 0
+  secondarySpriteTextures: []
+  previousTextureSize: {x: 512, y: 512}
+  canvasSize: {x: 332, y: 240}

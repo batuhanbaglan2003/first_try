@@ -1,0 +1,920 @@
+fileFormatVersion: 2
+guid: c486d5197815c5946b599aa40ec619aa
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: 62a9f0aa5b59740cfbadc7e5f9823bb0, type: 3}
+  importerVersion: 2
+  textureImporterSettings:
+    alphaSource: 1
+    mipMapMode: 0
+    enableMipMap: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+    convertToNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+    swizzle: 50462976
+    isReadable: 0
+    streamingMipmaps: 0
+    streamingMipmapsPriority: 0
+    vTOnly: 0
+    ignoreMipmapLimit: 0
+    nPOTScale: 1
+    sRGBTexture: 1
+    spriteMode: 2
+    spriteExtrude: 1
+    spriteMeshType: 1
+    alignment: 0
+    spritePivot: {x: 0.5, y: 0.5}
+    spritePixelsToUnits: 16
+    spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+    spriteGenerateFallbackPhysicsShape: 0
+    generateCubemap: 6
+    cubemapConvolution: 0
+    seamlessCubemap: 0
+    alphaIsTransparency: 1
+    spriteTessellationMethod: 0
+    spriteTessellationDetail: -1
+    spriteGeometrySubdivision: 0
+    textureType: 8
+    textureShape: 1
+    singleChannelComponent: 0
+    flipbookRows: 0
+    flipbookColumns: 0
+    ignorePngGamma: 0
+    cookieMode: 0
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+    normalMap: 0
+    textureFormat: 0
+    maxTextureSize: 0
+    lightmap: 0
+    compressionQuality: 0
+    linearTexture: 0
+    grayScaleToAlpha: 0
+    rGBM: 0
+    cubemapConvolutionSteps: 0
+    cubemapConvolutionExponent: 0
+    maxTextureSizeSet: 0
+    compressionQualitySet: 0
+    textureFormatSet: 0
+    applyGammaDecoding: 0
+  previousAsepriteImporterSettings:
+    fileImportMode: 1
+    importHiddenLayers: 0
+    layerImportMode: 0
+    defaultPivotSpace: 0
+    defaultPivotAlignment: 9
+    customPivotPosition: {x: 0.5, y: 0.5}
+    mosaicPadding: 4
+    spritePadding: 0
+    generateModelPrefab: 0
+    generateAnimationClips: 0
+    addSortingGroup: 1
+    addShadowCasters: 0
+    generateIndividualEvents: 1
+    generateSpriteAtlas: 1
+  asepriteImporterSettings:
+    fileImportMode: 1
+    importHiddenLayers: 0
+    layerImportMode: 0
+    defaultPivotSpace: 0
+    defaultPivotAlignment: 9
+    customPivotPosition: {x: 0.5, y: 0.5}
+    mosaicPadding: 4
+    spritePadding: 0
+    generateModelPrefab: 0
+    generateAnimationClips: 0
+    addSortingGroup: 1
+    addShadowCasters: 0
+    generateIndividualEvents: 1
+    generateSpriteAtlas: 1
+  platformSettingsDirtyTick: 0
+  singleSpriteImportData:
+  - name: 
+    originalName: 
+    pivot: {x: 0, y: 0}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    spriteID: 
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 0, y: 0}
+  animatedSpriteImportData:
+  - name: Back
+    originalName: 
+    pivot: {x: 0.49999997, y: 0.4977376}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 4
+      width: 554
+      height: 221
+    spriteID: 6a9da3b1d393cc147b2736120754fe2a
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 1, y: -2}
+  - name: BackGlow
+    originalName: 
+    pivot: {x: 0.727003, y: -0.16326539}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 566
+      y: 119
+      width: 337
+      height: 49
+    spriteID: 046f088c6812e5142a1ff6ccf184be19
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 531, y: -5}
+  - name: DoorB
+    originalName: 
+    pivot: {x: 5.4500003, y: -0.16326539}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 995
+      y: 4
+      width: 20
+      height: 49
+    spriteID: 6cf12423fa0dad246825e05a0c17a3eb
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 824, y: -120}
+  - name: Phone
+    originalName: 
+    pivot: {x: 0.84999985, y: -0.025641173}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 947
+      y: 4
+      width: 40
+      height: 39
+    spriteID: 4995a2347520674418bbd8514d4f4501
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 701, y: -113}
+  - name: DoorR
+    originalName: 
+    pivot: {x: -1.5500004, y: -0.16326539}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 961
+      y: 119
+      width: 20
+      height: 49
+    spriteID: 14803f83d597b27458694a2fae0f4c9b
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 650, y: -5}
+  - name: ExitDoor
+    originalName: 
+    pivot: {x: -4.2727275, y: -0.68965507}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 895
+      y: 4
+      width: 44
+      height: 58
+    spriteID: e6f209754f9d9254eb1864638b6f78f0
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 427, y: -152}
+  - name: ExitDoorGlow
+    originalName: 
+    pivot: {x: -4.4999995, y: -1.1111109}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 911
+      y: 119
+      width: 42
+      height: 36
+    spriteID: f55ebca0d1b6ba944b6e83f5fafc65df
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 442, y: -37}
+  - name: SockRGlow
+    originalName: 
+    pivot: {x: -28.57143, y: -17.750002}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 989
+      y: 142
+      width: 7
+      height: 4
+    spriteID: 41ea14f0fecc16c4fb7b2f48d515feaa
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 509, y: -45}
+  - name: SockBGlow
+    originalName: 
+    pivot: {x: -30.428572, y: -17.750002}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 1004
+      y: 142
+      width: 7
+      height: 4
+    spriteID: f3af45417b64ef243a4072bccc5d6c36
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 511, y: -45}
+  - name: SockYGlow
+    originalName: 
+    pivot: {x: -28.57143, y: -16.000002}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 989
+      y: 154
+      width: 7
+      height: 4
+    spriteID: 4cde138d073c6694e99243f54af6fd2c
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 509, y: -26}
+  - name: SockGGlow
+    originalName: 
+    pivot: {x: -30.428572, y: -16.000002}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 1004
+      y: 154
+      width: 7
+      height: 4
+    spriteID: c33882efe0b0d034396e109b20cfa14f
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 511, y: -26}
+  - name: Shoes
+    originalName: 
+    pivot: {x: -10, y: -2.0666664}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 989
+      y: 119
+      width: 24
+      height: 15
+    spriteID: 759f1bdb166213b43b4527ad6acb6381
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 469, y: -28}
+  - name: DoorG
+    originalName: 
+    pivot: {x: 5.3235297, y: 10.888889}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 947
+      y: 51
+      width: 34
+      height: 9
+    spriteID: 6ff559e51bccbe44b98ea1b8f6921cb9
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 848, y: 33}
+  - name: TubeG
+    originalName: 
+    pivot: {x: 24.5, y: 2.6875}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 937
+      y: 70
+      width: 8
+      height: 32
+    spriteID: ce379f4b10d74344aa39b31c14e73914
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 853, y: 40}
+  - name: DoorY
+    originalName: 
+    pivot: {x: -1.7352946, y: 10.888889}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 895
+      y: 70
+      width: 34
+      height: 9
+    spriteID: 47d9112ea4694f040b37107a68711de1
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 556, y: 52}
+  - name: TubeY
+    originalName: 
+    pivot: {x: -5.500001, y: 2.6875}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 953
+      y: 70
+      width: 8
+      height: 32
+    spriteID: d35567da2e62dd74490527e6e54d3a1c
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 629, y: 40}
+  - name: CablesGlow
+    originalName: 
+    pivot: {x: 0.7601246, y: 0.93457943}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 566
+      y: 4
+      width: 321
+      height: 107
+    spriteID: 327804c0b9e37d64a874764cad8c1975
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 530, y: -12}
+  spriteSheetImportData: []
+  tileSetImportData: []
+  asepriteLayers:
+  - layerIndex: 0
+    uuid:
+      value0: 2778558511
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Back
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: Back
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 560
+        height: 232
+      spriteId: 6a9da3b1d393cc147b2736120754fe2a
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 1
+    uuid:
+      value0: 3444537008
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: BackGlow
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: BackGlow
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 560
+        height: 232
+      spriteId: 046f088c6812e5142a1ff6ccf184be19
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 2
+    uuid:
+      value0: 2811683524
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: DoorB
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: DoorB
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 560
+        height: 232
+      spriteId: 6cf12423fa0dad246825e05a0c17a3eb
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 3
+    uuid:
+      value0: 4263477646
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Phone
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: Phone
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 560
+        height: 232
+      spriteId: 4995a2347520674418bbd8514d4f4501
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 4
+    uuid:
+      value0: 2811683540
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: DoorR
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: DoorR
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 560
+        height: 232
+      spriteId: 14803f83d597b27458694a2fae0f4c9b
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 5
+    uuid:
+      value0: 1452773798
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: ExitDoor
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: ExitDoor
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 560
+        height: 232
+      spriteId: e6f209754f9d9254eb1864638b6f78f0
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 6
+    uuid:
+      value0: 231004597
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: ExitDoorGlow
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: ExitDoorGlow
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 560
+        height: 232
+      spriteId: f55ebca0d1b6ba944b6e83f5fafc65df
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 7
+    uuid:
+      value0: 1439237289
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: SockRGlow
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: SockRGlow
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 560
+        height: 232
+      spriteId: 41ea14f0fecc16c4fb7b2f48d515feaa
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 8
+    uuid:
+      value0: 1439254681
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: SockBGlow
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: SockBGlow
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 560
+        height: 232
+      spriteId: f3af45417b64ef243a4072bccc5d6c36
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 9
+    uuid:
+      value0: 1439240100
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: SockYGlow
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: SockYGlow
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 560
+        height: 232
+      spriteId: 4cde138d073c6694e99243f54af6fd2c
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 10
+    uuid:
+      value0: 1439243158
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: SockGGlow
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: SockGGlow
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 560
+        height: 232
+      spriteId: c33882efe0b0d034396e109b20cfa14f
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 11
+    uuid:
+      value0: 3503961522
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Shoes
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: Shoes
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 560
+        height: 232
+      spriteId: 759f1bdb166213b43b4527ad6acb6381
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 12
+    uuid:
+      value0: 2811683521
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: DoorG
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: DoorG
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 560
+        height: 232
+      spriteId: 6ff559e51bccbe44b98ea1b8f6921cb9
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 13
+    uuid:
+      value0: 3853540349
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: TubeG
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: TubeG
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 560
+        height: 232
+      spriteId: ce379f4b10d74344aa39b31c14e73914
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 14
+    uuid:
+      value0: 2811683535
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: DoorY
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: DoorY
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 560
+        height: 232
+      spriteId: 47d9112ea4694f040b37107a68711de1
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 15
+    uuid:
+      value0: 3853540339
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: TubeY
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: TubeY
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 560
+        height: 232
+      spriteId: d35567da2e62dd74490527e6e54d3a1c
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 16
+    uuid:
+      value0: 3539425385
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: CablesGlow
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: CablesGlow
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 560
+        height: 232
+      spriteId: 327804c0b9e37d64a874764cad8c1975
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  tileSets: []
+  platformSettings: []
+  generatePhysicsShape: 0
+  secondarySpriteTextures: []
+  previousTextureSize: {x: 1024, y: 256}
+  canvasSize: {x: 560, y: 232}

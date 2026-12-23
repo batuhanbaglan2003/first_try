@@ -108,7 +108,7 @@ public class HubHud : MonoBehaviour
 
     private void Update()
     {
-        bool hidden = HubPanels.AnyOpen; // stand ekranı kendi cüzdanını gösterir
+        bool hidden = HubPanels.AnyOpen || HomeSeat.IsSeated; // TV başında ekran açık kalsın; stand ekranı kendi cüzdanını gösterir
         wallet.SetVisible(!hidden);
 
         var s = GameState.Instance.Data;

@@ -43,7 +43,11 @@ public static partial class PrototypeBuilder
             imp.SetImporterPlatformSettings(platform);
             dirty = true;
         }
-        if (dirty) imp.SaveAndReimport();
+        if (dirty)
+        {
+            EditorUtility.SetDirty(imp); // bu olmadan katman ve pivot değişikliği diske yazılmıyor
+            imp.SaveAndReimport();
+        }
 
         var sprites = new System.Collections.Generic.Dictionary<string, Sprite>();
         foreach (var s in AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>())

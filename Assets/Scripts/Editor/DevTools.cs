@@ -6,12 +6,15 @@ using UnityEngine;
 public static class DevTools
 {
     const string HubScene = "Assets/Scenes/Hub.unity";
+    const string HomeScene = "Assets/Scenes/Home.unity"; // 5d ev denemesi: açıkken Play oradan başlar
+    const string HomeNightScene = "Assets/Scenes/HomeNight.unity";
     const string RebuildFlag = "Tools/aseprite/.rebuild_unity";
 
     // Play'e basınca editörde hangi sahne açık olursa olsun oyun odadan başlar (gerçek oyundaki gibi).
     static DevTools()
     {
         EditorApplication.delayCall += () => { SetStartScene(); CheckRebuildFlag(); };
+        UnityEditor.SceneManagement.EditorSceneManager.activeSceneChangedInEditMode += (_, _) => SetStartScene();
         EditorApplication.focusChanged += focused => { if (focused) EditorApplication.delayCall += CheckRebuildFlag; };
     }
 
@@ -25,7 +28,8 @@ public static class DevTools
 
     static void SetStartScene()
     {
-        var hub = AssetDatabase.LoadAssetAtPath<UnityEditor.SceneAsset>(HubScene);
+        string open = UnityEngine.SceneManagement.SceneManager.GetActiveScene().path;
+        var hub = AssetDatabase.LoadAssetAtPath<UnityEditor.SceneAsset>(open == HomeScene || open == HomeNightScene ? open : HubScene);
         if (hub != null) UnityEditor.SceneManagement.EditorSceneManager.playModeStartScene = hub;
     }
 

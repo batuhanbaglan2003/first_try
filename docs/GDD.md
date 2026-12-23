@@ -1,6 +1,6 @@
 # Dört Tüp — Oyun Tasarım Belgesi (GDD)
 
-> Çalışma adı. Sürüm 0.76, 22 Aralık 2026.
+> Çalışma adı. Sürüm 0.79, 23 Aralık 2026.
 > Bu belge hem tasarım hem uygulama referansıdır. Sayısal değerler başlangıç değerleridir, oynanış testinden sonra ayarlanacaktır.
 > Değişiklik geçmişi: docs/arsiv/GDD_GECMIS.md
 
@@ -30,7 +30,7 @@
 
 | Oyunda | Hikâyede |
 |---|---|
-| Oda (hub) | Çocuğun kendi odasının sahte kopyası; çocuk ilk başta hâlâ evde olduğunu sanır |
+| Ev (hub) | Çocuğun kendi evinin kopyası; TV'den renkli kablolar çıkar, oda kapıları renklidir (0.78) |
 | Odanın kapısı | Konsolun dünyasına çıkış (arena) |
 | Düşmanlar | Virüsün bozduğu oyun karakterleri, robotlar ve donanım parçaları (siluetleri davranışlarını anlatır, bkz. 14.5) |
 | Dört tüp | TV'nin dört tüpü; orb yükledikçe tüpler yeniden yanar |
@@ -39,18 +39,19 @@
 | Portal | TV ekranının içi; eve dönüş yolu |
 | Pixel art ve CRT ekran | Oyunun eski bir konsolun içinde geçmesinin doğal sonucu |
 
-**Açılış akışı (0.31):**
-1. **Resimli anlatım:** 4-6 sahne, 320x180 piksel çizim; her sahnede hafif hareket (yavaş yaklaşma, karlanma) ve altında kısa yazı. Çocuk konsolu tüplü TV'ye bağlar, ekran parlar, içine çekilir. Atlanabilir; ilk açılışta kendiliğinden oynar, sonra menüden izlenebilir.
-2. **Sahte oda:** Çocuk kendi odasında uyanır. Her şey normal görünür ama ufak tuhaflıklar vardır: pencere pikselli, TV karlı, bazı eşyalar titrer.
-3. **Anne:** Ekran dışından anne seslenir; çocuk cevap verir, anne duymaz.
-4. **Kapı:** Çocuk kapıyı açar, dışarıda konsolun dünyası vardır. İlk arena aynı zamanda tutorial'dır.
-5. Her koşudan sonra sahte odaya dönülür; hikâye ilerledikçe oda daha çok bozulur.
-6. **Final:** Çekirdek yenilince gerçek odaya dönülür, anne kapıyı açar, TV kapanır.
+**Açılış akışı (0.78, kullanıcının kararı; eski 0.31 akışının yerine geçer):** taslaklar `docs/mockups/5d/acilis_*.png`
+1. **Ev önü:** Oyun gerçek dünyada başlar. Kargo gelir, paket kapının önüne bırakılır. Oyuncu çocuğu yürütür ve etkileşim tuşuyla (E) paketi alır.
+2. **Gerçek ev:** Çocuk paketi kendi odasına, TV'nin yanına taşır. Etkileşim tuşuyla oyunu takar.
+3. **Animasyon:** Hazır açılış kareleri oynar (IntroPanel1-5: kaset takılır, dört renk ekrana gelir, çocuk içine çekilir). Atlanabilir.
+4. **Kopya ev:** Çocuk evinin aynısında uyanır. Tek fark: TV'den uzayan dört renkli kablo ve kabloların gittiği dört renkli oda kapısı.
+5. **Dış kapı kilitli:** Çocuk evden çıkmak ister. Dış kapı **son boss kapısıdır** ve üstünde dört boş yuva vardır. Açmak için dört parça gerekir (her renk boss'undan bir tane).
+6. **Rehber:** Ele geçirilmemiş maskot (oyunun kendi kaseti; 0.79: koyu gri, dört renk şeritli etiket) gelir ve oyunu adım adım öğretir.
+7. **Final:** Dört parça takılır, kapı açılır, son boss yenilir, çocuk gerçek evin kapısından çıkar.
 
 **Konuşma:** Altta yazı kutusu, konuşanın küçük yüz resmi, tuşla ilerler.
 
 **NPC'ler (0.31, ayrıntıları sonra):**
-- **Rehber:** Konsolun içinde yaşayan, virüsten kaçmış eski bir oyun karakteri (bir kartuşun maskotu). Tutorial'ı anlatır, boss'lar hakkında ipucu verir. **Görünüş (15 Aralık 2026):** kafası küçük sarı bir kaset olan maskot; kasetin yarım yırtık, dört renk şeritli etiketi yüzüdür. Çocuğun taktığı sarı kasetten çıkmış gibi durur. Bilinen hiçbir oyun karakterine (örneğin kasketli, bıyıklı tesisatçı) benzemez.
+- **Rehber:** Konsolun içinde yaşayan, virüsten kaçmış eski bir oyun karakteri (bir kartuşun maskotu). Tutorial'ı anlatır, boss'lar hakkında ipucu verir. **Görünüş (15 Aralık 2026; 0.79: kaset artık sarı değil koyu gri, bkz. 12.0):** kafası küçük bir kaset olan maskot; kasetin yarım yırtık, dört renk şeritli etiketi yüzüdür. Çocuğun taktığı kasetten çıkmış gibi durur. Bilinen hiçbir oyun karakterine (örneğin kasketli, bıyıklı tesisatçı) benzemez.
 - **Önce düşen çocuk:** Çocuktan önce konsola düşmüş başka bir çocuk. Hikâyenin duygusal tarafını taşır.
 
 Giriş ve final çizimleri oyun içi çizimlerden sonra yapılır.
@@ -409,6 +410,7 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 
 - Boss kapısı odanın arka (alt) duvarının ortasındadır. Üstünde 4 renk ışığı vardır. **Bir tüp dolunca o rengin boss'u açılır** (ışığı yanıp söner); boss yenilince o tüp **mühürlenir** (ışığı sabit yanar, tüp nabız atmak yerine sabit ve parlak yanar). Açık boss varsa kapı açıktır: ipucu girilecek boss'un adını kendi renginde yazar ("E: GÖZCÜ"), birden fazla açık boss varsa "Q: değiştir" ile seçilir. Boss'ların sırasını oyuncu seçer. **Dört tüp de mühürlenince Çekirdek açılır.** Tüp dolduktan sonra o boss'a **istenince tekrar girilir** (mühürlü olsa da, 0.21); Çekirdek de açıldıktan sonra hep açıktır. **Oyun bitince (Çekirdek yenilince) beş boss da her zaman açıktır** (0.23). Kapı ilk olarak henüz yenilmemiş bir renk boss'unu seçer, yoksa Çekirdek'i; Q sırayla renkleri ve Çekirdek'i dolaşır.
 - **Boss arenası:** 36 x 22 tile (kaçacak yer olsun diye ekrandan biraz büyük), kamera oyuncuyu takip eder. İçeride engel yoktur (0.28: sütunlar boss'un hareketini bozuyordu). Duvarlar normal arenadaki gibi neondur ve **boss'un renginde yanar**; Çekirdek her renge geçtiğinde o renge dönüp kısa bir an parlar.
+- **Boss odaları (0.77):** Her boss'un kendi oyunundan bir mekânı vardır; zemin sönük kalır ki mermiler okunsun. Dev: dövüş ringi (ipli duvar, ortada VS). Vezir: kale surlu satranç salonu (kareler hamle kareleriyle aynı yerde). Yarışçı: lastik bariyerli pist (orta şerit, tur attığı ovalle aynı yerde). Mantar: yosunlu taş bahçe. Çekirdek: konsolun anakartı, dört köşede tüp yuvası.
 - Boss'a tura götürülen silahlarla girilir. **Boss savaşında renkli silahların mermisi sınırsızdır** (güç tüplerden gelir). Orb düşmez.
 
 ### 11.2 Final boss (çalışma adı: Çekirdek)
@@ -457,14 +459,23 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 
 ## 12.0 Ev ve renk odaları (0.62, karar; 5d'de yapılacak, aşağıdaki eski oda tasarımının yerine geçer)
 
-- **Ev:** Tek oda yerine konsolun içindeki evin kopyası. Başlangıç çocuğun odası; ortasında TV.
+- **Ev (0.78):** Çocuğun **kendi evinin** kopyası (17 Aralık'taki "öbür çocuğun evi" fikrinin yerine geçer). Kat planı (23 Aralık 2026): üstte çocuğun odası (TV), banyo (mavi), anne baba odası (kırmızı) ve antre (dış kapı); ortada koridor; altta çamaşırlık (yeşil), salon, mutfak (sarı). Çizimli plan `docs/HIKAYE_TASLAK.md` 1b. Çocuk evde silahsız ve kapşonludur.
 - **Kablolar:** TV'den dört renkli kablo çıkar, her biri kendi renginin odasının kapısına kadar uzanır (oyuncu nereye gideceğini kablodan görür).
 - **Kapılar:** Her renk odasının kapısı o rengin 1500 orb'u verilince açılır (eski dört tüpün yerine).
 - **Genel arena:** TV'den girilen bugünkü arena (bütün renkler, dalgalar, raundlar) orb toplamak için kalır.
-- **Renk odası görevi:** Kapı açılınca odada bir obje (portal, tüp vb.) olur; onunla etkileşince o rengin görevi başlar: bugünkü dalga/raund düzeni, ama **düşmanların hepsi o renkte ve sadece o rengin silahlarıyla savaşılır** (karışık renk yok, odaya özel ek kural yok; kullanıcı kararı). Sonunda o rengin boss'u.
-- **Anahtar:** Renk boss'u yenilince o odanın anahtarı alınır. Dört anahtar toplanınca son boss açılır.
+- **Kasetler (0.79, karar):** Konsolda hangi kaset takılıysa o oynanır.
+  - Başta **oyunun kendi kaseti** takılıdır (genel arena); boş kutusu solda, kasetlerin yanında durur. Koyu gridir, etiketi dört renk şeritlidir. Eski sarı kasetin yerine geçer, çünkü sarı odanın kasetiyle karışırdı; maskotun kafası ve IntroPanel kareleri de buna göre değişecek.
+  - Renk odasının kapısı açılınca içeride o rengin kaseti bulunur. Çocuk onu odasına taşır (yalnız ilk seferde) ve konsola takar; kablo o renkte yanar. Sonraki seferlerde konsolda E ile eldeki kasetlerden seçilir, takma animasyonu yaklaşık yarım saniye.
+  - Boss yenilince parça dış kapıya, bitmiş kaset TV'nin üstündeki **camlı dolaba** gider (dört yuva). Tekrar oynama buradan yapılır.
+- **Oyuna giriş (karar, 23 Aralık 2026):** Çocuk TV'nin önündeki mindere oturur (E), kolu alır, kamera ekrana yaklaşır ve ekranda kaset seçilir. Bulunmamış kasetler kilitli görünür. Kaset seçilince kamera ekranın içine girer, oyun başlar. Esc ile vazgeçip kalkar.
+- **Öbür boyutta hareket (karar, 23 Aralık 2026):** Çocuk evin içinde arenadaki kadar çevik: hızlı yürür (7 birim/sn) ve atılır. Kaset taşımak uzun sürmez. Gerçek evde atılma yoktur (5,5 birim/sn).
+- **Odalar arası geçiş (karar, 23 Aralık 2026):** Bütün odalar tek sahnede, kapıya doğru yürüyünce ekran kısaca kararır ve öbür oda açılır. Renkli kapı, yanındaki tüp dolunca (1500 orb) açılır. Arcade makinesi salonda. Dış kapıda her yenilen renk boss'unun parçası kendi yuvasında yanar, dördü tamamsa son boss'a girilir.
+- **Öbür boyutun odasında eşyaların işi (karar, 23 Aralık 2026):** Oyuncak sandığı silahlar, kitaplık gelişimler, çalışma masasındaki disket kaydet ve çık, TV'nin üstündeki dolap biten kasetler, arcade salonda.
+- **Renk odası görevi:** O rengin kaseti takılıp TV'ye girilince görev başlar: bugünkü dalga/raund düzeni, ama **düşmanların hepsi o renkte ve sadece o rengin silahlarıyla savaşılır** (karışık renk yok, odaya özel ek kural yok; kullanıcı kararı). Sonunda o rengin boss'u.
+- **Parça (0.78, eski "anahtar"):** Renk boss'u yenilince o rengin parçası alınır ve dış kapıdaki yuvasına takılır. Dördü takılınca dış kapı, yani son boss açılır.
 - **Son:** Son boss yenilince içeride kalan çocuğun ruhu kurtarılır, konsol normale döner, bitiş.
-- **Tekrar oynama:** Bir rengin boss'u yenildikten sonra (ya da oyun bitince) o odadan "sadece boss", "sadece o rengin dalgaları" ve o rengin arcade'i oynanabilir. Bunlar arcade gibi çalışır: orb ya da ilerleme vermez.
+- **Tekrar oynama:** Bir rengin boss'u yenildikten sonra (ya da oyun bitince) dolaptaki kasetinden "sadece boss", "sadece o rengin dalgaları" ve o rengin arcade'i oynanabilir. Bunlar arcade gibi çalışır: orb ya da ilerleme vermez.
+- **Öneri ve taslaklar (22 Aralık):** `docs/HIKAYE_TASLAK.md` ve `docs/mockups/5d/`. Kullanıcı kararı bekliyor.
 - **Açık sorular:** Renk görevinde boss'tan önce kaç dalga? Son boss Çekirdek mi, çocukla bağlantılı yeni bir şey mi? Ev kaç odalı, odalar nasıl dizilir? Standlar (silah, gelişim) nerede durur?
 
 ## 12. Oda (hub)
