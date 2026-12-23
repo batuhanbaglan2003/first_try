@@ -5,12 +5,11 @@ using UnityEngine;
 [InitializeOnLoad]
 public static class DevTools
 {
-    const string HubScene = "Assets/Scenes/Hub.unity";
-    const string HomeScene = "Assets/Scenes/Home.unity"; // 5d ev denemesi: açıkken Play oradan başlar
+    const string HomeScene = "Assets/Scenes/Home.unity"; // gerçek ev: açıkken Play oradan başlar
     const string HomeNightScene = "Assets/Scenes/HomeNight.unity";
     const string RebuildFlag = "Tools/aseprite/.rebuild_unity";
 
-    // Play'e basınca editörde hangi sahne açık olursa olsun oyun odadan başlar (gerçek oyundaki gibi).
+    // Play'e basınca editörde hangi sahne açık olursa olsun oyun evden başlar (gerçek oyundaki gibi).
     static DevTools()
     {
         EditorApplication.delayCall += () => { SetStartScene(); CheckRebuildFlag(); };
@@ -29,8 +28,8 @@ public static class DevTools
     static void SetStartScene()
     {
         string open = UnityEngine.SceneManagement.SceneManager.GetActiveScene().path;
-        var hub = AssetDatabase.LoadAssetAtPath<UnityEditor.SceneAsset>(open == HomeScene || open == HomeNightScene ? open : HubScene);
-        if (hub != null) UnityEditor.SceneManagement.EditorSceneManager.playModeStartScene = hub;
+        var home = AssetDatabase.LoadAssetAtPath<UnityEditor.SceneAsset>(open == HomeScene ? HomeScene : HomeNightScene);
+        if (home != null) UnityEditor.SceneManagement.EditorSceneManager.playModeStartScene = home;
     }
 
     // Duraklatma menüsündeki "Oyunu sıfırla" gelene kadar kaydı buradan sileriz.

@@ -93,7 +93,7 @@ public class EndScreen : MonoBehaviour
         if (pressed)
         {
             IsOpen = false;
-            SceneLoader.LoadHub();
+            SceneLoader.LoadHome();
         }
     }
 }

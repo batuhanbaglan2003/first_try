@@ -11,7 +11,6 @@ using UnityEngine.UI;
 public class WeaponTreeUI : MonoBehaviour
 {
     [SerializeField] private UpgradeData upgrades;
-    [SerializeField] private PlayerController player; // ekran açıkken oyuncu yürümesin
     [SerializeField] private Sprite orbIcon;
     [SerializeField] private Sprite[] orbIcons;
     [SerializeField] private Sprite cardSprite; // arenadaki silah kartının çerçevesi
@@ -73,7 +72,6 @@ public class WeaponTreeUI : MonoBehaviour
     public void Open()
     {
         IsOpen = true;
-        if (player != null) player.enabled = false;
         root.gameObject.SetActive(true);
         selected = 1;
         foreach (int w in GameState.Instance.Data.loadout)
@@ -86,7 +84,6 @@ public class WeaponTreeUI : MonoBehaviour
     public void Close()
     {
         IsOpen = false;
-        if (player != null) player.enabled = true;
         root.gameObject.SetActive(false);
     }
 

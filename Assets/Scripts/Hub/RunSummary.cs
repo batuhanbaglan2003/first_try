@@ -1,13 +1,12 @@
 using System.Collections;
 using UnityEngine;
 
-// Tur özeti (GDD 10): odaya dönünce bu turun orb'ları portaldan üst ortadaki cüzdana uçar,
+// Tur özeti (GDD 10): odaya dönünce bu turun orb'ları TV'den cüzdana uçar,
 // cüzdan sayıları geldikçe artar ve ortada her renk için "+X" ile tur notu yazar.
-// Tüplere bir şey akmaz: oyuncu tüplere elle yükler (TubeLoader).
+// Kapılara bir şey akmaz: oyuncu elle yükler (TubeLoader).
 public class RunSummary : MonoBehaviour
 {
-    [SerializeField] private Tube[] tubes; // kullanılmıyor, sahne referansı korunur
-    [SerializeField] private Transform source;      // orb'ların çıktığı yer (portal)
+    [SerializeField] private Transform source;      // orb'ların çıktığı yer (TV)
     [SerializeField] private SpriteRenderer orbPrefab;
     [SerializeField] private HubHud hud;
     [SerializeField] private int maxVisualOrbs = 30; // renk başına en fazla bu kadar orb uçar

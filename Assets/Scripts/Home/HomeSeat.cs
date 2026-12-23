@@ -131,7 +131,7 @@ public class HomeSeat : Interactable
             else if (selected == Own) SceneLoader.LoadArena();
             else GameState.Instance.StartMission(ColorOf(selected));
         }
-        else SceneLoader.LoadHomeNight();
+        else SceneLoader.LoadHome();
     }
 
     private void SetPad(bool held)

@@ -60,12 +60,12 @@ Giriş ve final çizimleri oyun içi çizimlerden sonra yapılır.
 
 ## 2. Ana döngü
 
-1. **Oda (hub):** Oyun doğrudan odada açılır, ayrı bir giriş menüsü yoktur. Oyuncu silah standında silah açar, geliştirir ve tura her renkten götüreceği silahı seçer. Gelişim standında can, hız, atılma, çekim ve kalkan alır. Cüzdandaki orb'ları dilediği tüpe elle yükler. Sonra portala girer.
+1. **Ev:** Oyun doğrudan öbür boyutun evinde açılır, ayrı bir giriş menüsü yoktur (açılış anlatımı 5d'nin sonunda eklenecek). Oyuncu sandıkta silah açar, geliştirir ve tura her renkten götüreceği silahı seçer. Kitaplıkta can, hız, atılma, çekim ve kalkan alır. Cüzdandaki orb'ları dilediği renkli kapıya elle verir. Sonra TV'nin başına oturup kaset seçer.
 2. **Arena:** Rastgele bir arena düzeninde raundlar başlar. 5 raund bir dalgadır. Raundlar ilerledikçe düşmanlar çoğalır, güçlenir, yeni tipler eklenir ve düşen orb'ların değeri büyür. Oyuncu renkli silahlarına orb harcar. **Arenada yükseltme seçimi yapılmaz.**
 3. **Dalga sonu:** Her dalganın son raundunda bir Bekçi çıkar. Dalga bitince ekranda "1. DALGA TAMAM" yazar ve çıkış kapısı açılır. Oyuncu ya çıkar ya da devam eder.
 4. **Tur sonu:** Kapıdan çıkarsa elindeki bütün orb'ları, ölürse %30'unu cüzdanına götürür.
-5. **Gelişim ve boss:** Cüzdandaki orb'lar ya standlarda harcanır ya da tüplere yüklenir. Tüpe giren orb geri çıkmaz. Dört tüpün dördü de 1500'e dolunca odanın arka duvarındaki boss kapısı açılır.
-6. **Oyun sonu:** Final boss yenilince bitiş ekranı gelir ve odadaki arcade masası açılır.
+5. **Gelişim ve boss:** Cüzdandaki orb'lar ya sandıkta ve kitaplıkta harcanır ya da renkli kapılara verilir. Kapıya giren orb geri çıkmaz. 1500'e dolan kapı açılır; odadaki kaset o rengin görevini ve boss'unu başlatır (12.0).
+6. **Oyun sonu:** Final boss yenilince bitiş ekranı gelir ve salondaki arcade makinesi açılır.
 
 Oyuncunun iki büyük kararı vardır: arenada "elimdekiyle çıkayım mı, daha büyük orb'lar için kalayım mı?", odada "bu orb'larla güçleneyim mi, boss'a mı yatırayım?"
 
@@ -80,7 +80,7 @@ Oyuncunun iki büyük kararı vardır: arenada "elimdekiyle çıkayım mı, daha
 | Sol tık (basılı tut) | Ateş |
 | Space / sağ tık | Atılma (dash) |
 | 1 2 3 4 5 / fare tekerleği | Silahlar arasında geçiş: 1 temel silah, 2 kırmızı, 3 mavi, 4 sarı, 5 yeşil (o renkte silah seçilmediyse tuş boştur) |
-| E | Portal, boss kapısı, standlar, çıkış masası ve arcade masasıyla etkileşim |
+| E | TV minderi, sandık, kitaplık, masa, arcade makinesi ve dış kapıyla etkileşim |
 | E (renkli kapının önünde, basılı tut) | Cüzdandan o kapıya orb verme. Kapı alttan yukarı kendi rengiyle dolar (1500), dolunca itilerek açılır; evde ayrı tüp yoktur |
 | E (renk odasında) | Kasetin saklandığı eşyayı açma, sonra kaseti alma. Alınınca kablosu TV'ye çekilir. Öbür eşyalarla küçük, ödülsüz etkileşimler de E iledir |
 | Fare (stand ekranlarında) | Satın alma ve silah seçme |
@@ -398,7 +398,7 @@ Kalabalık sürüde silah seçmeye zorlamadan öldürmeyi ödüllendirir; full s
 - **Cüzdan:** Harcanabilir orb. Standlardaki satın almalar buradan ödenir.
 - **Tüpe yükleme:** Odada bir tüpün önünde E basılı tutulunca cüzdandan o tüpe orb akar. Akış hızlanır (ilk saniye saniyede 10, sonra artarak saniyede 200'e kadar). Tüpe sadece kendi rengindeki orb girer. Tüpe giren orb geri çıkmaz. Hedef 1500'dür, dolunca akış durur.
 - **Dolan tüp** parlar ve boss kapısının üstündeki 4 ışıktan kendi rengindekini yakar. Dört ışık da yanınca kapı açılır.
-- **Tur özeti:** Odaya dönüşte portaldan cüzdana akan orb'lar, her renk için "+X" yazısı, altında "Kaçtın: bütün orb'lar senin" ya da "Öldün: orb'ların %30'u kaldı" ve "3 dalga tamamladın" yazar (hiç dalga bitmediyse "İlk dalga tamamlanmadı"). En iyi dalga odada gösterilir.
+- **Tur özeti:** Eve dönüşte TV'den cüzdana akan orb'lar, her renk için "+X" yazısı, altında "Kaçtın: bütün orb'lar senin" ya da "Öldün: orb'ların %30'u kaldı" ve "3 dalga tamamladın" yazar (hiç dalga bitmediyse "İlk dalga tamamlanmadı"). En iyi dalga odada gösterilir.
 - **Denge hedefi:** İyi bir tur (3. dalganın sonunda kaçmak) renk başına yaklaşık 1000-1300 orb getirir. Dört tüpün dolması harcamalarla birlikte boss kapısını yaklaşık 45-60 dakikada açsın. Sayı oynanış testine göre ayarlanır.
 
 ---
@@ -492,49 +492,13 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 - **Öneri ve taslaklar (22 Aralık):** `docs/HIKAYE_TASLAK.md` ve `docs/mockups/5d/`. Kullanıcı kararı bekliyor.
 - **Açık sorular:** Son boss Çekirdek mi, çocukla bağlantılı yeni bir şey mi? Ev kaç odalı, odalar nasıl dizilir? Standlar (silah, gelişim) nerede durur?
 
-## 12. Oda (hub)
+## 12. Oda
 
-> Eski tasarım. Geçerli olan 12.0 (5d'de yapılacak).
+> Tüplü, portallı ve boss kapılı eski oda (Hub) 23 Aralık 2026'da oyundan kaldırıldı; yerini 12.0'daki ev aldı.
 
-- **Boyut:** 26 x 16 tile, ekrandan büyük; kamera oyuncuyu takip eder (odada fareye kayma yok).
-- **Yerleşim (0.19):**
-  - **Üst:** tüp duvarı. 4 tüp (soldan sağa kırmızı, mavi, sarı, yeşil), her birinin arkasında ızgaralı bir güç paneli.
-  - **Sol, atölye:** silah tezgâhı (üstünde iki silah), altında gelişim tezgâhı (üstünde dört renk çubuklu monitör).
-  - **Sağ:** arcade dolabı (mor başlık, ekran, kol ve düğmeler), altında çıkış masası (üstünde disket).
-  - **Orta:** portal, kenarında dört renk ışığı olan yuvarlak bir platformun üstünde. Oyuncu portalın önünde başlar.
-  - **Alt:** arka duvarın ortasında boss kapısı.
-- **Kablolar:** Her tüpten boss kapısının kendi renk ışığına yerde bir kablo uzanır, portal platformunun etrafından dolaşır. Kablo sönükken rengin koyusudur; tüp doldukça kendi renginde kapıya doğru yanar (yükleme sırasında akarak ilerler), yanan kısmın üstünden kapıya doğru parlak atımlar akar. Dört kablo da kapıya ulaşınca kapı açıktır.
-- **Çizimler:** Tezgâhlar, dolap, paneller ve platform koddan üretilen sade piksel çizimlerdir (sabit oda paleti); aynı adla Aseprite'ta yeniden çizilebilir.
-- **Çocuk odası (0.46):** Oda, 80'ler-90'lar Türkiye'sinde bir çocuk odasının sahte kopyası olarak çizilir. Yerleşim ve oynanış yukarıdaki gibi kalır, eşyalar kılık değiştirir:
-
-| Oyunda | Odada |
-|---|---|
-| Silah standı | Çalışma masası, üstünde silahlar |
-| Gelişim standı | Kitaplık, rafında dört renk çubuklu küçük monitör |
-| Arcade masası | Odadaki atari makinesi |
-| Çıkış masası | Yatak (yatınca kaydedilir) |
-| Tüp duvarı | Üst duvardaki rafta dört lamba-tüp (tüplerin dolgusu koddan) |
-| Portal | Odanın ortasında, yerde duran tüplü TV; ekranı arenaya açılır |
-| Boss kapısı | Odanın kapısı, üstünde dört renk ışığı |
-| Kablolar | Yerde uzatma kabloları |
-
-  Zemin halı ve parke, duvar kâğıdı, duvarda poster ve pencere. Karanlık oda, ışık TV'den, lambalardan ve pencereden gelir. Dönemin havası verilir, gerçek marka kullanılmaz.
-- **Bozulma (0.46):** Oda yenilen renk boss'u sayısına göre üç aşamada bozulur. 0 boss: neredeyse normal, sadece pencere pikselli ve TV karlı. 1-2 boss: poster titrer, duvarda pikselli çatlaklar, halının kenarı dağılır. 3-4 boss: duvardan parçalar eksik, arkasında neon boşluk, eşyaların renkleri kayar. Çekirdek yenilince final sahnesinde gerçek odaya dönülür.
-
-```
-     [panel+tüp][panel+tüp][panel+tüp][panel+tüp]
-        |   ┌──┘          └──┐   |
- [silah     |   |                |   |     [arcade
-  tezgâhı]  |   |   ( portal )   |   |      dolabı]
-            |   |                |   |
- [gelişim   |   |     oyuncu     |   |     [çıkış
-  tezgâhı]  |   └──┐          ┌──┘   |      masası]
-            └────┐ |          | ┌────┘
- ═══════════════[ boss kapısı ]═══════════════
-```
-
-- **Çıkış masası:** E ile oyun kaydedilir, ekran kararır ve "Kaydedildi. Sekmeyi kapatabilirsin." yazar. Bir tuşa basınca odaya geri dönülür. Tarayıcı oyunu kendini kapatamaz; bilgisayara indirilen sürümde oyun gerçekten kapanır.
-- **Etkileşim:** Oyuncu bir nesneye 1 birim yaklaşınca üstünde "E" işareti belirir. Tüpün önünde "E basılı tut: yükle" yazar.
+- **Bozulma (0.46, eski odanın fikri; evde henüz yok):** Oda yenilen renk boss'u sayısına göre üç aşamada bozulur. 0 boss: neredeyse normal, sadece pencere pikselli ve TV karlı. 1-2 boss: poster titrer, duvarda pikselli çatlaklar, halının kenarı dağılır. 3-4 boss: duvardan parçalar eksik, arkasında neon boşluk, eşyaların renkleri kayar. Çekirdek yenilince final sahnesinde gerçek odaya dönülür.
+- **Kaydet ve çık (masa):** E ile oyun kaydedilir, ekran kararır ve "Kaydedildi. Sekmeyi kapatabilirsin." yazar. Bir tuşa basınca odaya geri dönülür. Tarayıcı oyunu kendini kapatamaz; bilgisayara indirilen sürümde oyun gerçekten kapanır.
+- **Etkileşim:** Oyuncu bir nesneye yaklaşınca üstünde "E" işareti belirir. Renkli kapının önünde "E basılı tut: orb ver" yazar.
 
 ---
 
@@ -556,7 +520,7 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 - **Kombo:** Renk serisinin göstergesidir (10.1): üst ortada son öldürülen düşmanın renginde "x5 KOMBO".
 - **Can barı (0.38):** Beyaz, tarama çizgili, 6 dilimli bar, yanında can sayısı; arayüz oyunun dört rengini kullanmaz. Hasar alınca giden kısım kırmızı-beyaz karlanır, kısa bekleyip erir, bar bir an sıçrar ve TV parazitlenir. Can %25'in altındayken bar ve sayı kırmızı, TV karlı.
 - **Silah kartları:** Sağ altta yelpaze şeklinde 3 kart. Seçili silah önde ve büyük. Kartın üstünde tuş numarası, kenarı silahın renginde, altında o rengin eldeki değeri. Orb'u biten kart grileşir.
-- **Oda:** Tüplerin doluluk sayısı sadece oyuncu o tüpün önündeyken görünür (dolgu zaten anlatıyor). Üst şeridin ortasında kutusuz cüzdan (0.28) (her rengin önünde küçük orb ikonu, sabit aralıklı), sağı şimdilik boş (ileride ses ve müzik düğmeleri). Odada rekor yazmaz; arcade rekoru masaya yaklaşınca ipucunda yazar.
+- **Oda:** Renkli kapıların doluluk sayısı sadece oyuncu o kapının önündeyken görünür (dolgu zaten anlatıyor). Üst şeridin ortasında kutusuz cüzdan (0.28) (her rengin önünde küçük orb ikonu, sabit aralıklı), sağı şimdilik boş (ileride ses ve müzik düğmeleri). Odada rekor yazmaz; arcade rekoru masaya yaklaşınca ipucunda yazar.
 - **Silah standı ekranı (0.18):** Sol üstte başlık, sağ üstte ikonlu cüzdan. Solda, silah kartlarının altında tura götürülenler: arenadaki gibi 1-5 numaralı ikonlu kartlar (1 temel silah, 2-5 renkler; tıklayınca o silah seçilir). En üstte 4 renk sekmesi (Red / Blue / Yellow / Green; tıklanır ya da Q / E ile değişir, tuş yazmaz); 0.20'den beri sekmeler üstte, tura götürülenler altta. Seçili sekmede sadece o rengin 3 silahı büyük ikon kartları olarak durur: koyu gövde, silahın renginde ince kenar, ortada ikon, altında ad ve durum (Unlocked / EQUIPPED / fiyat); seçili kart beyaz kalın kenarlı, turadaki kartın üstünde renkli çizgi. Sağda seçili silahın ayrıntısı: ad, açıklama, değerler, açma ya da tura götürme, geliştirmeler. Kapat düğmesi ayrıntı panelinin altında ortada.
 - **Oda, TV'li alt panel (0.72):** TV-yüz, konsola takılan oyun kaseti biçiminde dört orb sayacı (renk şeritli etiket, altın uçlar) ve gerçek ses ayarı (müzik ve efekt ayrı). Eve dönerken orb'lar bu kasetlere uçar.
 - **Menü stili:** Arenadaki duvarlar gibi: koyu gövde, ince renkli kenar. Düğmeler de bu stilde.
@@ -766,7 +730,8 @@ Ses en son aşamada eklenir.
 
 | Sahne | İçerik |
 |---|---|
-| Hub | Oda, tüpler, silah standı, gelişim standı, çıkış masası, arcade masası, portal, boss kapısı |
+| HomeNight | Öbür boyutun evi: oyun burada açılır, turlardan sonra buraya dönülür (12.0) |
+| Home | Çocuğun gerçek odası (açılış) |
 | Arena | Arena tilemap'i (düzen açılışta koddan döşenir), oyuncu, raund yöneticisi, HUD. Arcade modu da bu sahneyi kullanır |
 | Boss | Küçük boss arenası, final boss, boss HUD'u |
 

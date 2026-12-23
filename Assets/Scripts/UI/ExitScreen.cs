@@ -8,7 +8,6 @@ using UnityEngine.UI;
 // Bilgisayara indirilen sürümde kaydettikten sonra oyun gerçekten kapanır.
 public class ExitScreen : MonoBehaviour
 {
-    [SerializeField] private PlayerController player;
 
     const float FadeTime = 0.5f;
 
@@ -46,7 +45,6 @@ public class ExitScreen : MonoBehaviour
         timer = 0f;
         group.alpha = 0f;
         group.gameObject.SetActive(true);
-        if (player != null) player.enabled = false;
         HubHud.SetHint(this, "");
     }
 
@@ -55,7 +53,6 @@ public class ExitScreen : MonoBehaviour
         IsOpen = false;
         ClosedFrame = Time.frameCount;
         group.gameObject.SetActive(false);
-        if (player != null) player.enabled = true;
         HubHud.ClearHint(this);
     }
 

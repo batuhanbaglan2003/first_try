@@ -6,8 +6,8 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/Hub.unity
-    guid: 0cd6865d9f0096e43840d69c60f2424e
+    path: Assets/Scenes/HomeNight.unity
+    guid: 0ce7291189fffc041a945af15e5292a8
   - enabled: 1
     path: Assets/Scenes/Arena.unity
     guid: 6e21afddc5a89fc4ab9d2974a79127b7
@@ -17,8 +17,5 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Home.unity
     guid: b3e3a6419c1e9124a8b70c3636937615
-  - enabled: 1
-    path: Assets/Scenes/HomeNight.unity
-    guid: 0ce7291189fffc041a945af15e5292a8
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

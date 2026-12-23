@@ -1,16 +1,14 @@
 using TMPro;
 using UnityEngine;
 
-// Odanın yazıları (GDD 13): üst şeritte renk cüzdanı (ikonlu), portalın üstünde en iyi rekor, turdan dönünce ortada her renk için "+X" ve tur notu,
-// altta yakındaki nesnenin ipucu (örn. "E basılı tut: tüpe yükle").
+// Odanın yazıları (GDD 13): renk cüzdanı (ikonlu), turdan dönünce ortada her renk için "+X" ve tur notu,
+// altta yakındaki nesnenin ipucu (örn. "E basılı tut: orb ver").
 public class HubHud : MonoBehaviour
 {
     [SerializeField] private Sprite orbIcon;
     [SerializeField] private Sprite[] orbIcons;
-    [SerializeField] private Transform portal; // en iyi rekor portalın üstünde yazar
 
     private WalletView wallet;
-    private Camera cam;
     private TextMeshProUGUI gainText;
     private TextMeshProUGUI noteText;
     private CanvasGroup gainGroup; // renkli yazılar renk etiketi taşıdığı için grup halinde söndürülür
@@ -34,7 +32,6 @@ public class HubHud : MonoBehaviour
         CrtEffect.RegisterPanelItem(wallet.Root, new Vector2(0.5f, 0.5f), Vector2.zero); // 0.69: TV'li modda alt panelde
         tube.Move(wallet.Root, new Vector2(8, -2));
         tube.Plate(wallet.Root, new Vector2(0, 0.5f), new Vector2(-10, 0), new Vector2(238, 24));
-        cam = Camera.main;
 
         var gain = Ui.Rect(root, "GainGroup", new Vector2(0.5f, 0.5f), new Vector2(0, -50), new Vector2(300, 56));
         gainGroup = gain.gameObject.AddComponent<CanvasGroup>();

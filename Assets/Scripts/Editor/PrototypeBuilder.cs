@@ -32,9 +32,6 @@ public static partial class PrototypeBuilder
 
     // Arena içindeki duvar blokları (tile, sol alt köşe + boyut). Orta alan boş: oyuncu orada başlar.
 
-    // Hub: iç alan 16x10 (GDD 12)
-    const float HubW = 26f, HubH = 16f; // GDD 12: oda ekrandan büyük, kamera oyuncuyu izler
-
     const string DataDir = "Assets/Data/Weapons";
 
     [MenuItem("Dört Tüp/Hepsini kur", priority = 0)]
@@ -42,10 +39,10 @@ public static partial class PrototypeBuilder
     {
         EnsurePixelFont();
         BuildArena();
-        BuildHub();
         BuildBoss();
-        // Kurulumdan sonra editörde oda açık kalsın (Play de odadan başlar, DevTools)
-        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/Hub.unity");
+        BuildHome();
+        // Kurulumdan sonra editörde ev açık kalsın (Play de evden başlar, DevTools)
+        EditorSceneManager.OpenScene(HomeNightPath);
     }
 
     [MenuItem("Dört Tüp/Arena'yı kur", priority = 20)]
@@ -249,221 +246,6 @@ public static partial class PrototypeBuilder
         AssetDatabase.SaveAssets();
 
         Debug.Log("[PrototypeBuilder] Arena kuruldu: " + scenePath);
-    }
-
-    [MenuItem("Dört Tüp/Hub'ı kur", priority = 21)]
-    public static void BuildHub()
-    {
-        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-
-        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-
-        // Hub kendi prefab üretmez, Arena'nın kurduklarını kullanır.
-        var playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "/Player.prefab");
-        if (playerPrefab == null)
-        {
-            Debug.LogError("[PrototypeBuilder] Önce Arena'yı kur: Player prefab'ı yok.");
-            return;
-        }
-
-        // 384x216 referansla yakın kamera (1920x1080'de tam 5 kat); oda bundan büyük, kamera oyuncuyu izler
-        TileSet tiles = EnsureTiles();
-        GenerateHubArt();
-        var camGo = CreatePixelCamera(384, 216);
-        CreateGlobalLight(0.45f);
-        CreateTileRoom(tiles, (int)HubW, (int)HubH);
-
-        // Üst duvar boyunca 4 tüp (GDD 12)
-        float tubeY = HubH / 2f - 1.5f;   // 16x48 piksel tüp, üst duvara yaslı
-        float[] xs = { -4.5f, -1.5f, 1.5f, 4.5f };
-        // Arayüz önce kurulur: tüp yazıları onun bir katmanına konur
-        var canvas = CreateCanvas();
-        var worldLabels = CreateLayer(canvas, "WorldLabels");
-
-        var tubes = new GameObject("Tubes");
-        var tubeComps = new Tube[4];
-        for (int i = 0; i < 4; i++)
-        {
-            var color = (EnemyColor)i;
-            tubeComps[i] = CreateTube(tubes.transform, color, new Vector2(xs[i], tubeY), worldLabels);
-            CreateArt("PowerPanel_" + color, "HubPowerPanel", new Vector2(xs[i], tubeY + 0.25f), -1).transform.SetParent(tubes.transform, true);
-        }
-
-        // Kablolar: her tüpten boss kapısının kendi ışığına; portal platformunun etrafından dolaşır
-        float bottom = tubeY - 1.5f, doorTop = -HubH / 2f + 0.3f;
-        CreateCable(tubeComps[0], new[] { new Vector2(-4.5f, bottom), new Vector2(-4.5f, -6.4f), new Vector2(-0.9f, -6.4f), new Vector2(-0.9f, doorTop) });
-        CreateCable(tubeComps[1], new[] { new Vector2(-1.5f, bottom), new Vector2(-1.5f, 3.4f), new Vector2(-3.9f, 3.4f), new Vector2(-3.9f, -5.8f), new Vector2(-0.3f, -5.8f), new Vector2(-0.3f, doorTop) });
-        CreateCable(tubeComps[2], new[] { new Vector2(1.5f, bottom), new Vector2(1.5f, 3.4f), new Vector2(3.9f, 3.4f), new Vector2(3.9f, -5.8f), new Vector2(0.3f, -5.8f), new Vector2(0.3f, doorTop) });
-        CreateCable(tubeComps[3], new[] { new Vector2(4.5f, bottom), new Vector2(4.5f, -6.4f), new Vector2(0.9f, -6.4f), new Vector2(0.9f, doorTop) });
-
-        // Solda atölye: silah ve gelişim tezgâhı; sağda arcade dolabı ve altında çıkış masası;
-        // ortada platformun üstünde portal (GDD 12)
-        var table = CreateArt("WeaponStand", "HubWeaponBench", new Vector2(-9f, 2.5f), 0);
-        var upgradeStand = CreateArt("UpgradeStand", "HubUpgradeBench", new Vector2(-9f, -1.5f), 0);
-        var exitDesk = CreateArt("ExitDesk", "HubExitDesk", new Vector2(9f, -2.5f), 0);
-        // Arcade dolabı: final boss yenilene kadar kilitli (GDD 11.3)
-        Vector2 arcadePos = new Vector2(9f, 2.2f);
-        var arcade = CreateArt("ArcadeTable", "HubArcade", arcadePos, 0);
-        // Arka (alt) duvarın ortasında boss kapısı ve 4 renk ışığı (GDD 11.1)
-        var bossDoor = CreateBossDoor(new Vector2(0f, -HubH / 2f - 0.5f));
-        CreateArt("PortalPad", "HubPortalPad", new Vector2(0f, -0.35f), -2);
-        var portal = CreateBox("Portal", new Vector2(0f, -0.2f), new Vector2(2f, 2f), Hex("#8A6BD1"), 0);
-        portal.GetComponent<SpriteRenderer>().sprite = LoadSprite("Circle");
-        AddPointLight(portal, Hex("#8A6BD1"), 2.5f, 1.2f); // ışık çocuk nesnede, ölçek 2: yarıçap 5 birim değil
-
-        // Oyuncu portalın önünde. Odada ateş edilmez, can gösterilmez.
-        var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
-        player.transform.position = new Vector3(0f, -4.6f, 0f);
-
-        var rig = new GameObject("CameraRig");
-        rig.transform.position = new Vector3(0, 0, -10);
-        camGo.transform.SetParent(rig.transform, false);
-        camGo.transform.localPosition = Vector3.zero;
-        SetRefs(rig.AddComponent<CameraFollow>(), ("target", player.transform), ("cam", camGo.GetComponent<Camera>()));
-        var fso = new SerializedObject(rig.GetComponent<CameraFollow>());
-        fso.FindProperty("boundsHalfSize").vector2Value = new Vector2(HubW / 2f + 1f, HubH / 2f + 1f);
-        fso.FindProperty("viewHalfSize").vector2Value = new Vector2(384f / 32f, 216f / 32f);
-        fso.FindProperty("lookAhead").floatValue = 0f; // odada fareye kayma yok
-        fso.ApplyModifiedPropertiesWithoutUndo();
-        player.GetComponent<WeaponController>().enabled = false;
-        player.GetComponent<PlayerHealth>().enabled = false;
-        player.transform.Find("GunPivot").gameObject.SetActive(false);
-
-        var input = AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputAssetPath);
-
-        // Portal: E ile Arena'ya geçiş
-        var portalComp = portal.AddComponent<Portal>();
-        SetRefs(portalComp, ("inputActions", input), ("player", player.transform), ("prompt", CreatePrompt(portal, 1.6f)));
-
-        // Arayüz: XP ve tur özeti yazısı, silah ağacı ekranı, duraklatma menüsü
-        var hubHud = CreateLayer(canvas, "HUD").gameObject.AddComponent<HubHud>();
-        SetRefs(hubHud, ("orbIcon", GameSprite("IconOrb")), ("portal", portal.transform));
-        SetSprites(hubHud, "orbIcons", OrbIconSprites());
-        var treeUI = CreateLayer(canvas, "WeaponTree").gameObject.AddComponent<WeaponTreeUI>();
-        SetRefs(treeUI, ("upgrades", AssetDatabase.LoadAssetAtPath<UpgradeData>("Assets/Data/Upgrades.asset")),
-            ("player", player.GetComponent<PlayerController>()), ("orbIcon", GameSprite("IconOrb")), ("cardSprite", LoadSprite("Card")));
-        var upgradeUI = CreateLayer(canvas, "UpgradeStand").gameObject.AddComponent<UpgradeStandUI>();
-        SetRefs(upgradeUI, ("upgrades", AssetDatabase.LoadAssetAtPath<UpgradeData>("Assets/Data/Upgrades.asset")),
-            ("player", player.GetComponent<PlayerController>()), ("orbIcon", GameSprite("IconOrb")));
-        SetSprites(upgradeUI, "rowIcons", UpgradeIconSprites() ?? new[] { HudSprite("HudHeart", 0, 1) ?? LoadSprite("Heart"), GameSprite("IconSpeed"), GameSprite("IconMagnet"), GameSprite("IconDash"), HudSprite("HudShield", 0, 2) ?? GameSprite("IconShield") });
-        SetSprites(upgradeUI, "orbIcons", OrbIconSprites());
-        SetSprites(treeUI, "orbIcons", OrbIconSprites());
-        var pause = CreateLayer(canvas, "Pause").gameObject.AddComponent<PauseMenu>();
-        SetRefs(pause, ("treeUI", treeUI), ("upgradeUI", upgradeUI));
-        var exitScreen = CreateLayer(canvas, "Exit").gameObject.AddComponent<ExitScreen>();
-        SetRefs(exitScreen, ("player", player.GetComponent<PlayerController>()));
-
-        // Çıkış masası (E: kaydet ve çık) ve boss kapısı
-        // Dolabın ekranı ve kilit: sprite'taki ekran çerçevesinin içine
-        var arcadeScreen = CreateBox("ArcadeScreen", arcadePos + new Vector2(0f, 0.1875f), new Vector2(0.75f, 0.625f), Hex("#2A2E40"), 1);
-        var arcadeLock = CreateBox("ArcadeLock", arcadePos + new Vector2(0f, 0.1875f), new Vector2(0.375f, 0.375f), Hex("#B5B9CC"), 2);
-        arcadeLock.GetComponent<SpriteRenderer>().sprite = LoadSprite("Diamond");
-        arcadeScreen.transform.SetParent(arcade.transform, true);
-        arcadeLock.transform.SetParent(arcade.transform, true);
-        SetRefs(arcade.AddComponent<ArcadeTable>(), ("inputActions", input), ("player", player.transform),
-            ("prompt", CreatePrompt(arcade, 1.6f)), ("uiLayer", worldLabels), ("screen", arcadeScreen.GetComponent<SpriteRenderer>()),
-            ("lockIcon", arcadeLock));
-        SetRefs(exitDesk.AddComponent<ExitDesk>(), ("inputActions", input), ("player", player.transform), ("screen", exitScreen),
-            ("prompt", CreatePrompt(exitDesk, 1.1f)));
-        SetRefs(bossDoor, ("inputActions", input), ("player", player.transform), ("prompt", CreatePrompt(bossDoor.gameObject, 2.3f))); // kapının önünde duran oyuncunun başının üstünde
-
-        // Gelişim standı (E ile açılır): Can, Hız, Çekim, Atılma, Kalkan
-        SetRefs(upgradeStand.AddComponent<UpgradeStand>(), ("inputActions", input), ("player", player.transform), ("ui", upgradeUI),
-            ("prompt", CreatePrompt(upgradeStand, 1.3f)));
-
-        // Silah ağacı masası (E ile açılır)
-        var tableComp = table.AddComponent<WeaponTable>();
-        SetRefs(tableComp, ("inputActions", input), ("player", player.transform), ("treeUI", treeUI),
-            ("prompt", CreatePrompt(table, 1.1f)));
-
-        // Tur özeti: orb'lar portaldan tüplere akar (GDD 10)
-        var summaryOrb = new GameObject("SummaryOrb");
-        summaryOrb.transform.localScale = new Vector3(0.5f, 0.5f, 1);
-        var soSr = summaryOrb.AddComponent<SpriteRenderer>();
-        soSr.sprite = LoadSprite("Circle");
-        soSr.sortingOrder = 25;
-        soSr.sharedMaterial = UnlitMaterial;
-        var summaryOrbPrefab = SavePrefab(summaryOrb, "SummaryOrb").GetComponent<SpriteRenderer>();
-        var summary = new GameObject("RunSummary").AddComponent<RunSummary>();
-        var sumSo = new SerializedObject(summary);
-        var tubesProp = sumSo.FindProperty("tubes");
-        tubesProp.arraySize = 4;
-        for (int i = 0; i < 4; i++) tubesProp.GetArrayElementAtIndex(i).objectReferenceValue = tubeComps[i];
-        sumSo.FindProperty("source").objectReferenceValue = portal.transform;
-        sumSo.FindProperty("orbPrefab").objectReferenceValue = summaryOrbPrefab;
-        sumSo.FindProperty("hud").objectReferenceValue = hubHud;
-        sumSo.ApplyModifiedPropertiesWithoutUndo();
-
-        // Tüplere elle yükleme (GDD 10): camın önünde E basılı tut
-        foreach (var tube in tubeComps)
-        {
-            var glass = tube.transform.Find("Glass").gameObject;
-            var loader = glass.AddComponent<TubeLoader>();
-            SetRefs(loader, ("inputActions", input), ("player", player.transform), ("tube", tube),
-                ("orbPrefab", summaryOrbPrefab), ("prompt", CreatePrompt(glass, 0f))); // işaret camın ortasında
-        }
-
-        CreateAudioManager();
-
-        EnsureFolder(SceneDir);
-        string scenePath = SceneDir + "/Hub.unity";
-        EditorSceneManager.SaveScene(scene, scenePath);
-        AddSceneToBuild(scenePath, first: true); // oyun odada açılır (GDD 2)
-        AssetDatabase.SaveAssets();
-
-        Debug.Log("[PrototypeBuilder] Hub kuruldu: " + scenePath);
-    }
-
-    static Tube CreateTube(Transform parent, EnemyColor color, Vector2 pos, RectTransform uiLayer)
-    {
-        var root = new GameObject("Tube_" + color);
-        root.transform.SetParent(parent);
-        root.transform.position = pos;
-
-        var glass = CreateBox("Glass", pos, new Vector2(1f, 3f), Hex("#2A2E45"), 0);
-        glass.transform.SetParent(root.transform, true);
-
-        var fill = CreateBox("Fill", pos, new Vector2(0.6f, 0f), Color.white, 1);
-        fill.transform.SetParent(root.transform, true);
-
-        var glow = AddPointLight(root, color.ToColor(), 2.2f, 0.5f, 0.5f);
-
-        var tube = root.AddComponent<Tube>();
-        var so = new SerializedObject(tube);
-        so.FindProperty("color").enumValueIndex = (int)color;
-        so.FindProperty("fill").objectReferenceValue = fill.GetComponent<SpriteRenderer>();
-        so.FindProperty("glow").objectReferenceValue = glow;
-        so.FindProperty("uiLayer").objectReferenceValue = uiLayer;
-        so.ApplyModifiedPropertiesWithoutUndo();
-        return tube;
-    }
-
-    // Duvarın üstüne oturan 3x1 kapı, üstünde 4 renk ışığı (kırmızı, mavi, sarı, yeşil)
-    static BossDoor CreateBossDoor(Vector2 pos)
-    {
-        var door = CreateBox("BossDoor", pos, new Vector2(3f, 1f), Hex("#2A2E45"), 1);
-        var lights = new SpriteRenderer[4];
-        for (int i = 0; i < 4; i++)
-        {
-            // Kapı ölçeği 3x1: çocukların yerel konum ve ölçeği buna göre
-            var l = new GameObject("Light_" + (EnemyColor)i);
-            l.transform.SetParent(door.transform, false);
-            l.transform.localPosition = new Vector3((-0.9f + i * 0.6f) / 3f, 0.15f, 0f);
-            l.transform.localScale = new Vector3(0.25f / 3f, 0.25f, 1f);
-            var sr = l.AddComponent<SpriteRenderer>();
-            sr.sprite = LoadSprite("Square");
-            sr.sortingOrder = 2;
-            sr.sharedMaterial = UnlitMaterial;
-            lights[i] = sr;
-        }
-        var bd = door.AddComponent<BossDoor>();
-        var so = new SerializedObject(bd);
-        var lp = so.FindProperty("lights");
-        lp.arraySize = 4;
-        for (int i = 0; i < 4; i++) lp.GetArrayElementAtIndex(i).objectReferenceValue = lights[i];
-        so.FindProperty("body").objectReferenceValue = door.GetComponent<SpriteRenderer>();
-        so.ApplyModifiedPropertiesWithoutUndo();
-        return bd;
     }
 
     // ---------- Prefab'lar ----------
@@ -1131,7 +913,7 @@ public static partial class PrototypeBuilder
         bool found = false;
         foreach (var s in EditorBuildSettings.scenes)
         {
-            if (s.path.EndsWith("SampleScene.unity")) continue;
+            if (s.path.EndsWith("SampleScene.unity") || !System.IO.File.Exists(s.path)) continue;
             if (s.path == path) found = true;
             scenes.Add(s);
         }

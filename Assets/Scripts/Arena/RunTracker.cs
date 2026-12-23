@@ -3,7 +3,7 @@ using UnityEngine;
 
 // Eldeki orb'ları renk renk sayar (GDD 10). Renkli silahlar buradan mermi harcar (GDD 6.1).
 // Tur, oyuncu ölünce ya da çıkış kapısından kaçınca biter (GDD 4, 9.3):
-// sayıları GameState'e aktarır ve Hub'a döner.
+// sayıları GameState'e aktarır ve eve döner.
 public class RunTracker : MonoBehaviour
 {
     [SerializeField] private PlayerHealth player;
@@ -65,7 +65,7 @@ public class RunTracker : MonoBehaviour
         Ended = true;
         if (Arcade) GameState.Instance.EndArcade(RoundReached);
         else GameState.Instance.AddRunResult(this, escaped: false, RoundReached, WavesCleared);
-        SceneLoader.LoadHub();
+        SceneLoader.LoadHome();
     }
 
     // Çıkış kapısı çağırır: oyuncu kapıya çekilir, bütün orb'lar korunur.
@@ -105,7 +105,7 @@ public class RunTracker : MonoBehaviour
         TvFeel.SwitchChannel();
         Sfx.Play(Sfx.Lib?.portalEnter);
         yield return new WaitForSeconds(0.9f);
-        SceneLoader.LoadHub();
+        SceneLoader.LoadHome();
     }
 
     private IEnumerator SwitchToBoss()
@@ -136,7 +136,7 @@ public class RunTracker : MonoBehaviour
     private IEnumerator ReturnToHub(float delay)
     {
         yield return new WaitForSeconds(delay);
-        SceneLoader.LoadHub();
+        SceneLoader.LoadHome();
     }
 
     private static int RoundReached => RoundManager.Current != null ? RoundManager.Current.Round : 0;

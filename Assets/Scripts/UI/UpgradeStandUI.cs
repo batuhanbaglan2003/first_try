@@ -8,7 +8,6 @@ using UnityEngine.UI;
 public class UpgradeStandUI : MonoBehaviour
 {
     [SerializeField] private UpgradeData upgrades;
-    [SerializeField] private PlayerController player;
     [SerializeField] private Sprite orbIcon;
     [SerializeField] private Sprite[] orbIcons;
     [SerializeField] private Sprite[] rowIcons; // Can, Hız, Çekim, Atılma, Kalkan
@@ -53,7 +52,6 @@ public class UpgradeStandUI : MonoBehaviour
     public void Open()
     {
         IsOpen = true;
-        if (player != null) player.enabled = false;
         root.gameObject.SetActive(true);
         Refresh();
     }
@@ -61,7 +59,6 @@ public class UpgradeStandUI : MonoBehaviour
     public void Close()
     {
         IsOpen = false;
-        if (player != null) player.enabled = true;
         root.gameObject.SetActive(false);
     }
 

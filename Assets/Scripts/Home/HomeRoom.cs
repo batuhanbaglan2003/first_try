@@ -21,11 +21,7 @@ public class HomeRoom : MonoBehaviour
 
     private void Start()
     {
-        if (night)
-        {
-            SceneLoader.EnterNightHome();
-            return;
-        }
+        if (night) return;
         if (CrtEffect.Instance != null)
         {
             crt = CrtEffect.Instance.gameObject;

@@ -52,23 +52,9 @@ public class GameState : MonoBehaviour
     public int GetWallet(EnemyColor color) => data.wallet[(int)color];
     public bool IsTubeFull(EnemyColor color) => data.tubes[(int)color] >= TubeTarget;
 
-    // Boss kapısı (GDD 11.1): tüp dolunca o rengin boss'u açılır, yenilince tüp mühürlenir.
-    // Dört tüp de mühürlenince Çekirdek açılır.
+    // Renk boss'u yenilince o renk mühürlenir (GDD 11.1). 0-3: renk boss'ları, 4: Çekirdek.
     public const int CoreBoss = 4;
     public bool IsSealed(EnemyColor color) => data.sealedTubes[(int)color];
-    public bool AllSealed
-    {
-        get
-        {
-            for (int i = 0; i < 4; i++)
-                if (!IsSealed((EnemyColor)i)) return false;
-            return true;
-        }
-    }
-    // 0-3: o rengin boss'u, 4: Çekirdek. Tüp dolduktan sonra boss hep açıktır: mühürlense de tekrar girilebilir.
-    // Oyun bitince (Çekirdek yenilince) beş boss da her zaman açıktır.
-    public bool IsBossOpen(int boss) => data.bossDefeated || (boss == CoreBoss ? AllSealed : IsTubeFull((EnemyColor)boss));
-
     // Kapıdan girilecek boss (BossArena okur)
     public int PendingBoss { get; set; } = CoreBoss;
 
@@ -202,15 +188,8 @@ public class GameState : MonoBehaviour
         Commit();
     }
 
-    // Arcade masasının üstündeki yazı
     // "2. dalga, 7. raund" / "wave 2, round 7"
     public static string WaveRoundText(int round) => Loc.En ? $"wave {RoundManager.WaveOf(round)}, round {round}" : $"{RoundManager.WaveOf(round)}. dalga, {round}. raund";
-
-    public string ArcadeRecordText()
-    {
-        int r = data.arcadeBestRound;
-        return r <= 0 ? Loc.T("En iyi: henüz yok", "Best: none yet") : Loc.T("En iyi: ", "Best: ") + WaveRoundText(r);
-    }
 
     public bool CanAfford(Price price)
     {

@@ -16,11 +16,29 @@ public static partial class PrototypeBuilder
     // Tuval pikseli (sol üstten) → dünya
     static Vector2 HomePos(float x, float y) => new Vector2((x - HomeCanvasW / 2f) / 16f, (HomeCanvasH / 2f - y) / 16f);
 
-    [MenuItem("Dört Tüp/Ev denemesini kur", priority = 23)]
+    [MenuItem("Dört Tüp/Evi kur", priority = 21)]
     public static void BuildHome()
     {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        // Evin kendisi açıkken üstüne kurulamaz: önce arenaya geçilir, sonra geri açılır
+        string back = SceneManager.GetActiveScene().path;
+        bool home = back == HomePath || back == HomeNightPath;
+        if (home) EditorSceneManager.OpenScene(SceneDir + "/Arena.unity");
         BuildHomeScene(HomePath, false);
         BuildHomeScene(HomeNightPath, true);
+        if (home) EditorSceneManager.OpenScene(back);
+    }
+
+    // Turdan dönünce TV'den cüzdana, kapıya yüklerken çocuktan kapıya uçan küçük orb
+    static SpriteRenderer BuildSummaryOrb()
+    {
+        var go = new GameObject("SummaryOrb");
+        go.transform.localScale = new Vector3(0.5f, 0.5f, 1);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = LoadSprite("Circle");
+        sr.sortingOrder = 25;
+        sr.sharedMaterial = UnlitMaterial;
+        return SavePrefab(go, "SummaryOrb").GetComponent<SpriteRenderer>();
     }
 
     static void BuildHomeScene(string path, bool night)
@@ -39,14 +57,14 @@ public static partial class PrototypeBuilder
         {
             BuildHomeObjects(night);
             EditorSceneManager.SaveScene(scene, path);
-            AddSceneToBuild(path);
+            AddSceneToBuild(path, first: night); // oyun öbür boyutun evinde açılır (GDD 2)
         }
         finally
         {
             SceneManager.SetActiveScene(previous);
             EditorSceneManager.CloseScene(scene, true);
         }
-        Debug.Log("[PrototypeBuilder] Ev denemesi kuruldu: " + path);
+        Debug.Log("[PrototypeBuilder] Ev kuruldu: " + path);
     }
 
     static void BuildHomeObjects(bool night)
@@ -250,7 +268,7 @@ public static partial class PrototypeBuilder
             so.ApplyModifiedPropertiesWithoutUndo();
             AddTruck(root, truck, input, childGo.transform);
             BuildHomeReturn(root, child, homeCam);
-            BuildHomeNightUses(input, childGo.transform, chest.gameObject, shelf.gameObject, desk.gameObject, screen.transform);
+            BuildHomeNightUses(input, childGo.transform, chest.gameObject, shelf.gameObject, desk.gameObject);
             return;
         }
         void Fill(string field, GameObject[] items)
@@ -350,14 +368,14 @@ public static partial class PrototypeBuilder
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 
-    // Gece eşyaların işleri: sandık silahlar, kitaplık gelişimler, masa kaydet ve çık (eski Hub standlarının yerine).
-    static void BuildHomeNightUses(InputActionAsset input, Transform child, GameObject chest, GameObject shelf, GameObject desk, Transform tv)
+    // Gece eşyaların işleri: sandık silahlar, kitaplık gelişimler, masa kaydet ve çık.
+    static void BuildHomeNightUses(InputActionAsset input, Transform child, GameObject chest, GameObject shelf, GameObject desk)
     {
         var upgrades = AssetDatabase.LoadAssetAtPath<UpgradeData>("Assets/Data/Upgrades.asset");
         var canvas = CreateCanvas();
         var labels = CreateLayer(canvas, "WorldLabels");
         var hud = CreateLayer(canvas, "HUD").gameObject.AddComponent<HubHud>();
-        SetRefs(hud, ("orbIcon", GameSprite("IconOrb")), ("portal", tv));
+        SetRefs(hud, ("orbIcon", GameSprite("IconOrb")));
         SetSprites(hud, "orbIcons", OrbIconSprites());
         var treeUI = CreateLayer(canvas, "WeaponTree").gameObject.AddComponent<WeaponTreeUI>();
         SetRefs(treeUI, ("upgrades", upgrades), ("orbIcon", GameSprite("IconOrb")), ("cardSprite", LoadSprite("Card")));
@@ -381,7 +399,7 @@ public static partial class PrototypeBuilder
         SetRefs(desk.AddComponent<ExitDesk>(), ("inputActions", input), ("player", child), ("screen", exitScreen), ("prompt", Prompt(desk, 288, 70)));
 
         // Tur özeti: arenadan dönünce orb'lar TV'den çıkıp cüzdana uçar
-        var orb = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "/SummaryOrb.prefab").GetComponent<SpriteRenderer>();
+        var orb = BuildSummaryOrb();
         var source = new GameObject("RunSummary");
         source.transform.position = HomePos(166, 60);
         SetRefs(source.AddComponent<RunSummary>(), ("source", source.transform), ("orbPrefab", orb), ("hud", hud));

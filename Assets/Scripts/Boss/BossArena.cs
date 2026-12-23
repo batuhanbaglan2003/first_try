@@ -134,7 +134,7 @@ public class BossArena : MonoBehaviour
         if (over) return;
         over = true;
         boss.Halt();
-        SceneLoader.LoadHub();
+        SceneLoader.LoadHome();
     }
 
     // Yenilirse (GDD 11.2): odaya dönülür, tüpler dolu ve kapı açık kalır
@@ -179,7 +179,7 @@ public class BossArena : MonoBehaviour
         GameState.Instance.HubNote = boss.Solo
             ? (Loc.En ? $"{boss.DisplayName} won." : $"{boss.DisplayName} kazandı.")
             : Loc.T("Çekirdek kazandı.\nKapı açık: güçlenip tekrar dene.", "The Core won.\nThe door stays open: get stronger and try again.");
-        SceneLoader.LoadHub();
+        SceneLoader.LoadHome();
     }
 
     // Yenilince (GDD 11.2): beyaz bir patlama, bitiş ekranı, sonra odaya dönüş
@@ -217,7 +217,7 @@ public class BossArena : MonoBehaviour
         {
             GameState.Instance.SealTube(boss.StartColor);
             yield return new WaitForSeconds(2.5f);
-            SceneLoader.LoadHub();
+            SceneLoader.LoadHome();
             yield break;
         }
 
