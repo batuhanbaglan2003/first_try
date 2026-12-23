@@ -29,7 +29,8 @@ public class Chameleon : Enemy
         timer -= Time.fixedDeltaTime;
         if (timer < Warn && timer > 0f)
         {
-            if (next == ColorType) next = (EnemyColor)(((int)ColorType + Random.Range(1, 4)) % 4);
+            // Renk görevinde herkes tek renk: rengi değişmez, gerisi aynı
+            if (next == ColorType && GameState.Instance.Mission < 0) next = (EnemyColor)(((int)ColorType + Random.Range(1, 4)) % 4);
             sprite.color = Mathf.FloorToInt(timer * 14f) % 2 == 0 ? next.ToColor() : ColorType.ToColor();
         }
         if (timer <= 0f)

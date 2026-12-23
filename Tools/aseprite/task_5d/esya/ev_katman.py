@@ -31,7 +31,7 @@ def room(n, chk):
     elif ropes:
         out_ += [('Cable' + k.upper() + 'Glow', c.L['Cable' + k.upper()]) for k, _ in ropes]; ase(f + 'Akis', W, H, [('Flow' + k.upper(), flow(k, P, set())) for k, P in ropes], .06)
     ase(f, W, H, [(a, [e]) for a, e in out_]); print(n, ' '.join(a for a, _ in out_))
-    hide = lambda a: a.endswith(('OpenGlow', 'Open', 'Off', 'OffGlow', 'On', 'OnGlow')) or a.startswith(('Tape', 'Sock', 'MicroView'))
+    hide = lambda a: a.endswith(('OpenGlow', 'Open', 'Off', 'OffGlow', 'On', 'OnGlow')) or a.startswith(('Tape', 'Sock', 'Seam', 'MicroView'))
     for s, sel in (('', lambda a: not hide(a)), ('_acik', lambda a: not a.startswith(('Hide', 'CableTop')) or 'Open' in a)):
         t = C(); gl = set()
         for a, e in out_:

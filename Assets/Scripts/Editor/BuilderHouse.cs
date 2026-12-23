@@ -40,7 +40,7 @@ public static partial class PrototypeBuilder
         new HouseRoom
         {
             file = "EvKoridor", w = 660, h = 262, ambient = new Color(.66f, .64f, .92f),
-            flat = new[] { ("ExitDoor", -900), ("SockR", -890), ("SockB", -890), ("SockY", -890), ("SockG", -890),
+            flat = new[] { ("ExitDoor", -900), ("SockR", -890), ("SockB", -890), ("SockY", -890), ("SockG", -890), ("Seam", -889),
                 ("CableB", -997), ("CableR", -997), ("CableG", -997), ("CableY", -997) },
             items = new[] { ("PhoneTable", 114f, 0), ("Shoes", 84f, 0) },
             blocks = new[] { new Rect(430, 105, 40, 9), new Rect(380, 77, 28, 7), new Rect(112, 175, 13, 7), new Rect(538, 175, 13, 7) },
@@ -514,6 +514,12 @@ public static partial class PrototypeBuilder
         var exit = exitDoor.AddComponent<HomeExit>();
         SetRefs(exit, ("inputActions", input), ("player", child), ("prompt", Prompt(exitDoor, hall.Pos(345, 22))));
         SetArray(exit, "pieces", hall.parts["SockR"], hall.parts["SockB"], hall.parts["SockY"], hall.parts["SockG"]);
+        SetRefs(exit, ("seam", hall.parts["Seam"].GetComponent<SpriteRenderer>()));
+        var exitSo = new SerializedObject(exit);
+        var sockets = exitSo.FindProperty("sockets"); // mührün ortasından çeyreklere
+        sockets.arraySize = 4;
+        for (int i = 0; i < 4; i++) sockets.GetArrayElementAtIndex(i).vector2Value = hall.Pos(345.5f + (i % 2 == 0 ? -6f : 6f), 46.5f + (i < 2 ? -6f : 6f));
+        exitSo.ApplyModifiedPropertiesWithoutUndo();
 
         var arcade = living.parts["Arcade"];
         SetRefs(arcade.AddComponent<ArcadeTable>(), ("inputActions", input), ("player", child), ("prompt", Prompt(arcade, living.Pos(42, 60))),

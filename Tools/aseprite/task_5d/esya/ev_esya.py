@@ -258,14 +258,43 @@ def basket_(c, x, b): # hasır sepet, taşan çamaşır 34x24
 def bucket(c, x, b): # kova ve paspas
     c.r(x + 14, b - 44, 3, 40, O); c.r(x + 15, b - 44, 1, 39, WD['a']); rr(c, x, b - 14, 18, 14, BLU, 2); c.r(x + 1, b - 13, 16, 2, '24406A'); c.r(x + 2, b - 8, 14, 1, BLU[2]); c.r(x + 14, b - 13, 3, 2, O); c.r(x + 3, b - 12, 9, 1, '9CC4E4')
 # ---- salon ve koridor
-def exitdoor(c, x, b, on=''): # dış kapı 56x66: çelik kuşaklı, dört yuva
-    rr(c, x, b - 65, 56, 66, ('DCD0B8', 'B0A48C', '7A6E60', ''), 1); c.r(x + 5, b - 60, 46, 60, O); c.r(x + 6, b - 59, 44, 59, '3E3454'); c.r(x + 6, b - 59, 44, 1, '7A6C98'); c.r(x + 6, b - 59, 1, 59, '7A6C98'); c.r(x + 49, b - 58, 1, 58, '241E34'); c.r(x + 28, b - 59, 1, 59, O)
-    for a in (9, 31): rr(c, x + a, b - 56, 16, 13, ('2A2238', '342B48', '6A5C88', ''), 1, '1E1828'); rr(c, x + a, b - 17, 16, 14, ('2A2238', '342B48', '6A5C88', ''), 1, '1E1828')
-    rr(c, x + 11, b - 40, 34, 22, ('D8E0EC', '98A2B4', '5E687C', ''), 2); [c.p(x + a, b - e, '3A4254') for a in (13, 42) for e in (38, 21)]
-    for i, k in enumerate('rbyg'):
-        a, e = x + 15 + (i % 2) * 14, b - 38 + (i // 2) * 9; c.r(a, e, 12, 8, O); c.r(a + 1, e + 1, 10, 6, CK[k][0]); c.r(a + 2, e + 2, 8, 4, '14121E'); glow(c, lambda c: (c.r(a + 1, e + 1, 10, 1, CK[k][1]), c.r(a + 2, e + 2, 8, 4, CK[k][1]) if k in on else None))
-    for i, k in enumerate('rbyg'): a, e = x + 17 + (i % 2) * 14, b - 36 + (i // 2) * 9; alt(c, 'Sock' + k.upper(), lambda: glow(c, lambda c: (c.r(a, e, 8, 4, CK[k][1]), c.r(a, e, 8, 1, CK[k][2]), c.r(a + 3, e + 1, 2, 2, 'F4F0E0'))))
-    c.r(x + 25, b - 14, 3, 6, O); c.r(x + 25, b - 14, 2, 5, 'F0D898'); c.r(x + 30, b - 14, 3, 6, O); c.r(x + 30, b - 14, 2, 5, 'F0D898'); glow(c, lambda c: c.r(x + 6, b - 1, 44, 1, 'C8D8FF'))
+# dış kapının parçaları: dört çeyrek, işaretleri orb sayaçlarındaki gibi
+Q = dict(r=(-1, -1), b=(1, -1), y=(-1, 1), g=(1, 1)); SYM = dict(r='..#.. ..#.. .###. .###. #####', b='..#.. .###. ##### ##### .###.', y='..#.. .###. ##### .###. ..#..', g='##### ##### ##### #####')
+def quarter(c, x, y, k, full, edge=False): # çeyrek parça; x,y: bütün dairenin ortası
+    s, t = Q[k]; d, m, l = CK[k]
+    for v in range(1, 12):
+        for u in range(1, 12):
+            r = math.hypot(u, v)
+            if r > 11.4: continue
+            rim = r > 10.2 or u == 1 or v == 1; px_, py_ = x + s * u, y + t * v
+            if full: # üst-sol ışık alır; iç köşe madeni
+                lit = (u if s < 0 else 12 - u) + (v if t < 0 else 12 - v)
+                q = 'F0D898' if u + v <= 4 else l if rim and lit > 11 else d if rim else m
+                c.p(px_, py_, q)
+            else: c.p(px_, py_, d if rim else '14121E')
+    a, b_ = x + s * 5 - 2, y + t * 5 - 2
+    for j, row in enumerate(SYM[k].split()):
+        for i, ch in enumerate(row):
+            if ch == '#': c.p(a + i, b_ + j, 'FFF8E6' if full else d)
+def exitdoor(c, x, b, on_='', seam=None): # dış kapı 56x66: iki kanat, ortada dört çeyrekli mühür
+    rr(c, x, b - 65, 56, 66, ('DCD0B8', 'B0A48C', '7A6E60', ''), 1); c.r(x + 5, b - 60, 46, 60, O)
+    c.r(x + 6, b - 59, 44, 59, '3E3454'); c.r(x + 6, b - 59, 44, 1, '7A6C98'); c.r(x + 6, b - 59, 1, 59, '7A6C98'); c.r(x + 49, b - 58, 1, 58, '241E34'); c.r(x + 28, b - 59, 1, 59, O)
+    for a in (9, 31): rr(c, x + a, b - 57, 16, 12, ('2A2238', '342B48', '6A5C88', ''), 1, '1E1828'); rr(c, x + a, b - 14, 16, 12, ('2A2238', '342B48', '6A5C88', ''), 1, '1E1828')
+    X_, Y_ = x + 28, b - 30
+    for v in range(-15, 16):
+        for u in range(-15, 16):
+            r = math.hypot(u, v)
+            if r <= 14.6: c.p(X_ + u, Y_ + v, O if r > 13.5 else 'D8E0EC' if r > 12.4 and u + v < -5 else '5E687C' if r > 12.4 and u + v > 6 else '98A2B4' if r > 11.4 else '241E30')
+    for u, v in ((0, -12), (0, 12), (-12, 0), (12, 0)): c.p(X_ + u, Y_ + v, '3A4254')
+    for k in 'rbyg':
+        if k in on_: glow(c, lambda c: quarter(c, X_, Y_, k, True))
+        else: quarter(c, X_, Y_, k, False)
+        alt(c, 'Sock' + k.upper(), lambda: glow(c, lambda c: quarter(c, X_, Y_, k, True)))
+    for a in (24, 30): c.r(x + a, b - 14, 3, 6, O); c.r(x + a + (0 if a == 24 else 1), b - 13, 2, 4, 'F0D898')
+    glow(c, lambda c: c.r(x + 6, b - 1, 44, 1, 'C8D8FF'))
+    line = lambda seam: glow(c, lambda c: (c.r(x + 28, b - 59, 1, 14, seam), c.r(x + 28, b - 15, 1, 15, seam), c.r(x + 5, b - 60, 46, 1, seam), c.r(x + 5, b - 60, 1, 60, seam), c.r(x + 50, b - 60, 1, 60, seam)))
+    alt(c, 'Seam', lambda: line('FFFFFF')) # parça takılınca parlayan kenarlar; rengi oyunda verilir
+    if seam: line(seam)
 def odoor(c, x, b): # çocuğun odasının açık kapısı 34x59
     rr(c, x, b - 58, 34, 59, ('DCD0B8', 'B0A48C', '7A6E60', ''), 1); c.r(x + 5, b - 53, 24, 53, O)
     for j in range(52): c.r(x + 6, b - 52 + j, 22, 1, ('5E8288' if j == 0 else '4F7078') if j < 28 else ('CCC0A6' if j == 28 else '938A80') if j < 37 else ('7C5C52', '6A4C46')[j % 5 == 0])

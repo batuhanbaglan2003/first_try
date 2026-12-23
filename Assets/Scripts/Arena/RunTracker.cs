@@ -79,6 +79,25 @@ public class RunTracker : MonoBehaviour
         StartCoroutine(PullIntoPortal(portal.transform.position));
     }
 
+    // Renk görevinin dalgaları bitti (GDD 12.0): orb'ların hepsi cüzdana gider, ekran karıncalanır, boss'un odası açılır
+    public void FinishMission()
+    {
+        if (Ended || player.IsDead) return;
+        Ended = true;
+        player.Invulnerable = true;
+        GameState.Instance.AddRunResult(this, escaped: true, RoundReached, WavesCleared);
+        GameState.Instance.PendingBoss = GameState.Instance.Mission;
+        StartCoroutine(SwitchToBoss());
+    }
+
+    private IEnumerator SwitchToBoss()
+    {
+        TvFeel.SwitchChannel();
+        Sfx.Play(Sfx.Lib?.portalEnter);
+        yield return new WaitForSeconds(0.9f);
+        SceneLoader.LoadBoss();
+    }
+
     private IEnumerator PullIntoPortal(Vector3 center)
     {
         Transform t = player.transform;

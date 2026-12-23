@@ -109,7 +109,9 @@ public class WaveSpawner : MonoBehaviour
     private int invasionType = -1;
     // Tek renk raundu: bütün düşmanlar bu renkte (GDD 0.57)
     public EnemyColor MonoColor { get; private set; }
-    public void PickMonoColor() => MonoColor = EnemyColorExtensions.Random();
+    public void PickMonoColor() => MonoColor = AnyColor();
+    // Renk görevinde her düşman kasetin renginde (GDD 12.0)
+    private static EnemyColor AnyColor() => GameState.Instance.Mission >= 0 ? (EnemyColor)GameState.Instance.Mission : EnemyColorExtensions.Random();
     // Kuşatma raundu: düşmanlar 3 büyük grup hâlinde, oyuncunun çevresinde halka gibi çıkar (GDD 0.57)
     const int SiegeGroups = 3; const float SiegeNext = 14f;
     private int siegeGroupSize;
@@ -191,7 +193,7 @@ public class WaveSpawner : MonoBehaviour
         if (miniBossPrefab == null || player == null) return false;
         if (!TryPickHiddenPoint(out Vector2 point) && !TryPickRiftPoint(out point)) return false;
         if (fromPending) GuardianPending = Mathf.Max(0, GuardianPending - 1);
-        EnemyColor color = ArenaLayout.Instance != null ? ArenaLayout.Instance.WallColor : EnemyColorExtensions.Random();
+        EnemyColor color = ArenaLayout.Instance != null ? ArenaLayout.Instance.WallColor : AnyColor();
         miniBoss = Instantiate(miniBossPrefab);
         miniBoss.Spawn(point, color, player, e => { if (e != null) Destroy(e.gameObject); }, true, 1f, speedMultiplier,
             GuardianHealthForWave(wave) * healthScale * MiniBossHealth * OvertimeHealth); // 0.69: uzatma // 0.68: 5. dalga sonrası yarı artış (O5)
@@ -220,7 +222,7 @@ public class WaveSpawner : MonoBehaviour
         var pool = pools[type];
         if (avoid == null) GuardianPending = Mathf.Max(0, GuardianPending - 1);
         Enemy g = pool.Get();
-        g.Spawn(point, EnemyColorExtensions.Random(), player, pool.Release, true, 1f, speedMultiplier, GuardianHealthForWave(wave) * healthScale * OvertimeHealth); // 0.68: 5. dalga sonrası yarı artış (O5); 0.69: uzatma
+        g.Spawn(point, AnyColor(), player, pool.Release, true, 1f, speedMultiplier, GuardianHealthForWave(wave) * healthScale * OvertimeHealth); // 0.68: 5. dalga sonrası yarı artış (O5); 0.69: uzatma
         guardians.Add(g);
         return true;
     }
@@ -299,7 +301,7 @@ public class WaveSpawner : MonoBehaviour
         }
     }
 
-    private EnemyColor RoundColor() => special == SpecialRound.Mono ? MonoColor : EnemyColorExtensions.Random();
+    private EnemyColor RoundColor() => special == SpecialRound.Mono ? MonoColor : AnyColor();
 
     // Bekçi baskını (0.67, iki kademe): 2. dalga 4, 3. dalga 6, 4. dalga 6 Bekçi + 1 üst kademe, 5. dalga ve sonrası 8 + 2.
     // Bekçiler 2 sn sonra başlayıp 1,5 sn arayla, farklı tiplerden; üst kademeler Bekçilerden sonra, sahada aynı anda bir tane

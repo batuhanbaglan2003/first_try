@@ -83,7 +83,7 @@ public class HomeChild : MonoBehaviour
 
     private void Update()
     {
-        bool frozen = sitting || HubPanels.AnyOpen || GamePause.IsPaused;
+        bool frozen = sitting || HomeReturn.Busy || HubPanels.AnyOpen || GamePause.IsPaused;
         input = frozen ? Vector2.zero : Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
         bool nowMoving = input.sqrMagnitude > 0.01f;
         if (nowMoving != moving) { moving = nowMoving; timer = 0f; }

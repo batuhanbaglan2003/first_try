@@ -470,14 +470,23 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
   - Boss yenilince parça dış kapıya, bitmiş kaset TV'nin üstündeki **camlı dolaba** gider (dört yuva). Tekrar oynama buradan yapılır.
 - **Oyuna giriş (karar, 23 Aralık 2026):** Çocuk TV'nin önündeki mindere oturur (E), kolu alır, kamera ekrana yaklaşır ve ekranda kaset seçilir. Bulunmamış kasetler kilitli görünür. Kaset seçilince kamera ekranın içine girer, oyun başlar. Esc ile vazgeçip kalkar.
 - **Öbür boyutta hareket (karar, 23 Aralık 2026):** Çocuk evin içinde arenadaki kadar çevik: hızlı yürür (7 birim/sn) ve atılır. Kaset taşımak uzun sürmez. Gerçek evde atılma yoktur (5,5 birim/sn).
-- **Odalar arası geçiş (karar, 23 Aralık 2026):** Bütün odalar tek sahnede, kapıya doğru yürüyünce ekran kısaca kararır ve öbür oda açılır. Renkli kapı, yanındaki tüp dolunca (1500 orb) açılır. Arcade makinesi salonda. Dış kapıda her yenilen renk boss'unun parçası kendi yuvasında yanar, dördü tamamsa son boss'a girilir.
+- **Odalar arası geçiş (karar, 23 Aralık 2026):** Bütün odalar tek sahnede, kapıya doğru yürüyünce ekran kısaca kararır ve öbür oda açılır. Renkli kapı, yanındaki tüp dolunca (1500 orb) açılır. Arcade makinesi salonda. Dış kapıda takılan her parça mühürdeki kendi çeyreğinde yanar, dördü tamamsa son boss'a girilir.
 - **Öbür boyutun odasında eşyaların işi (karar, 23 Aralık 2026):** Oyuncak sandığı silahlar, kitaplık gelişimler, çalışma masasındaki disket kaydet ve çık, TV'nin üstündeki dolap biten kasetler, arcade salonda.
-- **Renk odası görevi:** O rengin kaseti takılıp TV'ye girilince görev başlar: bugünkü dalga/raund düzeni, ama **düşmanların hepsi o renkte ve sadece o rengin silahlarıyla savaşılır** (karışık renk yok, odaya özel ek kural yok; kullanıcı kararı). Sonunda o rengin boss'u.
-- **Parça (0.78, eski "anahtar"):** Renk boss'u yenilince o rengin parçası alınır ve dış kapıdaki yuvasına takılır. Dördü takılınca dış kapı, yani son boss açılır.
+- **Renk odası görevi:** O rengin kaseti takılıp TV'ye girilince görev başlar: bugünkü dalga/raund düzeni, ama **düşmanların hepsi o renkte ve sadece o rengin silahlarıyla savaşılır** (karışık renk yok, odaya özel ek kural yok; kullanıcı kararı). Sonunda o rengin boss'u. Kurallar (karar, 23 Aralık 2026):
+  - **Uzunluk:** 3 dalga (15 raund), sonra boss. Zorluk ve orb değeri 2. dalgadan başlar (2, 3, 4), ekranda 1-3 yazar.
+  - **Silahlar:** Temel silah ve o rengin açık bütün silahları (boss'taki gibi, tuşlar 1-4). Dalgalarda renkli mermi orb harcar.
+  - **Dalga arası:** Çıkış kapısı yok, 4 sn ara ve yeni harita. Duvarlar hep görevin renginde. Dalga bonusu yalnız o renkten. "Tek renk" özel raundu gelmez, Bukalemun renk değiştirmez.
+  - **Boss'a geçiş:** 3. dalga bitince yerdeki orb'lar oyuncuya gelir, eldekilerin hepsi cüzdana yazılır, ekran karıncalanır, boss'un odası açılır.
+  - **Ölünce:** Dalgalarda orb'ların %30'u kalır, görev baştan başlar. Boss'ta "Tekrar dene" yalnız boss'u yeniden başlatır; eve dönülürse görev baştan başlar.
+  - Görev, normal turun en iyi raund rekoruna sayılmaz.
+- **Parça (0.78, eski "anahtar"):** Renk boss'u yenilince o rengin parçası alınır ve dış kapıdaki yuvasına takılır. Dördü takılınca dış kapı, yani son boss açılır. Akış (karar, 23 Aralık 2026):
+  - **Kaset dolaba:** Eve dönünce görevin kaseti konsoldan çıkar, ışık izi bırakarak camlı dolaptaki gözüne girer. Kendiliğinden olur (yaklaşık 3 sn, çocuk yürüyemez), yalnız boss'un ilk yenilişinde. Oyunun kendi kaseti konsola döner.
+  - **Parçayı oyuncu takar:** Parça TV'den çıkar, çocuğun yanında süzülerek onu izler. Dış kapıda E ile yerine uçar, kapının kenarları o renkte parlar. Takılmadan çıkılırsa sonraki girişte yine çocuğun yanındadır.
+  - **Mühür:** Dış kapı iki kanatlıdır, ortasında dört çeyrekli yuvarlak mühür vardır. Çeyreklerin işaretleri orb sayaçlarındakilerle aynıdır. Dördü takılınca kapının ortası ve kenarları yanık kalır.
 - **Son:** Son boss yenilince içeride kalan çocuğun ruhu kurtarılır, konsol normale döner, bitiş.
 - **Tekrar oynama:** Bir rengin boss'u yenildikten sonra (ya da oyun bitince) dolaptaki kasetinden "sadece boss", "sadece o rengin dalgaları" ve o rengin arcade'i oynanabilir. Bunlar arcade gibi çalışır: orb ya da ilerleme vermez.
 - **Öneri ve taslaklar (22 Aralık):** `docs/HIKAYE_TASLAK.md` ve `docs/mockups/5d/`. Kullanıcı kararı bekliyor.
-- **Açık sorular:** Renk görevinde boss'tan önce kaç dalga? Son boss Çekirdek mi, çocukla bağlantılı yeni bir şey mi? Ev kaç odalı, odalar nasıl dizilir? Standlar (silah, gelişim) nerede durur?
+- **Açık sorular:** Son boss Çekirdek mi, çocukla bağlantılı yeni bir şey mi? Ev kaç odalı, odalar nasıl dizilir? Standlar (silah, gelişim) nerede durur?
 
 ## 12. Oda (hub)
 

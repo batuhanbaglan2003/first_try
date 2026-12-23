@@ -513,7 +513,7 @@ public class ArenaHud : MonoBehaviour
     {
         if (rounds == null || rounds.Round <= 0) return;
         int left = rounds.InBreak || spawner == null ? -2 : spawner.Remaining;
-        string r = Loc.T("DALGA", "WAVE") + $" {rounds.Wave} · " + Loc.T("RAUND", "ROUND") + $" {rounds.RoundInWave}/{RoundManager.RoundsPerWave}";
+        string r = Loc.T("DALGA", "WAVE") + $" {rounds.WaveShown} · " + Loc.T("RAUND", "ROUND") + $" {rounds.RoundInWave}/{RoundManager.RoundsPerWave}";
         if (r != shownRound) { shownRound = r; roundText.text = r; }
         float total = spawner != null ? Mathf.Max(1, spawner.RoundTotal) : 1f;
         float prog = left < 0 ? 1f : Mathf.Clamp01(1f - left / total);

@@ -58,9 +58,10 @@ public class PlayerLoadout : MonoBehaviour
         }
     }
 
-    // Renk boss'u savaşındaysa boss'un rengi (0-3), değilse -1
+    // Renk boss'u savaşında ya da renk görevindeyse o renk (0-3), değilse -1
     private static int ColorBossFight()
     {
+        if (GameState.Instance.Mission >= 0) return GameState.Instance.Mission;
         if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != SceneLoader.Boss) return -1;
         int b = GameState.Instance.PendingBoss;
         return b >= 0 && b < GameState.CoreBoss ? b : -1;

@@ -22,11 +22,13 @@ public class RunSummary : MonoBehaviour
         int[] kept = new int[4];
         for (int i = 0; i < 4; i++) kept[i] = state.GetLastRunKept((EnemyColor)i);
         hud.SetPending(kept);
+        while (HomeReturn.Busy) yield return null; // önce kaset dolaba girsin
 
         string result = state.LastRunEscaped ? Loc.T("Kaçtın: bütün orb'lar senin", "You escaped: you keep every orb")
             : Loc.En ? $"You died: you keep {Mathf.RoundToInt(GameState.DeathKeepRatio * 100)}% of your orbs" : $"Öldün: orb'ların {PercentText(GameState.DeathKeepRatio)} kaldı";
         int waves = state.LastRunWavesCleared;
         string progress = waves > 0 ? (Loc.En ? $"\nWaves cleared: {waves}" : $"\n{waves} dalga tamamladın") : Loc.T("\nİlk dalga tamamlanmadı", "\nFirst wave not cleared");
+        if (state.LastRunMission) { result = Loc.T("Bütün orb'lar senin", "You keep every orb"); progress = ""; }
         hud.ShowGain(kept, 3.5f, result + progress);
         yield return new WaitForSeconds(0.4f);
 

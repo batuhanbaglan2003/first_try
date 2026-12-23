@@ -29,6 +29,9 @@ public class TvFeel : MonoBehaviour
     private RectTransform signalBox;
     private float snowTimer, snowTime, noiseTick, ledBlinkAt, ledOffUntil, ledHurtUntil;
     private bool signalLost;
+    private bool switching;      // kanal değişiyor: ekran karıncalanır, yazı çıkmaz
+    private float switchFade;    // yeni sahne açılınca kar bu sürede çekilir
+    const float SwitchFadeTime = 0.45f;
 
     public static void Create(Transform parent)
     {
@@ -55,6 +58,12 @@ public class TvFeel : MonoBehaviour
         if (t == null) return;
         t.signalLost = true;
         t.snowTimer = 0f;
+    }
+
+    // Renk görevinde dalgalardan boss'a geçiş: kar ekranı kaplar, yeni sahnede çekilir
+    public static void SwitchChannel()
+    {
+        if (Instance != null) Instance.switching = true;
     }
 
     private void Build()
@@ -110,6 +119,8 @@ public class TvFeel : MonoBehaviour
     private void OnSceneLoaded(Scene s, LoadSceneMode m)
     {
         signalLost = false;
+        switchFade = switching ? SwitchFadeTime : 0f;
+        switching = false;
         snowTimer = 0f;
         signalText.text = Loc.T("SİNYAL YOK", "NO SIGNAL");
     }
@@ -133,7 +144,13 @@ public class TvFeel : MonoBehaviour
 
         // Kar: hasarda kısa ve yarı saydam, ölümde tam
         float k = 0f;
-        if (signalLost) k = 1f;
+        bool full = signalLost || switching || switchFade > 0f;
+        if (signalLost || switching) k = 1f;
+        else if (switchFade > 0f)
+        {
+            switchFade -= Mathf.Min(Time.unscaledDeltaTime, 0.05f); // sahne yüklenirken geçen uzun kare sayılmasın
+            k = Mathf.Clamp01(switchFade / SwitchFadeTime);
+        }
         else if (snowTimer > 0f)
         {
             snowTimer -= Time.unscaledDeltaTime;
@@ -145,8 +162,8 @@ public class TvFeel : MonoBehaviour
             noiseTick -= Time.unscaledDeltaTime;
             if (noiseTick <= 0f)
             {
-                noiseTick = signalLost ? 0.09f : 0.07f; // 0.71: yavaş titreme (0,04)
-                FillNoise(signalLost);
+                noiseTick = full ? 0.09f : 0.07f; // 0.71: yavaş titreme (0,04)
+                FillNoise(full);
             }
             snow.color = new Color(1f, 1f, 1f, k);
         }

@@ -7,7 +7,7 @@ using UnityEngine;
 [Serializable]
 public class SaveData
 {
-    public const int CurrentVersion = 3;
+    public const int CurrentVersion = 4;
     public const int MaxWeapons = 13;
 
     public int version = CurrentVersion;
@@ -27,6 +27,7 @@ public class SaveData
     public int bestRound;
     public bool[] bossesDefeated = new bool[4]; // eski (0.8) dört boss, kullanılmıyor
     public bool[] sealedTubes = new bool[4]; // renk boss'u yenilen tüp mühürlenir (GDD 11.1)
+    public bool[] placedPieces = new bool[4]; // boss'tan alınıp dış kapıya takılan parçalar (GDD 12.0)
     public bool[] cassettes = new bool[4]; // evde bulunan renk kasetleri (5d)
     public bool bossDefeated;  // final boss yenildi mi (GDD 11.2): arcade masası açılır
     public float playTime;     // toplam oynama süresi, saniye (bitiş ekranı için)
@@ -68,6 +69,7 @@ public class SaveData
             wallet[c] = Mathf.Max(wallet[c], 9999);
             if (loadout[c] < 0) loadout[c] = c + 1;
             sealedTubes[c] = true;
+            placedPieces[c] = true;
         }
         bossDefeated = true;
     }
@@ -96,6 +98,13 @@ public class SaveData
         bossesDefeated = Fit(bossesDefeated, 4);
         sealedTubes = Fit(sealedTubes, 4);
         cassettes = Fit(cassettes, 4);
+        placedPieces = Fit(placedPieces, 4);
+        // Sürüm 3: parça boss yenilince kendiliğinden takılıydı
+        if (version < 4)
+        {
+            for (int i = 0; i < 4; i++) placedPieces[i] = sealedTubes[i];
+            version = 4;
+        }
         loadout = Fit(loadout ?? new[] { -1, -1, -1, -1 }, 4);
         for (int c = 0; c < 4; c++)
         {

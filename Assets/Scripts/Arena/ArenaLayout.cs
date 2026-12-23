@@ -339,6 +339,8 @@ public class ArenaLayout : MonoBehaviour
     // Duvarlar yeni rengine bürünür; flash ise önce parlak yanıp yavaşça oturur
     private void SetWallColor(EnemyColor c, bool flash)
     {
+        int mission = GameState.Instance.Mission;
+        if (mission >= 0) c = (EnemyColor)mission; // renk görevinde bütün haritalar o renkte
         WallColor = c;
         wallFlash = flash ? WallFlashTime : 0f;
         ApplyWallColor();

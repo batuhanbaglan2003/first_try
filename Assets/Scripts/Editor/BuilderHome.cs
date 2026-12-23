@@ -247,6 +247,7 @@ public static partial class PrototypeBuilder
             so.FindProperty("night").boolValue = true;
             so.ApplyModifiedPropertiesWithoutUndo();
             AddTruck(root, truck, input, childGo.transform);
+            BuildHomeReturn(root, child, homeCam);
             BuildHomeNightUses(input, childGo.transform, chest.gameObject, shelf.gameObject, desk.gameObject, screen.transform);
             return;
         }
@@ -261,6 +262,52 @@ public static partial class PrototypeBuilder
         so.ApplyModifiedPropertiesWithoutUndo();
         skyDay.gameObject.SetActive(false);
         beamDay.gameObject.SetActive(false);
+    }
+
+    // Boss'tan sonra eve dönüş (HomeReturn): kasetin camlı dolaba girmesi, parçanın çocuğu izlemesi
+    static void BuildHomeReturn(Transform root, HomeChild child, HomeCamera cam)
+    {
+        var center = new Vector2(0.5f, 0.5f);
+        string[] keys = { "R", "B", "Y", "G" };
+        SpriteRenderer Add(Transform parent, string name, Sprite sprite, int order, bool lit = true)
+        {
+            if (sprite == null) throw new System.Exception("Eve dönüş çizimi yok: " + name);
+            var sr = new GameObject(name).AddComponent<SpriteRenderer>();
+            sr.transform.SetParent(parent, false);
+            sr.sprite = sprite;
+            sr.sortingOrder = order;
+            if (!lit) sr.sharedMaterial = UnlitMaterial;
+            return sr;
+        }
+        Sprite[] Room(string layer) => AsepriteLayer("HomeDonus", layer, 2, center);
+        Sprite[] Loose(string kind) => keys.Select(k => AsepriteLayer("HomeParca", kind + k, 1, center)[0]).ToArray();
+
+        var back = new GameObject("Return").AddComponent<HomeReturn>();
+        back.transform.SetParent(root, false);
+        var parent = back.transform;
+        Sprite[] left = Room("LeafL"), right = Room("LeafR"), pieces = Loose("Piece"), tapes = Loose("Tape");
+        SetArray(back, "inside", Add(parent, "InL", Room("InL")[0], -990), Add(parent, "InR", Room("InR")[0], -990));
+        SetArray(back, "shelf", keys.Select(k => (Object)Add(parent, "Cas" + k, Room("Cas" + k)[0], -989).gameObject).ToArray());
+        SetArray(back, "leaves", Add(parent, "LeafL", left[0], -988), Add(parent, "LeafR", right[0], -988));
+        var halo = AsepriteLayer("HomeParca", "Halo", 1, center)[0];
+        var tape = Add(parent, "Tape", tapes[0], 571, false);
+        var piece = Add(parent, "Piece", pieces[0], 571, false);
+        SetRefs(back, ("child", child), ("cam", cam), ("tape", tape), ("piece", piece),
+            ("tapeHalo", Add(tape.transform, "Halo", halo, 570, false)), ("pieceHalo", Add(piece.transform, "Halo", halo, 570, false)),
+            ("emptyConsole", Add(parent, "ConEmpty", Room("ConEmpty")[0], HomeRoom.Order(HomePos(0f, 100f).y) + 2).gameObject));
+        SetSprites(back, "leafLeft", left);
+        SetSprites(back, "leafRight", right);
+        SetSprites(back, "pieces", pieces);
+        SetSprites(back, "tapes", tapes);
+        SetSprites(back, "sparks", AsepriteLayer("EvBits", "SparkGlow", 4, center));
+        var so = new SerializedObject(back);
+        so.FindProperty("consoleSlot").vector2Value = HomePos(204f, 69f);
+        so.FindProperty("tvScreen").vector2Value = HomePos(166f, 60f);
+        so.FindProperty("look").vector2Value = HomePos(166f, 80f);
+        var slots = so.FindProperty("shelfSlots");
+        slots.arraySize = 4;
+        for (int i = 0; i < 4; i++) slots.GetArrayElementAtIndex(i).vector2Value = HomePos(145f + i * 14f, 23.5f);
+        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     // Gece eşyaların işleri: sandık silahlar, kitaplık gelişimler, masa kaydet ve çık (eski Hub standlarının yerine).

@@ -192,16 +192,16 @@ ScriptedImporter:
     uvTransform: {x: 451, y: -139}
   - name: ExitDoorGlow
     originalName: 
-    pivot: {x: 0.15909076, y: -1.4864866}
+    pivot: {x: 0.15909076, y: -55.000004}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 930
-      y: 46
+      x: 975
+      y: 327
       width: 44
-      height: 37
+      height: 1
     spriteID: f55ebca0d1b6ba944b6e83f5fafc65df
     spriteBone: []
     spriteOutline: []
@@ -210,19 +210,19 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 607, y: -140}
+    uvTransform: {x: 652, y: 141}
   - name: SockRGlow
     originalName: 
-    pivot: {x: -0.49999952, y: -21.749998}
+    pivot: {x: -0.36363602, y: -7.727273}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 1012
-      y: 4
-      width: 8
-      height: 4
+      x: 768
+      y: 120
+      width: 11
+      height: 11
     spriteID: 41ea14f0fecc16c4fb7b2f48d515feaa
     spriteBone: []
     spriteOutline: []
@@ -231,19 +231,19 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 678, y: -214}
+    uvTransform: {x: 434, y: -96}
   - name: SockBGlow
     originalName: 
-    pivot: {x: -2.2499979, y: -21.749998}
+    pivot: {x: -1.4545441, y: -7.727273}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 1012
-      y: 16
-      width: 8
-      height: 4
+      x: 787
+      y: 120
+      width: 11
+      height: 11
     spriteID: f3af45417b64ef243a4072bccc5d6c36
     spriteBone: []
     spriteOutline: []
@@ -252,19 +252,19 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 664, y: -202}
+    uvTransform: {x: 441, y: -96}
   - name: SockYGlow
     originalName: 
-    pivot: {x: -0.49999952, y: -19.500002}
+    pivot: {x: -0.36363602, y: -6.636364}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 1012
-      y: 28
-      width: 8
-      height: 4
+      x: 806
+      y: 120
+      width: 11
+      height: 11
     spriteID: 4cde138d073c6694e99243f54af6fd2c
     spriteBone: []
     spriteOutline: []
@@ -273,19 +273,19 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 678, y: -181}
+    uvTransform: {x: 472, y: -84}
   - name: SockGGlow
     originalName: 
-    pivot: {x: -2.2499979, y: -19.500002}
+    pivot: {x: -1.4545441, y: -6.636364}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
       serializedVersion: 2
-      x: 982
-      y: 73
-      width: 8
-      height: 4
+      x: 975
+      y: 308
+      width: 11
+      height: 11
     spriteID: c33882efe0b0d034396e109b20cfa14f
     spriteBone: []
     spriteOutline: []
@@ -294,7 +294,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 634, y: -136}
+    uvTransform: {x: 629, y: 104}
   - name: Shoes
     originalName: 
     pivot: {x: -1.7857139, y: -2.473684}
@@ -303,7 +303,7 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 982
+      x: 984
       y: 46
       width: 28
       height: 19
@@ -315,7 +315,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 602, y: -132}
+    uvTransform: {x: 604, y: -132}
   - name: PhoneTable
     originalName: 
     pivot: {x: -2.4999995, y: -0.4473684}
@@ -345,7 +345,7 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 832
+      x: 886
       y: 46
       width: 90
       height: 22
@@ -357,7 +357,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 678, y: -88}
+    uvTransform: {x: 732, y: -88}
   - name: CableRGlow
     originalName: 
     pivot: {x: 0.4970414, y: 0.26470587}
@@ -421,6 +421,27 @@ ScriptedImporter:
     edges: []
     tessellationDetail: 0
     uvTransform: {x: -154, y: 212}
+  - name: SeamGlow
+    originalName: 
+    pivot: {x: 0.17391288, y: -0.9166668}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 832
+      y: 46
+      width: 46
+      height: 60
+    spriteID: 445a43ce794861643bbb1bab5724ea0a
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 510, y: -140}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:
@@ -626,6 +647,31 @@ ScriptedImporter:
     parentIndex: -1
   - layerIndex: 8
     uuid:
+      value0: 233879533
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: SeamGlow
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: SeamGlow
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 660
+        height: 262
+      spriteId: 445a43ce794861643bbb1bab5724ea0a
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 9
+    uuid:
       value0: 3503961522
       value1: 0
       value2: 0
@@ -649,7 +695,7 @@ ScriptedImporter:
     tileCells: []
     tileSetIndex: 0
     parentIndex: -1
-  - layerIndex: 9
+  - layerIndex: 10
     uuid:
       value0: 1431085474
       value1: 0
@@ -674,7 +720,7 @@ ScriptedImporter:
     tileCells: []
     tileSetIndex: 0
     parentIndex: -1
-  - layerIndex: 10
+  - layerIndex: 11
     uuid:
       value0: 3552790206
       value1: 0
@@ -699,7 +745,7 @@ ScriptedImporter:
     tileCells: []
     tileSetIndex: 0
     parentIndex: -1
-  - layerIndex: 11
+  - layerIndex: 12
     uuid:
       value0: 2202100846
       value1: 0
@@ -724,7 +770,7 @@ ScriptedImporter:
     tileCells: []
     tileSetIndex: 0
     parentIndex: -1
-  - layerIndex: 12
+  - layerIndex: 13
     uuid:
       value0: 307602669
       value1: 0
@@ -749,7 +795,7 @@ ScriptedImporter:
     tileCells: []
     tileSetIndex: 0
     parentIndex: -1
-  - layerIndex: 13
+  - layerIndex: 14
     uuid:
       value0: 471809787
       value1: 0

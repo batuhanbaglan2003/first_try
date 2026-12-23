@@ -16,7 +16,11 @@ public static class SceneLoader
     private static void ResetHome() => nightHome = false;
 
     public static void EnterNightHome() => nightHome = true;
-    public static void LoadHub() => SceneManager.LoadScene(nightHome ? HomeNight : Hub);
+    public static void LoadHub()
+    {
+        GameState.Instance.EndMission(); // eve dönünce renk görevi biter
+        SceneManager.LoadScene(nightHome ? HomeNight : Hub);
+    }
     public static void LoadHomeNight() => SceneManager.LoadScene(HomeNight);
     public static void LoadArena() => SceneManager.LoadScene(Arena);
     public static void LoadBoss() => SceneManager.LoadScene(Boss);

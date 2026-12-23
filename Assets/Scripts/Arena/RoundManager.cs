@@ -37,6 +37,13 @@ public class RoundManager : MonoBehaviour
     public int Wave => WaveOf(Round);
     public int RoundInWave => (Round - 1) % RoundsPerWave + 1;
     public int WavesCleared { get; private set; }
+
+    // Renk görevi (GDD 12.0): üç dalga, 2. dalganın zorluğundan başlar, sonra o rengin boss'u.
+    // Zorluk Wave'e bakar, ekranda 1'den sayan WaveShown yazar.
+    public const int MissionWaves = 3;
+    const int MissionFirstWave = 2;
+    private bool mission;
+    public int WaveShown => mission ? Wave - MissionFirstWave + 1 : Wave;
     public bool InBreak { get; private set; }
 
     // Bir düşmanın düşürdüğü orb'un değeri (GDD 9.3)
@@ -55,8 +62,8 @@ public class RoundManager : MonoBehaviour
     private int plannedWave;
     private ArenaShrink shrink;
 
-    private string WaveTitle() => Loc.En ? $"WAVE {Wave}" : $"{Wave}. DALGA";
-    private string WaveDoneTitle() => Loc.En ? $"WAVE {Wave} CLEARED" : $"{Wave}. DALGA TAMAM";
+    private string WaveTitle() => Loc.En ? $"WAVE {WaveShown}" : $"{WaveShown}. DALGA";
+    private string WaveDoneTitle() => Loc.En ? $"WAVE {WaveShown} CLEARED" : $"{WaveShown}. DALGA TAMAM";
     public static int WaveOf(int round) => (Mathf.Max(1, round) - 1) / RoundsPerWave + 1;
     public static int OrbValueOf(int wave) => wave <= 1 ? 1 : wave == 2 ? 2 : wave == 3 ? 5 : 12; // GDD 0.28: kazanç yarıya indi
 
@@ -70,6 +77,7 @@ public class RoundManager : MonoBehaviour
     private void Awake()
     {
         Current = this;
+        mission = GameState.Instance.Mission >= 0;
         shrink = GetComponent<ArenaShrink>();
         if (shrink == null) shrink = gameObject.AddComponent<ArenaShrink>();
         if (GetComponent<ColorStreak>() == null) gameObject.AddComponent<ColorStreak>(); // renk serisi (GDD 0.48)
@@ -86,8 +94,9 @@ public class RoundManager : MonoBehaviour
 #if UNITY_EDITOR
         first = Mathf.Max(1, editorStartRound);
 #endif
+        if (mission) first += (MissionFirstWave - 1) * RoundsPerWave;
         Round = first;
-        WavesCleared = Wave - 1;
+        WavesCleared = WaveShown - 1;
         yield return null; // HUD olaylara abone olsun
         Announce(WaveTitle(), tracker.Arcade ? "Arcade" : "");
 
@@ -104,16 +113,19 @@ public class RoundManager : MonoBehaviour
             {
                 int n = Wave >= 2 ? 2 : 1;
                 spawner.GuardianPending = n;
-                StartCoroutine(SpawnGuardians(n, n > 1 ? WaveEndPairHealth : 1f, guardianDelay));
+                guardianSpawn = StartCoroutine(SpawnGuardians(n, n > 1 ? WaveEndPairHealth : 1f, guardianDelay));
             }
             else if (Wave >= 3 && Special == SpecialRound.None && UnityEngine.Random.value < StrayGuardianChance)
             {
                 spawner.GuardianPending = 1;
-                StartCoroutine(SpawnGuardians(1, StrayGuardianHealth, StrayGuardianDelay));
+                guardianSpawn = StartCoroutine(SpawnGuardians(1, StrayGuardianHealth, StrayGuardianDelay));
             }
             while (!spawner.RoundCleared)
             {
                 if (tracker.Ended) { spawner.Stop(); EndSpecial(); yield break; }
+#if UNITY_EDITOR
+                SkipWaveForTest();
+#endif
                 yield return null;
             }
             EndSpecial();
@@ -129,7 +141,8 @@ public class RoundManager : MonoBehaviour
             }
 
             // Dalga bitti: bonus, büyük yazı, çıkış kapısı. Arcade'de bonus ve kapı yok, kısa ara (GDD 11.3)
-            WavesCleared = Wave;
+            WavesCleared = WaveShown;
+            skipWave = false;
             WaveCleared?.Invoke();
             int healPct = Mathf.RoundToInt(PlayerHealth.WaveHeal * 100f); // 0.67: dalga sonu can yüzdesi 0 ise arayüzde gösterilmez
             if (tracker.Arcade)
@@ -143,6 +156,21 @@ public class RoundManager : MonoBehaviour
                 continue;
             }
             int bonus = bonusPerValue * OrbValue;
+            if (mission)
+            {
+                // Görevde çıkış kapısı yok: kısa ara, yeni harita; son dalgadan sonra boss'un odası
+                tracker.Add((EnemyColor)GameState.Instance.Mission, bonus);
+                Announce(WaveDoneTitle(), Loc.En ? $"Wave bonus: +{bonus}" : $"Dalga bonusu: +{bonus}");
+                Sfx.Play(Sfx.Lib?.tubeFull);
+                bool last = WavesCleared >= MissionWaves;
+                if (last) orbs.AttractAll(); // arena kapanıyor, yerde orb kalmasın
+                yield return Wait(arcadeWaveBreak);
+                if (tracker.Ended) yield break;
+                if (last) { tracker.FinishMission(); yield break; }
+                Round++;
+                NextMap();
+                continue;
+            }
             for (int i = 0; i < 4; i++) tracker.Add((EnemyColor)i, bonus);
             string healNote = healPct > 0 ? (Loc.En ? $" · Health +{healPct}%" : $" · Can +%{healPct}") : "";
             Announce(WaveDoneTitle(), (Loc.En ? $"Wave bonus: +{bonus} of each color" : $"Dalga bonusu: her renkten +{bonus}") + healNote);
@@ -157,6 +185,23 @@ public class RoundManager : MonoBehaviour
             NextMap();
         }
     }
+
+    private Coroutine guardianSpawn;
+    private bool skipWave;
+#if UNITY_EDITOR
+    // Test (yalnız Editor, yalnız renk görevi): K o dalgayı bitirir, boss'a gelmek için 15 raund oynamak gerekmesin
+    private void SkipWaveForTest()
+    {
+        var k = UnityEngine.InputSystem.Keyboard.current;
+        if (mission && k != null && k.kKey.wasPressedThisFrame) skipWave = true;
+        if (!skipWave) return;
+        spawner.Stop();
+        if (guardianSpawn != null) { StopCoroutine(guardianSpawn); guardianSpawn = null; }
+        spawner.GuardianPending = 0;
+        foreach (var e in Enemy.Active.ToArray())
+            if (e != null && e.IsAlive) e.TakeDamage(1e6f, Vector2.up);
+    }
+#endif
 
     // Dalganın özel raundları: 1. dalgada yok; sonra 1-2 tane, 2-4. raundlara, aynı tür tekrar etmez
     private void PlanWaveSpecials()
@@ -178,6 +223,7 @@ public class RoundManager : MonoBehaviour
         var kinds = new System.Collections.Generic.List<SpecialRound> { SpecialRound.GuardianRaid, SpecialRound.Shrink, SpecialRound.OpenField, SpecialRound.Invasion };
         // Yeni özel raundlar 3. dalgadan itibaren (GDD 9.4: dalga başına en fazla 1-2 yeni şey)
         if (Wave >= 3) kinds.AddRange(new[] { SpecialRound.Blackout, SpecialRound.Mono, SpecialRound.Siege, SpecialRound.Bombard });
+        if (mission) kinds.Remove(SpecialRound.Mono); // görevde herkes zaten tek renk
         // Dalganın haritası zaten Açık alan ise "AÇIK ALAN" özel raundu bir şey değiştirmez
         if (ArenaLayout.Instance != null && ArenaLayout.Instance.Current == ArenaLayout.Kind.OpenField) kinds.Remove(SpecialRound.OpenField);
         if (heavy) { kinds.Remove(SpecialRound.Siege); kinds.Remove(SpecialRound.Bombard); }

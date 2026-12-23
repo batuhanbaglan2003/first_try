@@ -59,6 +59,13 @@ public class HomeCamera : MonoBehaviour
         Begin(Centered(point, size), size, time);
     }
 
+    // Yakınlığı değiştirmeden odanın verilen yerine bakar
+    public void Look(Vector2 point, float time)
+    {
+        focused = true;
+        Begin(Clamp(point - Vector2.up * lookUp), FollowSize, time);
+    }
+
     public void Release(float time)
     {
         Begin(Clamp(target.position), FollowSize, time);

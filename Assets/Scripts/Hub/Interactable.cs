@@ -53,7 +53,7 @@ public abstract class Interactable : MonoBehaviour
     private void Update()
     {
         // Bir panel (silah ağacı, duraklatma) açıkken odadaki nesneler tepki vermez.
-        if (HubPanels.AnyOpen || GamePause.IsPaused)
+        if (HubPanels.AnyOpen || GamePause.IsPaused || HomeReturn.Busy)
         {
             distance = float.PositiveInfinity;
             SetNear(false);

@@ -74,9 +74,20 @@ public class GameState : MonoBehaviour
 
     public void SealTube(EnemyColor color)
     {
+        if (!IsSealed(color)) JustWon = (int)color;
         data.sealedTubes[(int)color] = true;
         Commit();
     }
+    // İlk kez yenilen renk boss'u: eve dönünce sahnesi oynar (HomeReturn), yoksa -1
+    public int JustWon { get; set; } = -1;
+    // Boss'un parçası dış kapıya takıldı mı
+    public bool IsPiecePlaced(EnemyColor color) => data.placedPieces[(int)color];
+    public void PlacePiece(EnemyColor color)
+    {
+        data.placedPieces[(int)color] = true;
+        Commit();
+    }
+
     // Renk kasetleri (5d): evdeki renk odasında bulunur, TV'de o rengin görevini açar
     public bool HasCassette(EnemyColor color) => data.cassettes[(int)color];
     public void TakeCassette(EnemyColor color)
@@ -84,6 +95,18 @@ public class GameState : MonoBehaviour
         data.cassettes[(int)color] = true;
         Commit();
     }
+
+    // Renk görevi (GDD 12.0): TV'ye takılan kasetin rengi (0-3), görev yoksa -1. Bütün düşmanlar o renkte,
+    // yalnız o rengin silahları, üç dalga, sonra o rengin boss'u. Eve dönünce biter.
+    public int Mission { get; private set; } = -1;
+    public void StartMission(EnemyColor color)
+    {
+        Mission = (int)color;
+        SceneLoader.LoadArena();
+    }
+    public void EndMission() => Mission = -1;
+    // Son tur görevin dalgalarını bitirip boss'a mı ulaştı (tur özeti yazısı için)
+    public bool LastRunMission { get; private set; }
 
     public int GetLastRunKept(EnemyColor color) => lastRunKept[(int)color];
 
@@ -97,6 +120,7 @@ public class GameState : MonoBehaviour
     {
         LastRunEscaped = escaped;
         LastRunWavesCleared = wavesCleared;
+        LastRunMission = Mission >= 0 && escaped;
         for (int i = 0; i < 4; i++)
         {
             int inHand = run.Get((EnemyColor)i);
@@ -104,7 +128,7 @@ public class GameState : MonoBehaviour
             lastRunKept[i] = kept;
             data.wallet[i] += kept;
         }
-        data.bestRound = Mathf.Max(data.bestRound, round);
+        if (Mission < 0) data.bestRound = Mathf.Max(data.bestRound, round); // görev 2. dalgadan başlar, rekora sayılmaz
         HasRunResult = true;
         Commit();
     }
@@ -213,6 +237,7 @@ public class GameState : MonoBehaviour
         data = SaveSystem.Load();
         HasRunResult = false;
         ArcadeRun = false;
+        Mission = JustWon = -1;
         Changed?.Invoke();
     }
 
