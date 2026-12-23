@@ -467,7 +467,7 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 - **Kasetler (0.79, karar):** Konsolda hangi kaset takılıysa o oynanır.
   - Başta **oyunun kendi kaseti** takılıdır (genel arena); boş kutusu solda, kasetlerin yanında durur. Koyu gridir, etiketi dört renk şeritlidir. Eski sarı kasetin yerine geçer, çünkü sarı odanın kasetiyle karışırdı; maskotun kafası ve IntroPanel kareleri de buna göre değişecek.
   - Renk odasının kapısı açılınca içeride o rengin kaseti bulunur. Çocuk onu odasına taşır (yalnız ilk seferde) ve konsola takar; kablo o renkte yanar. Sonraki seferlerde konsolda E ile eldeki kasetlerden seçilir, takma animasyonu yaklaşık yarım saniye.
-  - Boss yenilince parça dış kapıya, bitmiş kaset TV'nin üstündeki **camlı dolaba** gider (dört yuva). Tekrar oynama buradan yapılır.
+  - Boss yenilince parça dış kapıya, bitmiş kaset TV'nin üstündeki **camlı dolaba** gider (dört yuva). Tekrar oynama TV'den yapılır.
 - **Oyuna giriş (karar, 23 Aralık 2026):** Çocuk TV'nin önündeki mindere oturur (E), kolu alır, kamera ekrana yaklaşır ve ekranda kaset seçilir. Bulunmamış kasetler kilitli görünür. Kaset seçilince kamera ekranın içine girer, oyun başlar. Esc ile vazgeçip kalkar.
 - **Öbür boyutta hareket (karar, 23 Aralık 2026):** Çocuk evin içinde arenadaki kadar çevik: hızlı yürür (7 birim/sn) ve atılır. Kaset taşımak uzun sürmez. Gerçek evde atılma yoktur (5,5 birim/sn).
 - **Odalar arası geçiş (karar, 23 Aralık 2026):** Bütün odalar tek sahnede, kapıya doğru yürüyünce ekran kısaca kararır ve öbür oda açılır. Renkli kapı, yanındaki tüp dolunca (1500 orb) açılır. Arcade makinesi salonda. Dış kapıda takılan her parça mühürdeki kendi çeyreğinde yanar, dördü tamamsa son boss'a girilir.
@@ -484,7 +484,11 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
   - **Parçayı oyuncu takar:** Parça TV'den çıkar, çocuğun yanında süzülerek onu izler. Dış kapıda E ile yerine uçar, kapının kenarları o renkte parlar. Takılmadan çıkılırsa sonraki girişte yine çocuğun yanındadır.
   - **Mühür:** Dış kapı iki kanatlıdır, ortasında dört çeyrekli yuvarlak mühür vardır. Çeyreklerin işaretleri orb sayaçlarındakilerle aynıdır. Dördü takılınca kapının ortası ve kenarları yanık kalır.
 - **Son:** Son boss yenilince içeride kalan çocuğun ruhu kurtarılır, konsol normale döner, bitiş.
-- **Tekrar oynama:** Bir rengin boss'u yenildikten sonra (ya da oyun bitince) dolaptaki kasetinden "sadece boss", "sadece o rengin dalgaları" ve o rengin arcade'i oynanabilir. Bunlar arcade gibi çalışır: orb ya da ilerleme vermez.
+- **Tekrar oynama (karar, 23 Aralık 2026):** Boss'u yenilmiş rengin kaseti TV'de seçilince görev yeniden başlamaz, ekran kanal gibi üç oyuna döner; sağa sola basınca kısa bir karıncalanmayla geçilir, Esc kasetlere döner. Dolap yalnız biten kasetleri gösterir.
+  - **Boss:** Doğrudan o rengin boss'u. Kazanınca eve dönülür, ölünce "Tekrar dene" ya da ev.
+  - **Dalgalar:** Görevin üç dalgası (aynı zorluk), sonra eve.
+  - **Arcade:** O renkte sonsuz dalga, ölünce eve. Zorluk görevdeki gibi 2. dalgadan başlar.
+  - Üçünde de o rengin bütün silahları kullanılır, renkli mermi sınırsızdır. Orb, ilerleme ve rekor yoktur; dolap ve parça sahnesi tekrar oynamaz.
 - **Öneri ve taslaklar (22 Aralık):** `docs/HIKAYE_TASLAK.md` ve `docs/mockups/5d/`. Kullanıcı kararı bekliyor.
 - **Açık sorular:** Son boss Çekirdek mi, çocukla bağlantılı yeni bir şey mi? Ev kaç odalı, odalar nasıl dizilir? Standlar (silah, gelişim) nerede durur?
 

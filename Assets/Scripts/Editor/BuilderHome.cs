@@ -227,6 +227,8 @@ public static partial class PrototypeBuilder
         SetRefs(seat, ("inputActions", input), ("player", childGo.transform), ("prompt", prompt), ("child", child), ("cam", homeCam),
             ("padFloor", padFloor.gameObject), ("padCable", padCable.gameObject), ("menu", menu), ("frame", frame.transform), ("flash", flash));
         var so = new SerializedObject(seat);
+        if (night) SetRefs(seat, ("replay", BuildHomeReplay(menu.transform)));
+        so.Update();
         SetSprites(seat, "found", CableLayers.Select(c => AsepriteLayer("HomeTvMenu", "Found" + c.layer, 1, center, 80f)[0]).ToArray());
         so.Update();
         so.FindProperty("night").boolValue = night;
@@ -262,6 +264,44 @@ public static partial class PrototypeBuilder
         so.ApplyModifiedPropertiesWithoutUndo();
         skyDay.gameObject.SetActive(false);
         beamDay.gameObject.SetActive(false);
+    }
+
+    // Bitmiş kasetin kanal ekranı (HomeReplay): TV ekranıyla aynı tuval, kasetlerin önünde
+    static HomeReplay BuildHomeReplay(Transform menu)
+    {
+        var center = new Vector2(0.5f, 0.5f);
+        string[] keys = { "R", "B", "Y", "G" };
+        Sprite[] Load(string layer) => AsepriteLayer("HomeTekrar", layer, 2, center, 80f) ?? throw new System.Exception("HomeTekrar.aseprite katmanı yok: " + layer);
+        Sprite[] First(params string[] layers) => layers.Select(l => Load(l)[0]).ToArray();
+        var replay = new GameObject("Replay").AddComponent<HomeReplay>();
+        replay.transform.SetParent(menu, false);
+        SpriteRenderer Add(string name, Sprite sprite, int order)
+        {
+            var sr = new GameObject(name).AddComponent<SpriteRenderer>();
+            sr.transform.SetParent(replay.transform, false);
+            sr.sprite = sprite;
+            sr.sortingOrder = order;
+            sr.sharedMaterial = UnlitMaterial;
+            return sr;
+        }
+        var rooms = First(keys.Select(k => "Room" + k).ToArray());
+        var bosses = keys.SelectMany(k => Load("Boss" + k)).ToArray();
+        var names = First("NameBoss", "NameDalga", "NameArcade", "NameBoss", "NameWaves", "NameArcade");
+        var dots = First("Dots0", "Dots1", "Dots2");
+        var snow = Load("Snow");
+        SetRefs(replay, ("back", Add("Back", rooms[0], 610)), ("actor", Add("Actor", bosses[0], 611)),
+            ("title", Add("Title", names[0], 612)), ("dot", Add("Dots", dots[0], 612)), ("snow", Add("Snow", snow[0], 620)));
+        Add("Arrows", Load("Arrows")[0], 612);
+        SetSprites(replay, "rooms", rooms);
+        SetSprites(replay, "plain", First(keys.Select(k => "Arc" + k).ToArray()));
+        SetSprites(replay, "bosses", bosses);
+        SetSprites(replay, "squads", keys.SelectMany(k => Load("Squad" + k)).ToArray());
+        SetSprites(replay, "machine", Load("Machine"));
+        SetSprites(replay, "titles", names);
+        SetSprites(replay, "dots", dots);
+        SetSprites(replay, "snows", snow);
+        replay.gameObject.SetActive(false);
+        return replay;
     }
 
     // Boss'tan sonra eve dönüş (HomeReturn): kasetin camlı dolaba girmesi, parçanın çocuğu izlemesi

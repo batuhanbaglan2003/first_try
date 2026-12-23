@@ -78,6 +78,7 @@ public class RoundManager : MonoBehaviour
     {
         Current = this;
         mission = GameState.Instance.Mission >= 0;
+        replayWaves = GameState.Instance.ReplayWaves;
         shrink = GetComponent<ArenaShrink>();
         if (shrink == null) shrink = gameObject.AddComponent<ArenaShrink>();
         if (GetComponent<ColorStreak>() == null) gameObject.AddComponent<ColorStreak>(); // renk serisi (GDD 0.48)
@@ -98,7 +99,7 @@ public class RoundManager : MonoBehaviour
         Round = first;
         WavesCleared = WaveShown - 1;
         yield return null; // HUD olaylara abone olsun
-        Announce(WaveTitle(), tracker.Arcade ? "Arcade" : "");
+        Announce(WaveTitle(), tracker.Arcade && !replayWaves ? "Arcade" : "");
 
         while (!tracker.Ended)
         {
@@ -151,6 +152,7 @@ public class RoundManager : MonoBehaviour
                 Sfx.Play(Sfx.Lib?.tubeFull);
                 yield return Wait(arcadeWaveBreak);
                 if (tracker.Ended) yield break;
+                if (replayWaves && WavesCleared >= MissionWaves) { tracker.FinishReplay(); yield break; }
                 Round++;
                 NextMap();
                 continue;
@@ -186,6 +188,7 @@ public class RoundManager : MonoBehaviour
         }
     }
 
+    private bool replayWaves; // bitmiş kasetin yalnız dalgaları (GDD 12.0)
     private Coroutine guardianSpawn;
     private bool skipWave;
 #if UNITY_EDITOR
@@ -302,7 +305,7 @@ public class RoundManager : MonoBehaviour
         var layout = ArenaLayout.Instance;
         if (layout != null) layout.Change(Wave);
         string map = layout != null ? ArenaLayout.NameOf(layout.Current) : "";
-        Announce(WaveTitle(), tracker.Arcade ? $"Arcade · {map}" : Loc.T("Orb değeri: ", "Orb value: ") + OrbValue + (map != "" ? " · " + map : ""));
+        Announce(WaveTitle(), replayWaves ? map : tracker.Arcade ? $"Arcade · {map}" : Loc.T("Orb değeri: ", "Orb value: ") + OrbValue + (map != "" ? " · " + map : ""));
     }
 
     const float StrayGuardianChance = 0.2f, StrayGuardianHealth = 0.6f, StrayGuardianDelay = 6f;

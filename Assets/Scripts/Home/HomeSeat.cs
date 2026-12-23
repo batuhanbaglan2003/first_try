@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 // TV'nin önündeki minder (5d): E ile oturulur, çocuk kolu alır, kamera ekrana yaklaşır,
 // ekranda kaset seçilir, kamera ekranın içine girer ve oyun başlar. Kendi kaseti genel arenayı,
 // renkli kaset o rengin görevini açar (GDD 12.0). Renkli kasetler bulunana kadar kilitlidir.
+// Boss'u yenilmiş kaset görevi değil, kanal seçimini açar (HomeReplay).
 public class HomeSeat : Interactable
 {
     [SerializeField] private HomeChild child;
@@ -16,6 +17,7 @@ public class HomeSeat : Interactable
     [SerializeField] private Transform[] cassettes; // soldan sağa: kırmızı, mavi, kendi, sarı, yeşil
     [SerializeField] private Sprite[] found;        // bulunan kasetlerin kilitsiz hâli, EnemyColor sırasıyla
     [SerializeField] private SpriteRenderer flash;  // ekrana girerken beyazlık
+    [SerializeField] private HomeReplay replay;     // bitmiş kasetin üç oyunu
     [SerializeField] private Vector2 seat;          // çocuğun oturduğu yer (ayak)
     [SerializeField] private Vector2 screenCenter;
     [SerializeField] private float screenHeight = 1.625f;
@@ -78,6 +80,12 @@ public class HomeSeat : Interactable
                 if (k.escapeKey.wasPressedThisFrame) break;
                 if (k.eKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame)
                 {
+                    if (Finished(selected))
+                    {
+                        yield return replay.Choose(ColorOf(selected));
+                        if (replay.Chosen >= 0) { yield return Enter(); yield break; }
+                        continue;
+                    }
                     if (CanPlay(selected)) { yield return Enter(); yield break; }
                     shake = 0.25f; // kilitli: yerinde titrer
                 }
@@ -100,10 +108,13 @@ public class HomeSeat : Interactable
     private static EnemyColor ColorOf(int slot) => (EnemyColor)(slot < Own ? slot : slot - 1);
     private bool CanPlay(int slot) => slot == Own || (night && GameState.Instance.HasCassette(ColorOf(slot)));
 
+    private bool Finished(int slot) => slot != Own && CanPlay(slot) && replay != null && GameState.Instance.IsSealed(ColorOf(slot));
+
     private IEnumerator Enter()
     {
         const float time = 0.7f;
-        cam.Focus(cassettes[selected].GetComponent<SpriteRenderer>().bounds.center, screenHeight * 0.12f, time);
+        bool again = Finished(selected);
+        cam.Focus(again ? (Vector3)screenCenter : cassettes[selected].GetComponent<SpriteRenderer>().bounds.center, screenHeight * 0.12f, time);
         flash.gameObject.SetActive(true);
         for (float t = 0f; t < time; t += Time.deltaTime)
         {
@@ -116,7 +127,8 @@ public class HomeSeat : Interactable
         if (night)
         {
             Sfx.Play(Sfx.Lib?.portalEnter);
-            if (selected == Own) SceneLoader.LoadArena();
+            if (again) GameState.Instance.StartReplay(ColorOf(selected), (GameState.Replay)replay.Chosen);
+            else if (selected == Own) SceneLoader.LoadArena();
             else GameState.Instance.StartMission(ColorOf(selected));
         }
         else SceneLoader.LoadHomeNight();

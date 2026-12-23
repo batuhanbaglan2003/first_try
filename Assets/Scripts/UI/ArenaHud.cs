@@ -102,7 +102,7 @@ public class ArenaHud : MonoBehaviour
         player.ShieldsChanged += RefreshShields;
         RefreshShields();
         if (tracker != null && !tracker.Arcade) BuildOrbCounters(root);
-        else if (tracker != null) // arcade: orb sayaçlarının yerinde rekor
+        else if (tracker != null && !GameState.Instance.ReplayWaves) // arcade: orb sayaçlarının yerinde rekor
         {
             var arcade = Ui.Rect(root, "Arcade", new Vector2(1, 1), new Vector2(-10, -7), new Vector2(300, 16));
             Ui.Text(arcade, "ARCADE", 10, TextAlignmentOptions.Right, SoftText).textWrappingMode = TMPro.TextWrappingModes.NoWrap;

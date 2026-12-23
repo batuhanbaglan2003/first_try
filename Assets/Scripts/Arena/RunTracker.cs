@@ -90,6 +90,24 @@ public class RunTracker : MonoBehaviour
         StartCoroutine(SwitchToBoss());
     }
 
+    // Yeniden oynanan kasetin üç dalgası bitti: ekran karıncalanır, eve dönülür
+    public void FinishReplay()
+    {
+        if (Ended || player.IsDead) return;
+        Ended = true;
+        player.Invulnerable = true;
+        GameState.Instance.EndArcade(RoundReached);
+        StartCoroutine(SwitchToHome());
+    }
+
+    private IEnumerator SwitchToHome()
+    {
+        TvFeel.SwitchChannel();
+        Sfx.Play(Sfx.Lib?.portalEnter);
+        yield return new WaitForSeconds(0.9f);
+        SceneLoader.LoadHub();
+    }
+
     private IEnumerator SwitchToBoss()
     {
         TvFeel.SwitchChannel();

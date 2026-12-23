@@ -104,7 +104,30 @@ public class GameState : MonoBehaviour
         Mission = (int)color;
         SceneLoader.LoadArena();
     }
-    public void EndMission() => Mission = -1;
+    public void EndMission()
+    {
+        Mission = -1;
+        ReplayWaves = false;
+        ArcadeRun = false;
+    }
+
+    // Bitmiş kaseti yeniden oynama (GDD 12.0): orb ve ilerleme vermez, rekor yazmaz, renkli mermi sınırsız
+    public enum Replay { Boss, Waves, Arcade }
+    // Yalnız görevin üç dalgası oynanıyor (false: sonsuz)
+    public bool ReplayWaves { get; private set; }
+    public void StartReplay(EnemyColor color, Replay mode)
+    {
+        if (!IsSealed(color)) return;
+        Mission = (int)color;
+        ReplayWaves = mode == Replay.Waves;
+        ArcadeRun = mode != Replay.Boss;
+        if (mode == Replay.Boss)
+        {
+            PendingBoss = Mission;
+            SceneLoader.LoadBoss();
+        }
+        else SceneLoader.LoadArena();
+    }
     // Son tur görevin dalgalarını bitirip boss'a mı ulaştı (tur özeti yazısı için)
     public bool LastRunMission { get; private set; }
 
@@ -172,6 +195,7 @@ public class GameState : MonoBehaviour
     {
         if (!ArcadeRun) return;
         ArcadeRun = false;
+        if (Mission >= 0) return; // kaseti yeniden oynama rekora sayılmaz
         bool record = round > data.arcadeBestRound;
         if (record) data.arcadeBestRound = round;
         HubNote = "Arcade: " + WaveRoundText(round);
@@ -237,6 +261,7 @@ public class GameState : MonoBehaviour
         data = SaveSystem.Load();
         HasRunResult = false;
         ArcadeRun = false;
+        ReplayWaves = false;
         Mission = JustWon = -1;
         Changed?.Invoke();
     }
