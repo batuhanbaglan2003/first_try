@@ -15,7 +15,7 @@ public class PauseMenu : MonoBehaviour
     private readonly List<OsdRow> rows = new List<OsdRow>();
     private int selected;
     private bool hasSkip;
-    private static bool Teaching => HomeCargo.Playing || (HomeGuide.Current != null ? HomeGuide.Current.Teaching : ArenaGuide.Current != null && ArenaGuide.Current.Teaching);
+    private static bool Teaching => HomeEnding.Playing || HomeCargo.Playing || (HomeGuide.Current != null ? HomeGuide.Current.Teaching : ArenaGuide.Current != null && ArenaGuide.Current.Teaching);
 
     private void Start()
     {
@@ -38,7 +38,6 @@ public class PauseMenu : MonoBehaviour
         // Çıkış ekranı Esc'yi kendisi karşılar (kapanır), duraklatma açılmasın
         if (ExitScreen.IsOpen || ExitScreen.ClosedFrame == Time.frameCount) return;
         if (HomeSeat.IsSeated) return; // TV başında Esc minderden kaldırır
-        if (EndScreen.IsOpen) return; // bitiş ekranında duraklatma yok
 
         if (treeUI != null && WeaponTreeUI.IsOpen) treeUI.Close();
         else if (upgradeUI != null && UpgradeStandUI.IsOpen) upgradeUI.Close();
@@ -116,17 +115,18 @@ public class PauseMenu : MonoBehaviour
         // Dil (GDD 13): menü hemen yeni dilde kurulur. Odada sahne yeniden yüklenir, arenada geri kalanı sonraki sahnede değişir.
         Row(panel, Loc.T("Dil", "Language"), ToggleLanguage, () => Loc.En ? "English" : "Türkçe");
         // CRT ekran modu (GDD 14.7): TV'siz bombeli ya da TV kasalı; F8 ile de değişir
-        Row(panel, Loc.T("Ekran", "Screen"), () =>
+        Row(panel, Loc.T("Ekran (F8)", "Screen (F8)"), () =>
         {
             CrtEffect.ToggleStyle();
             Select(selected);
         }, () => CrtEffect.Style == 1 ? Loc.T("TV", "TV") : Loc.T("Tüp", "Tube"));
         VolumeRow(panel, Loc.T("Müzik", "Music"), () => AudioManager.MusicVolume, AudioManager.SetMusicVolume);
         VolumeRow(panel, Loc.T("Efekt", "Effects"), () => AudioManager.EffectsVolume, AudioManager.SetEffectsVolume);
-        if (hasSkip) Row(panel, HomeCargo.Playing ? Loc.T("Açılışı atla", "Skip intro") : Loc.T("Öğreticiyi atla", "Skip tutorial"), () =>
+        if (hasSkip) Row(panel, HomeEnding.Playing ? Loc.T("Sahneyi geç", "Skip scene") : HomeCargo.Playing ? Loc.T("Açılışı atla", "Skip intro") : Loc.T("Öğreticiyi atla", "Skip tutorial"), () =>
         {
             SetPaused(false);
-            if (HomeCargo.Playing) HomeCargo.Current.Skip();
+            if (HomeEnding.Playing) HomeEnding.Finish();
+            else if (HomeCargo.Playing) HomeCargo.Current.Skip();
             else if (HomeGuide.Current != null) HomeGuide.Current.Skip();
             else ArenaGuide.Current.Skip();
         });

@@ -15,6 +15,9 @@ public class HomeRoom : MonoBehaviour
     [SerializeField] private GameObject[] eveningOnly; // lambalar, TV ekranı, akşam göğü
     [SerializeField] private GameObject[] dayOnly;     // gündüz göğü ve güneş
 
+    [SerializeField] private GameObject[] nightOff, nightOn; // son sahnede gece: akşamın yerine gelenler
+    [SerializeField] private Color nightColor = new Color(0.28f, 0.30f, 0.41f);
+
     private GameObject crt;
 
     // Yukarıda duran arkada, aşağıda duran önde çizilir (piksel başına iki sıra: eşyanın ışığı eşyanın hemen önünde)
@@ -56,6 +59,14 @@ public class HomeRoom : MonoBehaviour
         globalLight.color = evening ? eveningColor : dayColor;
         foreach (var g in eveningOnly) g.SetActive(evening);
         foreach (var g in dayOnly) g.SetActive(!evening);
+    }
+
+    // Son sahne (HomeEnding): dışarıda gece, yalnız başucu lambası yanar
+    public void Night()
+    {
+        globalLight.color = nightColor;
+        foreach (var g in nightOff) g.SetActive(false);
+        foreach (var g in nightOn) g.SetActive(true);
     }
 
 #if UNITY_EDITOR

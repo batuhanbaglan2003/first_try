@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine;
 
-// Odanın yazıları (GDD 13): renk cüzdanı (ikonlu), turdan dönünce ortada her renk için "+X" ve tur notu,
+// Odanın yazıları (GDD 13): renk cüzdanı (ikonlu), boss'tan dönünce ortada kısa bir not,
 // altta yakındaki nesnenin ipucu (örn. "E basılı tut: orb ver").
 public class HubHud : MonoBehaviour
 {
@@ -9,10 +9,9 @@ public class HubHud : MonoBehaviour
     [SerializeField] private Sprite[] orbIcons;
 
     private WalletView wallet;
-    private TextMeshProUGUI gainText;
     private TextMeshProUGUI noteText;
-    private CanvasGroup gainGroup; // renkli yazılar renk etiketi taşıdığı için grup halinde söndürülür
-    private float gainTimer;
+    private CanvasGroup noteGroup;
+    private float noteTimer;
     private readonly int[] pending = new int[4]; // tur özetinde henüz cüzdana uçmamış orb'lar
     private TextMeshProUGUI hintText;
     private RectTransform hintBox;
@@ -33,15 +32,11 @@ public class HubHud : MonoBehaviour
         tube.Move(wallet.Root, new Vector2(8, -2));
         tube.Plate(wallet.Root, new Vector2(0, 0.5f), new Vector2(-10, 0), new Vector2(238, 24));
 
-        var gain = Ui.Rect(root, "GainGroup", new Vector2(0.5f, 0.5f), new Vector2(0, -50), new Vector2(300, 56));
-        gainGroup = gain.gameObject.AddComponent<CanvasGroup>();
-        gainText = Ui.Text(Ui.Rect(gain, "Gain", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(300, 24)),
-            "", 18, TextAlignmentOptions.Center);
-        gainText.fontStyle = FontStyles.Bold;
-        gainText.textWrappingMode = TextWrappingModes.NoWrap;
-        noteText = Ui.Text(Ui.Rect(gain, "Note", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(300, 30)),
+        var box = Ui.Rect(root, "NoteGroup", new Vector2(0.5f, 0.5f), new Vector2(0, -50), new Vector2(300, 56));
+        noteGroup = box.gameObject.AddComponent<CanvasGroup>();
+        noteText = Ui.Text(Ui.Rect(box, "Note", new Vector2(0.5f, 0f), Vector2.zero, new Vector2(300, 30)),
             "", 12, TextAlignmentOptions.Center);
-        gainGroup.alpha = 0f;
+        noteGroup.alpha = 0f;
 
         hintBox = Ui.Rect(root, "HintBox", new Vector2(0.5f, 0f), new Vector2(0, 6), new Vector2(200, 18));
         Ui.Border(Ui.Image(hintBox, null, new Color(0.08f, 0.09f, 0.14f, 0.9f)), Ui.Mid);
@@ -51,14 +46,13 @@ public class HubHud : MonoBehaviour
         hintOwner = null;
     }
 
-    // Boss'tan dönünce ortada bir not (örn. "Çekirdek kazandı..."). Tur özeti yoksa gösterilir.
+    // Boss'tan dönünce ortada bir not (örn. "Çekirdek kazandı..."). TV'deki tur sonucu bitince gösterilir.
     private void Start()
     {
         var state = GameState.Instance;
         if (string.IsNullOrEmpty(state.HubNote)) return;
-        gainText.text = "";
         noteText.text = state.HubNote;
-        gainTimer = 4f;
+        noteTimer = 4f;
         state.HubNote = "";
     }
 
@@ -90,20 +84,9 @@ public class HubHud : MonoBehaviour
         return cv.renderMode == RenderMode.ScreenSpaceOverlay ? CrtEffect.CorrectScreenPoint(p) : RectTransformUtility.WorldToScreenPoint(cv.worldCamera, p);
     }
 
-    // Tur özeti çağırır (RunSummary): eve giden orb'lar renk renk.
-    public void ShowGain(int[] kept, float duration, string note = "")
-    {
-        string t = "";
-        for (int i = 0; i < 4; i++)
-            t += $"<color=#{ColorUtility.ToHtmlStringRGB(((EnemyColor)i).ToColor())}>+{kept[i]}</color>  ";
-        gainText.text = t.TrimEnd();
-        noteText.text = note;
-        gainTimer = duration;
-    }
-
     private void Update()
     {
-        bool hidden = HubPanels.AnyOpen || HomeSeat.IsSeated; // TV başında ekran açık kalsın; stand ekranı kendi cüzdanını gösterir
+        bool hidden = HubPanels.AnyOpen || HomeSeat.IsSeated || HomeEnding.Playing; // TV başında ekran açık kalsın; stand ekranı kendi cüzdanını gösterir
         wallet.SetVisible(!hidden);
 
         var s = GameState.Instance.Data;
@@ -112,7 +95,7 @@ public class HubHud : MonoBehaviour
         hintText.text = hidden ? "" : hint;
         hintBox.gameObject.SetActive(!hidden && hint.Length > 0);
 
-        if (gainTimer > 0f) gainTimer -= Time.deltaTime;
-        gainGroup.alpha = hidden ? 0f : Mathf.Clamp01(gainTimer); // son saniyede söner
+        if (noteTimer > 0f && !RunSummary.Busy) noteTimer -= Time.deltaTime;
+        noteGroup.alpha = hidden || RunSummary.Busy ? 0f : Mathf.Clamp01(noteTimer); // son saniyede söner
     }
 }

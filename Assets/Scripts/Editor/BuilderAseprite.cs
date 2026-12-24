@@ -58,6 +58,14 @@ public static partial class PrototypeBuilder
         return (gaps ? result.Any(s => s != null) : result[0] != null) ? result : null;
     }
 
+    // Başka yerde kurulan çizimin kareleri; dosyanın içe aktarma ayarına (pivot, ölçek) dokunmaz
+    static Sprite[] ExistingFrames(string file, string layer, int first, int count)
+    {
+        var all = AssetDatabase.LoadAllAssetsAtPath($"{AsepriteDir}/{file}.aseprite").OfType<Sprite>().ToArray();
+        return Enumerable.Range(first, count).Select(i => all.FirstOrDefault(s => s.name == $"{layer}_Frame_{i}")
+            ?? throw new System.Exception($"{file}.aseprite karesi yok: {layer} {i}")).ToArray();
+    }
+
     // Arayüz çizimleri (GDD 0.36, hud_gen.py). Dosya yoksa null: kurucu eski koddan çizilmiş ikonu kullanır.
     static Sprite HudSprite(string file, int frame, int frames)
     {
@@ -123,9 +131,23 @@ public static partial class PrototypeBuilder
     // Silahların eldeki çizimleri (Weapons.aseprite) ve kart ikonları (WeaponIcons.aseprite), kare sırası silah sırası.
     static void AssignHeldSprites(WeaponData[] weapons)
     {
-        var sprites = AsepriteLayer("Weapons", "Gun", weapons.Length, new Vector2(0.5f, 0.5f));
-        var icons = AsepriteLayer("WeaponIcons", "Body", weapons.Length, new Vector2(0.5f, 0.5f));
-        for (int i = 0; i < weapons.Length; i++)
+        const int Old = 13;
+        var sprites = AsepriteLayer("Weapons", "Gun", Old, new Vector2(0.5f, 0.5f));
+        var icons = AsepriteLayer("WeaponIcons", "Body", Old, new Vector2(0.5f, 0.5f));
+        // Dördüncü sıra ayrı dosyada (yeni_silah_oyun.py): 0-3 silahlar, 4-9 Dolan Top'un penceresi, 10-17 ikişer ateş karesi
+        var fresh = AsepriteLayer("WeaponsNew", "Gun", 18, new Vector2(0.5f, 0.5f));
+        var freshIcons = AsepriteLayer("WeaponIconsNew", "Body", 4, new Vector2(0.5f, 0.5f));
+        for (int i = Old; i < weapons.Length; i++)
+        {
+            var w = weapons[i];
+            int k = i - Old;
+            w.heldSprite = fresh[k];
+            w.icon = freshIcons[k];
+            w.fireFrames = new[] { fresh[10 + k * 2], fresh[11 + k * 2] };
+            w.chargeFrames = w.chargeTime > 0f ? fresh[4..10] : new Sprite[0];
+            EditorUtility.SetDirty(w);
+        }
+        for (int i = 0; i < Old; i++)
         {
             var sprite = sprites != null ? sprites[i] : null;
             var icon = icons != null ? icons[i] : null;

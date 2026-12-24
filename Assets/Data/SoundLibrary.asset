@@ -12,18 +12,46 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90993d92ad325b34cb83809633e43cdf, type: 3}
   m_Name: SoundLibrary
   m_EditorClassIdentifier: Assembly-CSharp::SoundLibrary
-  hit: {fileID: 0}
-  enemyDeath: {fileID: 0}
-  explosion: {fileID: 0}
-  dashWarning: {fileID: 0}
-  orbPickup: {fileID: 0}
-  tubeFlow: {fileID: 0}
-  tubeFull: {fileID: 0}
-  weaponUnlock: {fileID: 0}
-  portalEnter: {fileID: 0}
-  playerHurt: {fileID: 0}
-  playerDeath: {fileID: 0}
-  uiClick: {fileID: 0}
-  hubMusic: {fileID: 0}
-  arenaMusic: {fileID: 0}
-  bossMusic: {fileID: 0}
+  hit: {fileID: 8300000, guid: b67ef4ca5f0be9648aba08a61bccef2a, type: 3}
+  enemyDeath: {fileID: 8300000, guid: ccda208394e992346b09dc030fb7fe3f, type: 3}
+  explosion: {fileID: 8300000, guid: ddd718d31b258454fb56a3274e668caf, type: 3}
+  dashWarning: {fileID: 8300000, guid: b3cc0348f55b17640af46b509c0a3a74, type: 3}
+  orbPickup: {fileID: 8300000, guid: 25f13c41c1b976340823a7a07acc8334, type: 3}
+  tubeFlow: {fileID: 8300000, guid: 98f729bf0a2c2544e8d1e32f2054319c, type: 3}
+  tubeFull: {fileID: 8300000, guid: 7eed7500178b0b1439fc73d567b2743d, type: 3}
+  weaponUnlock: {fileID: 8300000, guid: 7f5257ef629ce514a8176c5988173c87, type: 3}
+  portalEnter: {fileID: 8300000, guid: ebb267d842f14de4997aca15e1d9bde6, type: 3}
+  playerHurt: {fileID: 8300000, guid: 1ae437300ed85a147b0aff06ce3f208d, type: 3}
+  playerDeath: {fileID: 8300000, guid: 06a4b23c3462be446b220cdf31ef0a5c, type: 3}
+  dash: {fileID: 8300000, guid: 0a45a94e4ec8cec4f909eb9c68ad1633, type: 3}
+  exitOpen: {fileID: 8300000, guid: 2e2fc2360d4cf6e478366e45b63fd488, type: 3}
+  exitEnter: {fileID: 8300000, guid: 60cb64dd18fa52e4cb57f8b9cbc5f58c, type: 3}
+  uiClick: {fileID: 8300000, guid: e1bd7c220e236e644a6022fcb4aad905, type: 3}
+  step: {fileID: 8300000, guid: 4bbac34599714c94cadb74cb9d249f76, type: 3}
+  doorOpen: {fileID: 8300000, guid: 528e70686becc09419773e5cb8a261f7, type: 3}
+  doorClose: {fileID: 8300000, guid: a5907aec3f60ce040a9928f7da8945f8, type: 3}
+  tapeIn: {fileID: 8300000, guid: 7b013eac45e354a4bb7ab99247db41f8, type: 3}
+  tapeOut: {fileID: 8300000, guid: b9370631cc84d1b4784464728cd0d593, type: 3}
+  boxOpen: {fileID: 8300000, guid: cc5891a7a8bd5024480905b880f1f7a5, type: 3}
+  boxShake: {fileID: 8300000, guid: b1f0d4f52cab00c47a68ff133b69a6d5, type: 3}
+  putDown: {fileID: 8300000, guid: a0071850d17094549b3449a4e6741bac, type: 3}
+  cushion: {fileID: 8300000, guid: ad39f58371278ba4dad0b9069fc1fae5, type: 3}
+  tvOn: {fileID: 8300000, guid: 8247e1806384abc49b11a31d858ffce2, type: 3}
+  tvStatic: {fileID: 8300000, guid: 199aee07daf7e0c42b4fd054be7455ef, type: 3}
+  cable: {fileID: 8300000, guid: 3c7dd3337c207c940a0d3a35f7bc03fa, type: 3}
+  piecePlace: {fileID: 8300000, guid: 664c323c05296bf448d23a94dad9d635, type: 3}
+  knock: {fileID: 8300000, guid: 642c639210939664da1e37ef8e8b6aab, type: 3}
+  bodyFall: {fileID: 8300000, guid: 8c7a1485286d6dc44b03cfd205038f49, type: 3}
+  glassTap: {fileID: 8300000, guid: 4aa9897560626fb44bf4f2b4cbb44647, type: 3}
+  vanIn: {fileID: 8300000, guid: 6062123b65a350e4e9ad9766000e1474, type: 3}
+  vanOut: {fileID: 8300000, guid: 1dc2dab499e09504a9959dfce205a224, type: 3}
+  talkPilot: {fileID: 8300000, guid: 4800a57ec72c84a42aa29e4e21577640, type: 3}
+  talkKid: {fileID: 8300000, guid: cab34ec0e77240648a8bcbcc85d9c5e7, type: 3}
+  talkMother: {fileID: 8300000, guid: fd607616e0be3ce4680764a41c914721, type: 3}
+  homeMusic: {fileID: 8300000, guid: ce0ba4f2b841d0c46817d4cd4cc96884, type: 3}
+  arenaMusic: {fileID: 8300000, guid: 661d1a1d42a8e0e409314b9264dc1892, type: 3}
+  bossBrawlerMusic: {fileID: 8300000, guid: adc9c04419baac8408e6518c5bd83f36, type: 3}
+  bossRacerMusic: {fileID: 8300000, guid: b7a6e9f9e5768354ab23351ecee756b1, type: 3}
+  bossShroomMusic: {fileID: 8300000, guid: 1062d46de3edc714c912d19e0b082ce6, type: 3}
+  bossQueenMusic: {fileID: 8300000, guid: 18cf767d233176e42b65a96d1c6eafcc, type: 3}
+  bossCoreMusic: {fileID: 8300000, guid: 87bb3815c9fb77c4aaa876210ad7e7d2, type: 3}

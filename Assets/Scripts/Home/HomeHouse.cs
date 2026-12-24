@@ -75,7 +75,7 @@ public class HomeHouse : MonoBehaviour
         // Sadece denemede: K renkli kapıları açar ve kapatır, kayda dokunmaz
         if (Keyboard.current != null && Keyboard.current.kKey.wasPressedThisFrame) allOpen = !allOpen;
 #endif
-        if (passing) return;
+        if (passing || HomeEnding.Playing) return;
         if (last != null && Vector2.Dot(child.MoveInput, last.dir) < 0.5f) last = null;
         foreach (var door in doors)
         {
@@ -94,7 +94,7 @@ public class HomeHouse : MonoBehaviour
         if (door.color >= 0) // kapı itilir
         {
             entered = door.color;
-            Sfx.Play(Sfx.Lib?.exitOpen, 0.5f);
+            Sfx.Play(Sfx.Lib?.doorOpen);
             leaves[entered].SetOpen(HomeDoor.Ajar);
             yield return new WaitForSeconds(PushTime);
             leaves[entered].SetOpen(HomeDoor.Open);
@@ -118,6 +118,7 @@ public class HomeHouse : MonoBehaviour
         leaf.SetOpen(HomeDoor.Ajar);
         yield return new WaitForSeconds(PushTime);
         leaf.SetOpen(HomeDoor.Closed);
+        Sfx.Play(Sfx.Lib?.doorClose, 0.7f);
     }
 
     private IEnumerator Fade(float from, float to, float time)

@@ -121,20 +121,12 @@ if __name__ == '__main__':
     for r, fs in enumerate(rows):
         for i, g in enumerate(fs): shade(px, i * 44 + 20, r * 46 + 43, 10); draw(px, g, i * 44, r * 46 + 43)
     save(px, OUT + 'pilot_kareler.png', 5)
-    if 'oyun' in sys.argv: # → HomePilot (40x42), HomePilotYuz (30x28), HomePilotEl (6x6). Sıra: HomeGuide.cs
+    if 'oyun' in sys.argv: # → HomePilot (40x42), HomePilotEl (6x6). Sıra: HomeGuide.cs
         from parcala import ase
         half = {'1': (*RED, 145), '2': (*CYAN, 145)}
         def rgb(g): return {(i, j): half.get(ch) or P[ch] for (i, j), ch in fringe(g).items() if 0 <= i < 40 and 0 <= j < 42}
         lie = {(5 + j - OY, 19 + i - OX): ch for (i, j), ch in back(0).items()}
         ase('HomePilot', 40, 42, [('Body', [rgb(g) for _, fs in SETS for g in fs] + [rgb(lie)])], .1)
-        def face(m):
-            r = {(x, y): X('2C3352') for x in range(30) for y in range(28)}
-            for (i, j), ch in front(mouth=m).items():
-                for u in range(4):
-                    a, b = (j - OY) * 2 - 5 + u // 2, (i - OX) * 2 - 7 + u % 2
-                    if 0 <= a < 28 and 0 <= b < 30: r[b, a] = P[ch]
-            return r
-        ase('HomePilotYuz', 30, 28, [('Face', [face(m) for m in (0, 1, 2)])], .1)
         ase('HomePilotEl', 6, 6, [('Hand', [{(i - OX + 1, j - OY + 1): P[ch] for (i, j), ch in rim(GL, 0, 0).items()}])], .1)
         print(len([1 for _, fs in SETS for g in fs]) + 1, G0)
         import random

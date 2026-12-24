@@ -40,6 +40,14 @@ MonoBehaviour:
     unlockCost: 1500
   - weapon: {fileID: 11400000, guid: 1c253e45d55a49846bc810496c9b7514, type: 2}
     unlockCost: 1500
+  - weapon: {fileID: 11400000, guid: 33e03f97eefbed143ba61cace707dc39, type: 2}
+    unlockCost: 1500
+  - weapon: {fileID: 11400000, guid: 03de6a48a1b663b408265b8722b74218, type: 2}
+    unlockCost: 1500
+  - weapon: {fileID: 11400000, guid: c2a5a62af93cf7e44b5da8cf1dae1496, type: 2}
+    unlockCost: 1500
+  - weapon: {fileID: 11400000, guid: d72dd5e9dabcf2343980450f33d1ea10, type: 2}
+    unlockCost: 1500
   damageCosts: 32000000c800000058020000i
   damagePerLevel: 0.35
   rateCosts: 32000000c800000058020000i

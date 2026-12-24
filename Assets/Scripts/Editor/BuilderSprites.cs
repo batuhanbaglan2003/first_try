@@ -240,6 +240,10 @@ public static partial class PrototypeBuilder
         "Bomba Atar" => ("BulletBomb", 2, 0.09f),
         "Güdümlü Roket" => ("BulletRocket", 2, 0.07f),
         "Mayın Bırakıcı" => ("BulletMines", 2, 0.26f),
+        "Dolan Top" => ("BulletCharge", 12, 0.08f), // altı boy, ikişer kare
+        "Seken Disk" => ("BulletDisc", 4, 0.035f),
+        "Elektrik Küresi" => ("BulletOrb", 4, 0.07f),
+        "Yapışkan Bomba" => ("BulletSticky", 5, 0.1f), // uçuş 2, yapışmış, lamba sönük ve yanık
         _ => (null, 0, 0f), // Lazer (Beam) ve Şimşek (Arc) mermi atmaz
     };
 
@@ -258,6 +262,10 @@ public static partial class PrototypeBuilder
         "Güdümlü Roket" => ("HitRocket", 5, 0.06f),
         "Mayın Bırakıcı" => ("HitMines", 5, 0.06f),
         "Lazer" => ("HitLaser", 3, 0.06f),
+        "Dolan Top" => ("HitShotgun", 3, 0.06f),
+        "Seken Disk" => ("HitTriple", 3, 0.06f),
+        "Elektrik Küresi" => ("HitLightning", 3, 0.055f),
+        "Yapışkan Bomba" => ("HitBomb", 5, 0.06f),
         _ => (null, 0, 0f),
     };
 
@@ -311,8 +319,12 @@ public static partial class PrototypeBuilder
                 "Mayın Bırakıcı" => ("Mine Layer", "Hunter mines: hop onto nearby enemies and set off the mines around them. Up to 6."),
                 "Alev Püskürtücü" => ("Flamer", "A stream of fire (~6 units), passes through 3 enemies, no knockback."),
                 "Lazer" => ("Laser", "Hold: a beam up to the wall that hits everything it touches."),
-                "Bumerang" => ("Boomerang", "Flies 9 units, spins in place for half a second grinding enemies, then comes back. Pierces everything."),
+                "Bumerang" => ("Boomerang", "Flies 9 units, spins there for half a second, then returns. Pierces everything."),
                 "Güdümlü Roket" => ("Homing Rocket", "Turns toward the nearest enemy, explodes in a 2 unit radius."),
+                "Dolan Top" => ("Charge Ball", "Hold to grow it. At full size it pierces everyone."),
+                "Seken Disk" => ("Ricochet Disc", "Bounces off walls and hits harder each time."),
+                "Elektrik Küresi" => ("Shock Orb", "Drifts slowly and shocks the 3 nearest enemies."),
+                "Yapışkan Bomba" => ("Sticky Bomb", "Sticks to an enemy or a wall, then explodes."),
                 _ => (w.displayNameEn, w.descriptionEn),
             };
             EditorUtility.SetDirty(w);

@@ -3,16 +3,17 @@ using UnityEngine;
 
 // Kaydedilen her şey (GDD 16). Silahlar standdaki sıralarıyla tutulur:
 // 0 Tek Atış, 1 Üçlü Atış, 2 Sniper, 3 Taramalı, 4 Bomba Atar,
-// 5 Pompalı, 6 Buz Tüfeği, 7 Şimşek, 8 Mayın Bırakıcı, 9 Alev Püskürtücü, 10 Lazer, 11 Bumerang, 12 Güdümlü Roket.
+// 5 Pompalı, 6 Buz Tüfeği, 7 Şimşek, 8 Mayın Bırakıcı, 9 Alev Püskürtücü, 10 Lazer, 11 Bumerang, 12 Güdümlü Roket,
+// 13 Dolan Top, 14 Seken Disk, 15 Elektrik Küresi, 16 Yapışkan Bomba.
 [Serializable]
 public class SaveData
 {
-    public const int CurrentVersion = 6;
-    public const int MaxWeapons = 13;
+    public const int CurrentVersion = 7;
+    public const int MaxWeapons = 17;
 
     public int version = CurrentVersion;
     public int[] tubes = new int[4];   // eve getirilen toplam orb, hiç azalmaz (GDD 10)
-    public int[] wallet = new int[4];  // harcanabilir orb
+    public int[] wallet = { 50, 50, 50, 50 }; // harcanabilir orb; yeni oyun her renkten 50 ile başlar
     public bool[] unlockedWeapons = NewUnlocked();
     public int[] damageLevels = new int[MaxWeapons];
     public int[] rateLevels = new int[MaxWeapons];
@@ -29,8 +30,10 @@ public class SaveData
     public bool[] sealedTubes = new bool[4]; // renk boss'u yenilen tüp mühürlenir (GDD 11.1)
     public bool[] placedPieces = new bool[4]; // boss'tan alınıp dış kapıya takılan parçalar (GDD 12.0)
     public bool[] cassettes = new bool[4]; // evde bulunan renk kasetleri (5d)
+    public bool[] insertedCassettes = new bool[4]; // odaya taşınıp konsola takılanlar (HomeInsert)
     public int introStep;      // açılış (HomeCargo): kargo geldi, paket taşınıyor, kaset takıldı, bitti
     public int guideStep;      // rehber pilotun evdeki öğreticisi (HomeGuide): kaçıncı adımda
+    public int told;           // pilotun bir kez söyledikleri: 0-3 renk kasetleri, 4 dış kapı (HomeGuide)
     public bool bossDefeated;  // final boss yenildi mi (GDD 11.2): arcade masası açılır
     public float playTime;     // toplam oynama süresi, saniye (bitiş ekranı için)
     public int arcadeBestRound; // arcade rekoru: ulaşılan en yüksek raund (GDD 11.3)
@@ -45,7 +48,7 @@ public class SaveData
         return a;
     }
 
-    // Silahın rengi stand sırasından gelir: 1-4, 5-8, 9-12 hep kırmızı, mavi, sarı, yeşil. 0 temel silah (renksiz).
+    // Silahın rengi stand sırasından gelir: 1-4, 5-8, 9-12, 13-16 hep kırmızı, mavi, sarı, yeşil. 0 temel silah (renksiz).
     public static EnemyColor ColorOf(int weaponIndex) => (EnemyColor)((weaponIndex - 1) % 4);
 
 #if UNITY_EDITOR
@@ -118,6 +121,13 @@ public class SaveData
         {
             introStep = HomeCargo.Done;
             version = 6;
+        }
+        // Sürüm 6: bulunan kaset kendiliğinden takılıydı
+        insertedCassettes = Fit(insertedCassettes, 4);
+        if (version < 7)
+        {
+            for (int i = 0; i < 4; i++) insertedCassettes[i] = cassettes[i];
+            version = 7;
         }
         loadout = Fit(loadout ?? new[] { -1, -1, -1, -1 }, 4);
         for (int c = 0; c < 4; c++)

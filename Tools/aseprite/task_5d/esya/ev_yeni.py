@@ -18,9 +18,10 @@ def counter(c, x, b, w, n): # tezgâh ve n kapaklı alt dolap, 25 yüksek
     c.r(x, b - 23, w, 23, O); c.r(x + 1, b - 19, w - 2, 15, '8FA08A'); c.r(x + 2, b - 3, w - 4, 2, '3E4A3E'); q = (w - 2) // n
     for i in range(n): a = x + 1 + i * q; rr(c, a, b - 18, q, 15, ('C4D4BC', '93A48C', '64745F', ''), 1); rr(c, a + 3, b - 15, q - 6, 9, ('64745F', '86977F', 'B8C8B0', ''), 1, '52624E'); c.r(a + (q - 4 if i % 2 == 0 else 2), b - 13, 1, 4, 'F0D898')
     rr(c, x - 1, b - 25, w + 2, 7, ('FFF8E8', 'E0D4B8', 'A89878', ''), 1); c.r(x + 1, b - 21, w - 2, 1, 'C8BA98')
-def night_win(c, x, y, cur): # pencere, dışarıda yıldızlı boşluk
-    win3(c, x, y, False, cur); SK = [tuple(X(h)) for h in '7EB4D8 8CBEDC 9AC8E0 A8D0E4 B4D8E8 C4E0EA D4E8EC E0F0F0 6E9470 F4F8F8'.split()]; rnd = random.Random(x)
-    for k in [k for k, v in c.d.items() if abs(k[0] - x) < 14 and y <= k[1] <= y + 38 and tuple(v) in SK]: c.p(*k, 'F4F6FF' if rnd.random() < .045 else '6E4A9A' if abs((k[0] + k[1]) % 34 - 17) < 5 else '30306E'); GLOW.add(k)
+def night_win(c, x, y, cur, side=0): # pencere, dışarıda gece sokağı
+    win3(c, x, y, False, cur); SK = [tuple(X(h)) for h in '7EB4D8 8CBEDC 9AC8E0 A8D0E4 B4D8E8 C4E0EA D4E8EC E0F0F0 6E9470 F4F8F8'.split()]
+    q0 = {k for k, v in c.d.items() if abs(k[0] - x) < 14 and y <= k[1] <= y + 38 and tuple(v) in SK}
+    for k, v in street(q0, [-999, x] if side else [x]).items(): c.p(*k, v); GLOW.add(k)
 def upcab(c, x, y): # üst dolap 30x24
     rr(c, x, y, 30, 24, WOD, 1); [(rr(c, x + 2 + i * 13, y + 3, 13, 18, WOD, 1), rr(c, x + 5 + i * 13, y + 6, 7, 12, (WD['c'], WD['b'], WD['hi'], ''), 1, WD['d']), c.r(x + (13 if i == 0 else 16), y + 13, 1, 4, 'F0D898')) for i in (0, 1)]; c.r(x - 1, y - 2, 32, 4, O); c.r(x, y - 1, 30, 2, WD['a'])
 
@@ -35,8 +36,8 @@ def koridor():
     W, H = 660, 262; Z = ((130, 168), (270, 104), (420, 76), (530, 104), (999, 168)); fl = lambda x: next(f for a, f in Z if x < a); top = lambda x: fl(x) - 63
     bot = lambda x: 246 if abs(x - 345 + .5) < 34 else 234 - max(0, 11 - min(x - 10, W - 11 - x))
     fr = planks(['7A5E56', '725850', '80645A'], '4C3A40', far=720)
-    c, R = make(W, H, paper('6A5E78', '625670', '7C6E8A', ('A89A9C', '8A7E86', '5E5464')), fr, top, fl, bot)
-    rug2(c, 345, 150, 250, 46, ('3A2A4C', '8A6A3C', '5A3E62', 'C8A45C'))
+    c, R = make(W, H, paper('8A6E62', '80655C', '9C8072', ('B4A48E', '968876', '665A50')), fr, top, fl, bot)
+    rug2(c, 345, 150, 250, 46, ('4C2A34', '8A6A3C', '7E4844', 'D0AE6C'))
     kapi(c, 40, 168, 'g', 0); photo_(c, 88, 118, 'dk'); odoor(c, 140, 104); photo_(c, 180, 54, 'dmks', gap=2); kapi(c, 226, 104, 'b', .45)
     on(c, 'Coats', lambda: coats(c, 276, 24)); on(c, 'ExitDoor', lambda: exitdoor(c, 317, 76)); mirror_(c, 384, 18); under2(c, 380, 84, 28); on(c, 'Shoes', lambda: shoes_(c, 380, 84))
     c.r(323, 81, 44, 15, O); c.r(324, 82, 42, 13, '7A6250'); [c.r(324, 82 + j, 42, 1, '8C7460') for j in range(0, 13, 2)]; c.r(328, 84, 34, 1, 'C8A45C'); c.r(328, 92, 34, 1, 'C8A45C') # paspas
@@ -101,7 +102,7 @@ def salon_():
     c, R = make(W, H, paper('4E7470', '466A68', '64908A', ('B8A890', '94846E', '5E5048')), FLOOR, t, f); b = 82
     bx(c, m - 30, b - 60, 60, 61, ('CCC0A6', 'A0957F', '6E6458')); c.r(m - 26, b - 56, 52, 56, O); c.r(m - 25, b - 55, 50, 55, '3A2E58'); [c.r(m - 25, b - 20 + j, 50, 1, ('6A5088', '5A4478')[j % 5 == 0]) for j in range(20)]
     c.r(m - 25, b - 26, 50, 2, '8A7CA0'); [(c.r(m + s, b - 55, 6, 55, WD['a']), c.r(m + s + (5 if s < 0 else 0), b - 55, 1, 55, O), c.r(m + s + (0 if s < 0 else 1), b - 55, 1, 55, WD['hi']), c.r(m + s + 3, b - 28, 1, 4, 'F0D898')) for s in (-25, 19)]
-    [night_win(c, m + s, 28, ('7A4A6A', '9A6688', '5A3450')) for s in (-54, 54)]; b = 94; rug2(c, m, 122, 164, 58, ('2A3A44', 'B08A50', '3E5A62', 'E0C080'))
+    [night_win(c, m + s, 28, ('7A4448', '9E5E5A', '5A3034'), s > 0) for s in (-54, 54)]; b = 94; rug2(c, m, 122, 164, 58, ('2A3A44', 'B08A50', '3E5A62', 'E0C080'))
     x = 22; under2(c, x, b + 14, 40); part(c, 'Arcade'); PU = ('8E7AD0', '54429A', '332860', '') # arcade
     rr(c, x, b - 64, 40, 78, PU, 2); c.r(x + 36, b - 60, 3, 72, '332860'); rr(c, x + 3, b - 61, 34, 12, ('FFE8A8', 'F2B84C', 'B87830', ''), 1); glow(c, lambda c: (c.r(x + 5, b - 59, 30, 8, 'F8C860'), [sp(c, x + 7 + i * 7, b - 52, '..k.. .kkk. kkkkk .kkk. ..k..', dict(k=q)) for i, q in enumerate(('C83A4C', '3A62B8', 'A8641C', '2E8A4C'))]))
     c.r(x + 4, b - 47, 32, 27, O); c.r(x + 5, b - 46, 30, 25, '2A2E3A'); part(c, 'ArcadeScreen'); glow(c, lambda c: (c.r(x + 7, b - 44, 26, 20, '18204A'), c.r(x + 7, b - 44, 26, 1, '34407A'), [sp(c, x + 9 + i * 6, b - 37 + (i % 2) * 3, '.a. aaa a.a', dict(a=CK[k][1])) for i, k in enumerate('rbyg')], sp(c, x + 18, b - 25, '.w. www', dict(w='F4F6FF')), c.r(x + 19, b - 30, 1, 2, 'FFF2A8'), c.p(x + 28, b - 41, 'FFFFFF'), c.p(x + 10, b - 29, 'FFFFFF')))

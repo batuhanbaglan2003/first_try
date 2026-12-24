@@ -22,7 +22,7 @@ def load(path, k=3): # RGBA 8 bit PNG, k'da bir piksel
             elif f == 3: r[q] = (r[q] + (a + u) // 2) & 255
             elif f == 4: p = a + u - e; pa, pb, pc = abs(p - a), abs(p - u), abs(p - e); r[q] = (r[q] + (a if pa <= pb and pa <= pc else u if pb <= pc else e)) & 255
         prev = r
-        if y % k == 1: out.append([tuple(r[x * n:x * n + 3]) for x in range(1, w, k)])
+        if y % k == min(1, k - 1): out.append([tuple(r[x * n:x * n + 3]) for x in range(min(1, k - 1), w, k)])
     return out
 def cv(): tv2.W, tv2.H = 700, 300; GLOW.clear(); return C()
 def tint(c, bg): # çizimi odanın ışığına uydurur: aynı yerin oyundaki ortalama rengi / çizimin rengi

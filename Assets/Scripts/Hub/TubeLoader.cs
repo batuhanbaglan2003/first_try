@@ -17,6 +17,7 @@ public class TubeLoader : Interactable
     private float carry;       // küsurat: bir sonraki karede aktarılır
     private float visualTimer;
     private int movedThisHold;
+    private bool gifted;       // bu basış pilotun orb'uyla başladı: bitince oyuncunun orb'u akmaz
 
     protected override void Interact() { } // basılı tutma WhileHeld'de
 
@@ -27,7 +28,8 @@ public class TubeLoader : Interactable
     {
         var state = GameState.Instance;
         EnemyColor color = tube.Color;
-        if (state.IsTubeFull(color) || state.GetWallet(color) <= 0)
+        if (holdTime == 0f) gifted = state.DoorGift > 0;
+        if (state.IsTubeFull(color) || (gifted ? state.DoorGift : state.GetWallet(color)) <= 0)
         {
             RefreshHint();
             return;
@@ -77,7 +79,7 @@ public class TubeLoader : Interactable
     {
         var state = GameState.Instance;
         string hint = state.IsTubeFull(tube.Color) ? ""
-                    : state.GetWallet(tube.Color) <= 0 ? Loc.T("Bu renkte orb'un yok", "No orbs of this color")
+                    : state.DoorGift <= 0 && state.GetWallet(tube.Color) <= 0 ? Loc.T("Bu renkte orb'un yok", "No orbs of this color")
                     : Loc.T("E basılı tut: orb ver", "Hold E: give orbs");
         HubHud.SetHint(this, hint);
     }

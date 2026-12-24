@@ -6,7 +6,7 @@ using UnityEngine;
 // kapıda seçilen (GameState.PendingBoss) açılır, diğerleri kapanır. Duvarlar boss'un rengine döner.
 // Renk boss'u yenilince o rengin tüpü mühürlenir ve odaya dönülür.
 // Açılış yazısı, Çekirdek'in aşama duyuruları,
-// yeşil aşamanın çağırdığı Koşucular, yenilince beyaz patlama ve bitiş ekranı, oyuncu ölünce odaya dönüş.
+// yeşil aşamanın çağırdığı Koşucular, yenilince beyaz patlama ve son sahne (HomeFarewell), oyuncu ölünce odaya dönüş.
 // Burada tur (RunTracker) yoktur: renkli silahların mermisi sınırsızdır ve orb düşmez.
 public class BossArena : MonoBehaviour
 {
@@ -17,6 +17,7 @@ public class BossArena : MonoBehaviour
     [SerializeField] private QueenPawn pawnPrefab; // Vezir'in öfkede çağırdığı piyon
     [SerializeField] private ArenaHud hud;
     [SerializeField] private EndScreen endScreen;
+    [SerializeField] private GuideTalk talk; // pilotun dövüşten önceki ipucu
     [SerializeField] private Vector2 arenaHalfSize = new Vector2(18f, 11f); // 36x22 tile (GDD 11.1)
     [SerializeField] private Vector2 bossStart = new Vector2(0f, 1f);
     [SerializeField] private float introTime = 2f;
@@ -56,6 +57,7 @@ public class BossArena : MonoBehaviour
         boss = bosses[pick];
         boss.PhaseStarted += OnPhaseStarted;
         boss.Spawn(bossStart, boss.StartColor, player.transform, _ => OnBossDefeated());
+        if (AudioManager.Instance != null && Sfx.Lib != null) AudioManager.Instance.PlayMusic(Theme(Sfx.Lib));
         WallNeon.Instance?.SetRoom(pick); // boss'un kendi odası (0.77)
         WallNeon.Instance?.SetColor(boss.StartColor, withFlash: false); // duvarlar baştan boss'un renginde
         yield return null; // HUD kendini Start'ta kurar
@@ -69,9 +71,29 @@ public class BossArena : MonoBehaviour
             hud.Announce($"<color=#{hex}>{boss.DisplayName}</color>", rule);
         }
         else hud.Announce(boss.DisplayName, Loc.T("Dört rengini de kır", "Break all four of its colors"));
+        if (boss.Solo && !GameState.Instance.IsSealed(boss.StartColor)) talk.ShowTip(Tip(boss.StartColor));
         yield return new WaitForSeconds(introTime);
         if (!over) boss.Begin(arenaHalfSize);
     }
+
+    // Her boss'un kendi müziği (GDD 15)
+    private AudioClip Theme(SoundLibrary lib) => boss switch
+    {
+        BossBrawler => lib.bossBrawlerMusic,
+        BossRacer => lib.bossRacerMusic,
+        BossShroom => lib.bossShroomMusic,
+        BossQueen => lib.bossQueenMusic,
+        _ => lib.bossCoreMusic,
+    };
+
+    // Boss'un huyu ve kaçış yolu (docs/SENARYO.md 10). Yenilmiş boss'ta söylenmez
+    private static TalkLine Tip(EnemyColor color) => color switch
+    {
+        EnemyColor.Red => TalkLine.P("Koşmaya başlarsa yana kaç!", "If it starts running, get out of the way!", TalkLine.Mood.Scared),
+        EnemyColor.Blue => TalkLine.P("Yer yanıp sönüyor. Orada durma!", "The floor's flashing. Don't stand there!", TalkLine.Mood.Scared),
+        EnemyColor.Yellow => TalkLine.P("Arkasında bıraktığı şeye basma!", "Don't step in what it leaves behind!", TalkLine.Mood.Scared),
+        _ => TalkLine.P("Gölge... Gölge üstünde, kaç!", "The shadow... It's on you, run!", TalkLine.Mood.Scared),
+    };
 
     // Her aşamada ortada rengin adı yazar (GDD 11.2)
     private void OnPhaseStarted(EnemyColor color)
@@ -178,15 +200,17 @@ public class BossArena : MonoBehaviour
     {
         GameState.Instance.HubNote = boss.Solo
             ? (Loc.En ? $"{boss.DisplayName} won." : $"{boss.DisplayName} kazandı.")
-            : Loc.T("Çekirdek kazandı.\nKapı açık: güçlenip tekrar dene.", "The Core won.\nThe door stays open: get stronger and try again.");
+            : Loc.T("Kapı hâlâ açık.", "The door is still open.");
+        GameState.Instance.Died = true;
         SceneLoader.LoadHome();
     }
 
-    // Yenilince (GDD 11.2): beyaz bir patlama, bitiş ekranı, sonra odaya dönüş
+    // Yenilince (GDD 11.2): beyaz bir patlama, sonra odaya dönüş
     private void OnBossDefeated()
     {
         if (over) return;
         over = true;
+        if (AudioManager.Instance != null) AudioManager.Instance.FadeMusic(0f);
         player.Invulnerable = true; // ortalıkta kalan mermi ve mayınlar vurmasın
         StartCoroutine(Victory());
     }
@@ -212,7 +236,7 @@ public class BossArena : MonoBehaviour
         CameraShake.Shake(0.6f, 0.6f);
         endScreen.Flash();
 
-        // Renk boss'u: tüp mühürlenir, odaya dönülür (bitiş ekranı sadece Çekirdek'te)
+        // Renk boss'u: tüp mühürlenir, odaya dönülür (son sahne sadece Çekirdek'te)
         if (boss.Solo)
         {
             GameState.Instance.SealTube(boss.StartColor);
@@ -222,7 +246,10 @@ public class BossArena : MonoBehaviour
         }
 
         GameState.Instance.DefeatBoss();
-        yield return new WaitForSeconds(2.5f);
-        endScreen.Open();
+        yield return new WaitForSeconds(1.7f);
+        ScreenFade.To(HomeEnding.Sunlight, 1f, 1.2f); // son sahne (HomeFarewell) bu ışığın içinden açılır
+        yield return new WaitForSeconds(1.3f);
+        GameState.Instance.Ending = true;
+        SceneLoader.LoadHome();
     }
 }

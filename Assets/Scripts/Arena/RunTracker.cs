@@ -44,6 +44,7 @@ public class RunTracker : MonoBehaviour
     {
         if (Ended) return;
         Ended = true;
+        GameState.Instance.Died = true;
         if (Arcade) GameState.Instance.EndArcade(RoundReached);
         else GameState.Instance.AddRunResult(this, escaped: false, RoundReached, WavesCleared);
         StartCoroutine(DeathThenHub());

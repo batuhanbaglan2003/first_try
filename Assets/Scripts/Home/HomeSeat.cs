@@ -4,8 +4,8 @@ using UnityEngine.InputSystem;
 
 // TV'nin önündeki minder (5d): E ile oturulur, çocuk kolu alır, kamera ekrana yaklaşır,
 // ekranda kaset seçilir, kamera ekranın içine girer ve oyun başlar. Kendi kaseti genel arenayı,
-// renkli kaset o rengin görevini açar (GDD 12.0). Renkli kasetler bulunana kadar kilitlidir.
-// Boss'u yenilmiş kaset görevi değil, kanal seçimini açar (HomeReplay).
+// renkli kaset o rengin görevini açar (GDD 12.0). Renkli kasetler bulunup konsola takılana kadar kilitlidir.
+// Boss'u yenilmiş kaset görevi değil, kanal seçimini açar (HomeReplay). Altta arcade makinesi durur (S), son boss'a kadar zincirli.
 public class HomeSeat : Interactable
 {
     [SerializeField] private HomeChild child;
@@ -16,6 +16,8 @@ public class HomeSeat : Interactable
     [SerializeField] private Transform frame;       // seçili kasetin çerçevesi
     [SerializeField] private Transform[] cassettes; // soldan sağa: kırmızı, mavi, kendi, sarı, yeşil
     [SerializeField] private Sprite[] found;        // bulunan kasetlerin kilitsiz hâli, EnemyColor sırasıyla
+    [SerializeField] private SpriteRenderer arcade; // kasetlerin altındaki arcade makinesi, yalnız öbür boyutta
+    [SerializeField] private Sprite arcadeOpen;     // son boss yenilince zincirsiz hâli
     [SerializeField] private SpriteRenderer flash;  // ekrana girerken beyazlık
     [SerializeField] private HomeReplay replay;     // bitmiş kasetin üç oyunu
     [SerializeField] private Vector2 seat;          // çocuğun oturduğu yer (ayak)
@@ -25,6 +27,7 @@ public class HomeSeat : Interactable
 
     private const int Own = 2;
     private const float ZoomTime = 1.3f;
+    private const float ArcadeFrame = -41f / 80f; // çerçeve makineye iner
 
     [SerializeField] private bool night;             // kopya evde: arenaya girer; gerçek evde: kopya eve geçer
 
@@ -32,6 +35,7 @@ public class HomeSeat : Interactable
 
     private bool busy;
     private int selected = Own;
+    private bool onArcade; // S ile alttaki makineye inildi
     private float shake;
 
     protected override bool CanReach() => !busy && !HomeCargo.Waiting; // açılışta önce kaset takılır
@@ -59,7 +63,8 @@ public class HomeSeat : Interactable
     private IEnumerator Play()
     {
         busy = IsSeated = true;
-        selected = Own;
+        selected = HomeInsert.Fresh < 0 ? Own : HomeInsert.Fresh < Own ? HomeInsert.Fresh : HomeInsert.Fresh + 1; // yeni takılan kaset seçili gelir
+        onArcade = false;
         shake = 0f;
         child.Sit(seat);
         yield return new WaitForSeconds(0.45f);
@@ -70,6 +75,12 @@ public class HomeSeat : Interactable
         for (int i = 0; night && i < cassettes.Length; i++)
         {
             if (i != Own && CanPlay(i)) cassettes[i].GetComponent<SpriteRenderer>().sprite = found[(int)ColorOf(i)];
+        }
+        if (arcade != null && ArcadeOpen) arcade.sprite = arcadeOpen;
+        if (ScreenChoice.Needed) // yalnız ilk oturuşta, kasetlerden önce
+        {
+            while (cam.Moving) yield return null;
+            yield return ScreenChoice.Ask();
         }
         Place();
         menu.SetActive(true);
@@ -83,17 +94,23 @@ public class HomeSeat : Interactable
             {
                 int move = (k.dKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame ? 1 : 0)
                          - (k.aKey.wasPressedThisFrame || k.leftArrowKey.wasPressedThisFrame ? 1 : 0);
-                if (move != 0) selected = Mathf.Clamp(selected + move, 0, cassettes.Length - 1);
+                if (move != 0)
+                {
+                    selected = Mathf.Clamp(selected + move, 0, cassettes.Length - 1);
+                    onArcade = false;
+                }
+                if (arcade != null && (k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame)) onArcade = true;
+                if (k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame) onArcade = false;
                 if (k.escapeKey.wasPressedThisFrame) break;
                 if (k.eKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame)
                 {
-                    if (Finished(selected))
+                    if (onArcade ? ArcadeOpen : CanPlay(selected) && !Finished(selected)) { yield return Enter(); yield break; }
+                    if (!onArcade && Finished(selected))
                     {
                         yield return replay.Choose(ColorOf(selected));
                         if (replay.Chosen >= 0) { yield return Enter(); yield break; }
                         continue;
                     }
-                    if (CanPlay(selected)) { yield return Enter(); yield break; }
                     shake = 0.25f; // kilitli: yerinde titrer
                 }
             }
@@ -112,16 +129,18 @@ public class HomeSeat : Interactable
         busy = IsSeated = false;
     }
 
+    private static bool ArcadeOpen => GameState.Instance.Data.bossDefeated;
     private static EnemyColor ColorOf(int slot) => (EnemyColor)(slot < Own ? slot : slot - 1);
-    private bool CanPlay(int slot) => slot == Own || (night && GameState.Instance.HasCassette(ColorOf(slot)));
+    private bool CanPlay(int slot) => slot == Own || (night && GameState.Instance.IsInserted(ColorOf(slot)));
 
     private bool Finished(int slot) => slot != Own && CanPlay(slot) && replay != null && GameState.Instance.IsSealed(ColorOf(slot));
 
     private IEnumerator Enter()
     {
         const float time = 0.7f;
-        bool again = Finished(selected);
-        cam.Focus(again ? (Vector3)screenCenter : cassettes[selected].GetComponent<SpriteRenderer>().bounds.center, screenHeight * 0.12f, time);
+        bool again = !onArcade && Finished(selected);
+        var target = onArcade ? arcade : cassettes[selected].GetComponent<SpriteRenderer>();
+        cam.Focus(again ? (Vector3)screenCenter : target.bounds.center, screenHeight * 0.12f, time);
         flash.gameObject.SetActive(true);
         for (float t = 0f; t < time; t += Time.deltaTime)
         {
@@ -134,7 +153,8 @@ public class HomeSeat : Interactable
         if (night)
         {
             Sfx.Play(Sfx.Lib?.portalEnter);
-            if (again) GameState.Instance.StartReplay(ColorOf(selected), (GameState.Replay)replay.Chosen);
+            if (onArcade) GameState.Instance.StartArcade();
+            else if (again) GameState.Instance.StartReplay(ColorOf(selected), (GameState.Replay)replay.Chosen);
             else if (selected == Own) SceneLoader.LoadArena();
             else GameState.Instance.StartMission(ColorOf(selected));
         }
@@ -151,7 +171,11 @@ public class HomeSeat : Interactable
     {
         float off = shake > 0f ? Mathf.Sin(shake * 70f) * 0.02f : 0f;
         for (int i = 0; i < cassettes.Length; i++)
-            cassettes[i].localPosition = new Vector3(i == selected ? off : 0f, i == selected ? 0.04f : 0f, 0f);
-        frame.localPosition = new Vector3((selected - Own) * step + off, 0.04f, 0f);
+        {
+            bool on = i == selected && !onArcade;
+            cassettes[i].localPosition = new Vector3(on ? off : 0f, on ? 0.04f : 0f, 0f);
+        }
+        if (arcade != null) arcade.transform.localPosition = new Vector3(onArcade ? off : 0f, 0f, 0f);
+        frame.localPosition = onArcade ? new Vector3(off, ArcadeFrame, 0f) : new Vector3((selected - Own) * step + off, 0.04f, 0f);
     }
 }

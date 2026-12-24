@@ -50,42 +50,91 @@ public class AudioManager : MonoBehaviour
 
     private void OnSceneChanged(Scene _, Scene scene) => PlayMusicFor(scene.name);
 
-    public void PlaySfx(AudioClip clip, float volume = 1f)
+    // Aynı ses çok kısa arayla yeniden çalınmaz: bir anda on düşman ölünce sesler üst üste binip patlamasın
+    const float Gap = 0.04f;
+    private readonly System.Collections.Generic.Dictionary<AudioClip, float> lastPlayed = new();
+    private bool Ready(AudioClip clip)
     {
-        if (clip != null) sfx.PlayOneShot(clip, volume);
+        if (clip == null) return false;
+        float now = Time.unscaledTime;
+        if (lastPlayed.TryGetValue(clip, out float last) && now - last < Gap) return false;
+        lastPlayed[clip] = now;
+        return true;
     }
 
-    // Her seferinde biraz farklı perde (isabet sesleri tekdüze olmasın)
+    public void PlaySfx(AudioClip clip, float volume = 1f)
+    {
+        if (Ready(clip)) sfx.PlayOneShot(clip, volume);
+    }
+
+    // Her seferinde biraz farklı perde (isabet ve atış sesleri tekdüze olmasın)
     private AudioSource[] varied;
     private int variedNext;
-    public void PlaySfxVaried(AudioClip clip, float volume = 1f)
+    public void PlaySfxVaried(AudioClip clip, float volume = 1f, float spread = 0.13f)
     {
-        if (clip == null) return;
+        if (!Ready(clip)) return;
         if (varied == null)
         {
-            varied = new AudioSource[4];
+            varied = new AudioSource[10];
             for (int i = 0; i < varied.Length; i++) varied[i] = gameObject.AddComponent<AudioSource>();
             ApplyVolumes();
         }
         var src = varied[variedNext];
         variedNext = (variedNext + 1) % varied.Length;
-        src.pitch = Random.Range(0.88f, 1.14f);
+        src.pitch = Random.Range(1f - spread, 1f + spread);
         src.PlayOneShot(clip, volume);
     }
 
     public void PlaySfxLow(AudioClip clip, float volume = 1f)
     {
-        if (clip != null) lowSfx.PlayOneShot(clip, volume);
+        if (Ready(clip)) lowSfx.PlayOneShot(clip, volume);
     }
 
     private void PlayMusicFor(string sceneName)
     {
         if (library == null) return;
-        AudioClip clip = sceneName == SceneLoader.Arena ? library.arenaMusic
-                       : sceneName == SceneLoader.Boss ? library.bossMusic : library.hubMusic;
-        if (music.clip == clip && music.isPlaying) return;
-        music.clip = clip;
-        if (clip != null) music.Play(); else music.Stop();
+        if (sceneName == SceneLoader.Boss) FadeMusic(0f); // hangi boss olduğunu BossArena bilir
+        else if (sceneName == SceneLoader.Arena) PlayMusic(library.arenaMusic);
+        else PlayMusic(library.homeMusic, HomeLevel);
+    }
+
+    // Müzik efektlerin altında kalır; ev müziği zaten kısık bestelendiği için oranı daha yüksek
+    const float MusicLevel = 0.4f, HomeLevel = 0.6f, FadeTime = 0.6f;
+    private AudioClip nextClip;      // eskisi kısılınca başlayacak müzik
+    private float musicLevel;        // çalan müziğin tam düzeyi
+    private float nextLevel;
+    private float fade, fadeTarget = 1f;
+
+    // Eskisi kısılır, yenisi baştan başlar. Aynı müzik kısılmadan çalıyorsa kesilmez
+    public void PlayMusic(AudioClip clip, float level = MusicLevel)
+    {
+        if (music.clip == clip && music.isPlaying && nextClip == null && fadeTarget == 1f) return;
+        nextClip = clip;
+        nextLevel = level;
+        fadeTarget = 0f;
+    }
+
+    // Çalan müziği kısar: 0 susturur. Sonraki PlayMusic yeniden açar
+    public void FadeMusic(float target)
+    {
+        nextClip = null;
+        fadeTarget = target;
+    }
+
+    private void Update()
+    {
+        if (fade != fadeTarget)
+        {
+            fade = Mathf.MoveTowards(fade, fadeTarget, Time.unscaledDeltaTime / FadeTime);
+            music.volume = MusicVolume * musicLevel * fade;
+        }
+        if (fade > 0f || nextClip == null) return;
+        music.clip = nextClip;
+        musicLevel = nextLevel;
+        nextClip = null;
+        music.Play();
+        fade = 0.2f;
+        fadeTarget = 1f;
     }
 
     public static void SetMusicVolume(float v) => Save(MusicKey, v);
@@ -101,7 +150,7 @@ public class AudioManager : MonoBehaviour
     private void ApplyVolumes()
     {
         float fx = EffectsVolume;
-        music.volume = MusicVolume;
+        music.volume = MusicVolume * musicLevel * fade;
         sfx.volume = lowSfx.volume = fx;
         if (varied != null) foreach (var s in varied) s.volume = fx;
     }
@@ -117,9 +166,9 @@ public static class Sfx
         if (AudioManager.Instance != null) AudioManager.Instance.PlaySfx(clip, volume);
     }
 
-    public static void PlayVaried(AudioClip clip, float volume = 1f)
+    public static void PlayVaried(AudioClip clip, float volume = 1f, float spread = 0.13f)
     {
-        if (AudioManager.Instance != null) AudioManager.Instance.PlaySfxVaried(clip, volume);
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySfxVaried(clip, volume, spread);
     }
 
     // Daha kalın (düşük perdeli) çalar: aynı ses dosyasından tok bir ses

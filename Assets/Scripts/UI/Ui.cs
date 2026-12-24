@@ -105,6 +105,82 @@ public static class Ui
         return rt;
     }
 
+    // Sol üst köşesi (x, y) pikselde duran kutu: çizimi hazır menülerde (sandık, raf) yerler tuval pikseliyle verilir
+    public static RectTransform At(Transform parent, string name, float x, float y, float w, float h) =>
+        Rect(parent, name, new Vector2(0f, 1f), new Vector2(x, -y), new Vector2(w, h));
+
+    // Tek satır yazı, tuval pikseliyle
+    public static TextMeshProUGUI Line(Transform parent, string name, float x, float y, float w, string text, TextAlignmentOptions align, Color color)
+    {
+        var t = Text(At(parent, name, x, y, w, 12), text, 9, align, color);
+        t.textWrappingMode = TextWrappingModes.NoWrap;
+        return t;
+    }
+
+    // Tuvalin ortasına göre kesilmiş sprite (AsepriteLayer, pivot orta) panelde çizildiği yere oturur
+    public static Vector2 CanvasHome(Sprite s) => s.rect.size / 2f - s.pivot;
+    public static RectTransform Canvas(Transform panel, string name, Sprite s)
+    {
+        var rt = Rect(panel, name, new Vector2(0.5f, 0.5f), CanvasHome(s), s.rect.size);
+        Image(rt, s, Color.white);
+        return rt;
+    }
+
+    public static readonly Color PanelInk = new Color32(0x16, 0x12, 0x1C, 0xFF);
+
+    // Seviye kutucukları
+    public static void Pips(Transform parent, float x, float y, int level, int max, Color on, Color off)
+    {
+        for (int i = 0; i < max; i++)
+        {
+            Image(At(parent, "PipEdge", x + i * 9, y, 7, 5), null, PanelInk);
+            Image(At(parent, "Pip", x + i * 9 + 1, y + 1, 5, 3), null, i < level ? on : off);
+        }
+    }
+
+    // Boyalı küçük levha düğme: üstü açık, altı koyu çizgili
+    public static Button Plaque(Transform parent, string name, float x, float y, float w, float h, Color fill, Action onClick)
+    {
+        var edge = At(parent, name, x, y, w, h);
+        var hit = Image(edge, null, PanelInk, raycast: true);
+        var face = Image(At(edge, "Face", 1, 1, w - 2, h - 2), null, Color.white);
+        Image(At(edge, "Top", 1, 1, w - 2, 1), null, new Color(1f, 1f, 1f, 0.25f));
+        Image(At(edge, "Bottom", 1, h - 2, w - 2, 1), null, new Color(0f, 0f, 0f, 0.3f));
+        var b = edge.gameObject.AddComponent<Button>();
+        b.targetGraphic = face;
+        b.navigation = new Navigation { mode = Navigation.Mode.None };
+        var c = b.colors;
+        c.normalColor = c.selectedColor = fill;
+        c.highlightedColor = Color.Lerp(fill, Color.white, 0.18f);
+        c.pressedColor = Color.Lerp(fill, Color.black, 0.2f);
+        c.fadeDuration = 0f;
+        b.colors = c;
+        b.onClick.AddListener(() => onClick());
+        return b;
+    }
+
+    // Tıklanan satır: yalnız fare üstündeyken renklenir
+    public static void RowButton(RectTransform row, Image image, Color over, bool on, Action onClick)
+    {
+        var b = row.gameObject.AddComponent<Button>();
+        b.targetGraphic = image;
+        b.navigation = new Navigation { mode = Navigation.Mode.None };
+        var c = b.colors;
+        c.normalColor = c.selectedColor = c.disabledColor = Color.clear;
+        c.highlightedColor = c.pressedColor = over;
+        c.fadeDuration = 0f;
+        b.colors = c;
+        b.interactable = on;
+        b.onClick.AddListener(() => onClick());
+    }
+
+    // Sağ üst köşede küçük kapatma düğmesi (Esc de kapatır)
+    public static void CloseCross(RectTransform panel, Action onClick)
+    {
+        var b = Plaque(panel, "Close", 462, 3, 15, 15, new Color32(0x4A, 0x34, 0x34, 0xFF), onClick);
+        Line(b.transform, "X", 0, 1, 16, "x", TextAlignmentOptions.Center, White);
+    }
+
     public static RectTransform Stretch(Transform parent, string name)
     {
         var go = new GameObject(name, typeof(RectTransform));
@@ -252,6 +328,7 @@ public class WalletView
     public WalletView(RectTransform parent, Sprite icon, Vector2 anchor, Vector2 pos, float slotW = 50f, float fontSize = 12f, float iconSize = 8f, Sprite[] icons = null)
     {
         Root = Ui.Rect(parent, "Wallet", anchor, pos, new Vector2(slotW * 4, 16));
+        float gap = slotW < 40f ? 1f : 4f; // dar yerde dört haneli sayı yandaki ikona binmesin
         for (int i = 0; i < 4; i++)
         {
             var color = ((EnemyColor)i).ToColor();
@@ -259,7 +336,7 @@ public class WalletView
             var ic = icons != null && icons.Length == 4 && icons[i] != null ? icons[i] : icon;   // renk başına şekil (0.36)
             float sz = ic != icon ? iconSize + 1f : iconSize;
             Ui.Image(Ui.Rect(slot, "Icon", new Vector2(0, 0.5f), Vector2.zero, new Vector2(sz, sz)), ic, color).preserveAspect = true;
-            texts[i] = Ui.Text(Ui.Rect(slot, "Count", new Vector2(0, 0.5f), new Vector2(iconSize + 4, 1), new Vector2(slotW - iconSize - 4, 16)),
+            texts[i] = Ui.Text(Ui.Rect(slot, "Count", new Vector2(0, 0.5f), new Vector2(iconSize + gap, 1), new Vector2(slotW - iconSize - gap, 16)),
                 "0", fontSize, TextAlignmentOptions.Left, color);
             texts[i].textWrappingMode = TextWrappingModes.NoWrap;
         }

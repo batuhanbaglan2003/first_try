@@ -67,10 +67,12 @@ public class HomeCamera : MonoBehaviour
     }
 
     // Odayı enine sığdırarak gösterir (ara sahne); yakınlık yine tam sayıdır
-    public void Wide(Vector2 point, float time)
+    public void Wide(Vector2 point, float time) => Wide(point, time, roomHalfSize.x * 2f);
+    // width: ekrana sığacak en (birim); uzun sokakta yalnız evin önü
+    public void Wide(Vector2 point, float time, float width)
     {
         focused = true;
-        int zoom = Mathf.Max(1, Mathf.CeilToInt(Screen.width / (roomHalfSize.x * 32f)));
+        int zoom = Mathf.Max(1, Mathf.CeilToInt(Screen.width / (width * 16f)));
         float size = Screen.height / (32f * zoom);
         Begin(Clamp(point - Vector2.up * lookUp, size), size, time);
     }
@@ -79,6 +81,19 @@ public class HomeCamera : MonoBehaviour
     {
         Begin(Clamp(target.position), FollowSize, time);
         focused = false;
+    }
+
+    // Kapının arkasından gelen vuruş: ara sahnede bakılan yer kısaca sarsılır
+    public System.Collections.IEnumerator Knock()
+    {
+        while (Moving) yield return null;
+        Vector3 home = transform.position;
+        for (int i = 0; i < 6; i++)
+        {
+            transform.position = home + new Vector3(0f, (i % 2 == 0 ? 2f : -1f) / 16f, 0f);
+            for (float t = 0f; t < 0.045f; t += Time.deltaTime) yield return null;
+        }
+        transform.position = home;
     }
 
     private void Begin(Vector3 to, float size, float time)

@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
@@ -34,12 +35,16 @@ public static partial class PrototypeBuilder
         public Dictionary<string, GameObject> parts = new Dictionary<string, GameObject>();
     }
 
+    // Öbür boyutun ortak karanlığı ve lambalarının gücü (çocuğun odasıyla aynı: ışık adaları)
+    static readonly Color HouseNight = new Color(.20f, .21f, .27f);
+    const float HouseNightGlow = 3f;
+
     static HouseRoom[] HouseRooms() => new[]
     {
         // Kademeli koridor: her renkli kapı kendi duvarında (soldan yeşil, çocuğun odası, mavi, dış kapı, kırmızı, sarı)
         new HouseRoom
         {
-            file = "EvKoridor", w = 660, h = 262, ambient = new Color(.66f, .64f, .92f),
+            file = "EvKoridor", w = 660, h = 262, ambient = HouseNight,
             flat = new[] { ("ExitDoor", -900), ("SockR", -890), ("SockB", -890), ("SockY", -890), ("SockG", -890), ("Seam", -889),
                 ("CableB", -997), ("CableR", -997), ("CableG", -997), ("CableY", -997) },
             items = new[] { ("PhoneTable", 114f, 0), ("Shoes", 84f, 0) },
@@ -47,55 +52,56 @@ public static partial class PrototypeBuilder
             edge = new float[] { 10, 169, 130, 169, 130, 105, 270, 105, 270, 77, 420, 77, 420, 105, 530, 105, 530, 169, 650, 169, 650, 223, 639, 234, 379, 234, 379, 246, 311, 246, 311, 234, 21, 234, 10, 223 },
             lights = new[]
             {
-                (157f, 112f, 80f, 56f, .12f, .26f, .50f), (345f, 80f, 80f, 50f, .30f, .34f, .54f), (474f, 62f, 60f, 50f, .48f, .32f, .10f), (220f, 62f, 60f, 50f, .48f, .32f, .10f),
-                (80f, 128f, 60f, 54f, .48f, .32f, .10f), (578f, 128f, 60f, 54f, .48f, .32f, .10f), (345f, 244f, 80f, 44f, .36f, .22f, .40f),
+                (157f, 112f, 80f, 56f, .12f, .26f, .50f), (345f, 80f, 80f, 50f, .26f, .34f, .50f), (474f, 62f, 60f, 50f, .48f, .32f, .10f), (220f, 62f, 60f, 50f, .48f, .32f, .10f),
+                (80f, 128f, 60f, 54f, .48f, .32f, .10f), (578f, 128f, 60f, 54f, .48f, .32f, .10f), (345f, 244f, 80f, 44f, .24f, .28f, .36f),
+                (200f, 180f, 110f, 80f, .16f, .17f, .20f), (345f, 160f, 110f, 80f, .16f, .17f, .20f), (490f, 180f, 110f, 80f, .16f, .17f, .20f),
             },
         },
         new HouseRoom
         {
-            file = "EvSalon", w = 340, h = 214, ambient = new Color(.70f, .68f, .90f),
+            file = "EvSalon", w = 340, h = 214, ambient = HouseNight,
             items = new[] { ("Arcade", 108f, 0), ("ArcadeScreen", 108f, 2), ("Buffet", 104f, 0), ("CoffeeTable", 168f, 0), ("Sofa", 134f, 0), ("Throw", 134f, 4), ("Armchair", 146f, 0) },
             blocks = new[] { new Rect(22, 95, 40, 13), new Rect(267, 94, 54, 10), new Rect(142, 153, 56, 14), new Rect(122, 121, 96, 12), new Rect(239, 133, 44, 12), new Rect(97, 129, 13, 5) },
             edge = new float[] { 10, 95, 95, 95, 95, 83, 246, 83, 246, 95, 330, 95, 330, 187, 319, 198, 21, 198, 10, 187 },
-            lights = new[] { (104f, 96f, 90f, 66f, .54f, .35f, .10f), (80f, 48f, 60f, 50f, .36f, .23f, .07f), (42f, 60f, 54f, 60f, .26f, .20f, .58f), (170f, 86f, 60f, 44f, .24f, .18f, .46f), (300f, 70f, 54f, 54f, .24f, .18f, .16f) },
+            lights = new[] { (104f, 96f, 90f, 66f, .54f, .35f, .10f), (80f, 48f, 60f, 50f, .36f, .23f, .07f), (42f, 60f, 54f, 60f, .20f, .26f, .54f), (170f, 86f, 60f, 44f, .20f, .26f, .42f), (300f, 70f, 54f, 54f, .24f, .18f, .16f), (190f, 160f, 110f, 80f, .17f, .16f, .17f) },
         },
         // Renk odalarında ilk ışık odanın rengidir: kaset alınınca söner
         new HouseRoom
         {
-            file = "EvMutfak", w = 268, h = 204, ambient = new Color(.76f, .70f, .84f), cassette = (new Rect(138, 130, 80, 24), 178f, 104f),
+            file = "EvMutfak", w = 268, h = 204, ambient = HouseNight, cassette = (new Rect(138, 130, 80, 24), 178f, 104f),
             items = new[] { ("Counter", 92f, 0), ("ChairsBack", 130f, 0), ("Table", 156f, 0), ("ChairsFront", 176f, 0) }, hide = (6, 156f, 2),
             blocks = new[] { new Rect(18, 79, 228, 13), new Rect(138, 130, 80, 24), new Rect(150, 122, 16, 8), new Rect(190, 122, 16, 8), new Rect(150, 166, 16, 9), new Rect(190, 166, 16, 9) },
             edge = new float[] { 10, 79, 258, 79, 258, 177, 247, 188, 151, 188, 151, 200, 117, 200, 117, 188, 21, 188, 10, 177 },
-            lights = new[] { (178f, 130f, 100f, 70f, .48f, .35f, .06f), (99f, 56f, 56f, 56f, .10f, .14f, .34f), (134f, 196f, 50f, 36f, .28f, .22f, .44f) },
+            lights = new[] { (178f, 130f, 100f, 70f, .48f, .35f, .06f), (99f, 56f, 56f, 56f, .10f, .14f, .34f), (134f, 196f, 50f, 36f, .22f, .27f, .38f) },
         },
         new HouseRoom
         {
-            file = "EvBanyo", w = 220, h = 196, ambient = new Color(.66f, .68f, .84f), cassette = (new Rect(114, 77, 22, 15), 125f, 60f),
+            file = "EvBanyo", w = 220, h = 196, ambient = HouseNight, cassette = (new Rect(114, 77, 22, 15), 125f, 60f),
             items = new[] { ("Tub", 104f, 0), ("Basin", 92f, 0), ("Toilet", 97f, 0) }, hide = (6, 0f, 0),
             blocks = new[] { new Rect(18, 78, 78, 26), new Rect(114, 77, 22, 15), new Rect(151, 77, 22, 19), new Rect(182, 138, 22, 10), new Rect(22, 141, 30, 10) },
             edge = new float[] { 10, 77, 210, 77, 210, 167, 199, 178, 127, 178, 127, 190, 93, 190, 93, 178, 21, 178, 10, 167 },
-            lights = new[] { (125f, 44f, 80f, 64f, .05f, .20f, .42f), (54f, 84f, 70f, 40f, .04f, .12f, .26f), (110f, 188f, 50f, 36f, .30f, .24f, .44f) },
+            lights = new[] { (125f, 44f, 80f, 64f, .05f, .20f, .42f), (54f, 84f, 70f, 40f, .04f, .12f, .26f), (110f, 188f, 50f, 36f, .22f, .27f, .38f) },
         },
         new HouseRoom
         {
-            file = "EvYatak", w = 268, h = 204, ambient = new Color(.72f, .66f, .86f), cassette = (new Rect(134, 100, 38, 37), 164f, 90f),
+            file = "EvYatak", w = 268, h = 204, ambient = HouseNight, cassette = (new Rect(134, 100, 38, 37), 164f, 90f),
             items = new[] { ("Stands", 92f, 0), ("Vanity", 92f, 0), ("Stool", 108f, 0), ("Weights", 132f, 0) }, hide = (6, 138f, 0),
             blocks = new[] { new Rect(16, 79, 45, 12), new Rect(67, 79, 24, 13), new Rect(179, 79, 23, 13), new Rect(91, 79, 86, 22), new Rect(96, 100, 76, 37), new Rect(208, 79, 44, 12), new Rect(219, 100, 22, 8), new Rect(38, 125, 18, 7) },
             edge = new float[] { 10, 79, 258, 79, 258, 175, 247, 186, 151, 186, 151, 198, 117, 198, 117, 186, 21, 186, 10, 175 },
-            lights = new[] { (150f, 118f, 70f, 46f, .32f, .08f, .11f), (77f, 56f, 60f, 54f, .54f, .33f, .12f), (196f, 56f, 60f, 54f, .54f, .33f, .12f), (134f, 196f, 50f, 36f, .28f, .22f, .44f) },
+            lights = new[] { (150f, 118f, 70f, 46f, .32f, .08f, .11f), (77f, 56f, 60f, 54f, .54f, .33f, .12f), (196f, 56f, 60f, 54f, .54f, .33f, .12f), (134f, 196f, 50f, 36f, .22f, .27f, .38f) },
         },
         new HouseRoom
         {
-            file = "EvCamasir", w = 220, h = 196, ambient = new Color(.70f, .72f, .88f), cassette = (new Rect(59, 77, 32, 14), 74f, 48f),
+            file = "EvCamasir", w = 220, h = 196, ambient = HouseNight, cassette = (new Rect(59, 77, 32, 14), 74f, 48f),
             flat = new[] { ("Micro", -940) },
             items = new[] { ("Bucket", 92f, 0), ("Ironing", 100f, 0), ("Basket", 152f, 0), ("Plant", 156f, 0) }, hide = (5, 92f, 2),
             blocks = new[] { new Rect(20, 77, 71, 14), new Rect(104, 84, 18, 8), new Rect(152, 86, 48, 13), new Rect(20, 141, 34, 10), new Rect(184, 149, 13, 7) },
             edge = new float[] { 10, 77, 210, 77, 210, 167, 199, 178, 127, 178, 127, 190, 93, 190, 93, 178, 21, 178, 10, 167 },
-            lights = new[] { (74f, 78f, 80f, 62f, .08f, .42f, .20f), (110f, 188f, 50f, 36f, .28f, .22f, .44f), (150f, 40f, 80f, 50f, .16f, .16f, .20f) },
+            lights = new[] { (74f, 78f, 80f, 62f, .08f, .42f, .20f), (110f, 188f, 50f, 36f, .22f, .27f, .38f), (150f, 40f, 80f, 50f, .16f, .16f, .20f) },
         },
     };
 
-    static void BuildHouseRoom(HouseRoom room)
+    static void BuildHouseRoom(HouseRoom room, float glowPower = 1.3f)
     {
         room.root = new GameObject(room.file).transform;
         room.root.position = room.center;
@@ -144,7 +150,7 @@ public static partial class PrototypeBuilder
         foreach (var l in room.lights)
         {
             float strength = Mathf.Max(l.r, l.g, l.b);
-            var light = AddPointLight(room.root.gameObject, new Color(l.r / strength, l.g / strength, l.b / strength), (l.rx + l.ry) / 32f, strength * 1.3f);
+            var light = AddPointLight(room.root.gameObject, new Color(l.r / strength, l.g / strength, l.b / strength), (l.rx + l.ry) / 32f, strength * glowPower);
             light.transform.position = room.Pos(l.x, l.y);
             room.lamps.Add(light);
         }
@@ -220,6 +226,7 @@ public static partial class PrototypeBuilder
 
         var (zone, x, y) = room.cassette.Value;
         var use = AddUse<HomeCassette>(room, "Cassette", zone, x, y, 1f, input, child);
+        SetRefs(use, ("sound", ToySound(new[] { "kumas", "dolap", "dolap", "dolap" }[(int)color])));
         SetRefs(use, ("hide", room.parts["Hide"].GetComponent<SpriteRenderer>()), ("cableClosed", room.parts["CableTop"]),
             ("cableOpen", room.parts["CableTopOpen"]), ("tape", room.parts["Tape"].GetComponent<SpriteRenderer>()));
         var so = new SerializedObject(use);
@@ -279,8 +286,29 @@ public static partial class PrototypeBuilder
         public float fps = 12f, loopFps = 12f, loopTime;
         public bool stays, closeOnLeave, ramp;
         public int idle, lamp = -1;
+        public string rest = ""; // beklerken dönen kareler
+        public float restFps = 5f, puffLife = HomePuff.Life;
         public (string kind, float x, float y, float vx, float vy, float spread, float every, int frame, int count)[] puffs = { };
     }
+
+    static AudioClip ToySound(string file) => AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/" + (file == "tvStatic" ? "Sfx/" : "Ev/") + file + ".wav");
+
+    // Eşyaların sesi (Tools/ses/ev_sesleri.py): çizim adı -> dosya, döngüde tekrar aralığı
+    static readonly System.Collections.Generic.Dictionary<string, (string file, float every)> ToySounds = new()
+    {
+        ["Phone"] = ("telefon", 0f), ["Coats"] = ("kumas", 0f), ["PlantL"] = ("yaprak", 0f), ["PlantR"] = ("yaprak", 0f), ["Noise"] = ("tvStatic", 0.38f),
+        ["FloorLamp"] = ("dugme", 0f), ["LampL"] = ("dugme", 0f), ["LampR"] = ("dugme", 0f), ["Lamp"] = ("dugme", 0f), ["LampN"] = ("dugme", 0f),
+        ["Clock"] = ("saat", 0f), ["Pillow"] = ("minder", 0f), ["Book"] = ("kagit", 0f), ["Fridge"] = ("dolap", 0f), ["Toaster"] = ("ekmek", 0f),
+        ["Kettle"] = ("caydanlik", 0f), ["Tap"] = ("su", 0.5f), ["CarY"] = ("araba", 0f), ["Curtain"] = ("perde", 0f), ["Duck"] = ("ordek", 0f),
+        ["Hamper"] = ("kumas", 0f), ["Chess"] = ("tikirti", 0f), ["Flush"] = ("sifon", 0f), ["Wardrobe"] = ("dolap", 0f), ["Ball"] = ("top", 0f),
+        ["WasherL"] = ("makine", 0.4f), ["MicroView"] = ("dugme", 0f), ["Iron"] = ("buhar", 0.6f), ["Line"] = ("kumas", 0f), ["TruckMove"] = ("motor", 0f),
+        ["Drawer"] = ("cekmece", 0f), ["Bear"] = ("ayicik", 0f), ["Blocks"] = ("tikirti", 0f), ["Mirror"] = ("cam", 0f), ["Shoe"] = ("tikirti", 0f),
+        ["Buffet"] = ("dolap", 0f), ["Pot"] = ("kapak", 0.5f), ["Cal"] = ("kagit", 0f), ["Roll"] = ("kagit", 0f), ["Towel"] = ("kumas", 0f),
+        ["Music"] = ("muzikkutusu", 5f), ["Drw"] = ("cekmece", 0f), ["Dumbbell"] = ("halter", 0f), ["Det"] = ("kagit", 0f), ["Foam"] = ("kopuk", 0.55f),
+        ["Tree"] = ("yaprak", 0f), ["TreeA"] = ("yaprak", 0f), ["TreeB"] = ("yaprak", 0f), ["TreeC"] = ("yaprak", 0f),
+        ["BedA"] = ("yaprak", 0f), ["BedB"] = ("yaprak", 0f), ["BedC"] = ("yaprak", 0f), ["BedD"] = ("yaprak", 0f), ["Mail"] = ("posta", 0f),
+        ["Bike"] = ("bisiklet", 0f), ["Bell"] = ("zil", 0f), ["Cat"] = ("kedi", 0f),
+    };
 
     static HomeToy AddToy(HouseRoom room, string layers, float ground, int plus, Rect zone, float promptX, float promptY, InputActionAsset input, Transform child, ToySpec spec)
     {
@@ -301,7 +329,9 @@ public static partial class PrototypeBuilder
             p.arraySize = list?.Length ?? 0;
             for (int i = 0; i < p.arraySize; i++) p.GetArrayElementAtIndex(i).objectReferenceValue = list[i];
         }
-        Ints("start", spec.start); Ints("loop", spec.loop); Ints("end", spec.end);
+        Ints("start", spec.start); Ints("loop", spec.loop); Ints("end", spec.end); Ints("rest", spec.rest);
+        so.FindProperty("restFps").floatValue = spec.restFps;
+        so.FindProperty("puffLife").floatValue = spec.puffLife;
         so.FindProperty("fps").floatValue = spec.fps;
         so.FindProperty("loopFps").floatValue = spec.loopFps;
         so.FindProperty("loopTime").floatValue = spec.loopTime;
@@ -309,6 +339,11 @@ public static partial class PrototypeBuilder
         so.FindProperty("closeOnLeave").boolValue = spec.closeOnLeave;
         so.FindProperty("ramp").boolValue = spec.ramp;
         so.FindProperty("idle").intValue = spec.idle;
+        if (ToySounds.TryGetValue(names[0].Split(' ')[0], out var sound))
+        {
+            so.FindProperty("sound").objectReferenceValue = ToySound(sound.file);
+            so.FindProperty("soundEvery").floatValue = sound.every;
+        }
 
         int order = ground > 0f ? HomeRoom.Order(room.Pos(0f, ground).y) + plus : plus;
         var list = so.FindProperty("layers");
@@ -317,7 +352,13 @@ public static partial class PrototypeBuilder
         {
             var bits = names[i].Split(' ');
             int count = int.Parse(bits[1]);
-            var body = Moving(room, bits[0], count, order, out var glow);
+            bool paper = bits[0].StartsWith("Hint"); // ipucu resmi: her şeyin önünde, parlamadan aydınlık
+            var body = Moving(room, bits[0], count, paper ? 578 : order, out var glow);
+            if (paper)
+            {
+                glow.sharedMaterial = UnlitMaterial;
+                glow.color = new Color(0.84f, 0.84f, 0.84f);
+            }
             foreach (var sr in new[] { body, glow })
                 if (sr != null && spec.idle < 0) sr.sprite = null;
             var p = list.GetArrayElementAtIndex(i);
@@ -333,7 +374,7 @@ public static partial class PrototypeBuilder
         {
             var s = spec.puffs[i];
             var p = puffs.GetArrayElementAtIndex(i);
-            var frames = AsepriteLayer("EvBits", s.kind + "Glow", 4, new Vector2(0.5f, 0.5f));
+            var frames = AsepriteLayer("EvBits", s.kind + "Glow", 4, new Vector2(0.5f, 0.5f)) ?? AsepriteLayer("EvSokakBits", s.kind + "Glow", 4, new Vector2(0.5f, 0.5f));
             if (frames == null) throw new System.Exception("EvBits.aseprite katmanı yok: " + s.kind);
             Sprites(p.FindPropertyRelative("frames"), frames);
             p.FindPropertyRelative("at").vector2Value = room.Pos(s.x, s.y);
@@ -410,7 +451,7 @@ public static partial class PrototypeBuilder
         for (int i = 0; i < rooms.Length; i++)
         {
             rooms[i].center = new Vector2(60f * (i + 1), 0f); // odalar birbirini görmeyecek kadar uzak
-            BuildHouseRoom(rooms[i]);
+            BuildHouseRoom(rooms[i], HouseNightGlow);
         }
         HouseRoom hall = rooms[RoomHall - 1], living = rooms[RoomLiving - 1], kitchen = rooms[RoomKitchen - 1],
                   bath = rooms[RoomBath - 1], parents = rooms[RoomParents - 1], laundry = rooms[RoomLaundry - 1];
@@ -442,11 +483,11 @@ public static partial class PrototypeBuilder
         AddToy(hall, "Noise 6", 0f, -940, new Rect(184, 98, 28, 8), 197, 46, input, child, new ToySpec { idle = -1, loop = "0-5", loopFps = 14f, loopTime = 1.5f });
         // Salon
         AddToy(living, "FloorLamp 3", 135f, 0, new Rect(97, 129, 13, 5), 104, 78, input, child, new ToySpec { start = "2 1 0 2 1 2", end = "2 0 2 1 0 1", fps = 16f, stays = true, lamp = 0 });
-        AddToy(living, "Clock 26", 104f, 2, new Rect(272, 94, 24, 10), 283, 42, input, child, new ToySpec
+        AddToy(living, "Clock 26", 104f, 2, new Rect(270, 94, 12, 10), 283, 42, input, child, new ToySpec
         {
             start = "1-23 0*3 24 25 24 25 24 25 0*5 24 25 24 25 24 25 0*3", fps = 20f, puffs = new[] { ("Note", 283f, 48f, 0f, 1.4f, 7f, 0f, 24, 1) },
         });
-        AddToy(living, "Noise 6", 0f, -940, new Rect(302, 94, 18, 10), 293, 22, input, child, new ToySpec { idle = -1, loop = "0-5", loopFps = 14f, loopTime = 1.5f });
+        AddToy(living, "Noise 6", 0f, -940, new Rect(306, 94, 14, 10), 293, 22, input, child, new ToySpec { idle = -1, loop = "0-5", loopFps = 14f, loopTime = 1.5f });
         AddToy(living, "Pillow 11", 134f, 2, new Rect(128, 121, 26, 12), 141, 88, input, child, new ToySpec
         {
             start = "1*2 2-10", fps = 16f, puffs = new[] { ("Dust", 141f, 118f, 0f, .9f, 8f, 0f, 7, 4) },
@@ -457,11 +498,11 @@ public static partial class PrototypeBuilder
         {
             start = "1-5", end = "4-0", fps = 14f, stays = true, puffs = new[] { ("Steam", 34f, 82f, .2f, -.5f, 9f, 0f, 3, 3) },
         });
-        AddToy(kitchen, "Toaster 13", 92f, 2, new Rect(190, 79, 22, 13), 199, 40, input, child, new ToySpec
+        AddToy(kitchen, "Toaster 13", 92f, 2, new Rect(188, 79, 11, 13), 199, 40, input, child, new ToySpec
         {
             start = "1*3 2 3 2 3 4 3 2 3 4 3 5-12 12*3", fps = 14f, puffs = new[] { ("Steam", 199f, 48f, 0f, 1.2f, 5f, 0f, 7, 2), ("Spark", 199f, 54f, 0f, .8f, 7f, 0f, 5, 2) },
         });
-        AddToy(kitchen, "Kettle 4", 92f, 2, new Rect(152, 79, 24, 13), 158, 38, input, child, new ToySpec
+        AddToy(kitchen, "Kettle 4", 92f, 2, new Rect(152, 79, 12, 13), 158, 38, input, child, new ToySpec
         {
             start = "1 0 0 1 0 1 0", fps = 10f, loop = "2 3 0 1", loopFps = 14f, loopTime = 2.6f, end = "1 0 0 1 0", puffs = new[] { ("Steam", 166f, 50f, .7f, 1.5f, 2f, .16f, 0, 1) },
         });
@@ -478,13 +519,13 @@ public static partial class PrototypeBuilder
         });
         AddToy(bath, "Hamper 9", 148f, 0, new Rect(182, 138, 22, 10), 193, 108, input, child, new ToySpec { start = "1-8" });
         AddToy(bath, "Chess 10", 152f, 0, new Rect(22, 141, 30, 10), 37, 122, input, child, new ToySpec { start = "1-9", end = "8-0", stays = true });
-        AddToy(bath, "Flush 7", 97f, 2, new Rect(151, 77, 22, 19), 163, 50, input, child, new ToySpec
+        AddToy(bath, "Flush 7", 97f, 2, new Rect(151, 77, 17, 19), 163, 50, input, child, new ToySpec
         {
             start = "1-4 1-4 1-4 1-4 5*4 6*5", fps = 14f, puffs = new[] { ("Drop", 163f, 80f, 0f, 1.2f, 6f, 0f, 1, 1) },
         });
         // Anne babanın odası
         AddToy(parents, "LampL 3", 92f, 2, new Rect(67, 79, 24, 13), 76, 40, input, child, new ToySpec { start = "2 1 0 2 1 2", end = "2 0 2 1 0 1", fps = 16f, stays = true, lamp = 1 });
-        AddToy(parents, "LampR 3", 92f, 2, new Rect(179, 79, 23, 13), 195, 40, input, child, new ToySpec { start = "2 1 0 2 1 2", end = "2 0 2 1 0 1", fps = 16f, stays = true, lamp = 2 });
+        AddToy(parents, "LampR 3", 92f, 2, new Rect(179, 79, 9, 13), 195, 40, input, child, new ToySpec { start = "2 1 0 2 1 2", end = "2 0 2 1 0 1", fps = 16f, stays = true, lamp = 2 });
         AddToy(parents, "Wardrobe 5", 92f, 0, new Rect(16, 79, 45, 12), 38, 26, input, child, new ToySpec { start = "1-4", end = "3-0", stays = true });
         AddToy(parents, "Noise 6", 0f, -940, new Rect(96, 104, 10, 16), 134, 16, input, child, new ToySpec { idle = -1, loop = "0-5", loopFps = 14f, loopTime = 1.5f });
         AddToy(parents, "Ball 19", 132f, 0, new Rect(21, 126, 13, 6), 27, 100, input, child, new ToySpec
@@ -501,6 +542,8 @@ public static partial class PrototypeBuilder
         {
             loop = "0-4 4-0", loopFps = 12f, loopTime = 2.4f, puffs = new[] { ("Steam", 184f, 80f, 0f, 1.2f, 7f, .22f, 0, 1) },
         });
+        AddHallToys(hall, true, input, child);
+        AddHouseToys(living, kitchen, bath, parents, laundry, input, child);
         AddToy(laundry, "Line 25", 0f, -940, new Rect(124, 77, 26, 6), 138, 62, input, child, new ToySpec { start = "1-24" });
 
         GameObject Prompt(GameObject owner, Vector2 at)
@@ -522,8 +565,22 @@ public static partial class PrototypeBuilder
         exitSo.ApplyModifiedPropertiesWithoutUndo();
 
         var arcade = living.parts["Arcade"];
-        SetRefs(arcade.AddComponent<ArcadeTable>(), ("inputActions", input), ("player", child), ("prompt", Prompt(arcade, living.Pos(42, 60))),
-            ("screen", living.parts["ArcadeScreen"].GetComponent<SpriteRenderer>()));
+        var arcadeScreen = living.parts["ArcadeScreen"].transform;
+        arcadeScreen.SetParent(arcade.transform, true); // sarsılınca birlikte oynasın
+        GameObject ArcadeLayer(string layer, int plus)
+        {
+            var sr = new GameObject(layer).AddComponent<SpriteRenderer>();
+            sr.sprite = AsepriteLayer("EvSalonZincir", layer, 1, new Vector2(0.5f, 0.5f))[0];
+            sr.sortingOrder = HomeRoom.Order(living.Pos(0f, 108f).y) + plus;
+            sr.transform.SetParent(arcade.transform, false);
+            return sr.gameObject;
+        }
+        var arcadeTable = arcade.AddComponent<ArcadeTable>();
+        var fallen = ArcadeLayer("Fallen", 5);
+        fallen.SetActive(false);
+        SetRefs(arcadeTable, ("inputActions", input), ("player", child), ("prompt", Prompt(arcade, living.Pos(42, 39))), ("glow", living.lamps[2]), // odanın lights listesindeki makine ışığı
+            ("dark", ArcadeLayer("Dark", 4)), ("chain", ArcadeLayer("Chain", 5)), ("fallen", fallen));
+        SetArray(arcadeTable, "lit", arcadeScreen.GetComponentsInChildren<SpriteRenderer>().Skip(1).Select(s => (Object)s.gameObject).ToArray());
 
         var so = MakeHouse(child, rooms, leaves, out var cam);
         void AddDoor(int from, int to, Rect area, Vector2 dir, Vector2 spawn, int color = -1) => AddHouseDoor(so, from, to, area, dir, spawn, color);
@@ -624,20 +681,29 @@ public static partial class PrototypeBuilder
         var lies = Load("HomeUyan", "Body", 2, center);
         var lying = Add("Lying", lies[0], HomeRoom.Order(HomePos(0f, 125f).y));
         lying.transform.position = HomePos(156f, 118f);
+        var sleeps = Load("HomeYatakta", "Body", 6, center);
+        var sleeper = Add("Sleeper", sleeps[0], HomeRoom.Order(HomePos(0f, 174f).y) + 1); // yatağın üstünde, ayıcığın arkasında
         var glove = Load("HomePilotEl", "Hand", 1, center)[0];
         SpriteRenderer left = Add("HandL", glove, tv + 1), right = Add("HandR", glove, tv + 1);
         left.transform.position = HomePos(152f, 74f);
         right.transform.position = HomePos(181f, 74f);
 
+        var arrow = Add("Arrow", Load("EvOk", "Arrow", 1, center)[0], 594);
+        arrow.sharedMaterial = UnlitMaterial;
+        arrow.color = new Color(1f, 1f, 1f, 0.85f);
+        arrow.enabled = false;
+
+        BuildFarewell(child, cam, hall, body);
         var talk = CreateLayer(canvas, "GuideTalk").gameObject.AddComponent<GuideTalk>();
         talk.transform.SetSiblingIndex(1); // yazıların üstünde, panellerin altında
-        SetSprites(talk, "faces", Load("HomePilotYuz", "Face", 3, center));
+        SetTalkFaces(talk);
 
-        SetRefs(guide, ("child", child.GetComponent<HomeChild>()), ("cam", cam), ("talk", talk), ("body", body),
-            ("upgrades", AssetDatabase.LoadAssetAtPath<UpgradeData>("Assets/Data/Upgrades.asset")), ("snow", snow), ("snowLight", light), ("lying", lying), ("gameScreen", GameObject.Find("Room/ScreenOn")));
+        SetRefs(guide, ("child", child.GetComponent<HomeChild>()), ("cam", cam), ("talk", talk), ("body", body), ("arrow", arrow),
+            ("snow", snow), ("snowLight", light), ("lying", lying), ("sleeper", sleeper), ("gameScreen", GameObject.Find("Room/ScreenOn")));
         SetArray(guide, "hands", left, right);
         SetSprites(guide, "snows", snows);
         SetSprites(guide, "lies", lies);
+        SetSprites(guide, "sleeps", sleeps);
         SetSprites(guide, "dust", Load("EvBits", "DustGlow", 4, center));
         var so = new SerializedObject(guide);
         foreach (var (field, at) in new[]
@@ -645,7 +711,33 @@ public static partial class PrototypeBuilder
             ("screen", HomePos(166f, 62f)), ("look", HomePos(166f, 112f)), ("childBack", HomePos(122f, 161f)), ("wakeSpot", HomePos(157f, 125f)), ("landing", HomePos(204f, 160f)),
             ("tvSpot", HomePos(218f, 146f)), ("chestSpot", HomePos(250f, 209f)), ("homeSpot", HomePos(116f, 182f)),
             ("exitSpot", hall.Pos(378f, 112f)), ("exitLook", hall.Pos(345f, 62f)),
+            ("exitFront", hall.Pos(345f, 90f)), ("photoSpot", hall.Pos(198f, 110f)), ("cableSpot", HomePos(232f, 146f)),
+            ("windowSpot", HomePos(104f, 98f)), ("shelfSpot", HomePos(45f, 114f)), ("bedSpot", HomePos(98f, 150f)), ("bedLook", HomePos(60f, 150f)),
         }) so.FindProperty(field).vector2Value = at;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // Son sahnenin başı (HomeFarewell): açık dış kapı, yere ve duvara vuran akşam ışığı. Çizimler son_oyun.py
+    static void BuildFarewell(Transform child, HomeCamera cam, HouseRoom hall, GuideWalker pilot)
+    {
+        var center = new Vector2(0.5f, 0.5f);
+        var farewell = new GameObject("Farewell").AddComponent<HomeFarewell>();
+        var open = new GameObject("OpenDoor").AddComponent<SpriteRenderer>();
+        open.transform.SetParent(farewell.transform, false);
+        open.transform.position = hall.center;
+        open.sprite = AsepriteLayer("EvKoridorSon", "Door", 1, center)[0];
+        open.sortingOrder = -880; // kapının ve parçaların üstünde
+        open.sharedMaterial = UnlitMaterial;
+        var beam = new GameObject("Beam").AddComponent<Light2D>();
+        beam.transform.SetParent(open.transform, false);
+        beam.lightType = Light2D.LightType.Sprite;
+        beam.lightCookieSprite = AsepriteLayer("EvKoridorSon", "Beam", 1, center)[0];
+        beam.intensity = 1.6f;
+        AddPointLight(open.gameObject, Hex("#FFC890"), 5f, 1.1f).transform.position = hall.Pos(345f, 66f);
+        SetRefs(farewell, ("child", child.GetComponent<HomeChild>()), ("cam", cam), ("house", Object.FindAnyObjectByType<HomeHouse>()), ("pilot", pilot), ("door", open.gameObject));
+        var so = new SerializedObject(farewell);
+        foreach (var (field, at) in new[] { ("threshold", hall.Pos(345f, 83f)), ("pilotSpot", hall.Pos(392f, 129f)), ("look", hall.Pos(345f, 90f)), ("outside", hall.Pos(345f, 58f)) })
+            so.FindProperty(field).vector2Value = at;
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 

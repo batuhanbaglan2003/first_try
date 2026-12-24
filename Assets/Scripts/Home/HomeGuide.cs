@@ -1,10 +1,14 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
+using static TalkLine;
+using static TalkLine.Mood;
 
-// Rehber pilot (GDD 1.1): yeni kayıtta TV'den fırlar ve evi adım adım öğretir; sonra evde kalır, arada laf atar.
+// Rehber pilot (GDD 1.1, sözler docs/SENARYO.md): yeni kayıtta çocuk önce evi tek başına gezer, sonra pilot TV'den fırlar
+// ve evi adım adım öğretir. Öğretici bitince evde kalır, arada laf atar; kaset, parça ve dış kapıda da konuşulur.
 // Adım kayda yazılır (SaveData.guideStep), yarıda kalan öğretici kaldığı yerden sürer.
 public class HomeGuide : MonoBehaviour
 {
@@ -12,7 +16,6 @@ public class HomeGuide : MonoBehaviour
     [SerializeField] private HomeCamera cam;
     [SerializeField] private GuideTalk talk;
     [SerializeField] private GuideWalker body;
-    [SerializeField] private UpgradeData upgrades;
     [SerializeField] private SpriteRenderer snow;       // TV'de karıncalanma
     [SerializeField] private Sprite[] snows;
     [SerializeField] private Light2D snowLight;
@@ -23,6 +26,12 @@ public class HomeGuide : MonoBehaviour
     [SerializeField] private SpriteRenderer[] hands = new SpriteRenderer[2]; // camın kenarına tutunan eldivenler
     [SerializeField] private Sprite[] dust;
     [SerializeField] private Vector2 screen, look, childBack, landing, tvSpot, chestSpot, exitSpot, exitLook, homeSpot;
+    [SerializeField] private SpriteRenderer arrow; // gürültüden sonra çocuğun yanında yolu gösterir
+    [SerializeField] private Vector2 exitFront, photoSpot, cableSpot, windowSpot, shelfSpot, bedSpot; // keşifte çocuğun söz söylediği yerler
+
+    [SerializeField] private SpriteRenderer sleeper; // ölünce yataktaki çocuk: 0-1 uyur, 2 gözü açık, 3 doğrulmuş, 4 göz kırpar, 5 yana bakar
+    [SerializeField] private Sprite[] sleeps;
+    [SerializeField] private Vector2 bedLook;
 
     // Kayıttaki adımlar
     public const int Meet = 0, ExitDoor = 1, Tv = 2, Chest = 3, ColorDoor = 4, Farewell = 5, Done = 6;
@@ -31,11 +40,17 @@ public class HomeGuide : MonoBehaviour
     public static HomeGuide Current { get; private set; }
     // Ara sahne oynarken çocuk yürümez, eşyalar tepki vermez
     public static bool Busy { get; private set; }
+    // Pilot gelmeden önce: çocuk yürür, oyuncaklar çalışır, işe yarayan eşyalar (TV, sandık...) daha tepki vermez
+    public static bool Exploring { get; private set; }
     public bool Teaching => GameState.Instance.Data.guideStep < Done;
 
     private float sinceLine;
     private string line = "";
     private int quip = -1;
+    private bool pointing; // çocuğun yanındaki ok odadaki televizyonu gösteriyor
+    private bool won; // boss yenilip eve dönüldü
+    private bool died, returned; // ölünerek dönüldü; turdan yeni dönüldü (oyun kapanıp açılmadı)
+    private int fullTubes;
     private static int pausedFrame;
 
     private Transform Kid => child.transform;
@@ -46,14 +61,21 @@ public class HomeGuide : MonoBehaviour
     private void Awake()
     {
         Current = this;
-        Busy = GameState.Instance.Data.guideStep == Meet;
+        var state = GameState.Instance;
+        died = state.Died && state.Data.guideStep != Meet;
+        state.Died = false;
+        returned = state.HasRunResult;
+        fullTubes = FullTubes;
+        Busy = died || state.Data.guideStep == Meet;
+        Exploring = false;
+        won = state.JustWon >= 0; // HomeReturn.Start sıfırlamadan önce
     }
 
     private void OnDestroy()
     {
         if (Current != this) return;
         Current = null;
-        Busy = false;
+        Busy = Exploring = false;
     }
 
     private void Start()
@@ -63,7 +85,13 @@ public class HomeGuide : MonoBehaviour
         body.Renderer.enabled = false;
         foreach (var h in hands) h.gameObject.SetActive(false);
         lying.gameObject.SetActive(false);
-        StartCoroutine(Run());
+        sleeper.gameObject.SetActive(died);
+        if (died)
+        {
+            child.Warp(bedSpot);
+            child.GetComponent<SpriteRenderer>().enabled = false;
+        }
+        if (!HomeEnding.Playing) StartCoroutine(Run()); // son sahnede pilotu HomeFarewell oynatır
     }
 
     // Duraklatma menüsünden: öğretici biter, pilot evde kalır
@@ -72,15 +100,20 @@ public class HomeGuide : MonoBehaviour
         StopAllCoroutines();
         talk.Hide();
         ShowSnow(false);
-        StaticVeil.Show(0f, null);
+        ScreenWave.Hide();
+        TvFeel.Static(0f);
+        GameState.Instance.DoorGift = 0;
         gameScreen.SetActive(true);
         lying.gameObject.SetActive(false);
+        sleeper.gameObject.SetActive(false);
+        talk.Follow(body.transform, Kid);
         child.GetComponent<SpriteRenderer>().enabled = true;
         foreach (var h in hands) h.gameObject.SetActive(false);
         body.transform.rotation = Quaternion.identity;
         body.transform.localScale = Vector3.one;
         if (Busy) cam.Release(0.4f);
-        Busy = false;
+        Busy = Exploring = false;
+        GameState.Instance.GiveWeapon(ArenaGuide.GiftWeapon);
         GameState.Instance.SetGuideStep(Done);
         StartCoroutine(Hang(false));
     }
@@ -90,9 +123,19 @@ public class HomeGuide : MonoBehaviour
         var state = GameState.Instance;
         if (HomePull.Arrived && state.Data.guideStep == Meet) yield return WakeScene();
         HomePull.Arrived = false;
+        TvFeel.Static(0f); // geçiş yarıda atlandıysa
         yield return null;
+        if (died)
+        {
+            Appear(state.Data.guideStep < Done ? tvSpot : homeSpot);
+            yield return WakeInBed();
+        }
         while (HomeReturn.Busy) yield return null;
-        if (state.Data.guideStep == Meet) yield return MeetScene();
+        if (state.Data.guideStep == Meet)
+        {
+            yield return Explore();
+            yield return MeetScene();
+        }
         else
         {
             bool played = state.Data.bestRound > 0;
@@ -114,6 +157,58 @@ public class HomeGuide : MonoBehaviour
         body.Stand(0);
     }
 
+    // ---- Ölünce: TV'deki sonuç bitene kadar uyur, sıçrayıp doğrulur, bir şey söyleyip kalkar (sözler SENARYO 7 ve 8)
+    private static int lastWake = -1;
+
+    private static TalkLine[][] WakeLines => new[]
+    {
+        new[] { K("Ne oldu ya?", "What happened?", Scared) },
+        new[] { K("Yine mi yatak...", "The bed again...", Sad) },
+        new[] { K("Az kalmıştı!", "I was so close!", Angry) },
+        new[] { K("Kolum... Kolum yerinde.", "My arm... Still there.", Scared) },
+        new[] { K("Tamam. Tamam. Buradayım.", "Okay. Okay. I'm here.", Scared) },
+        new[] { K("Bir daha.", "Again.", Angry) },
+        new[] { K("Rüya mıydı? ... Hayır.", "Was that a dream? ... No.", Sad) },
+        new[] { P("Bu sefer uzun sürdü.", "That took longer this time."), K("Ne uzun sürdü?", "What did?"), P("Uyanman.", "You waking up.") },
+        new[] { P("Uyurken konuşuyorsun.", "You talk in your sleep."), K("Ne diyorum?", "What do I say?"), P("...Boş ver.", "...Never mind.") },
+    };
+
+    private IEnumerator WakeInBed()
+    {
+        bool first = GameState.Instance.Data.guideStep <= Chest;
+        void Sleep(int frame) { sleeper.sprite = sleeps[frame]; body.Stand(talk.Mouth); }
+        while (RunSummary.Busy || HomeReturn.Busy) { Sleep((int)(Time.time / 0.9f) % 2); yield return null; }
+        cam.Look(bedLook, 0.6f);
+        foreach (var (frame, time) in new[] { (1, .7f), (2, .3f), (0, .25f), (2, .35f) }) for (float t = 0f; t < time; t += Step) { Sleep(frame); yield return null; }
+        sleeper.sprite = sleeps[3];
+        CrtEffect.Glitch(0.2f);
+        var head = new GameObject("SleepHead").transform; // balon yataktaki başın üstünde dursun
+        head.position = bedSpot + new Vector2(-4.7f, 0.1f);
+        talk.Follow(body.transform, head);
+        TalkLine[] said;
+        if (first) said = new[] { K("Hayır! ... Ha?", "No! ... Huh?", Scared).Shaking() };
+        else
+        {
+            int n = WakeLines.Length, pick = lastWake < 0 ? Random.Range(0, n) : (lastWake + Random.Range(1, n)) % n;
+            lastWake = pick;
+            said = WakeLines[pick];
+        }
+        talk.ShowBalloon(said[0]);
+        foreach (var (frame, time) in new[] { (3, .6f), (5, .4f), (3, .3f), (4, .12f), (3, .4f) }) for (float t = 0f; t < time; t += Step) { Sleep(frame); yield return null; }
+        while (talk.Typing) { Sleep(3); yield return null; }
+        for (float t = 0f; t < 0.6f; t += Step) { Sleep(3); yield return null; }
+        talk.Follow(body.transform, Kid);
+        Destroy(head.gameObject);
+        sleeper.gameObject.SetActive(false);
+        child.GetComponent<SpriteRenderer>().enabled = true;
+        child.Face(HomeChild.Down);
+        if (first) yield break; // sahne sürer (ChestStep)
+        cam.Release(0.5f);
+        Busy = false;
+        while (talk.BalloonOpen && said.Length > 1) { body.Stand(talk.Mouth); yield return null; }
+        for (int i = 1; i < said.Length; i++) yield return Remark(said[i]);
+    }
+
     // ---- Uyanış: çocuk içeri çekildikten sonra odanın kopyasında yerde yatar, gözünü açar, kalkıp bakınır
     private IEnumerator WakeScene()
     {
@@ -125,12 +220,21 @@ public class HomeGuide : MonoBehaviour
         cam.Look(look, 0.01f);
         lying.gameObject.SetActive(true);
         lying.sprite = lies[0];
-        foreach (float amount in new[] { 0.8f, 0.6f, 0.35f })
+        // Yayın düzelir: karıncalanma çekilir, görüntü dalgalanarak yerine oturur
+        yield return Wait(0.4f);
+        TvFeel.Static(0f);
+        yield return null;
+        yield return ScreenWave.Take();
+        const float clear = 1.3f;
+        for (float t = 0f; t < clear; t += Step)
         {
-            StaticVeil.Show(amount, snow.sharedMaterial);
-            yield return Wait(0.12f);
+            float k = 1f - t / clear;
+            ScreenWave.Set(k * k, 0f);
+            TvFeel.Static(Mathf.Max(k * 1.4f - 0.4f, Mathf.PerlinNoise(t * 5f, 7f) > 0.6f ? 0.3f * k : 0f));
+            yield return null;
         }
-        StaticVeil.Show(0f, null);
+        ScreenWave.Hide();
+        TvFeel.Static(0f);
         yield return Wait(1.5f);
         foreach (var (eyes, time) in new[] { (1, .12f), (0, .3f), (1, .5f), (0, .12f), (1, .6f) })
         {
@@ -147,17 +251,106 @@ public class HomeGuide : MonoBehaviour
         yield return Wait(0.7f);
     }
 
+    // ---- Keşif: çocuk evi tek başına gezer, gördüklerine şaşırır. Dış kapıyı deneyince (ya da oyalanınca) TV gürültü yapar
+    private const float LostTime = 40f, NoiseEvery = 8f, NearScreen = 5.2f;
+
+    private IEnumerator Explore()
+    {
+        var house = HomeHouse.Current;
+        gameScreen.SetActive(false);
+        cam.Release(0.5f);
+        Busy = false;
+        Exploring = true;
+        bool At(int room, Vector2 spot, float range) => house.Room == room && Vector2.Distance(Kid.position, spot) < range;
+        float idle = 0f;
+        var left = new List<(System.Func<bool> here, TalkLine line)>
+        {
+            (() => true, K("Ne oldu bana?", "What just happened?", Scared)),
+            (() => idle > 2.5f, K("Odamdayım... galiba.", "I'm in my room... I think.", Scared)),
+            (() => At(0, cableSpot, 2f), K("Bunlar nereye gidiyor?", "Where do these go?")),
+            (() => At(0, windowSpot, 1.5f), K("Az önce akşam değil miydi?", "Wasn't the sun still up?")),
+            (() => At(0, shelfSpot, 1.6f), K("Hepsi yerinde. Hepsi.", "It's all here. Every single one.")),
+            (() => At(0, bedSpot, 1.5f), K("Uyuyor muyum ben?", "Am I asleep?")),
+            (() => house.Room == 1, K("Anne? ... Anne!", "Mom? ... Mom!", Scared)),
+            (() => At(1, photoSpot, 1.6f), K("Bu kim? Bizde böyle biri yok.", "Who is that? That's not one of us.")),
+            (() => Enumerable.Range(0, 4).Any(c => At(1, house.ColorDoorFront(c), 1.3f)), K("Açılmıyor.", "It won't open.")),
+        };
+        while (idle < LostTime)
+        {
+            yield return null;
+            idle += Time.deltaTime;
+            if (talk.BalloonOpen || house.Passing) continue;
+            if (At(1, exitFront, 1.7f))
+            {
+                yield return KidSays(K("Hadi ama... Açıl!", "Come on... Open!", Scared).Shaking());
+                yield return KidSays(K("Bu bizim kapımız değil.", "This isn't our door.", Scared));
+                break;
+            }
+            int i = left.FindIndex(x => x.here());
+            if (i < 0) continue;
+            talk.ShowBalloon(left[i].line);
+            left.RemoveAt(i);
+            idle = 0f;
+        }
+
+        // Gürültü: çocuk televizyonun önüne gelene kadar arada yinelenir
+        bool Near() => At(0, childBack, NearScreen) && !house.Passing && Physics2D.Linecast(Kid.position, childBack, LayerMask.GetMask("Wall")).collider == null;
+        pointing = true;
+        for (float t = NoiseEvery; !Near(); t += Time.deltaTime)
+        {
+            if (t >= NoiseEvery && !house.Passing)
+            {
+                t = 0f;
+                yield return Noise();
+                talk.ShowBalloon(K("Kim var orada?", "Who's there?", Scared));
+            }
+            yield return null;
+        }
+        talk.Hide();
+        Exploring = pointing = false;
+    }
+
+    // Ok çocuğun çevresinde döner, gidilecek kapıyı (odadaysa televizyonu) gösterir
+    private void LateUpdate()
+    {
+        var house = HomeHouse.Current;
+        bool on = pointing && Exploring && house != null && !house.Passing;
+        if (arrow.enabled != on) arrow.enabled = on;
+        if (!on) return;
+        Vector2 middle = (Vector2)Kid.position + Vector2.up * 0.6f, to = (house.Room == 0 ? childBack : house.DoorFront(house.Room, 0)) - middle;
+        arrow.transform.SetPositionAndRotation(middle + to.normalized * (1.5f + 0.1f * Mathf.Sin(Time.time * 6f)), Quaternion.Euler(0f, 0f, Mathf.Atan2(to.y, to.x) * Mathf.Rad2Deg));
+    }
+
+    private IEnumerator KidSays(TalkLine line)
+    {
+        talk.ShowBalloon(line);
+        while (talk.BalloonOpen) yield return null;
+    }
+
+    private IEnumerator Noise()
+    {
+        CrtEffect.Glitch(0.35f);
+        for (int i = 0; i < 3; i++)
+        {
+            ShowSnow(true);
+            Sfx.Play(Sfx.Lib?.tvStatic, 0.8f);
+            for (float t = 0f; t < 0.16f; t += Time.deltaTime) yield return null;
+            ShowSnow(false);
+            for (float t = 0f; t < 0.14f; t += Time.deltaTime) yield return null;
+        }
+    }
+
     // ---- Tanışma: TV karıncalanır, pilot camdan fırlayıp yüzüstü düşer
     private IEnumerator MeetScene()
     {
         Busy = true;
-        cam.Look(look, 0.01f);
-        child.Face(HomeChild.Down);
-        yield return Wait(1.1f);
+        cam.Look(look, 0.6f);
+        child.Face(HomeChild.Up);
+        yield return Wait(0.7f);
         for (int i = 0; i < 2; i++)
         {
             ShowSnow(true);
-            Sfx.Play(Sfx.Lib?.tubeFlow, 0.25f);
+            Sfx.Play(Sfx.Lib?.tvStatic, 0.7f);
             yield return Wait(0.16f);
             ShowSnow(false);
             yield return Wait(0.18f);
@@ -171,10 +364,10 @@ public class HomeGuide : MonoBehaviour
         for (float t = 0f; t < 0.8f; t += Step) { child.Warp(Pixel(Vector2.Lerp(from, childBack, t / 0.8f))); yield return null; }
 
         hands[0].gameObject.SetActive(true);
-        Sfx.Play(Sfx.Lib?.uiClick, 0.6f);
+        Sfx.Play(Sfx.Lib?.glassTap);
         yield return Wait(0.4f);
         hands[1].gameObject.SetActive(true);
-        Sfx.Play(Sfx.Lib?.uiClick, 0.6f);
+        Sfx.Play(Sfx.Lib?.glassTap);
         yield return Wait(0.35f);
         body.Renderer.enabled = true;
         for (float t = 0f; t < 0.45f; t += Step)
@@ -196,7 +389,7 @@ public class HomeGuide : MonoBehaviour
         body.PlaceAt(0, landing);
         body.Show(GuideWalker.Lie);
         CrtEffect.Glitch(0.5f);
-        Sfx.Play(Sfx.Lib?.enemyDeath, 0.6f);
+        Sfx.Play(Sfx.Lib?.bodyFall);
         for (int i = 0; i < 4; i++) HomePuff.Spawn(transform.parent, dust, body.Renderer.sharedMaterial, landing + new Vector2(i < 2 ? -0.9f : 0.9f, 0.2f), new Vector2(i < 2 ? -1.4f : 1.4f, 0.4f + i % 2 * 0.7f));
         yield return Wait(0.35f);
         ShowSnow(false);
@@ -204,9 +397,41 @@ public class HomeGuide : MonoBehaviour
         body.Show(GuideWalker.Jump);
         yield return Wait(0.3f);
         for (int i = 0; i < 6; i++) { body.Show(GuideWalker.FrontWalk + i % 2 * 2); yield return Wait(0.09f); }
-        yield return Say(Loc.T("Geldim! Zıplayıp hallederiz.", "I'm here! We'll jump our way out."));
-        yield return JumpFail();
-        yield return Say(Loc.T("...Neyse. Kapıya bakalım.", "...Anyway. Let's check the door."));
+        yield return Wait(0.9f);
+        yield return Say(
+            K("...", "...", Scared),
+            P("Ah... Sırtım.", "Ow... My back.", Sad),
+            K("Sen... televizyondan çıktın.", "You... came out of the TV.", Scared).Slowly(),
+            P("Evet. Bir dakika.", "Yeah. Hold on."));
+        yield return Wait(0.8f);
+        yield return Say(P("...Sen beni görüyorsun.", "...You can see me.", Scared).Slowly());
+        for (float t = 0f; t < 0.25f; t += Step) { body.WalkTo(landing + Vector2.left * 1.5f); yield return null; }
+        body.Stop();
+        body.Stand(0);
+        child.Script = Vector2.left; // geri çekilir
+        yield return Wait(0.22f);
+        child.Script = Vector2.zero;
+        yield return null;
+        child.Face(HomeChild.Side);
+        yield return Say(
+            K("Yaklaşma!", "Stay back!", Scared).Shaking(),
+            P("Tamam! Tamam. Buradayım, kıpırdamıyorum.", "Okay! Okay. I'm staying right here.", Scared),
+            K("Annem nerede?", "Where's my mom?", Scared),
+            P("Bilmiyorum. Burada senden başka kimseyi görmedim.", "I don't know. I haven't seen anyone here but you.", Sad),
+            K("Burası benim evim!", "This is my house!", Angry),
+            P("Öyle mi? Hep boştu.", "Is it? It's always been empty."),
+            K("...Hep mi?", "...Always?", Scared));
+        yield return Wait(0.5f);
+        yield return Say(
+            P("Çok oldu. Saymayı bıraktım.", "It's been a while. I stopped counting.", Away).Slowly(),
+            K("Sen kimsin?", "Who are you?"),
+            P("4812.", "4812."),
+            K("O bir sayı.", "That's a number."),
+            P("...Başka bir şey demediler ki.", "...It's the only thing anyone ever called me.", Sad),
+            K("Ben eve gitmek istiyorum.", "I want to go home.", Sad),
+            P("Dışarıda bir kapı var. Büyük olan. Onu denedin mi?", "There's a door out there. The big one. Did you try it?"),
+            K("Açılmıyor.", "It won't open."),
+            P("Bana da açılmadı. Gel, bir şey göstereceğim.", "Didn't open for me either. Come here, I want to show you something."));
         cam.Release(0.5f);
         Busy = false;
         GameState.Instance.SetGuideStep(ExitDoor);
@@ -229,73 +454,96 @@ public class HomeGuide : MonoBehaviour
         body.transform.localScale = Vector3.one;
     }
 
-    // Zıplar, havada takılır, iner
-    private IEnumerator JumpFail()
-    {
-        int j = GuideWalker.Jump;
-        foreach (var (frame, time) in new[] { (j, .18f), (j + 1, .08f), (j + 2, .2f), (j + 3, .08f), (j + 4, .08f), (j + 3, .16f), (j + 2, .5f), (j + 4, .08f), (j + 5, .25f) })
-        {
-            body.Show(frame);
-            if (frame == j + 1) Sfx.Play(Sfx.Lib?.dash, 0.7f);
-            if (frame == j + 3) CrtEffect.Glitch(0.25f);
-            yield return Wait(time);
-        }
-        for (float t = 0f; t < 0.5f; t += Step) { body.Stand(0); yield return null; }
-    }
-
     // ---- Dış kapı: dört boş yuva görünür
     private IEnumerator ExitStep()
     {
         SetLine(Loc.T("Bu taraftan!", "This way!"));
         while (!Lead(1, exitSpot) || Vector2.Distance(Kid.position, exitSpot) > 4f) yield return null;
         yield return SceneBegin(exitLook);
-        yield return Say(Loc.T("Kilitli. Dört parça lazım.", "Locked. We need four pieces."));
-        yield return Say(Loc.T("Parçalar başka odada. Hep başka odada olur.", "The pieces are in another room. They always are."));
+        yield return Say(
+            P("Şuraya bak. Dört boşluk.", "Look at this. Four empty spots."),
+            K("Bir şey mi takılıyor buraya?", "Is something supposed to go in there?"),
+            P("Bence öyle. Hiç dolu görmedim.", "I think so. I've never seen them filled."),
+            K("Arkasında ne var?", "What's behind it?"),
+            P("Bilmiyorum.", "I don't know.", Away),
+            K("Bizim evse sokak vardır.", "If this is my house, it's the street."),
+            P("...Umarım öyledir.", "...I hope you're right.", Sad));
+        yield return Knock();
+        yield return Say(
+            K("Bunu duydun mu?", "Did you hear that?", Scared),
+            P("Hayır. Gidelim buradan.", "No. Let's go.", Scared));
         SceneEnd();
         GameState.Instance.SetGuideStep(Tv);
+    }
+
+    // Dış kapının arkasından bir şey vurur: ikisi de susar
+    private IEnumerator Knock()
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            Sfx.Play(Sfx.Lib?.knock);
+            for (int k = 0; k < 4; k++) HomePuff.Spawn(transform.parent, dust, body.Renderer.sharedMaterial, exitLook + new Vector2(-0.9f + k * 0.6f, 1.2f), new Vector2(0f, -0.5f));
+            yield return cam.Knock();
+            yield return Wait(0.35f);
+        }
+        yield return Wait(1f);
     }
 
     // ---- TV: oyuncu mindere oturup ilk tura girene kadar
     private IEnumerator TvStep()
     {
-        SetLine(Loc.T("Kablolar TV'den\ngeliyor. Gel.", "The cables come\nfrom the TV. Come."));
-        while (!Lead(0, tvSpot)) yield return null;
-        SetLine(Loc.T("Otur bakalım.", "Have a seat."));
+        SetLine(Loc.T("Odana dönelim.", "Back to your room."));
+        while (!Lead(0, tvSpot) || HomeSeat.IsSeated || Vector2.Distance(Kid.position, tvSpot) > 6f) yield return null;
+        yield return SceneBegin(look);
+        yield return Say(
+            P("Ben buradan çıktım. Demek ki girilebiliyor da.", "I came out of here. So there must be a way in."),
+            K("İçinde ne var?", "What's in there?"),
+            P("Bana iyi davranmayan şeyler.", "Things that weren't very nice to me.", Away),
+            K("O zaman neden gireyim?", "Then why would I go in?", Scared),
+            P("Çünkü onlarda renkli ışıklar var. Kapılar da o renklerde.", "Because they carry colored lights. And the doors are the same colors."),
+            K("Emin misin?", "Are you sure?"),
+            P("Hayır. Ama başka bir fikrim yok.", "No. But it's the only idea I've got.", Sad));
+        yield return Wait(0.7f);
+        yield return Say(
+            K("...Sen de geliyorsun.", "...You're coming with me.", Angry),
+            P("Ben mi? ... Tamam. Geliyorum.", "Me? ... Okay. I'm coming.", Scared));
+        SceneEnd();
+        SetLine(Loc.T("Mindere otur.\nGri kaseti seç.", "Sit on the cushion.\nPick the gray tape."));
         while (true) { PointAt(0, tvSpot, true); yield return null; }
     }
 
-    // ---- Sandık: ilk renkli silah
-    private bool HasColorWeapon => GameState.Instance.Data.unlockedWeapons.Skip(1).Any(w => w);
-    private bool CanBuyWeapon()
-    {
-        for (int i = 1; i < upgrades.weapons.Length; i++)
-            if (GameState.Instance.GetWallet(SaveData.ColorOf(i)) >= upgrades.weapons[i].unlockCost) return true;
-        return false;
-    }
-
+    // ---- Sandık: silahların yeri
     private IEnumerator ChestStep()
     {
         var state = GameState.Instance;
-        while (state.HasRunResult) { body.Stand(0); yield return null; } // orb'lar cüzdana uçsun
-        if (!HasColorWeapon)
+        while (state.HasRunResult || HubPanels.AnyOpen) { body.Stand(0); yield return null; } // orb'lar cüzdana uçsun
+        if (returned)
         {
-            yield return Remark(Loc.T("Fena değil. Ben olsam\nzıplardım.", "Not bad. I would\nhave jumped."));
-            if (!CanBuyWeapon()) yield return MoreOrbs();
-            SetLine(Loc.T("Sandıkta silah var.", "Weapons in the chest."));
-            while (!HasColorWeapon) { PointAt(0, chestSpot, false); yield return null; }
+            yield return SceneBegin(null);
+            if (died) yield return Say(
+                P("Buradasın. İyisin.", "You're here. You're okay.", Scared),
+                K("Ben... vuruldum.", "I... got hit.", Scared).Slowly(),
+                P("Evet. Ben de gördüm. Sonra buradaydın.", "Yeah. I saw it. Then you were here."),
+                K("Işıklar?", "The lights?"),
+                P("Çoğu orada kaldı.", "Most of them are still in there.", Sad));
+            else yield return Say(
+                K("Ellerim titriyor.", "My hands won't stop shaking.", Scared).Shaking(),
+                P("Otur biraz. Geçer.", "Sit down for a bit. It passes."),
+                K("Sen nereye kayboldun?", "Where did you go?", Angry),
+                P("...Saklandım. Özür dilerim.", "...I hid. I'm sorry.", Sad));
+            yield return Say(P("Silahını sandığa koydum. Başkaları da var orada.", "I put your weapon in the chest. There are others in there."));
+            SceneEnd();
         }
+        state.GiveWeapon(ArenaGuide.GiftWeapon); // öğreticisi yarıda kalmış eski kayıt
+        SetLine(Loc.T("Sandığa bir bak.", "Look in the chest."));
+        while (!WeaponTreeUI.IsOpen) { PointAt(0, chestSpot, false); yield return null; }
+        line = "";
         while (HubPanels.AnyOpen) yield return null;
         state.SetGuideStep(ColorDoor);
     }
 
-    // Orb yetmiyor: yeni bir tur gerekir, dönüşte aynı adım yeniden başlar
-    private IEnumerator MoreOrbs()
-    {
-        SetLine(Loc.T("Biraz daha orb lazım.", "We need more orbs."));
-        while (true) { PointAt(0, tvSpot, true); yield return null; }
-    }
-
-    // ---- Renkli kapı: ilk orb'lar
+    // ---- Renkli kapı: ilk orb'ları pilot verir, oyuncunun topladığı gitmez
+    private const int LessonOrbs = 20;
     private static int GivenOrbs => GameState.Instance.Data.tubes.Sum();
 
     private IEnumerator ColorDoorStep()
@@ -304,12 +552,20 @@ public class HomeGuide : MonoBehaviour
         while (state.HasRunResult) { body.Stand(0); yield return null; }
         if (GivenOrbs == 0)
         {
-            var wallet = state.Data.wallet;
-            int color = System.Array.IndexOf(wallet, wallet.Max());
-            if (wallet[color] == 0) yield return MoreOrbs();
-            SetLine(Loc.T("Kapıya orb ver, açılsın.", "Give the door orbs."));
-            Vector2 spot = HomeHouse.Current.ColorDoorFront(color) + new Vector2(1.6f, 0f);
-            while (GivenOrbs == 0) { PointAt(1, spot, true); yield return null; }
+            state.DoorGift = LessonOrbs;
+            SetLine(Loc.T("Bir de şu kapılara\nbakalım mı?", "Want to take a look\nat those doors?"));
+            Vector2 spot = HomeHouse.Current.ColorDoorFront((int)EnemyColor.Blue) + new Vector2(1.6f, 0f); // en yakın kapı
+            bool there = false;
+            while (GivenOrbs == 0)
+            {
+                PointAt(1, spot, true);
+                if (!there && body.Room == 1 && !body.Moving && Vector2.Distance(Kid.position, body.Position) < 4f)
+                {
+                    there = true;
+                    SetLine(Loc.T("Bende birkaç tane var.\nSen dene.", "I've got a few on me.\nYou try."));
+                }
+                yield return null;
+            }
             int given;
             do // elini çekene kadar
             {
@@ -317,7 +573,11 @@ public class HomeGuide : MonoBehaviour
                 for (float t = 0f; t < 0.7f; t += Time.deltaTime) { body.Stand(talk.Mouth, true, true); yield return null; }
             }
             while (given != GivenOrbs);
-            yield return Remark(Loc.T("Bak, uyanıyor.", "Look, it's waking up."));
+            state.DoorGift = 0;
+            yield return Remark(K("Işığı içine aldı.", "It took the light."));
+            yield return Remark(P("Bende hiç böyle olmamıştı.", "It never did that for me."));
+            yield return Remark(K("Dolarsa açılır mı?", "Will it open if it's full?"));
+            yield return Remark(P("Öğrenelim.", "Let's find out."));
         }
         state.SetGuideStep(Farewell);
     }
@@ -332,50 +592,188 @@ public class HomeGuide : MonoBehaviour
             yield return null;
         }
         yield return SceneBegin(null);
-        yield return Say(Loc.T("Gerisi sende. Ben buralardayım.", "The rest is up to you. I'll be around."));
-        yield return JumpFail();
+        yield return Say(
+            K("Sen ne yapacaksın?", "What are you going to do?"),
+            P("Odanda beklesem olur mu? Televizyonun yanında.", "Can I wait in your room? By the TV.", Away),
+            K("...Bir şeye dokunma.", "...Don't touch anything."),
+            P("Dokunmam.", "I won't.", Smile));
         SceneEnd();
         GameState.Instance.SetGuideStep(Done);
     }
 
     // ---- Sonrası: çocuğun odasında durur, yanına gelince arada bir laf atar
-    private static string[] Quips => new[]
+    private static TalkLine[][] Quips => Sealed == 0 ? new[]
     {
-        Loc.T("Kaset çalışmazsa üfle.", "If it won't start, blow on it."),
-        Loc.T("Zıplamayı denedin mi?", "Have you tried jumping?"),
-        Loc.T("Benim oyunum daha\nzordu. Bitiren yok.", "My game was harder.\nNobody finished it."),
-        Loc.T("Dışarısı tehlikeli.\nBen gelmeyeyim.", "It's dangerous out\nthere. You go."),
-        Loc.T("9999 oyundan biriyim.\nEn iyisi.", "One of 9999 games.\nThe best one."),
+        new[] { P("Ayıcığın adı ne?", "What's the bear's name?"), K("Söylemem.", "Not telling.") },
+        new[] { P("Burada hiç sabah olmuyor.", "It never turns morning here.") },
+        new[] { K("Hiç uyumuyor musun?", "Don't you ever sleep?"), P("Uyumayı denedim. Kapanıyorum, o kadar.", "I tried. I just sort of switch off.") },
+        new[] { P("Telefon çaldı demin. Açmadım.", "The phone rang earlier. I didn't pick up.") },
+        new[] { P("Ellerimi cebime koymak isterdim. Cebim yok.", "I'd put my hands in my pockets. I don't have any.") },
+    }
+    : new[]
+    {
+        new[] { P("Bulut. ... Yok bir şey, kendi kendime söylüyorum.", "Cloud. ... Nothing, just trying it out.") },
+        new[] { K("Senin oyunun nasıldı?", "What was your game like?"), P("Uçuyordum. Yani, uçacaktım.", "I flew. Well, I was going to.") },
+        new[] { K("Seni oynayan oldu mu?", "Did anyone ever play you?"), P("Bir kişi. Çok kısa.", "One person. Not for long.") },
+        new[] { P("Annen seni aramış mıdır?", "Think your mom's looking for you?"), K("...Arar.", "...She would be.") },
+        new[] { K("Korkuyor musun?", "Are you scared?"), P("Sen yokken, evet.", "When you're gone, yeah.") },
     };
+
+    // Kaçarak dönünce arada bir (SENARYO 9)
+    private static int lastEscape;
+
+    private static TalkLine[] EscapeTalk()
+    {
+        var state = GameState.Instance;
+        if (Enumerable.Range(0, 4).Sum(c => state.GetLastRunKept((EnemyColor)c)) < 60) return new[] { P("Azı da az değildir.", "A little still counts.") };
+        if (state.LastRunWavesCleared >= 5) return new[] { K("Sonu yok bunun.", "It never ends."), P("Ben de sonunu görmedim.", "I never saw the end of it either.") };
+        return ++lastEscape % 2 == 1 ? new[] { P("Kapıdan her geçişinde nefesimi tutuyorum.", "I hold my breath every time you go for that exit.") }
+            : new[] { K("Oradakiler beni tanıyor gibi.", "It's like they know me in there."), P("Bana hiç öyle bakmadılar.", "They never looked at me like that.") };
+    }
+
+    // Renk kaseti bulununca (EnemyColor sırası)
+    private static TalkLine[] Hero(int color) => color switch
+    {
+        0 => new[] { K("Üstünde eldiven var.", "There's a glove on it."), P("...Onu hatırlıyorum. Kalabalık bağırırdı adını.", "...I remember him. The crowd used to shout his name.", Sad) },
+        1 => new[] { K("Bu taç ne?", "What's with the crown?"), P("Tek başına kalmış biri.", "Someone who got left alone.", Sad) },
+        2 => new[] { K("Bir araba.", "It's a car."), P("Bazen geceleri motorunu duyuyorum.", "Some nights I can hear the engine.", Away) },
+        _ => new[] { K("Mantar mı bu?", "Is that a mushroom?"), P("Gülme. Sakın gülme.", "Don't laugh. Whatever you do, don't laugh.", Scared) },
+    };
+
+    // Boss yenilip dönülünce, kaçıncı parça olduğuna göre. İlkinde çocuk pilota ad takar
+    private static TalkLine[] AfterWin(int pieces) => pieces switch
+    {
+        1 => new[]
+        {
+            K("Sonunda durdu. Bana baktı.", "It just stopped at the end. It looked at me."), P("Kızgın mıydı?", "Was it angry?"),
+            K("Hayır. Yorgundu.", "No. It was tired.", Sad),
+            P("Bu parça... Kapıdaki boşluğa benziyor.", "That piece... It looks like the gap in the door."),
+            K("Kutunda ne var senin? Kasetinin üstünde?", "What's on your box? On your tape?"), P("Ben varım. Arkamda da bir bulut.", "Me. And a cloud behind me."),
+            K("O zaman adın Bulut.", "Then your name's Cloud.", Smile), P("...", "...", Scared), P("Bulut. ... Olur.", "Cloud. ... Yeah. Okay.", Smile).Slowly(),
+        },
+        2 => new[]
+        {
+            K("Bulut, fotoğraftaki kim?", "Cloud, who's that in the photo?"), P("Hangi fotoğraf?", "What photo?", Away),
+            K("Hangisi olduğunu biliyorsun.", "You know which one.", Angry), P("...Başka zaman. Olur mu?", "...Some other time. All right?", Sad),
+        },
+        3 => new[]
+        {
+            P("Sana bir şey söyledim, doğru değildi.", "I told you something that wasn't true.", Away), K("Neyi?", "What?"),
+            P("Kapıdaki sesi ben de duydum.", "At the door. I heard it too.", Sad), K("Biliyorum. Elin titriyordu.", "I know. Your hand was shaking."),
+        },
+        _ => new[]
+        {
+            P("Bu sonuncusu.", "That's the last one."), K("Sen de geleceksin, değil mi?", "You're coming too, right?"),
+            P("Önce açılsın da.", "Let's get it open first.", Away), K("Bulut.", "Cloud.", Sad), P("...Gelmeyi çok isterim.", "...I'd really like to.", Sad).Slowly(),
+        },
+    };
+
+    private static int Sealed => Enumerable.Range(0, 4).Count(c => GameState.Instance.IsSealed((EnemyColor)c));
+    private static int FullTubes => Enumerable.Range(0, 4).Count(c => GameState.Instance.IsTubeFull((EnemyColor)c));
+
+    private const int ToldExit = 4, ToldOpened = 5;
+
+    // Odada sırası gelen konuşma; yoksa null
+    private TalkLine[] NextTalk()
+    {
+        var state = GameState.Instance;
+        if (won)
+        {
+            won = false;
+            return AfterWin(Sealed);
+        }
+        for (int c = 0; c < 4; c++)
+        {
+            if (!state.HasCassette((EnemyColor)c) || state.IsSealed((EnemyColor)c) || state.HasTold(c)) continue;
+            state.MarkTold(c);
+            return Hero(c);
+        }
+        return null;
+    }
+
+    private static bool Free => !HomeReturn.Busy && !HomeHouse.Current.Passing && !HubPanels.AnyOpen && !HomeSeat.IsSeated && !GameState.Instance.HasRunResult;
+    private static bool DoorReady => !GameState.Instance.Data.bossDefeated && !GameState.Instance.HasTold(ToldExit) && Enumerable.Range(0, 4).All(c => GameState.Instance.IsPiecePlaced((EnemyColor)c));
+
+    // Dört parça da takılınca pilot dış kapının yanında belirir
+    private IEnumerator ExitTalk()
+    {
+        GameState.Instance.MarkTold(ToldExit);
+        body.PlaceAt(1, exitSpot);
+        CrtEffect.Glitch(0.25f);
+        Sfx.Play(Sfx.Lib?.dash, 0.6f);
+        yield return SceneBegin(exitLook);
+        yield return Knock();
+        yield return Say(
+            K("Arkasında sokak yok, değil mi?", "It's not the street back there, is it?", Scared),
+            P("Hayır.", "No.", Sad),
+            K("Sen biliyordun.", "You knew.", Angry),
+            P("Tahmin ediyordum. Söylersem gitmezsin sandım.", "I had a feeling. I thought if I told you, you wouldn't go.", Sad),
+            K("Yine de gideceğim.", "I'm still going.", Angry),
+            P("Biliyorum. Ben buradayım.", "I know. I'll be right here."));
+        SceneEnd();
+    }
+
+    // Renkli kapı ilk kez dolunca pilot çocuğun yanında belirir
+    private IEnumerator OpenedTalk()
+    {
+        GameState.Instance.MarkTold(ToldOpened);
+        body.PlaceAt(1, (Vector2)Kid.position + Vector2.right * 1.7f);
+        CrtEffect.Glitch(0.25f);
+        Sfx.Play(Sfx.Lib?.dash, 0.6f);
+        yield return Remark(K("Açıldı...", "It opened...", Scared));
+        yield return Remark(P("Açıldı.", "It opened."));
+    }
 
     private IEnumerator Hang(bool walkBack)
     {
         line = "";
         var house = HomeHouse.Current;
-        while (walkBack && body.Room != 0 && house.Room == body.Room && !house.Passing) // odadan yürüyerek çıkar
-        {
-            if (body.WalkTo(house.DoorFront(body.Room, 0))) break;
-            yield return null;
-        }
-        if (body.Room != 0 || !walkBack)
-        {
-            body.PlaceAt(0, homeSpot);
-            body.Renderer.enabled = true;
-        }
+        if (!walkBack) body.PlaceAt(0, homeSpot);
+        body.Renderer.enabled = true;
         float wait = 1.5f;
+        bool escaped = returned && !died && GameState.Instance.LastRunEscaped && Random.value < 0.45f;
         while (true)
         {
+            yield return null;
+            if (body.Room != 0) // kendi odasına yürüyerek döner; çocuk başka odaya geçtiyse orada belirir
+            {
+                if (house.Passing) continue;
+                if (house.Room != body.Room || body.WalkTo(house.DoorFront(body.Room, 0))) body.PlaceAt(0, homeSpot);
+                continue;
+            }
             if (body.WalkTo(homeSpot)) body.Stand(talk.Mouth);
             wait -= Time.deltaTime;
-            bool near = house.Room == 0 && !HomeReturn.Busy && !HubPanels.AnyOpen && !HomeSeat.IsSeated && Vector2.Distance(Kid.position, body.Position) < QuipDistance;
-            if (near && wait <= 0f && !body.Moving)
+            if (!Free) continue;
+            if (house.Room == 1 && DoorReady) { yield return ExitTalk(); continue; }
+            if (house.Room == 1 && FullTubes > fullTubes)
             {
-                var all = Quips;
-                quip = (quip + (quip < 0 ? Random.Range(1, all.Length + 1) : 1)) % all.Length;
-                talk.ShowBalloon(all[quip]);
-                wait = QuipTime;
+                fullTubes = FullTubes;
+                if (!GameState.Instance.HasTold(ToldOpened)) yield return OpenedTalk();
+                continue;
             }
-            yield return null;
+            if (house.Room != 0) continue;
+            var next = NextTalk();
+            if (next != null)
+            {
+                yield return SceneBegin(null);
+                yield return Say(next);
+                SceneEnd();
+                wait = QuipTime;
+                escaped = false;
+                continue;
+            }
+            if (escaped)
+            {
+                escaped = false;
+                foreach (var l in EscapeTalk()) yield return Remark(l);
+                wait = QuipTime;
+                continue;
+            }
+            if (wait > 0f || body.Moving || Vector2.Distance(Kid.position, body.Position) > QuipDistance) continue;
+            var all = Quips;
+            quip = (quip + (quip < 0 ? Random.Range(1, all.Length + 1) : 1)) % all.Length;
+            foreach (var l in all[quip]) yield return Remark(l);
+            wait = QuipTime;
         }
     }
 
@@ -402,13 +800,19 @@ public class HomeGuide : MonoBehaviour
     }
 
     // Kutudaki cümle: tuş önce yazıyı tamamlar, sonra geçer
-    private IEnumerator Say(string text)
+    private IEnumerator Say(params TalkLine[] lines)
+    {
+        foreach (var l in lines) yield return SayOne(l);
+    }
+
+    private IEnumerator SayOne(TalkLine text)
     {
         talk.ShowBox(text);
         yield return null;
         while (true)
         {
-            body.Stand(talk.Mouth);
+            if (!text.Kid && text.Face == Away) body.Show(GuideWalker.SideIdle + (int)(Time.time / 0.55f) % 2, Kid.position.x > body.Position.x); // çocuktan öteye bakar
+            else body.Stand(talk.Mouth);
             if (Pressed)
             {
                 if (!talk.Typing) break;
@@ -447,7 +851,7 @@ public class HomeGuide : MonoBehaviour
     }
 
     // Bir kez söylenen balon, bitene kadar bekler
-    private IEnumerator Remark(string text)
+    private IEnumerator Remark(TalkLine text)
     {
         line = "";
         talk.ShowBalloon(text);

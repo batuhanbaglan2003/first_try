@@ -14,7 +14,7 @@ public class ArenaGuide : MonoBehaviour
     [SerializeField] private PlayerController player;
 
     private const int RunnerType = 0, ShooterType = 1; // WaveSpawner.enemies sırası
-    private const int LentWeapon = 1;                  // Üçlü Atış: sandıktaki ilk kırmızı silah
+    public const int GiftWeapon = 1;                    // Üçlü Atış: ilk kırmızı silah, oyuncuda kalır
     private const float SlowEnemy = 0.6f, RepeatTime = 9f, FarDistance = 7f, NearDistance = 4f;
 
     public static ArenaGuide Current { get; private set; }
@@ -24,7 +24,6 @@ public class ArenaGuide : MonoBehaviour
     public bool Teaching { get; private set; }
 
     private PlayerHealth health;
-    private PlayerLoadout loadout;
     private WeaponController weapons;
     private int wallMask, matched;
     private bool skipped, dashed, following;
@@ -40,7 +39,6 @@ public class ArenaGuide : MonoBehaviour
     {
         Current = this;
         health = player.GetComponent<PlayerHealth>();
-        loadout = player.GetComponent<PlayerLoadout>();
         weapons = player.GetComponent<WeaponController>();
         wallMask = LayerMask.GetMask("Wall", "Pit");
         var state = GameState.Instance;
@@ -63,6 +61,7 @@ public class ArenaGuide : MonoBehaviour
     public void Skip()
     {
         skipped = true;
+        GameState.Instance.GiveWeapon(GiftWeapon);
         GameState.Instance.SetGuideStep(HomeGuide.Done);
     }
 
@@ -82,15 +81,17 @@ public class ArenaGuide : MonoBehaviour
         health.Invulnerable = true;
         Appear(FreeSpot(Kid, 3f));
         yield return Pause(0.8f);
+        talk.ShowBalloon(TalkLine.K("Neredeyiz biz?", "Where are we?", TalkLine.Mood.Scared));
+        yield return Pause(1.8f);
 
         // Ateş
-        Say(Loc.T("Sol tıkla, ateş et.", "Left click to shoot."));
+        Say(Loc.T("Geliyorlar!\nSol tıkla ateş et!", "They're coming!\nLeft click to shoot!"));
         yield return Pause(0.6f);
         Spawn(RunnerType, 3);
         while (Going && !Clear) yield return null;
 
         // Orb: hepsi söndüyse yeni düşman gelir
-        Say(Loc.T("Orb'ları topla.\nHepsi lazım.", "Grab the orbs.\nWe need them all."));
+        Say(Loc.T("Işıklarını düşürdüler.\nAl, sönmeden!", "They dropped their lights.\nGrab them before they fade!"));
         for (float t = 0f; Going && (t < 2.2f || Ammo == 0 || orbs.OnGround > 0 || !Clear); t += Time.deltaTime)
         {
             if (Ammo == 0 && orbs.OnGround == 0 && Clear) Spawn(RunnerType, 1);
@@ -98,15 +99,15 @@ public class ArenaGuide : MonoBehaviour
         }
 
         // Kırmızıya kırmızı
-        if (Going) loadout.Lend(LentWeapon);
+        if (Going) GameState.Instance.GiveWeapon(GiftWeapon);
         bool taught = false;
         matched = 0;
         while (Going && (matched < 2 || !Clear))
         {
             bool red = weapons.Weapon.colored;
-            string want = red ? Loc.T("Kırmızıya kırmızı.\nDaha çok acır.", "Red on red.\nHurts more.")
-                : Ammo > 0 ? Loc.T("Kırmızı silah sende.\n2'ye bas.", "You've got a red gun.\nPress 2.")
-                : Loc.T("Mermi orb'dan.\nBiraz daha topla.", "Orbs are ammo.\nGrab some more.");
+            string want = red ? Loc.T("Kırmızı olana\nkırmızıyla vur!", "Hit the red ones\nwith red!")
+                : Ammo > 0 ? Loc.T("Bunu al. Bende\nişe yaramadı. 2'ye bas.", "Take this. It never\nworked for me. Press 2.")
+                : Loc.T("Işığın bitti.\nBiraz daha topla.", "You're out of light.\nGrab some more.");
             if (want != line && (matched < 2 || !taught)) Say(want);
             if (red) taught = true;
             if (matched < 2 && Clear && (red || (Ammo == 0 && orbs.OnGround == 0))) Spawn(RunnerType, 2);
@@ -115,7 +116,7 @@ public class ArenaGuide : MonoBehaviour
 
         // Atılma
         dashed = false;
-        Say(Loc.T("Sıkışırsan Boşluk: atıl.\nBen zıplardım.", "In trouble? Space to dash.\nI'd have jumped."));
+        Say(Loc.T("Kaç! Boşluğa bas!", "Move! Press Space!"));
         while (Going && !dashed)
         {
             if (Clear) Spawn(ShooterType, 1);
@@ -124,12 +125,14 @@ public class ArenaGuide : MonoBehaviour
         line = "";
         while (Going && !Clear) yield return null;
 
-        loadout.Lend(0);
         if (Going)
         {
-            Say(Loc.T("Isındın.\nŞimdi gerçeği.", "You're warm.\nNow the real thing."));
-            line = "";
-            while (Going && talk.BalloonOpen) yield return null;
+            foreach (var said in new[] { TalkLine.K("Bitti mi?", "Is it over?"), TalkLine.P("...Hayır.", "...No.") })
+            {
+                talk.ShowBalloon(said);
+                while (Going && talk.Typing) yield return null;
+                yield return Pause(1.1f);
+            }
         }
         line = "";
         talk.Hide();
@@ -145,7 +148,7 @@ public class ArenaGuide : MonoBehaviour
         if (skipped || GameState.Instance.Data.guideStep >= HomeGuide.Done || RoundManager.Current.WavesCleared != 1) yield break;
         Vector2 spot = FreeSpot(ExitPortal.Current.transform.position, 1.9f);
         Appear(FreeSpot(Kid, 2f));
-        talk.ShowBalloon(Loc.T("Kapı kapanmadan çık!\nOrb'lar sende kalsın.", "Out before it closes!\nKeep your orbs."));
+        talk.ShowBalloon(Loc.T("Kapı! Çıkarsan\nışıklar sende kalır.", "A way out! Leave now\nand you keep the lights."));
         while (ExitPortal.Current != null && !tracker.Ended)
         {
             if (talk.BalloonOpen) { Follow(); yield return null; continue; } // önce oyuncunun yanında söyler, sonra kapıya koşar

@@ -18,8 +18,9 @@ public class Orb : MonoBehaviour
     // Boy boy çizimler (GDD 9.3): 8, 10, 12, 14 piksel, her biri 2 parıltı karesi. Boşsa daire büyütülür.
     [SerializeField] private Sprite[] tierFrames;
     [SerializeField] private float sparkleFps = 3f;
-    // 0.67: toplanmayan orb 8 sn sonra söner; son 2 sn yanıp söner
-    const float Life = 8f, BlinkTime = 2f;
+    // Toplanmayan orb söner; son 2 sn yanıp söner. İlk dalgalarda süre uzun: yeni oyuncu yetişebilsin.
+    const float BlinkTime = 2f;
+    private static float LifeOf(int wave) => wave <= 1 ? 20f : wave == 2 ? 14f : 8f;
 
     public EnemyColor ColorType { get; private set; }
     public int Value { get; private set; } = 1; // dalgaya göre 1, 3, 10, 25 (GDD 9.3)
@@ -65,7 +66,7 @@ public class Orb : MonoBehaviour
     public void Init(Vector2 position, Vector2 scatter, EnemyColor color, int value, Transform target, Action<Orb> collect, Action<Orb> expire = null)
     {
         onExpire = expire;
-        life = Life;
+        life = LifeOf(RoundManager.Current != null ? RoundManager.Current.Wave : 1);
         sprite.enabled = true;
         transform.position = position;
         ColorType = color;

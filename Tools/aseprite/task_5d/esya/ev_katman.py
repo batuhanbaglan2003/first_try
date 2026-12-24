@@ -6,9 +6,11 @@ from ev_yeni import *
 from ev_oyun import MOVES
 SPEC = dict(koridor=('EvKoridor', koridor), salon=('EvSalon', salon_), mutfak=('EvMutfak', mutfak), banyo=('EvBanyo', banyo), yatak=('EvYatak', yatak_), camasir=('EvCamasir', camasir_))
 def close_(c): c.G.setdefault(c.cur, set()).update(GLOW); GLOW.clear()
+NEUTRAL = False # öbür boyutta mor gölge yok; gerçek ev (ev_gercek.py) kendi renginde kalır
 def split(c, a, name=None): # katman → ışıklı ve ışıksız parça
     t = C(); t.d = dict(c.L[a]); outline(t, set()); g = c.G.get(a, set()); dark = tuple(X('0E0B16')); n = name or a
     if a == 'Back': t.d = {q: v for q, v in t.d.items() if tuple(v) != dark}
+    if a == 'Back' and NEUTRAL: t.d = {q: tuple(round(e) for e in v) if q not in g else t.d[q] for q, v in neutral(t.d, False).items()}
     return [(s, e) for s, e in ((n, {q: v for q, v in t.d.items() if q not in g}), (n + 'Glow', {q: v for q, v in t.d.items() if q in g})) if e]
 def cable(P, k, skip): # kablonun P kadarı
     c = C(); seen = set()
@@ -48,5 +50,5 @@ def doors(chk): # EvKapi: 0-52 doluluk, 53 aralık, 54 açık
         L += [(k.upper(), A), (k.upper() + 'Glow', B)]
     ase('EvKapi', 34, 59, L, .05)
 if __name__ == '__main__':
-    chk, ns = sys.argv[1], sys.argv[2:]
+    chk, ns = sys.argv[1], sys.argv[2:]; NEUTRAL = True
     for n in ns: doors(chk) if n == 'kapi' else room(n, chk)

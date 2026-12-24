@@ -91,7 +91,7 @@ public static partial class PrototypeBuilder
         };
         foreach (var b in bosses) b.gameObject.SetActive(false);
 
-        // Arayüz: oyuncu HUD'u (orb sayaçları yok), boss can barı, duraklatma, bitiş ekranı
+        // Arayüz: oyuncu HUD'u (orb sayaçları yok), boss can barı, duraklatma, bitiş parlaması
         var canvas = CreateCanvas();
         var hud = CreateLayer(canvas, "HUD").gameObject.AddComponent<ArenaHud>();
         SetRefs(hud, ("player", player.GetComponent<PlayerHealth>()), ("weapons", player.GetComponent<WeaponController>()),
@@ -103,13 +103,14 @@ public static partial class PrototypeBuilder
         hso.FindProperty("viewHalfSize").vector2Value = ArenaViewHalf;
         hso.ApplyModifiedPropertiesWithoutUndo();
         CreateLayer(canvas, "BossBar").gameObject.AddComponent<BossHud>();
+        var talk = CreateLayer(canvas, "GuideTalk").gameObject.AddComponent<GuideTalk>();
+        SetTalkFaces(talk);
         CreateLayer(canvas, "Pause").gameObject.AddComponent<PauseMenu>();
         var end = CreateLayer(canvas, "End").gameObject.AddComponent<EndScreen>();
-        SetRefs(end, ("player", player.GetComponent<PlayerController>()), ("weapons", player.GetComponent<WeaponController>()));
 
         var arena = new GameObject("BossArena").AddComponent<BossArena>();
         SetRefs(arena, ("player", player.GetComponent<PlayerHealth>()), ("runnerPrefab", runnerPrefab), ("pawnPrefab", pawnPrefab), ("dronePrefab", swarmPrefab),
-            ("hud", hud), ("endScreen", end));
+            ("hud", hud), ("endScreen", end), ("talk", talk));
         var aso = new SerializedObject(arena);
         var bossList = aso.FindProperty("bosses");
         bossList.arraySize = bosses.Length;

@@ -1,44 +1,58 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Gelişim standı ekranı (GDD 7.3): Can, Hız, Çekim, Atılma ve Kalkan.
-// Her satırda seviye, etki ve renkli fiyatlı satın alma düğmesi. Esc ile kapatma PauseMenu'de.
+// Gelişim menüsü (GDD 7.3): kitaplığın rafı. Her gelişim rafta bir eşya: can ilk yardım kutusu, hız ayakkabı,
+// çekim mıknatıs, atılma kaykay, kalkan oyuncak kalkan. Üstüne gelince seçilir, tıklayınca alınır (klavyede yön ve E).
+// Esc ile kapatma PauseMenu'de. Zemin MenuRaf.aseprite (menu_oyun.py), buradaki yerler oradaki piksellerdir.
 public class UpgradeStandUI : MonoBehaviour
 {
     [SerializeField] private UpgradeData upgrades;
-    [SerializeField] private Sprite orbIcon;
     [SerializeField] private Sprite[] orbIcons;
-    [SerializeField] private Sprite[] rowIcons; // Can, Hız, Çekim, Atılma, Kalkan
+    [SerializeField] private Sprite back, glow;
+    [SerializeField] private Sprite[] items; // Can, Hız, Çekim, Atılma, Kalkan
 
     public static bool IsOpen { get; private set; }
 
-    static readonly Color SoftText = new Color(0.8f, 0.82f, 0.9f);
-    const float PanelW = 480f, PanelH = 300f, RowH = 40f;
+    static readonly Color Cream = new Color32(0xFF, 0xF1, 0xD0, 0xFF), Ink = new Color32(0x2C, 0x24, 0x30, 0xFF);
+    static readonly Color Faded = new Color32(0x9A, 0x8C, 0x78, 0xFF), PipOff = new Color32(0xB8, 0xAA, 0x88, 0xFF);
+    static readonly Color Soft = new Color32(0xB8, 0xA8, 0x90, 0xFF), Mark = new Color32(0xB8, 0x43, 0x4A, 0xFF);
+    const float Step = 90f, HopTime = 0.35f;
 
-    private RectTransform root;
-    private RectTransform content;
+    private class Entry
+    {
+        public string name, now, next, what;
+        public Color color;
+        public int level, max;
+        public Price price;
+        public Action<SaveData> apply;
+    }
+
+    private RectTransform root, content, light_;
+    private readonly RectTransform[] pieces = new RectTransform[5];
+    private readonly Vector2[] home = new Vector2[5];
     private WalletView wallet;
-    private TextMeshProUGUI tooltip;
+    private Entry[] entries;
+    private int selected, openedFrame, hop = -1;
+    private float hopTimer;
 
     private void Start()
     {
         root = Ui.Stretch(transform, "UpgradeStand");
         Ui.Image(root, null, Ui.Dim, raycast: true);
-
-        var panel = Ui.Rect(root, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(PanelW, PanelH));
-        Ui.Monitor(panel);
-
-        Ui.Text(Ui.Rect(panel, "Title", new Vector2(0, 1), new Vector2(12, -6), new Vector2(220, 24)),
-            Loc.T("Gelişim Standı", "Upgrade Stand"), 17, TextAlignmentOptions.Left).fontStyle = FontStyles.Bold;
-        wallet = new WalletView(panel, orbIcon, new Vector2(1, 1), new Vector2(-12, -10), 50f, 12f, 8f, orbIcons);
-
-        tooltip = Ui.Text(Ui.Rect(panel, "Tooltip", new Vector2(0, 0), new Vector2(12, 10), new Vector2(300, 16)),
-            "", 10, TextAlignmentOptions.Left, SoftText);
-        Ui.Button(panel, "Close", new Vector2(1, 0), new Vector2(-12, 8), new Vector2(90, 20), Loc.T("Kapat (Esc)", "Close (Esc)"), 10, Close);
-
+        var panel = Ui.Rect(root, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(480, 270));
+        Ui.Image(panel, back, Color.white);
+        light_ = Ui.Canvas(panel, "Light", glow);
+        for (int i = 0; i < 5; i++)
+        {
+            pieces[i] = Ui.Canvas(panel, "Item" + i, items[i]);
+            home[i] = pieces[i].anchoredPosition;
+        }
         content = Ui.Stretch(panel, "Content");
+        wallet = new WalletView(panel, null, new Vector2(0, 1), new Vector2(328, -232), 33f, 12f, 8f, orbIcons);
+        Ui.CloseCross(panel, Close);
         root.gameObject.SetActive(false);
         GameState.Instance.Changed += Refresh;
     }
@@ -52,6 +66,7 @@ public class UpgradeStandUI : MonoBehaviour
     public void Open()
     {
         IsOpen = true;
+        openedFrame = Time.frameCount;
         root.gameObject.SetActive(true);
         Refresh();
     }
@@ -62,93 +77,119 @@ public class UpgradeStandUI : MonoBehaviour
         root.gameObject.SetActive(false);
     }
 
+    private void Update()
+    {
+        if (!IsOpen) return;
+        if (hop >= 0) // alınan eşya rafta zıplar
+        {
+            hopTimer += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(hopTimer / HopTime);
+            pieces[hop].anchoredPosition = home[hop] + Vector2.up * Mathf.Round(Mathf.Sin(t * Mathf.PI) * 9f);
+            if (t >= 1f) hop = -1;
+        }
+        var k = Keyboard.current;
+        if (k == null || Time.frameCount == openedFrame || GamePause.IsPaused) return;
+        int dx = (k.dKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame ? 1 : 0) - (k.aKey.wasPressedThisFrame || k.leftArrowKey.wasPressedThisFrame ? 1 : 0);
+        if (dx != 0) Select(Mathf.Clamp(selected + dx, 0, 4));
+        else if (k.enterKey.wasPressedThisFrame || k.eKey.wasPressedThisFrame) Buy(selected);
+    }
+
+    private void Select(int i)
+    {
+        if (i == selected) return;
+        Sfx.Play(Sfx.Lib?.uiClick, 0.4f);
+        selected = i;
+        Refresh();
+    }
+
+    private void Buy(int i)
+    {
+        var e = entries[i];
+        if (e.level >= e.max || !GameState.Instance.CanAfford(e.price)) return;
+        if (hop >= 0) pieces[hop].anchoredPosition = home[hop];
+        hop = i;
+        hopTimer = 0f;
+        Sfx.Play(Sfx.Lib?.weaponUnlock, 0.6f);
+        GameState.Instance.TryPurchase(e.price, e.apply);
+    }
+
+    private Entry[] Entries(SaveData s)
+    {
+        int h = s.heartLevel, sp = s.speedLevel, m = s.magnetLevel, d = s.dashLevel, sh = s.shieldLevel;
+        return new[]
+        {
+            new Entry { name = Loc.T("Can", "Health"), color = EnemyColor.Red.ToColor(), now = $"{PlayerHealth.MaxHealthFor(upgrades, h)}", next = $"{PlayerHealth.MaxHealthFor(upgrades, h + 1)}",
+                what = Loc.T("Arenadaki canın", "Your health in the arena"), level = h, max = upgrades.heartCosts.Length, price = UpgradeData.LevelPrice(upgrades.heartCosts, h, UpgradeData.HeartColor), apply = x => x.heartLevel++ },
+            new Entry { name = Loc.T("Hız", "Speed"), color = EnemyColor.Green.ToColor(), now = Pct(sp * upgrades.speedPerLevel), next = Pct((sp + 1) * upgrades.speedPerLevel),
+                what = Loc.T("Yürüme hızın", "Your walking speed"), level = sp, max = upgrades.speedCosts.Length, price = UpgradeData.LevelPrice(upgrades.speedCosts, sp, UpgradeData.SpeedColor), apply = x => x.speedLevel++ },
+            new Entry { name = Loc.T("Çekim", "Magnet"), color = EnemyColor.Yellow.ToColor(), now = $"+{m * upgrades.magnetPerLevel:0.0}", next = $"+{(m + 1) * upgrades.magnetPerLevel:0.0}",
+                what = Loc.T("Orb'ları uzaktan çeker", "Pulls orbs from afar"), level = m, max = upgrades.magnetCosts.Length, price = UpgradeData.LevelPrice(upgrades.magnetCosts, m, UpgradeData.MagnetColor), apply = x => x.magnetLevel++ },
+            new Entry { name = Loc.T("Atılma", "Dash"), color = EnemyColor.Blue.ToColor(), now = $"-{d * upgrades.dashPerLevel:0.00}", next = $"-{(d + 1) * upgrades.dashPerLevel:0.00} " + Loc.T("sn", "s"),
+                what = Loc.T("Atılma daha çabuk dolar", "Dash recharges faster"), level = d, max = upgrades.dashCosts.Length, price = UpgradeData.LevelPrice(upgrades.dashCosts, d, UpgradeData.DashColor), apply = x => x.dashLevel++ },
+            new Entry { name = Loc.T("Kalkan", "Shield"), color = new Color32(0xC8, 0xCC, 0xD8, 0xFF), now = Shield(sh), next = Shield(sh + 1),
+                what = Loc.T("Bir vuruşu emer", "Absorbs one hit"), level = sh, max = upgrades.shieldCosts.Length, price = UpgradeData.EachColorPrice(upgrades.shieldCosts, sh), apply = x => x.shieldLevel++ },
+        };
+    }
+
+    private static string Pct(float v) => Loc.En ? $"+{Mathf.RoundToInt(v * 100)}%" : $"+%{Mathf.RoundToInt(v * 100)}";
+
+    private static string Shield(int level) => level switch
+    {
+        0 => Loc.T("yok", "none"),
+        1 => "1",
+        2 => Loc.T("1, yenilenir", "1, regrows"),
+        _ => Loc.T("2, yenilenir", "2, regrows"),
+    };
+
     private void Refresh()
     {
         if (!IsOpen) return;
         foreach (Transform child in content) Destroy(child.gameObject);
         SaveData s = GameState.Instance.Data;
-
         wallet.SetAll(s.wallet);
+        entries = Entries(s);
+        light_.anchoredPosition = Ui.CanvasHome(glow) + Vector2.right * selected * Step;
+        for (int i = 0; i < 5; i++) Card(i);
 
-        // Her satır duvar stili bir kutu: renkli ince kenar, solda ad, ortada büyük değer, altta seviye çizgisi,
-        // sağda fiyat. Satırın kendisi tıklanır, açıklama üstüne gelince altta yazar.
-        int row = 0, h = s.heartLevel, sp = s.speedLevel, m = s.magnetLevel, d = s.dashLevel, sh = s.shieldLevel;
-        int hpNow = PlayerHealth.MaxHealthFor(upgrades, h), hpNext = PlayerHealth.MaxHealthFor(upgrades, h + 1);
-        Row(row++, Loc.T("Can", "Health"), EnemyColor.Red.ToColor(), $"{hpNow} " + Loc.T("can", "HP"), $"{hpNext}", Loc.T("Arenadaki toplam canın", "Your total health in the arena"),
-            h, upgrades.heartCosts.Length, UpgradeData.LevelPrice(upgrades.heartCosts, h, UpgradeData.HeartColor), x => x.heartLevel++);
-        Row(row++, Loc.T("Hız", "Speed"), EnemyColor.Green.ToColor(), Pct(sp * upgrades.speedPerLevel), Pct((sp + 1) * upgrades.speedPerLevel), Loc.T("Yürüme hızın", "Your walking speed"),
-            sp, upgrades.speedCosts.Length, UpgradeData.LevelPrice(upgrades.speedCosts, sp, UpgradeData.SpeedColor), x => x.speedLevel++);
-        Row(row++, Loc.T("Çekim", "Magnet"), EnemyColor.Yellow.ToColor(), $"+{m * upgrades.magnetPerLevel:0.0} " + Loc.T("birim", "units"), $"+{(m + 1) * upgrades.magnetPerLevel:0.0}",
-            Loc.T("Orb'ları ne kadar uzaktan kendine çektiğin", "How far away you pull orbs in from"),
-            m, upgrades.magnetCosts.Length, UpgradeData.LevelPrice(upgrades.magnetCosts, m, UpgradeData.MagnetColor), x => x.magnetLevel++);
-        Row(row++, Loc.T("Atılma", "Dash"), EnemyColor.Blue.ToColor(), $"-{d * upgrades.dashPerLevel:0.00} " + Loc.T("sn", "s"), $"-{(d + 1) * upgrades.dashPerLevel:0.00}",
-            Loc.T("Space ile atıldıktan sonraki bekleme süresi", "Cooldown after dashing with Space"),
-            d, upgrades.dashCosts.Length, UpgradeData.LevelPrice(upgrades.dashCosts, d, UpgradeData.DashColor), x => x.dashLevel++);
-        Row(row++, Loc.T("Kalkan", "Shield"), Ui.White, ShieldText(sh), ShieldText(sh + 1), Loc.T("Bir düşman vuruşunu emen kalkan (her renkten ödenir)", "A shield that absorbs one enemy hit (paid in every color)"),
-            sh, upgrades.shieldCosts.Length, UpgradeData.EachColorPrice(upgrades.shieldCosts, sh), x => x.shieldLevel++);
+        // Alttaki kutu: seçilinin şimdiki ve sonraki değeri
+        var e = entries[selected];
+        Ui.Line(content, "Name", 28, 226, 80, e.name, TextAlignmentOptions.Left, e.color);
+        Ui.Line(content, "What", 110, 226, 192, e.what, TextAlignmentOptions.Right, Soft);
+        Ui.Line(content, "Value", 28, 242, 270, e.level >= e.max ? e.now : $"{e.now}  >  {e.next}", TextAlignmentOptions.Left, Cream);
     }
 
-    private static string Pct(float v) => v <= 0f ? Loc.T("normal", "base") : Loc.En ? $"+{Mathf.RoundToInt(v * 100)}%" : $"+%{Mathf.RoundToInt(v * 100)}";
-
-    private static string ShieldText(int level) => level switch
+    private void Card(int i)
     {
-        0 => Loc.T("yok", "none"),
-        1 => Loc.T("1 kalkan", "1 shield"),
-        2 => Loc.T("1 · yenilenir", "1 · regrows"),
-        _ => Loc.T("2 · yenilenir", "2 · regrows"),
-    };
-
-    private void Row(int row, string name, Color accent, string value, string next, string what, int level, int max, Price price, Action<SaveData> apply)
-    {
-        float w = PanelW - 24;
-        var r = Ui.Rect(content, name, new Vector2(0, 1), new Vector2(12, -40 - row * (RowH + 6)), new Vector2(w, RowH));
-        var img = Ui.Box(r, accent, raycast: true);
-
-        // Solda gelişimin ikonu (2 kat, kendi renginde), yanında adı
-        if (rowIcons != null && row < rowIcons.Length && rowIcons[row] != null)
-            Ui.Image(Ui.Rect(r, "Icon", new Vector2(0, 0.5f), new Vector2(12, 1), new Vector2(20, 20)), rowIcons[row], accent).preserveAspect = true;
-        Ui.Text(Ui.Rect(r, "Name", new Vector2(0, 0.5f), new Vector2(40, 1), new Vector2(80, 16)),
-            name, 12, TextAlignmentOptions.Left, accent).fontStyle = FontStyles.Bold;
-
-        // Büyük değer ve (varsa) bir sonraki seviyedeki değer
-        bool maxed = level >= max;
-        Ui.Text(Ui.Rect(r, "Value", new Vector2(0, 0.5f), new Vector2(176, 1), new Vector2(200, 20)),
-            maxed ? value : $"{value}  <color=#8C90A8>→ {next}</color>", 15, TextAlignmentOptions.Left, Ui.White).textWrappingMode = TextWrappingModes.NoWrap;
-
-        // Seviye: satırın altında ince dolum çizgisi
-        var track = Ui.Rect(r, "Level", new Vector2(0, 0), new Vector2(12, 4), new Vector2(w - 24, 2));
-        Ui.Image(track, null, Ui.Dark);
-        Ui.Image(Ui.Rect(track, "Fill", new Vector2(0, 0.5f), Vector2.zero, new Vector2((w - 24) * level / Mathf.Max(1, max), 2)), null, accent);
-
-        string label = maxed ? Loc.T("TAM", "MAX") : price.ToRichText();
-        bool affordable = !maxed && GameState.Instance.CanAfford(price);
-        Ui.Text(Ui.Rect(r, "Price", new Vector2(1, 0.5f), new Vector2(-12, 1), new Vector2(130, 16)),
-            label, 12, TextAlignmentOptions.Right, maxed ? Ui.Soft : affordable ? Ui.White : new Color(0.5f, 0.5f, 0.56f));
-
-        var b = r.gameObject.AddComponent<Button>();
-        b.targetGraphic = img;
-        var colors = b.colors;
-        colors.normalColor = Color.white;
-        colors.highlightedColor = new Color(1.6f, 1.6f, 1.8f);
-        colors.pressedColor = new Color(2f, 2f, 2.2f);
-        colors.selectedColor = Color.white;
-        colors.disabledColor = Color.white;
-        colors.colorMultiplier = 1f;
-        b.colors = colors;
-        b.interactable = affordable;
-        b.onClick.AddListener(() =>
+        var e = entries[i];
+        var card = Ui.At(content, "Card" + i, 18 + i * Step, 46, 84, 152); // eşya ve kâğıdı birlikte tıklanır
+        var hit = Ui.Image(card, null, Color.clear, raycast: true);
+        if (i == selected)
         {
-            Sfx.Play(Sfx.Lib?.uiClick, 0.6f);
-            GameState.Instance.TryPurchase(price, apply);
-        });
-        var hover = r.gameObject.AddComponent<Hover>();
-        string tip = maxed ? $"{what} · " + Loc.T("son seviyede", "max level") : affordable ? $"{what} · " + Loc.T("tıkla: satın al", "click to buy") : $"{what} · " + Loc.T("orb yetmiyor", "not enough orbs");
-        hover.Enter = () => SetTooltip(tip);
-        hover.Exit = () => SetTooltip("");
-    }
-
-    private void SetTooltip(string text)
-    {
-        if (tooltip != null) tooltip.text = text;
+            Ui.Image(Ui.At(card, "Bright", 2, 88, 80, 62), null, new Color(1f, 0.97f, 0.84f, 0.55f));
+            foreach (var (x, y) in new[] { (0, 0), (1, 0), (0, 1), (1, 1) })
+            {
+                Ui.Image(Ui.At(card, "Mark", x * 74, 86 + y * 64, 10, 2), null, Mark);
+                Ui.Image(Ui.At(card, "Mark", x * 82, 86 + y * 56, 2, 10), null, Mark);
+            }
+        }
+        Ui.Line(card, "Name", 2, 92, 80, e.name, TextAlignmentOptions.Center, Color.Lerp(e.color, Ink, 0.5f));
+        Ui.Pips(card, 42 - (e.max * 9 - 2) / 2, 109, e.level, e.max, e.color, PipOff);
+        if (e.level < e.max)
+        {
+            int first = -1, kinds = 0;
+            for (int c = 0; c < 4; c++) if (e.price[c] > 0) { kinds++; if (first < 0) first = c; }
+            string n = e.price[Mathf.Max(0, first)].ToString();
+            bool can = GameState.Instance.CanAfford(e.price);
+            float left = Mathf.Round(42 - (kinds * 9f + 2f + n.Length * 6f) / 2f);
+            for (int c = 0, k = 0; c < 4; c++)
+                if (e.price[c] > 0) Ui.Image(Ui.At(card, "Orb", left + k++ * 9f, 130, 9, 9), orbIcons[c], ((EnemyColor)c).ToColor()).preserveAspect = true;
+            Ui.Line(card, "Price", left + kinds * 9f + 2f, 129, 50, n, TextAlignmentOptions.Left, can ? Ink : Faded);
+        }
+        var b = card.gameObject.AddComponent<Button>();
+        b.targetGraphic = hit;
+        b.transition = Selectable.Transition.None;
+        b.navigation = new Navigation { mode = Navigation.Mode.None };
+        b.onClick.AddListener(() => { Select(i); Buy(i); });
+        card.gameObject.AddComponent<Hover>().Enter = () => { if (selected != i) Select(i); };
     }
 }

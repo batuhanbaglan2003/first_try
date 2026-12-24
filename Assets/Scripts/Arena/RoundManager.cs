@@ -16,6 +16,8 @@ public enum WaveRule { None, Fast, Elite, Crowded }
 public class RoundManager : MonoBehaviour
 {
     public const int RoundsPerWave = 5;
+    private const int FirstTourRounds = 3;            // öğreticili ilk turun ilk dalgası kısadır
+    private const float FirstTourGuardian = 0.5f;     // o dalganın Bekçi'si de hafiftir
 
     [SerializeField] private WaveSpawner spawner;
     [SerializeField] private ExitSchedule exit;
@@ -36,6 +38,10 @@ public class RoundManager : MonoBehaviour
     public int Round { get; private set; }
     public int Wave => WaveOf(Round);
     public int RoundInWave => (Round - 1) % RoundsPerWave + 1;
+    private bool firstTour;
+    // Şu anki dalganın raund sayısı
+    public int RoundsInWave => firstTour && Wave == 1 ? FirstTourRounds : RoundsPerWave;
+    private bool LastRound => RoundInWave == RoundsInWave;
     public int WavesCleared { get; private set; }
 
     // Renk görevi (GDD 12.0): üç dalga, 2. dalganın zorluğundan başlar, sonra o rengin boss'u.
@@ -98,6 +104,7 @@ public class RoundManager : MonoBehaviour
         if (mission) first += (MissionFirstWave - 1) * RoundsPerWave;
         if (ArenaGuide.Current != null && ArenaGuide.Current.Wanted)
         {
+            firstTour = true;
             yield return null;
             yield return ArenaGuide.Current.Lesson(); // pilotun alıştırması, raund daha başlamadı
         }
@@ -115,11 +122,11 @@ public class RoundManager : MonoBehaviour
             RoundStarted?.Invoke();
             // Bekçiler (GDD 0.56): dalga sonunda 1 (2. dalgadan itibaren 2, her biri %70 can);
             // 3. dalgadan itibaren özel olmayan raundlarda %20 ihtimalle tek Bekçi (%60 can)
-            if (RoundInWave == RoundsPerWave)
+            if (LastRound)
             {
                 int n = Wave >= 2 ? 2 : 1;
                 spawner.GuardianPending = n;
-                guardianSpawn = StartCoroutine(SpawnGuardians(n, n > 1 ? WaveEndPairHealth : 1f, guardianDelay));
+                guardianSpawn = StartCoroutine(SpawnGuardians(n, n > 1 ? WaveEndPairHealth : RoundsInWave < RoundsPerWave ? FirstTourGuardian : 1f, guardianDelay));
             }
             else if (Wave >= 3 && Special == SpecialRound.None && UnityEngine.Random.value < StrayGuardianChance)
             {
@@ -137,9 +144,9 @@ public class RoundManager : MonoBehaviour
             EndSpecial();
 
             InBreak = true;
-            // 0.67: raund arasında orb'lar artık kendiliğinden gelmez; toplanmayan orb 8 sn sonra söner
+            // 0.67: raund arasında orb'lar artık kendiliğinden gelmez; toplanmayan orb bir süre sonra söner (Orb)
 
-            if (RoundInWave < RoundsPerWave)
+            if (!LastRound)
             {
                 yield return Wait(roundBreak);
                 Round++;
@@ -188,7 +195,7 @@ public class RoundManager : MonoBehaviour
             while (!tracker.Ended && exit.IsOpen) yield return null;
             if (tracker.Ended) yield break;
 
-            Round++;
+            Round = Wave * RoundsPerWave + 1; // kısa dalgadan sonra da 2. dalganın ilk raundu
             NextMap();
         }
     }
@@ -343,7 +350,7 @@ public class RoundManager : MonoBehaviour
     {
         yield return Wait(delay);
         // Dalga sonunda Bekçilerden biri ara boss olabilir (en son çıkan)
-        bool mini = RoundInWave == RoundsPerWave && TryMiniBoss(MiniBossWaveEndChance);
+        bool mini = LastRound && TryMiniBoss(MiniBossWaveEndChance);
         for (int i = 0; i < count && !tracker.Ended; i++)
         {
             if (i > 0) yield return Wait(PairGap);

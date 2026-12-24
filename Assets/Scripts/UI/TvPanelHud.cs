@@ -36,7 +36,13 @@ public class TvPanelHud : MonoBehaviour
         arena = arenaMode;
         source = owner; // arayüzün tuvali (panel ayrı tuvalde)
         root = (RectTransform)transform;
-        // Cüzdan ikonları gizlenen normal cüzdandan alınır (üçgen, damla, elmas, kare)
+        FindIcons();
+        if (arena) BuildArena(); else BuildHub();
+    }
+
+    // Orb simgeleri gizlenen normal cüzdandan alınır (üçgen, damla, elmas, kare)
+    private void FindIcons()
+    {
         foreach (var w in source.GetComponentsInChildren<RectTransform>(true))
         {
             if (w.name != "Wallet") continue;
@@ -47,7 +53,6 @@ public class TvPanelHud : MonoBehaviour
             }
             break;
         }
-        if (arena) BuildArena(); else BuildHub();
     }
 
     private void OnDestroy() { if (Instance == this) Instance = null; }
@@ -166,33 +171,55 @@ public class TvPanelHud : MonoBehaviour
     }
 
     private Image[] slotStrip;
+    // Normal turda beş yuva sabittir (1 temel silah, 2-5 renkler): o renkte silah yoksa yuva yalnız orb'u gösterir.
+    // Görevde, boss'ta ve arcade'de eldeki silahlar sırayla dizilir. -1: silahsız yuva
+    private bool FixedSlots => run != null && !run.Arcade && GameState.Instance.Mission < 0;
+    private int[] slotWeapon = new int[0];
+
     private void RebuildSlots()
     {
         foreach (Transform c in slotRoot) Destroy(c.gameObject);
-        int n = weapons != null ? weapons.Slots.Count : 0;
+        int have = weapons != null ? weapons.Slots.Count : 0;
+        int n = FixedSlots ? 5 : have;
+        slotWeapon = new int[n];
+        for (int i = 0; i < n; i++) slotWeapon[i] = FixedSlots ? -1 : i;
+        for (int k = 0; FixedSlots && k < have; k++)
+        {
+            var gun = weapons.Slots[k].weapon;
+            slotWeapon[gun.colored ? 1 + (int)gun.color : 0] = k;
+        }
         bool showAmmo = run != null && !run.Arcade;
         slotFrame = new Image[n]; slotBack = new Image[n]; slotAmmo = new TextMeshProUGUI[n];
         slotStrip = new Image[n];
         float w = 54f, gap = 4f, start = (298f - (n * w + (n - 1) * gap)) * 0.5f, h = 35f;
         for (int i = 0; i < n; i++)
         {
-            var slot = weapons.Slots[i];
+            var slot = slotWeapon[i] >= 0 ? weapons.Slots[slotWeapon[i]] : null;
+            Color tone = slot != null ? slot.weapon.DisplayColor : ((EnemyColor)(i - 1)).ToColor();
             var s = Box(slotRoot, "Slot" + i, start + i * (w + gap), 3, w, h);
             slotFrame[i] = Ui.Image(s, null, Frame);
             var back = Ui.Stretch(s, "Back");
             back.offsetMin = new Vector2(1, 1); back.offsetMax = new Vector2(-1, -1);
             slotBack[i] = Ui.Image(back, null, Off);
             slotStrip[i] = Fill(s, 2, h - 4, w - 4, 2, Off, "Strip");   // üstte LED şerit
-            Label(s, 3, h - 17, 10, (i + 1).ToString(), Grey);
+            if (slot != null) Label(s, 3, h - 17, 10, (i + 1).ToString(), Grey);
             if (!showAmmo) Fill(s, 6, 3, w - 12, 1, Frame, "Under");    // altta ince çizgi
             // İkon her zaman yuvanın ortasında; mermi sayısı sağ alt köşede
             float iconY = (h - 20f) * 0.5f;
             var ic = Box(s, "Icon", (w - 20f) * 0.5f, iconY, 20, 20);
-            if (slot.weapon.icon != null) Ui.Image(ic, slot.weapon.icon, slot.weapon.DisplayColor).preserveAspect = true;
-            else Ui.Image(ic, null, slot.weapon.DisplayColor);
-            slotAmmo[i] = Label(s, 0, 2, w - 4, "", slot.weapon.DisplayColor, TextAlignmentOptions.Right);
+            if (slot == null)
+            {
+                ic.sizeDelta = new Vector2(10, 10);
+                ic.anchoredPosition = new Vector2(7, (h - 10f) * 0.5f - 1f);
+                Ui.Image(ic, icons[i - 1], tone).preserveAspect = true;
+                slotAmmo[i] = Label(s, 0, (h - 12f) * 0.5f - 1f, w - 8, "", tone, TextAlignmentOptions.Right);
+                continue;
+            }
+            if (slot.weapon.icon != null) Ui.Image(ic, slot.weapon.icon, tone).preserveAspect = true;
+            else Ui.Image(ic, null, tone);
+            slotAmmo[i] = Label(s, 0, 2, w - 4, "", tone, TextAlignmentOptions.Right);
         }
-        slotsBuiltFor = n;
+        slotsBuiltFor = have;
         slotsSelected = -1;
     }
 
@@ -293,12 +320,25 @@ public class TvPanelHud : MonoBehaviour
     private void UpdateArena()
     {
         if (weapons == null) return;
+        if (icons[0] == null) // ArenaHud cüzdanı panelden sonra kurabilir
+        {
+            FindIcons();
+            if (icons[0] != null) slotsBuiltFor = -1;
+        }
         if (weapons.Slots.Count != slotsBuiltFor) RebuildSlots();
         int cur = weapons.CurrentIndex;
-        for (int i = 0; i < slotsBuiltFor; i++)
+        for (int i = 0; i < slotWeapon.Length; i++)
         {
-            var slot = weapons.Slots[i];
-            bool sel = i == cur;
+            if (slotWeapon[i] < 0) // yalnız orb
+            {
+                var color = (EnemyColor)(i - 1);
+                slotBack[i].color = new Color32(0x12, 0x14, 0x1C, 0xFF);
+                slotAmmo[i].text = run.Get(color).ToString();
+                slotAmmo[i].color = color.ToColor();
+                continue;
+            }
+            var slot = weapons.Slots[slotWeapon[i]];
+            bool sel = slotWeapon[i] == cur;
             // Kullanıcı isteği: seçili kutu silahın rengine bürünür (çerçeve ve şerit tam, zemin koyu tonu)
             Color wc = slot.weapon.DisplayColor;
             wc.a = 1f;

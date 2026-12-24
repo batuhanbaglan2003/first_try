@@ -4,7 +4,7 @@ using UnityEngine;
 public enum WeaponKind { Bullet, Beam, Mine, Arc }
 
 // Silahın isabet ve öldürme imzası (WeaponFx, GDD 0.41-0.42). Sayı olarak kaydedilir: yeni değerler sona eklenir.
-public enum WeaponFeel { None, Triple, Shotgun, Flame, Sniper, Laser, Ice, Basic, Rapid, Lightning, Boomerang, Bomb, Mine, Rocket }
+public enum WeaponFeel { None, Triple, Shotgun, Flame, Sniper, Laser, Ice, Basic, Rapid, Lightning, Boomerang, Bomb, Mine, Rocket, Charge, Disc, Orb, Sticky }
 
 // Bir silahın değerleri (GDD 6.3). Denge ayarı kodu değiştirmeden bu varlıktan yapılır.
 [CreateAssetMenu(menuName = "Dört Tüp/Silah", fileName = "NewWeapon")]
@@ -91,6 +91,22 @@ public class WeaponData : ScriptableObject
     [Tooltip("Birikintinin üstündeki düşmanın hızı (0,4: %60 yavaş)")]
     public float icePatchSlow = 0.4f;
 
+    [Header("Yeni silahlar (GDD 6.3)")]
+    [Tooltip("0'dan büyükse basılı tutunca bu sürede dolar, bırakınca atar (Dolan Top)")]
+    public float chargeTime = 0f;
+    [Tooltip("Hiç dolmadan bırakılan atışın hasar oranı")]
+    public float chargeMinDamage = 0.25f;
+    [Tooltip("Duvardan kaç kez seker (Seken Disk)")]
+    public int bounces = 0;
+    [Tooltip("Her sekişte hasara eklenen oran")]
+    public float bounceBonus = 0f;
+    [Tooltip("0'dan büyükse giderken bu yarıçaptaki düşmanları çarpar (Elektrik Küresi)")]
+    public float zapRange = 0f;
+    public float zapInterval = 0.2f;
+    public int zapTargets = 3;
+    [Tooltip("0'dan büyükse çarptığına yapışır, bu kadar sonra patlar (Yapışkan Bomba)")]
+    public float stickTime = 0f;
+
     [Header("Renk ve mermi (GDD 6.1)")]
     [Tooltip("Renkli silah kendi rengindeki orb'ları mermi olarak harcar. Temel silahta kapalı.")]
     public bool colored;
@@ -117,6 +133,9 @@ public class WeaponData : ScriptableObject
     [Tooltip("0.67: ateş edince oynayan kareler (Weapons.aseprite fire_/pump_ etiketi). Boşsa sadece geri tepme.")]
     public Sprite[] fireFrames;
     public float fireFrameTime = 0.06f;
+    [Tooltip("Dolan Top: silahın penceresi boştan doluya")]
+    public Sprite[] chargeFrames;
+    public Sprite RestSprite => chargeFrames != null && chargeFrames.Length > 0 ? chargeFrames[0] : heldSprite; // eldeki duruşu
     [Tooltip("Merminin piksel çizimi, sağa bakar. Boşsa beyaz kare bulletSize'a göre uzatılır.")]
     public Sprite bulletSprite;
     [Tooltip("Merminin kare animasyonu (I paketi: Bullet*.aseprite). Boşsa bulletSprite tek kare.")]

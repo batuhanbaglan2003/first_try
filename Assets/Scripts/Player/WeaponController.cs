@@ -9,7 +9,7 @@ using UnityEngine.Pool;
 // Renkli silahlar kendi rengindeki orb'ları mermi olarak harcar, orb bitince temel silaha geçilir (GDD 6.1).
 // Mermi dengesi: bir orb her dalgada aynı sayıda atış verir. Orb değeri büyüdükçe (1, 3, 10, 25)
 // bir orb'luk mermi eldeki değerden o kadar fazla düşer (GDD 9.3).
-// Lazer basılı tutulunca sürekli ışın, Mayın Bırakıcı ayağın dibine mayın bırakır (GDD 6.3).
+// Lazer basılı tutulunca sürekli ışın, Mayın Bırakıcı ayağın dibine mayın bırakır, Dolan Top basılı tutunca dolar (GDD 6.3).
 public class WeaponController : MonoBehaviour
 {
     // Elde olan bir silah ve geliştirme çarpanları.
@@ -60,6 +60,10 @@ public class WeaponController : MonoBehaviour
     private float arcVisible;
     private float beamHeld, beamReleased; // Lazer ısınması (LaserMath)
     private int shotCounter; // her atışa bir kimlik (Üçlü Atış: aynı atışın 3 mermisi)
+    private float charge = -1f;     // Dolan Top: dolarken 0..1, değilse -1
+    private float shotCharge = 1f;  // atılan topun doluluğu
+    private float chargeSpark;
+    private SpriteRenderer chargeBall, chargeGlow;
     private float flameShake; // Alev: sürekli hafif titreme aralığı
 
     // Lazerin ısınması 0..1 (görüntü ve titreme için)
@@ -94,7 +98,11 @@ public class WeaponController : MonoBehaviour
     }
 
     private void OnEnable() => attackAction.Enable();
-    private void OnDisable() => attackAction.Disable();
+    private void OnDisable()
+    {
+        attackAction.Disable();
+        CancelCharge();
+    }
 
     private void Update()
     {
@@ -111,6 +119,11 @@ public class WeaponController : MonoBehaviour
         if (arcVisible > 0f) arcVisible -= Time.deltaTime;
         if (arcLine != null) arcLine.enabled = arcVisible > 0f;
         UpdateBeamHeat();
+        if (slots.Count > 0 && slots[current].weapon.chargeTime > 0f)
+        {
+            UpdateCharge(slots[current]);
+            return;
+        }
         if (attackAction.IsPressed() && cooldown <= 0f && slots.Count > 0)
         {
             Slot s = slots[current];
@@ -121,6 +134,90 @@ public class WeaponController : MonoBehaviour
             }
             Fire();
             cooldown = s.weapon.fireInterval * s.intervalMultiplier;
+        }
+    }
+
+    // Dolan Top: basılı tutunca namluda büyür, bırakınca gider. Mermi bırakınca harcanır; silah değişirse top söner.
+    private void UpdateCharge(Slot s)
+    {
+        bool pressed = attackAction.IsPressed();
+        if (charge < 0f)
+        {
+            if (!pressed || cooldown > 0f) return;
+            if (!HasAmmo(s)) { Select(0); return; }
+            charge = 0f;
+        }
+        WeaponData w = s.weapon;
+        if (pressed)
+        {
+            float before = charge;
+            charge = Mathf.Min(1f, charge + Time.deltaTime / Mathf.Max(0.05f, w.chargeTime * s.intervalMultiplier));
+            ShowCharge(w, before < 1f && charge >= 1f);
+            return;
+        }
+        shotCharge = charge;
+        CancelCharge();
+        if (!TryUseAmmo(s)) { Select(0); return; }
+        Fire();
+        cooldown = w.fireInterval * s.intervalMultiplier;
+    }
+
+    private void ShowCharge(WeaponData w, bool justFull)
+    {
+        if (chargeBall == null)
+        {
+            var proto = bulletPrefab.GetComponent<SpriteRenderer>();
+            chargeBall = new GameObject("ChargeBall").AddComponent<SpriteRenderer>();
+            chargeBall.sharedMaterial = proto.sharedMaterial;
+            chargeBall.sortingOrder = proto.sortingOrder;
+            chargeGlow = new GameObject("ChargeGlow").AddComponent<SpriteRenderer>();
+            chargeGlow.sprite = Bullet.GlowSprite;
+            if (Bullet.GlowMaterial != null) chargeGlow.sharedMaterial = Bullet.GlowMaterial;
+            chargeGlow.sortingOrder = proto.sortingOrder - 1;
+        }
+        chargeBall.enabled = chargeGlow.enabled = true;
+        int frame = Bullet.ChargeSize(charge) * 2 + (int)(Time.time * 12f) % 2;
+        if (w.bulletFrames != null && frame < w.bulletFrames.Length) chargeBall.sprite = w.bulletFrames[frame];
+        chargeBall.color = w.DisplayColor;
+        Vector2 at = (Vector2)muzzle.position + AimDir * ChargeOffset(charge);
+        if (charge >= 1f) at += UnityEngine.Random.insideUnitCircle * 0.03f; // dolunca titrer
+        chargeBall.transform.position = chargeGlow.transform.position = at;
+        chargeGlow.transform.localScale = Vector3.one * Mathf.Lerp(0.5f, 1.8f, charge);
+        Color c = w.DisplayColor;
+        c.a = Mathf.Lerp(0.08f, 0.16f, charge);
+        chargeGlow.color = c;
+        if (gunSprite != null && w.chargeFrames != null && w.chargeFrames.Length > 0)
+            gunSprite.sprite = w.chargeFrames[Mathf.RoundToInt(charge * (w.chargeFrames.Length - 1))];
+        var fx = ArenaFx.Instance;
+        if (fx == null) return;
+        chargeSpark -= Time.deltaTime;
+        if (chargeSpark <= 0f)
+        {
+            // Çevreden topa doğru çekilen kıvılcımlar
+            chargeSpark = Mathf.Lerp(0.09f, 0.04f, charge);
+            Vector2 from = UnityEngine.Random.insideUnitCircle.normalized * Mathf.Lerp(0.5f, 1.1f, charge);
+            fx.Chunk(at + from, -from * 5f, Color.Lerp(w.DisplayColor, Color.white, 0.5f), 0.07f, 0.18f, 0f, 0f, 9);
+        }
+        if (justFull) fx.Ring(at, Color.Lerp(w.DisplayColor, Color.white, 0.6f), 0.5f, 1.8f, 0.2f, 13);
+    }
+
+    // Topun namluya uzaklığı: büyüdükçe ağızdan öne kayar
+    private static float ChargeOffset(float k) => Mathf.Lerp(0.1f, 0.45f, k);
+
+    private void CancelCharge()
+    {
+        if (charge < 0f) return;
+        charge = -1f;
+        if (chargeBall != null) chargeBall.enabled = chargeGlow.enabled = false;
+        if (gunSprite != null && slots.Count > 0 && Weapon.RestSprite != null) gunSprite.sprite = Weapon.RestSprite;
+    }
+
+    private Vector2 AimDir
+    {
+        get
+        {
+            float a = gunPivot.eulerAngles.z * Mathf.Deg2Rad;
+            return new Vector2(Mathf.Cos(a), Mathf.Sin(a));
         }
     }
 
@@ -215,6 +312,7 @@ public class WeaponController : MonoBehaviour
     // PlayerLoadout temel silahı ve tura götürülen renkli silahları verir.
     public void SetSlots(List<Slot> newSlots, int selectedWeaponIndex)
     {
+        CancelCharge();
         slots.Clear();
         slots.AddRange(newSlots);
         current = Mathf.Max(0, slots.FindIndex(s => s.weaponIndex == selectedWeaponIndex));
@@ -225,6 +323,7 @@ public class WeaponController : MonoBehaviour
     private void Select(int index)
     {
         if (index == current || index < 0 || index >= slots.Count) return;
+        CancelCharge();
         current = index;
         beamHeld = 0f; // silah değişince lazer soğur
         GameState.Instance.RememberWeapon(slots[current].weaponIndex);
@@ -237,7 +336,7 @@ public class WeaponController : MonoBehaviour
         if (gunSprite == null || slots.Count == 0) return;
         var w = slots[current].weapon;
         gunSprite.color = w.DisplayColor;
-        if (w.heldSprite != null) gunSprite.sprite = w.heldSprite; // her silahın kendi çizimi
+        if (w.RestSprite != null) gunSprite.sprite = w.RestSprite; // her silahın kendi çizimi
         fireAnim = -1f;
     }
 
@@ -256,9 +355,12 @@ public class WeaponController : MonoBehaviour
         }
         float baseAngle = gunPivot.eulerAngles.z;
         Vector2 aimDir = new Vector2(Mathf.Cos(baseAngle * Mathf.Deg2Rad), Mathf.Sin(baseAngle * Mathf.Deg2Rad));
+        bool charged = w.chargeTime > 0f;
+        float power = charged ? shotCharge : 1f; // Dolan Top: hasar, boy ve tepme doluluğa göre
         int n = w.kind == WeaponKind.Arc ? 0 : Mathf.Max(1, w.projectiles);
         shotCounter++;
         Vector3 size = new Vector3(w.bulletSize.x / 16f, w.bulletSize.y / 16f, 1f);
+        if (charged) size *= Mathf.Lerp(0.4f, 1f, power);
         if (w.kind == WeaponKind.Arc) FireArc(s, muzzle.position, aimDir);
 
         for (int i = 0; i < n; i++)
@@ -282,14 +384,15 @@ public class WeaponController : MonoBehaviour
             // 0.69: çarpışma kutusu çizimden ayrıldı: çizim büyüse de isabet alanı bulletSize kadar kalır
             if (bullet.TryGetComponent(out BoxCollider2D box)) box.size = drawn ? (Vector2)size : Vector2.one;
             float speed = w.bulletSpeed * (1f + UnityEngine.Random.Range(-w.speedJitter, w.speedJitter));
-            bullet.Launch(w.kind == WeaponKind.Mine ? (Vector2)transform.position : (Vector2)muzzle.position, dir, speed, w.damage * s.damageMultiplier, pool.Release, w.maxHits);
+            bullet.Launch(w.kind == WeaponKind.Mine ? (Vector2)transform.position : (Vector2)muzzle.position + (charged ? aimDir * ChargeOffset(power) : Vector2.zero), dir, speed, w.damage * s.damageMultiplier * (charged ? Mathf.Lerp(w.chargeMinDamage, 1f, power) : 1f), pool.Release, w.maxHits);
             bullet.SetPayload(w.colored, w.color, w.explosionRadius, w.fuseTime, explodeFx);
             bullet.Configure(w, transform);
+            if (charged) bullet.SetCharge(power);
             bullet.ShotId = shotCounter;
             if (bullet.TryGetComponent(out SpriteRenderer sr)) sr.color = w.DisplayColor;
             if (w.kind == WeaponKind.Mine) TrackMine(bullet, w.maxMines);
         }
-        Sfx.Play(w.fireSound);
+        Sfx.PlayVaried(w.fireSound, 1f, 0.05f);
         if (WeaponFx.Instance != null) WeaponFx.Instance.OnFire(w, muzzle.position, aimDir, transform.position);
         if (w.feel == WeaponFeel.Flame && Time.time >= flameShake)
         {
@@ -298,11 +401,11 @@ public class WeaponController : MonoBehaviour
         }
 
         // His (GDD 13.1): ekran sarsıntısı, kameranın nişanın tersine itilmesi, oyuncunun geri tepmesi, kısa donma
-        if (w.fireShake > 0f) CameraShake.Shake(w.fireShake, 0.12f);
-        if (w.cameraKick > 0f) CameraShake.Kick(-aimDir * w.cameraKick);
+        if (w.fireShake * power > 0f) CameraShake.Shake(w.fireShake * power, 0.12f);
+        if (w.cameraKick > 0f) CameraShake.Kick(-aimDir * w.cameraKick * power);
         if (w.fireFreeze > 0f) HitStop.Freeze(w.fireFreeze);
         if (w.playerRecoil > 0f && TryGetComponent(out PlayerController pc))
-            pc.Recoil(-aimDir * w.playerRecoil);
+            pc.Recoil(-aimDir * w.playerRecoil * power);
 
         flashTimer = FlashTime;
         if (muzzleFlash != null)
@@ -389,7 +492,7 @@ public class WeaponController : MonoBehaviour
         if (gun != null) gun.localPosition = gunRest + (Vector3)(UnityEngine.Random.insideUnitCircle * 0.02f * (0.5f + heat));
         beamVisible = w.fireInterval * s.intervalMultiplier + 0.03f;
 
-        if (Time.frameCount % 6 == 0) Sfx.Play(w.fireSound, 0.4f);
+        Sfx.Play(w.fireSound);
         if (muzzleFlash != null)
         {
             flashTimer = FlashTime;
@@ -457,6 +560,8 @@ public class WeaponController : MonoBehaviour
     {
         if (beam != null) Destroy(beam.gameObject);
         if (arcLine != null) Destroy(arcLine.gameObject);
+        if (chargeBall != null) Destroy(chargeBall.gameObject);
+        if (chargeGlow != null) Destroy(chargeGlow.gameObject);
     }
 
     // Bomba Atar, Güdümlü Roket ve mayın patlaması: kısa süre görünen daire ve parçacıklar.
@@ -504,7 +609,7 @@ public class WeaponController : MonoBehaviour
         else
         {
             fireAnim = -1f;
-            if (w.heldSprite != null) gunSprite.sprite = w.heldSprite;
+            if (w.RestSprite != null) gunSprite.sprite = w.RestSprite;
         }
     }
 

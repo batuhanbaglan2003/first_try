@@ -43,12 +43,17 @@ public class HomeToy : Interactable
     [SerializeField] private Material puffMaterial;
     [SerializeField] private int idle;             // bekleme karesi (-1: görünmez)
     [SerializeField] private int[] start, loop, end;
+    [SerializeField] private int[] rest;           // beklerken dönen kareler (rüzgâr, uyuyan kedi)
+    [SerializeField] private float restFps = 5f;
+    [SerializeField] private float puffLife = HomePuff.Life; // saniye
     [SerializeField] private float fps = 12f, loopFps = 12f, loopTime;
     [SerializeField] private bool stays;           // E'ye yeniden basılana kadar öyle kalır
     [SerializeField] private bool closeOnLeave;    // çocuk uzaklaşınca kendiliğinden kapanır
     [SerializeField] private bool ramp;            // döngü yavaş başlar, yavaş biter
     [SerializeField] private Light2D[] lights;     // ilk karede yanar, "darkFrame" karesinde söner
     [SerializeField] private int darkFrame = 2;
+    [SerializeField] private AudioClip sound;
+    [SerializeField] private float soundEvery;     // döngü sürerken bu aralıkla yeniden çalar; 0: yalnız E'de
 
     private enum State { Idle, Busy, On }
     private State state;
@@ -58,6 +63,7 @@ public class HomeToy : Interactable
     public static Vector3 Closest(Rect r, Vector3 p) => new Vector3(Mathf.Clamp(p.x, r.xMin, r.xMax), Mathf.Clamp(p.y, r.yMin, r.yMax), p.z);
 
     protected override Vector3 ClosestPoint(Vector3 from) => Closest(zone, from);
+    protected override bool WorksAlone => true;
     protected override bool CanReach() => !HomeCargo.Carrying && (stays || state == State.Idle);
 
     private void Start()
@@ -70,7 +76,7 @@ public class HomeToy : Interactable
     protected override void Interact()
     {
         if (state == State.Busy) return;
-        Sfx.Play(Sfx.Lib?.uiClick);
+        Sfx.Play(sound);
         if (state == State.On) stop = true;
         else StartCoroutine(Run());
     }
@@ -78,6 +84,14 @@ public class HomeToy : Interactable
     protected override void NearChanged(bool near)
     {
         if (!near && closeOnLeave && state != State.Idle) stop = true;
+    }
+
+    // Beklerken kendi hâlinde kıpırdar; herkes başka yerinden başlar
+    private void LateUpdate()
+    {
+        if (state != State.Idle || rest.Length == 0) return;
+        int i = rest[(int)(Time.time * restFps + Mathf.Abs(transform.position.x) * 1.7f) % rest.Length];
+        foreach (var l in layers) l.Show(i);
     }
 
     private void Show(int frame)
@@ -116,6 +130,7 @@ public class HomeToy : Interactable
         var next = new float[puffs.Length];
         float t = 0f, step = 0f;
         int shown = -1;
+        float again = start.Length > 0 ? 0f : soundEvery;
         while (true)
         {
             int n = (int)step;
@@ -127,6 +142,7 @@ public class HomeToy : Interactable
                 Show(loop[n % loop.Length]);
             }
             if (stays && stop) yield break;
+            if (soundEvery > 0f && t >= again && (stays || t < loopTime - 0.1f)) { again = t + soundEvery; Sfx.Play(sound); }
             for (int i = 0; i < puffs.Length; i++)
             {
                 if (puffs[i].every <= 0f || t < next[i]) continue;
@@ -144,6 +160,6 @@ public class HomeToy : Interactable
     {
         for (int i = 0; i < Mathf.Max(1, p.count); i++)
             HomePuff.Spawn(transform, p.frames, puffMaterial, p.at + new Vector2(Random.Range(-p.spread, p.spread), 0f),
-                p.speed + new Vector2(Random.Range(-0.5f, 0.5f), Random.Range(-0.25f, 0.25f)) * p.speed.magnitude);
+                p.speed + new Vector2(Random.Range(-0.5f, 0.5f), Random.Range(-0.25f, 0.25f)) * p.speed.magnitude, puffLife);
     }
 }

@@ -68,6 +68,45 @@ public static partial class PrototypeBuilder
     }
 
     // Ses yöneticisi ve kütüphanesi (GDD 15). Kütüphane sadece yoksa oluşturulur, sesler sonra elle eklenir.
+    // Sesler (GDD 15): Assets/Audio/Sfx içindeki dosya adı, SoundLibrary alanının adıdır; silah atışları "at_<silah dosyası>".
+    // Müzikler Assets/Audio/Music içinde. Dosyaları Tools/ses/savas_sesleri.py ve muzik.py üretir.
+    public static string BindSounds()
+    {
+        const string dir = "Assets/Audio/Sfx/";
+        var lib = AssetDatabase.LoadAssetAtPath<SoundLibrary>("Assets/Data/SoundLibrary.asset");
+        int n = 0;
+        string missing = "";
+        foreach (var f in typeof(SoundLibrary).GetFields())
+        {
+            if (f.FieldType != typeof(AudioClip)) continue;
+            bool song = f.Name.EndsWith("Music");
+            string file = song ? "Assets/Audio/Music/" + f.Name + ".ogg" : dir + f.Name + ".wav";
+            if (song && AssetImporter.GetAtPath(file) is AudioImporter imp && imp.defaultSampleSettings.loadType != AudioClipLoadType.CompressedInMemory)
+            {
+                var set = imp.defaultSampleSettings; // müzik açılmadan bellekte durur
+                set.loadType = AudioClipLoadType.CompressedInMemory;
+                imp.defaultSampleSettings = set;
+                imp.SaveAndReimport();
+            }
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(file);
+            if (clip == null) { missing += f.Name + " "; continue; }
+            f.SetValue(lib, clip);
+            n++;
+        }
+        EditorUtility.SetDirty(lib);
+        foreach (var guid in AssetDatabase.FindAssets("t:WeaponData", new[] { "Assets/Data/Weapons" }))
+        {
+            var w = AssetDatabase.LoadAssetAtPath<WeaponData>(AssetDatabase.GUIDToAssetPath(guid));
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(dir + "at_" + w.name + ".wav");
+            if (clip == null) { missing += w.name + " "; continue; }
+            w.fireSound = clip;
+            EditorUtility.SetDirty(w);
+            n++;
+        }
+        AssetDatabase.SaveAssets();
+        return n + " ses bağlı, eksik: " + (missing == "" ? "yok" : missing);
+    }
+
     static void CreateAudioManager()
     {
         const string path = "Assets/Data/SoundLibrary.asset";

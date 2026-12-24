@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// Açılıştaki paketin E ile alındığı ve bırakıldığı yer (HomeCargo). Yalnız kendi adımında tepki verir.
+// Açılışta E ile bir adımın yapıldığı yer: paketi al, bırak, aç, kaseti tak, TV'yi aç (HomeCargo). Yalnız kendi adımında tepki verir.
 public class HomeParcel : Interactable
 {
     [SerializeField] private Rect zone; // yerdeki alanı (dünya)
@@ -17,6 +17,6 @@ public class HomeParcel : Interactable
     }
 
     protected override Vector3 ClosestPoint(Vector3 from) => HomeToy.Closest(zone, from);
-    protected override bool CanReach() => HomeCargo.Step == step;
+    protected override bool CanReach() => HomeCargo.Stage == step;
     protected override void Interact() => Used?.Invoke();
 }

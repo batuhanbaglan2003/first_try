@@ -249,6 +249,12 @@ public static partial class PrototypeBuilder
         Debug.Log("[PrototypeBuilder] Arena kuruldu: " + scenePath);
     }
 
+    static void SetTalkFaces(GuideTalk talk)
+    {
+        SetSprites(talk, "faces", AsepriteLayer("HomePilotYuz", "Face", 18, new Vector2(0.5f, 0.5f)));
+        SetSprites(talk, "kidFaces", AsepriteLayer("HomeCocukYuz", "Face", 18, new Vector2(0.5f, 0.5f)));
+    }
+
     // Rehber pilotun arenadaki hâli (GDD 1.1): gövdesi ve balonu
     static void BuildArenaGuide(RectTransform canvas, WaveSpawner spawner, OrbSpawner orbs, RunTracker tracker, PlayerController player)
     {
@@ -265,7 +271,7 @@ public static partial class PrototypeBuilder
         so.FindProperty("fixedOrder").intValue = 4; // düşmanların arkasında
         so.ApplyModifiedPropertiesWithoutUndo();
         var talk = CreateLayer(canvas, "GuideTalk").gameObject.AddComponent<GuideTalk>();
-        SetSprites(talk, "faces", AsepriteLayer("HomePilotYuz", "Face", 3, new Vector2(0.5f, 0.5f)));
+        SetTalkFaces(talk);
         SetRefs(guide, ("talk", talk), ("body", body), ("spawner", spawner), ("orbs", orbs), ("tracker", tracker), ("player", player));
     }
 
@@ -357,7 +363,7 @@ public static partial class PrototypeBuilder
             w.displayName = "Mayın Bırakıcı"; w.damage = 35f; w.fireInterval = 0.7f; w.bulletSpeed = 0f; // 0.68: hasar 30 → 35 (+%15, O4)
             w.kind = WeaponKind.Mine; w.maxMines = 6; w.lifetime = 30f; w.bulletSize = new Vector2(6f, 6f);
             // 0.69: avcı mayın (kod Bullet.cs): 3 birim içine giren düşmana zıplar, patlayınca yakındaki mayınları zincirler; patlama 1,5 → 1,8
-            w.description = "Avcı mayın: yaklaşan düşmana zıplar, patlayınca yakındaki mayınları da patlatır. En fazla 6.";
+            w.description = "Yaklaşan düşmana zıplar, yakındaki mayınları da patlatır. En fazla 6.";
         });
         var flame = EnsureWeapon("AlevPuskurtucu", w =>
         {
@@ -395,6 +401,36 @@ public static partial class PrototypeBuilder
             w.description = "En yakın düşmana döner, 2 birimde patlar.";
         });
 
+        // Dördüncü sıra (17 Aralık notu 8)
+        var charge = EnsureWeapon("DolanTop", w =>
+        {
+            w.gunKick = 0.5f; w.cameraKick = 0.35f; w.fireShake = 0.25f; w.playerRecoil = 9f; w.flashScale = 1.8f; w.knockback = 1.6f; w.feel = WeaponFeel.Charge;
+            w.displayName = "Dolan Top"; w.damage = 60f; w.fireInterval = 0.25f; w.bulletSpeed = 13f;
+            w.chargeTime = 0.9f; w.chargeMinDamage = 0.25f; w.lifetime = 2f; w.bulletSize = new Vector2(15f, 15f);
+            w.description = "Basılı tut, büyüsün. Dolunca herkesi deler.";
+        });
+        var disc = EnsureWeapon("SekenDisk", w =>
+        {
+            w.gunKick = 0.22f; w.cameraKick = 0.09f; w.feel = WeaponFeel.Disc;
+            w.displayName = "Seken Disk"; w.damage = 14f; w.fireInterval = 0.5f; w.bulletSpeed = 14f;
+            w.bounces = 4; w.bounceBonus = 0.25f; w.lifetime = 5f; w.bulletSize = new Vector2(10f, 10f);
+            w.description = "Duvardan seker, her sekişte daha sert vurur.";
+        });
+        var orb = EnsureWeapon("ElektrikKuresi", w =>
+        {
+            w.gunKick = 0.25f; w.cameraKick = 0.1f; w.flashScale = 1.5f; w.knockback = 0f; w.feel = WeaponFeel.Orb;
+            w.displayName = "Elektrik Küresi"; w.damage = 4f; w.fireInterval = 1.4f; w.bulletSpeed = 3f; // hasar: bir çarpma
+            w.zapRange = 2.5f; w.zapInterval = 0.2f; w.zapTargets = 3; w.lifetime = 3.2f; w.bulletSize = new Vector2(8f, 8f);
+            w.description = "Yavaş gider, yakınındaki 3 düşmanı çarpar.";
+        });
+        var sticky = EnsureWeapon("YapiskanBomba", w =>
+        {
+            w.gunKick = 0.35f; w.cameraKick = 0.15f; w.playerRecoil = 3f; w.flashScale = 1.4f; w.feel = WeaponFeel.Sticky;
+            w.displayName = "Yapışkan Bomba"; w.damage = 42f; w.fireInterval = 0.8f; w.bulletSpeed = 11f;
+            w.stickTime = 1.2f; w.lifetime = 0.9f; w.bulletSize = new Vector2(8f, 8f);
+            w.description = "Düşmana ya da duvara yapışır, sonra patlar.";
+        });
+
         // Renk, mermi ve patlama silahın kimliği: varlık önceden varsa da her kurulumda yazılır (GDD 6.1-6.2)
         SetIdentity(single, false, EnemyColor.Red, 1, 0f);
         // 0.67: orb başına atışlar düştü (B paketi); Bomba ve Mayın 2 orb = 1 atış
@@ -412,7 +448,12 @@ public static partial class PrototypeBuilder
         SetIdentity(laser, true, EnemyColor.Blue, 5, 0f); // 0,5 sn = 1 orb
         SetIdentity(boomerang, true, EnemyColor.Yellow, 2, 0f);
         SetIdentity(rocket, true, EnemyColor.Green, 1, 2f);
-        return new[] { single, triple, sniper, auto, bomb, shotgun, ice, lightning, mines, flame, laser, boomerang, rocket };
+        SetIdentity(charge, true, EnemyColor.Red, 1, 0f);
+        SetIdentity(disc, true, EnemyColor.Blue, 2, 0f);
+        SetIdentity(orb, true, EnemyColor.Yellow, 1, 0f);
+        SetIdentity(sticky, true, EnemyColor.Green, 1, 2f);
+        sticky.orbsPerShot = 2;
+        return new[] { single, triple, sniper, auto, bomb, shotgun, ice, lightning, mines, flame, laser, boomerang, rocket, charge, disc, orb, sticky };
     }
 
     static void SetIdentity(WeaponData w, bool colored, EnemyColor color, int shotsPerOrb, float explosionRadius)
@@ -424,13 +465,27 @@ public static partial class PrototypeBuilder
         EditorUtility.SetDirty(w);
     }
 
+    const int LateWeaponCost = 1500; // dördüncü sıra, üçüncü sırayla aynı
+
     // Silah ağacı ve yükseltme maliyetleri (GDD 7). Elle ayarlanabilsin diye sadece yoksa oluşturulur.
     static UpgradeData EnsureUpgrades(WeaponData[] weapons)
     {
         const string path = "Assets/Data/Upgrades.asset";
         var data = AssetDatabase.LoadAssetAtPath<UpgradeData>(path);
         // Elle yapılan ayar korunur; sadece yapı ya da fiyat düzeni değişince (GDD 0.6, 0.7) baştan yazılır.
-        if (data != null && data.dataVersion >= UpgradeData.LatestVersion) return data;
+        if (data != null && data.dataVersion >= UpgradeData.LatestVersion)
+        {
+            // Sonradan eklenen silahlar listenin sonuna gelir, eldeki fiyatlara dokunulmaz
+            int had = data.weapons.Length;
+            if (had < weapons.Length)
+            {
+                System.Array.Resize(ref data.weapons, weapons.Length);
+                for (int i = had; i < weapons.Length; i++)
+                    data.weapons[i] = new UpgradeData.WeaponNode { weapon = weapons[i], unlockCost = LateWeaponCost };
+                EditorUtility.SetDirty(data);
+            }
+            return data;
+        }
 
         bool create = data == null;
         var fresh = ScriptableObject.CreateInstance<UpgradeData>();
@@ -442,7 +497,7 @@ public static partial class PrototypeBuilder
         }
         if (!create) Object.DestroyImmediate(fresh);
 
-        int[] costs = { 0, 60, 150, 150, 200, 500, 500, 500, 500, 1500, 1500, 1500, 1500 }; // GDD 7.1, silahın renginden
+        int[] costs = { 0, 60, 150, 150, 200, 500, 500, 500, 500, 1500, 1500, 1500, 1500, LateWeaponCost, LateWeaponCost, LateWeaponCost, LateWeaponCost }; // GDD 7.1, silahın renginden
         data.weapons = new UpgradeData.WeaponNode[weapons.Length];
         for (int i = 0; i < weapons.Length; i++)
             data.weapons[i] = new UpgradeData.WeaponNode { weapon = weapons[i], unlockCost = costs[i] };

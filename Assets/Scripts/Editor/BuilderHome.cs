@@ -85,7 +85,8 @@ public static partial class PrototypeBuilder
         }
         int At(float py) => HomeRoom.Order(HomePos(0f, py).y); // eşyanın yere bastığı satır
 
-        Part("Back", -1000);
+        if (night) Part("NightBack", -1000, true, "HomeNight"); // aynı kabuk, mor gölgesiz
+        else Part("Back", -1000);
         var skyDay = Part("SkyDay", -999, false);
         var skyEvening = Part("SkyEvening", -999, false);
         var bulbs = Part("BulbGlow", -998, false);
@@ -104,7 +105,7 @@ public static partial class PrototypeBuilder
         Part("Bed", At(174));
         Part("Nightstand", At(205));
         var lampGlow = Part("LampGlow", At(205) + 1, false);
-        Part("Castle", At(196));
+        var castle = Part("Castle", At(196));
         var truck = Part("Truck", At(202));
         var chest = Part("Chest", At(202));
         padCable.gameObject.SetActive(false);
@@ -154,9 +155,10 @@ public static partial class PrototypeBuilder
         }
         var lights = night ? new[]
         {
-            Lamp("TvLight", 166, 92, "#58A8FF", 9f, 1.3f), Lamp("ChestLight", 294, 164, "#A8D4FF", 4.5f, 1.3f),
-            Lamp("ShelfLight", 45, 74, "#FFC890", 3.2f, 0.8f), Lamp("DiskLight", 288, 90, "#B8C8FF", 2.6f, 0.7f),
-            Lamp("MoonLeft", 100, 104, "#8CA8FF", 3.5f, 0.5f), Lamp("MoonRight", 246, 104, "#8CA8FF", 3.5f, 0.5f),
+            // Işık adaları: oda karanlık, TV, sandık, kitaplık ve kabloların çevresi aydınlık
+            Lamp("TvLight", 166, 78, "#64A8FF", 10f, 4.2f), Lamp("ChestLight", 294, 170, "#96CDFF", 4.5f, 1f),
+            Lamp("ShelfLight", 45, 74, "#FFC482", 3.4f, 0.8f), Lamp("DiskLight", 288, 94, "#BECDFF", 2.8f, 0.6f),
+            Lamp("MoonLeft", 104, 104, "#A4C4E8", 3.2f, 0.2f), Lamp("MoonRight", 240, 104, "#A4C4E8", 3.2f, 0.2f),
             // Sırası CableLayers'la aynı: her rengin ışığı kablosuyla söner
             Lamp("CableRed", 166, 194, "#FF4058", 3f, 0.55f), Lamp("CableBlue", 240, 116, "#4080FF", 3f, 0.55f),
             Lamp("CableYellow", 218, 176, "#FFC030", 3f, 0.45f), Lamp("CableGreen", 246, 158, "#40E080", 3f, 0.5f),
@@ -167,6 +169,7 @@ public static partial class PrototypeBuilder
             Lamp("BulbsLeft", 41, 36, "#FFB450", 2.6f, 0.6f), Lamp("BulbsRight", 289, 36, "#FFB450", 2.6f, 0.6f),
         };
 
+        var cables = new Object[CableLayers.Length];
         if (night)
             for (int i = 0; i < CableLayers.Length; i++) // dört kablo TV'den kapıya, üstünde odalara akan sinyal
             {
@@ -174,7 +177,7 @@ public static partial class PrototypeBuilder
                 var cable = Part("Cable" + layer, -995 + (layer == "B" ? 1 : layer == "G" ? 2 : layer == "Y" ? 3 : 0), true, "HomeNight");
                 var flow = AddFlow(root, AsepriteLayer("HomeCables", "Flow" + layer, 16, center));
                 flow.GetComponent<SpriteRenderer>().sortingOrder = -991;
-                AddCable(root, color, 0f, new[] { lights[lights.Length - CableLayers.Length + i] }, cable.gameObject, flow);
+                cables[(int)color] = AddCable(root, color, 0f, new[] { lights[lights.Length - CableLayers.Length + i] }, cable.gameObject, flow);
             }
 
         // Çocuk: ayağı pivot, küçük ayak kutusuyla çarpar
@@ -203,6 +206,8 @@ public static partial class PrototypeBuilder
         SetSprites(child, "walk", AsepriteLayer(night ? "HomeWalkWhite" : "HomeWalk", "Body", 14, feet));
         SetSprites(child, "sitFrames", AsepriteLayer(night ? "HomeSitWhite" : "HomeSit", "Body", 2, feet));
 
+        AddChildRoomToys(root, night, night ? Lamp("BedLamp", 20, 172, "#FFA83C", 5.2f, 1.25f) : lights[0], castle.gameObject, input, childGo.transform);
+
         // Kamera: tam piksele yuvarlanan yakınlıkla çocuğu izler
         var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
         camGo.transform.position = new Vector3(0f, 0f, -10f);
@@ -210,7 +215,7 @@ public static partial class PrototypeBuilder
         cam.orthographic = true;
         cam.orthographicSize = 4.5f;
         cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = Hex("#0E0B16");
+        cam.backgroundColor = Hex(night ? "#0D0E11" : "#0E0B16");
         camGo.AddComponent<UniversalAdditionalCameraData>();
         camGo.AddComponent<AudioListener>();
         var homeCam = camGo.AddComponent<HomeCamera>();
@@ -245,7 +250,16 @@ public static partial class PrototypeBuilder
         SetRefs(seat, ("inputActions", input), ("player", childGo.transform), ("prompt", prompt), ("child", child), ("cam", homeCam),
             ("padFloor", padFloor.gameObject), ("padCable", padCable.gameObject), ("menu", menu), ("frame", frame.transform), ("flash", flash));
         var so = new SerializedObject(seat);
-        if (night) SetRefs(seat, ("replay", BuildHomeReplay(menu.transform)));
+        if (night)
+        {
+            Sprite Arcade(string layer) => AsepriteLayer("HomeTvArcade", layer, 1, center, 80f)[0];
+            var arcade = new GameObject("Arcade").AddComponent<SpriteRenderer>();
+            arcade.transform.SetParent(menu.transform, false);
+            arcade.sprite = Arcade("Locked");
+            arcade.sortingOrder = 601;
+            arcade.sharedMaterial = UnlitMaterial;
+            SetRefs(seat, ("replay", BuildHomeReplay(menu.transform)), ("arcade", arcade), ("arcadeOpen", Arcade("Open")));
+        }
         so.Update();
         SetSprites(seat, "found", CableLayers.Select(c => AsepriteLayer("HomeTvMenu", "Found" + c.layer, 1, center, 80f)[0]).ToArray());
         so.Update();
@@ -259,7 +273,7 @@ public static partial class PrototypeBuilder
 
         var room = root.gameObject.AddComponent<HomeRoom>();
         var global = CreateGlobalLight(1f);
-        global.color = night ? new Color(0.50f, 0.52f, 0.86f) : new Color(0.78f, 0.73f, 0.87f); // akşam; oyunda HomeRoom ayarlar
+        global.color = night ? new Color(0.12f, 0.13f, 0.18f) : new Color(0.78f, 0.73f, 0.87f); // akşam; oyunda HomeRoom ayarlar
         SetRefs(room, ("globalLight", global));
         so = new SerializedObject(room);
         if (night)
@@ -269,7 +283,8 @@ public static partial class PrototypeBuilder
             AddTruck(root, truck, input, childGo.transform);
             new GameObject("IntroGate").AddComponent<IntroGate>(); // yeni kayıtta gerçek eve yollar
             BuildHomeReturn(root, child, homeCam);
-            BuildHomeNightUses(input, childGo.transform, chest.gameObject, shelf.gameObject, desk.gameObject);
+            BuildInsert(root, child, homeCam, input, seat, lights[0], cables);
+            BuildHomeNightUses(input, childGo.transform, homeCam, chest.gameObject, shelf.gameObject, desk.gameObject);
             return;
         }
         void Fill(string field, GameObject[] items)
@@ -284,6 +299,17 @@ public static partial class PrototypeBuilder
         skyDay.gameObject.SetActive(false);
         beamDay.gameObject.SetActive(false);
         BuildRealHouse(input, child, homeCam, root, screen, lights[2], global, cushion.gameObject, padFloor.gameObject, padCable.gameObject);
+
+        // Son sahnenin gecesi: başucu lambası (lights[0]) dışında akşamdan kalan her şey söner
+        var backDrop = root.Find("Back").gameObject;
+        SpriteRenderer NightPart(string layer, int order, bool lit) => Part(layer, order, lit, "HomeNight");
+        var nightOn = new[] { NightPart("NightBack", -1000, true), NightPart("NightSky", -999, false), NightPart("NightBulbs", -998, false), NightPart("NightBeam", -997, false) }.Select(s => s.gameObject)
+            .Concat(new[] { Lamp("MoonLeft", 104, 104, "#A4C4E8", 3.2f, 0.2f), Lamp("MoonRight", 240, 104, "#A4C4E8", 3.2f, 0.2f) }.Select(l => l.gameObject)).ToArray();
+        foreach (var g in nightOn) g.SetActive(false);
+        so.Update();
+        Fill("nightOn", nightOn);
+        Fill("nightOff", lights.Skip(1).Select(l => l.gameObject).Concat(new[] { skyEvening, bulbs, beamEvening, screen, deskGlow }.Select(s => s.gameObject)).Append(backDrop).ToArray());
+        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     // Bitmiş kasetin kanal ekranı (HomeReplay): TV ekranıyla aynı tuval, kasetlerin önünde
@@ -312,6 +338,8 @@ public static partial class PrototypeBuilder
         SetRefs(replay, ("back", Add("Back", rooms[0], 610)), ("actor", Add("Actor", bosses[0], 611)),
             ("title", Add("Title", names[0], 612)), ("dot", Add("Dots", dots[0], 612)), ("snow", Add("Snow", snow[0], 620)));
         Add("Arrows", Load("Arrows")[0], 612);
+        Sprite Arcade(string layer) => AsepriteLayer("TvArcade", layer, 1, center, 80f)[0];
+        SetRefs(replay, ("chain", Add("Chain", Arcade("Chain"), 613)), ("lockedMachine", Arcade("Locked")));
         SetSprites(replay, "rooms", rooms);
         SetSprites(replay, "plain", First(keys.Select(k => "Arc" + k).ToArray()));
         SetSprites(replay, "bosses", bosses);
@@ -370,8 +398,97 @@ public static partial class PrototypeBuilder
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 
+    // Renkli kaseti taşıma ve takma (HomeInsert). Çizimler son_oyun.py
+    static void BuildInsert(Transform root, HomeChild child, HomeCamera cam, InputActionAsset input, HomeSeat seat, Light2D tvLight, Object[] cables)
+    {
+        var center = new Vector2(0.5f, 0.5f);
+        string[] keys = { "R", "B", "Y", "G" };
+        int tv = HomeRoom.Order(HomePos(0f, 100f).y);
+        var go = new GameObject("Insert");
+        go.transform.SetParent(root, false);
+        go.AddComponent<SpriteRenderer>(); // çizimi yok, Interactable ister
+        var insert = go.AddComponent<HomeInsert>();
+        SpriteRenderer Add(string name, int order, bool lit, Transform parent = null)
+        {
+            var sr = new GameObject(name).AddComponent<SpriteRenderer>();
+            sr.transform.SetParent(parent != null ? parent : go.transform, false);
+            sr.sortingOrder = order;
+            if (!lit) sr.sharedMaterial = UnlitMaterial;
+            return sr;
+        }
+        var prompt = CreatePrompt(go, 0f);
+        prompt.transform.position = HomePos(206f, 50f);
+        prompt.GetComponent<SpriteRenderer>().sortingOrder = 590;
+        var target = BuildHomeTarget(go.transform, child.transform, cam.GetComponent<Camera>());
+        var snow = Add("Static", tv + 8, false);
+        snow.transform.position = HomePos(166.5f, 61f);
+        var glow = AddPointLight(go, Color.white, 2.8f, 1.1f);
+        SetRefs(insert, ("inputActions", input), ("player", child.transform), ("prompt", prompt), ("child", child), ("target", target), ("seat", seat),
+            ("held", Add("Held", 0, false)), ("tape", Add("FlyingTape", 571, false)), ("console", Add("ConsoleTape", tv + 3, true)), ("screen", Add("ReadyScreen", tv + 8, false)), ("snow", snow),
+            ("ownTape", AsepriteLayer("SonKaset", "Grey", 1, center)[0]), ("emptyConsole", GameObject.Find("Room/Return/ConEmpty")), ("glow", glow), ("tvLight", tvLight));
+        SetSprites(insert, "heldFrames", keys.SelectMany(k => AsepriteLayer("HomeKucak", "Held" + k, 2, new Vector2(0.5f, 0f))).ToArray());
+        SetSprites(insert, "consoles", keys.Select(k => AsepriteLayer("HomeKasetTak", "Con" + k, 1, center)[0]).ToArray());
+        SetSprites(insert, "screens", keys.Select(k => AsepriteLayer("HomeKasetTak", "Ready" + k, 1, center)[0]).ToArray());
+        SetSprites(insert, "tapes", keys.Select(k => AsepriteLayer("HomeParca", "Tape" + k, 1, center)[0]).ToArray());
+        SetSprites(insert, "snows", AsepriteLayer("HomePilotKar", "Snow", 4, center));
+        SetSprites(insert, "sparks", AsepriteLayer("EvBits", "SparkGlow", 4, center));
+        SetArray(insert, "cables", cables);
+        var so = new SerializedObject(insert);
+        so.FindProperty("zone").rectValue = new Rect(HomePos(193f, 104f), new Vector2(26f / 16f, 0.3f));
+        foreach (var (field, at) in new[] { ("consoleSlot", HomePos(204f, 69f)), ("box", HomePos(127f, 60f)), ("consoleTop", HomePos(209f, 62f)), ("seatTop", HomePos(166f, 131f)) })
+            so.FindProperty(field).vector2Value = at;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // Sıradaki yeri gösteren ışık ve ok (HomeTarget)
+    static HomeTarget BuildHomeTarget(Transform parent, Transform child, Camera cam)
+    {
+        var target = new GameObject("Target").AddComponent<HomeTarget>();
+        target.transform.SetParent(parent, false);
+        var arrow = new GameObject("Arrow").AddComponent<SpriteRenderer>();
+        arrow.transform.SetParent(target.transform, false);
+        arrow.sprite = AsepriteLayer("EvOk", "Arrow", 1, new Vector2(0.5f, 0.5f))[0];
+        arrow.sortingOrder = 594;
+        arrow.sharedMaterial = UnlitMaterial;
+        var glow = AddPointLight(target.gameObject, Hex("#FFDFA0"), 2.2f, 0.5f);
+        SetRefs(target, ("arrow", arrow), ("glow", glow), ("child", child), ("cam", cam));
+        return target;
+    }
+
+    // Tur sonucu (RunSummary): TV ekranında dolan dört kaset, sonra cüzdana uçan orb'lar
+    static void BuildRunSummary(HomeCamera cam, HubHud hud, SpriteRenderer orb)
+    {
+        var center = new Vector2(0.5f, 0.5f);
+        Sprite One(string layer) => AsepriteLayer("TvSonuc", layer, 1, center, 80f)[0];
+        var source = new GameObject("RunSummary");
+        source.transform.position = HomePos(166, 60);
+        var screen = new GameObject("Screen");
+        screen.transform.SetParent(source.transform, false);
+        SpriteRenderer Add(string name, Sprite sprite, int order)
+        {
+            var sr = new GameObject(name).AddComponent<SpriteRenderer>();
+            sr.transform.SetParent(screen.transform, false);
+            sr.sprite = sprite;
+            sr.sortingOrder = order;
+            sr.sharedMaterial = UnlitMaterial;
+            return sr;
+        }
+        Add("Back", One("Back"), 630);
+        var snows = AsepriteLayer("HomeTekrar", "Snow", 2, center, 80f);
+        var titles = new[] { "Kacis", "Kopma", "Bitti", "Escaped", "Lost", "Won" }.Select(One).ToArray();
+        var summary = source.AddComponent<RunSummary>();
+        SetRefs(summary, ("cam", cam), ("screen", screen), ("title", Add("Title", titles[0], 632)), ("snow", Add("Snow", snows[0], 640)),
+            ("spark", One("Spark")), ("material", UnlitMaterial), ("source", source.transform), ("orbPrefab", orb), ("hud", hud));
+        SetSprites(summary, "cells", new[] { "R", "B", "Y", "G" }.Select(k => One("Cell" + k)).ToArray());
+        SetSprites(summary, "noise", AsepriteLayer("TvSonuc", "Noise", 2, center, 80f));
+        SetSprites(summary, "digits", AsepriteLayer("TvSonuc", "Digits", 10, center, 80f));
+        SetSprites(summary, "titles", titles);
+        SetSprites(summary, "snows", snows);
+        screen.SetActive(false);
+    }
+
     // Gece eşyaların işleri: sandık silahlar, kitaplık gelişimler, masa kaydet ve çık.
-    static void BuildHomeNightUses(InputActionAsset input, Transform child, GameObject chest, GameObject shelf, GameObject desk)
+    static void BuildHomeNightUses(InputActionAsset input, Transform child, HomeCamera homeCam, GameObject chest, GameObject shelf, GameObject desk)
     {
         var upgrades = AssetDatabase.LoadAssetAtPath<UpgradeData>("Assets/Data/Upgrades.asset");
         var canvas = CreateCanvas();
@@ -380,11 +497,14 @@ public static partial class PrototypeBuilder
         SetRefs(hud, ("orbIcon", GameSprite("IconOrb")));
         SetSprites(hud, "orbIcons", OrbIconSprites());
         var treeUI = CreateLayer(canvas, "WeaponTree").gameObject.AddComponent<WeaponTreeUI>();
-        SetRefs(treeUI, ("upgrades", upgrades), ("orbIcon", GameSprite("IconOrb")), ("cardSprite", LoadSprite("Card")));
+        var middle = new Vector2(0.5f, 0.5f);
+        Sprite Shelf(string layer) => AsepriteLayer("MenuRaf", layer, 1, middle, 1f)[0];
+        SetRefs(treeUI, ("upgrades", upgrades), ("back", AsepriteLayer("MenuSandik", "Back", 1, middle, 1f)[0]), ("demoHero", ExistingFrames("Player", "Body", 4, 1)[0]));
+        SetSprites(treeUI, "demoEnemy", ExistingFrames("Runner", "Body", 0, 4));
         SetSprites(treeUI, "orbIcons", OrbIconSprites());
         var upgradeUI = CreateLayer(canvas, "UpgradeStand").gameObject.AddComponent<UpgradeStandUI>();
-        SetRefs(upgradeUI, ("upgrades", upgrades), ("orbIcon", GameSprite("IconOrb")));
-        SetSprites(upgradeUI, "rowIcons", UpgradeIconSprites() ?? new[] { HudSprite("HudHeart", 0, 1) ?? LoadSprite("Heart"), GameSprite("IconSpeed"), GameSprite("IconMagnet"), GameSprite("IconDash"), HudSprite("HudShield", 0, 2) ?? GameSprite("IconShield") });
+        SetRefs(upgradeUI, ("upgrades", upgrades), ("back", Shelf("Back")), ("glow", Shelf("Light")));
+        SetSprites(upgradeUI, "items", Enumerable.Range(0, 5).Select(i => Shelf("Item" + i)).ToArray());
         SetSprites(upgradeUI, "orbIcons", OrbIconSprites());
         SetRefs(CreateLayer(canvas, "Pause").gameObject.AddComponent<PauseMenu>(), ("treeUI", treeUI), ("upgradeUI", upgradeUI));
         var exitScreen = CreateLayer(canvas, "Exit").gameObject.AddComponent<ExitScreen>();
@@ -400,11 +520,8 @@ public static partial class PrototypeBuilder
         SetRefs(shelf.AddComponent<UpgradeStand>(), ("inputActions", input), ("player", child), ("ui", upgradeUI), ("prompt", Prompt(shelf, 44, 28)));
         SetRefs(desk.AddComponent<ExitDesk>(), ("inputActions", input), ("player", child), ("screen", exitScreen), ("prompt", Prompt(desk, 288, 70)));
 
-        // Tur özeti: arenadan dönünce orb'lar TV'den çıkıp cüzdana uçar
         var orb = BuildSummaryOrb();
-        var source = new GameObject("RunSummary");
-        source.transform.position = HomePos(166, 60);
-        SetRefs(source.AddComponent<RunSummary>(), ("source", source.transform), ("orbPrefab", orb), ("hud", hud));
+        BuildRunSummary(homeCam, hud, orb);
         CreateAudioManager();
         BuildHouse(input, child, labels, orb);
     }

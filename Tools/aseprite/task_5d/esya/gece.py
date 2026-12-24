@@ -1,6 +1,6 @@
 # Evin gece kopyası: aynı oda parçaları (HomeRoom), üstüne yalnız değişen parçalar → HomeNight.aseprite
 # python Tools/aseprite/task_5d/esya/gece.py
-import random
+import math
 from parcala import *
 import masa, sandik
 CK = dict(r=('5E1C2C', 'D8424E', 'FF8A8A'), b=('1E3470', '4080E8', '90C4FF'), y=('6A4C1C', 'E8B432', 'FFE88A'), g=('1C5236', '3CB464', '92F0A8'))
@@ -9,16 +9,49 @@ def path(pts): # 45 derece kırılan yol
     for (a, b), (d, e) in zip(pts, pts[1:]):
         n = max(abs(d - a), abs(e - b), 1); P += [(round(a + (d - a) * i / n), round(b + (e - b) * i / n)) for i in range(n)]
     return P + [pts[-1]]
+def street(q0, ws=None): # ws: pencerelerin ortası; pencereden görünen sıradan sokak: karşı evler, sokak lambası, çit
+    ys = [y for _, y in q0]; y0, y1 = min(ys), max(ys); out = {}
+    for i, m in enumerate(ws or [w[0] for w in WS]):
+        cam = [q for q in q0 if abs(q[0] - m) <= 14]; a = C(); left = i == 0
+        for x, y in cam: out[x, y] = X(('16243A', '1B2C46', '213553', '294060')[max(0, min(3, int((y - y0) / (y1 - y0) * 4)))])
+        def home(x, w, h, k, k2, win):
+            b = y1 + 1; a.r(x, b - h, w, h, k); a.r(x, b - h, w, 1, k2)
+            for r in range(5): a.r(x - 1 + r, b - h - 1 - r, w + 2 - 2 * r, 1, k2) if w + 2 - 2 * r > 0 else None
+            for u, v in win: a.r(x + u, b - v, 2, 3, 'F0C878')
+        if left:
+            home(m - 14, 13, 13, '2B3A4C', '1C2836', ((3, 9),)); home(m + 2, 13, 9, '24323F', '182430', ())
+        else:
+            home(m - 14, 11, 9, '24323F', '182430', ()); home(m + 1, 14, 14, '2B3A4C', '1C2836', ((4, 10), (9, 10)))
+        l = m + 7 if left else m - 8
+        a.r(l, y1 - 17, 1, 18, '10161E'); a.r(l - 2, y1 - 18, 4, 1, '10161E'); a.r(l - 2, y1 - 17, 2, 1, 'FFE2A0')
+        [a.r(m - 14 + t, y1 - 2, 1, 3, '46566A') for t in range(0, 28, 2)]; a.r(m - 14, y1 - 1, 28, 1, '3A4A5C')
+        for q, v in a.d.items():
+            if q in q0: out[q] = X(v) if isinstance(v, str) else v
+    return out
+def shaft(): # camdan içeri düşen ışık: pencerenin biçimi, uzadıkça açılır ve söner
+    out = {}
+    for m, _ in WS:
+        s = 1 if m < cx else -1
+        for y in range(88, 150):
+            t = (y - 88) / 62; mid = m + s * t * 16; half = 11 + t * 8
+            for x in range(int(mid - half), int(mid + half) + 1):
+                u = (x - mid) / half; edge = min(1, (1 - abs(u)) * 4); bar = .35 if abs(u) < .10 or abs(t - .42) < .035 else 1
+                out[x, y] = max(out.get((x, y), 0), (1 - t) ** 1.1 * edge * bar)
+    return out
+def neutral(d, rug=True): # odanın kabuğu: mor gölgeler nötre döner, halı TV'nin mavi ışığında kırmızı kalır
+    out = {}
+    for (x, y), v in d.items():
+        r, g_, b_ = v[:3]
+        if rug and 100 <= x < 232 and 88 <= y < 156 and r > g_ * 1.35 and r > b_: g_, b_ = min(g_, r * .46), min(b_, r * .36)
+        elif not rug and b_ > g_ * 1.12 and r > g_ and r < b_: m = r * .3 + g_ * .59 + b_ * .11; r, g_, b_ = m * .92, m, m * 1.14 # mor boya: mavimsi gri
+        elif b_ > g_ and r > g_ and r < b_ * 1.5: g_ = max(g_, (r + b_) / 2 * .88)
+        out[x, y] = (r, g_, b_)
+    return out
 def night():
     tv2.W, tv2.H = W0, H0; D, _ = build_layers(); N = {}
-    # gökyüzü yerine boşluk: mor-lacivert sis ve yıldızlar
-    s = C(); rnd = random.Random(12); ys = [y for _, y in D['SkyDay']]; y0, y1 = min(ys), max(ys)
-    for x, y in D['SkyDay']:
-        t = (y - y0) / (y1 - y0); m = min(WS, key=lambda w: abs(x - w[0]))[0]; b = ((x - m) * .7 + (y - y0) - 18) / 7 # çapraz sis kuşağı
-        k = '6E4A9A' if abs(b) < .45 else '4E3C86' if abs(b) < 1 else '30306E' if abs(b) < 1.7 else '20245A' if t < .6 else '262A64'; s.p(x, y, k)
-        if rnd.random() < .045: s.p(x, y, rnd.choice(('F4F6FF', 'B8C8FF', 'FFD8F0')))
-    N['NightSky'] = s.d
-    N['NightBeam'] = {q: (*X('8CB4FF'), 58) for q in D['BeamDay']}
+    N['NightBack'] = neutral(D['Back'])
+    N['NightSky'] = street(set(D['SkyDay']))
+    N['NightBeam'] = {q: (*X('A4C4E8'), round(40 * a)) for q, a in shaft().items() if q in D['Back'] and a > .03}
     bk = list('rbyg'); xs = sorted({q[0] for q in D['BulbGlow']}); gr = []
     for x in xs:
         if gr and x - gr[-1][-1] <= 1: gr[-1].append(x)
@@ -67,6 +100,6 @@ def night():
 if __name__ == '__main__':
     kg, kp = kid(); D, N = night(); print({k: len(v) for k, v in N.items()}); ase('HomeNight', W0, H0, [(k, [v]) for k, v in N.items()]); ase('HomeCables', W0, H0, [('Flow' + n.upper(), f) for n, f in FLOW.items()], .06)
     P = {}
-    for d in [D['Back'], N['NightSky'], N['NightBeam'], N['NightBulbs'], *[N['Cable' + n] for n in 'RBGY'], D['Shelf'], N['PhotoMissing'], N['ShelfBooks'], D['Tv'], D['ScreenOn'], D['Desk'], N['DeskClear'], N['Disk'], D['Bag'], D['Chair'], D['Bed'], D['Nightstand'], N['LampOff'], D['Castle'], D['Truck'], D['Chest'], N['ChestWeapons'], D['Cushion'], D['PadFloor']]:
+    for d in [N['NightBack'], N['NightSky'], N['NightBeam'], N['NightBulbs'], *[N['Cable' + n] for n in 'RBGY'], D['Shelf'], N['PhotoMissing'], N['ShelfBooks'], D['Tv'], D['ScreenOn'], D['Desk'], N['DeskClear'], N['Disk'], D['Bag'], D['Chair'], D['Bed'], D['Nightstand'], N['LampOff'], D['Castle'], D['Truck'], D['Chest'], N['ChestWeapons'], D['Cushion'], D['PadFloor']]:
         for q, v in d.items(): a = v[3] / 255 if len(v) > 3 else 1; o = P.get(q, (0, 0, 0)); P[q] = tuple(o[t] * (1 - a) + v[t] * a for t in range(3))
     big([[P.get((x, y), (14, 11, 22)) for x in range(W0)] for y in range(H0)], 'docs/mockups/5d/oda/gece_parca_denetim.png', 4)

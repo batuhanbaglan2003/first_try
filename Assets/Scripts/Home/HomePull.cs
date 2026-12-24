@@ -106,17 +106,38 @@ public class HomePull : MonoBehaviour
             yield return null;
         }
         screen.enabled = false;
-        yield return Wait(1.1f);
-
-        foreach (float amount in new[] { 0.35f, 0.8f })
-        {
-            StaticVeil.Show(amount, screen.sharedMaterial);
-            Sfx.Play(Sfx.Lib?.tubeFlow, 0.3f);
-            yield return Wait(0.12f);
-        }
+        yield return Wait(0.8f);
+        yield return Break();
         Arrived = true;
         GameState.Instance.SetIntroStep(HomeCargo.Done);
         SceneLoader.LoadHome();
+    }
+
+    // Yayın bozulur: oda dalgalanır, renkleri ayrılır, görüntü yukarı kayar ve karıncalanmada kaybolur.
+    // Öbür evde aynı karıncalanmadan çıkılır (HomeGuide.WakeScene)
+    private static IEnumerator Break()
+    {
+        const float time = 2.2f;
+        yield return ScreenWave.Take();
+        var glass = CrtEffect.Instance != null ? CrtEffect.Instance.gameObject : null; // gerçek evde kapalı (HomeRoom)
+        float roll = 0f, sound = 0f, burst = 0f;
+        for (float t = 0f; t < time; t += Delta)
+        {
+            float k = t / time;
+            if (k > 0.5f) roll += Delta * (k - 0.5f) * 4f;
+            if (k > 0.3f && glass != null && !glass.activeSelf) // oda bir televizyon görüntüsüne döner
+            {
+                glass.SetActive(true);
+                burst = 0.15f;
+            }
+            burst -= Delta;
+            ScreenWave.Set(k, roll);
+            TvFeel.Static(burst > 0f ? 0.85f : Mathf.Max((k - 0.45f) / 0.55f, Mathf.PerlinNoise(t * 5f, 3f) > 0.6f ? 0.3f : 0.05f));
+            if ((sound -= Delta) <= 0f) { sound = 0.4f; Sfx.Play(Sfx.Lib?.tvStatic, 0.3f + 0.7f * k); }
+            yield return null;
+        }
+        TvFeel.Static(1f);
+        yield return Wait(0.4f);
     }
 
     // Işıklar çocuğu minderiyle kaldırır: bundan sonra ikisi de hazır karelerdedir

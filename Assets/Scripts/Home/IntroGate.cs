@@ -8,6 +8,6 @@ public class IntroGate : MonoBehaviour
     {
         if (GameState.Instance.Data.introStep >= HomeCargo.Done) return;
         if (Camera.main != null) Camera.main.cullingMask = 0; // geçilene kadar öbür ev bir an görünmesin
-        SceneLoader.LoadIntro();
+        SceneLoader.LoadRealHome();
     }
 }

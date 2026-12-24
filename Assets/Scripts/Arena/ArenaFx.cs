@@ -70,7 +70,7 @@ public class ArenaFx : MonoBehaviour
         Color c = e.ColorType.ToColor();
         // Ölüm çizimi (16 Aralık): alev, yıldırım ve buz kendi ölüm efektini oynatır
         var w = e.LastHitWeapon;
-        bool weaponDeath = !e.IsGuardian && (e.IsSlowed || w != null && (w.feel == WeaponFeel.Flame || w.feel == WeaponFeel.Lightning || w.feel == WeaponFeel.Ice));
+        bool weaponDeath = !e.IsGuardian && (e.IsSlowed || w != null && (w.feel == WeaponFeel.Flame || w.feel is WeaponFeel.Lightning or WeaponFeel.Orb || w.feel == WeaponFeel.Ice));
         var es = e.GetComponent<EnemySprite>();
         if (!weaponDeath && es != null && es.DeathFrames is { Length: > 0 } df && e.BodySprite != null)
         {

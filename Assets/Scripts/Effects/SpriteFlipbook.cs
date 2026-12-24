@@ -8,6 +8,7 @@ public class SpriteFlipbook : MonoBehaviour
     [SerializeField] private Sprite[] frames;
     [SerializeField] private float fps = 8f;
     [SerializeField] private bool loop = true;
+    [SerializeField] private float startAt; // yan yana duranlar aynı anda kıpırdamasın (saniye)
 
     private SpriteRenderer sr;
     private float timer;
@@ -16,7 +17,7 @@ public class SpriteFlipbook : MonoBehaviour
 
     private void OnEnable()
     {
-        timer = 0f;
+        timer = startAt;
         if (sr != null && frames != null && frames.Length > 0) sr.sprite = frames[0];
     }
 

@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Bumerang
   description: "9 birim gidip ucunda yar\u0131m saniye d\xF6ner ve \xF6\u011F\xFCt\xFCr, sonra geri gelir. Her \u015Feyi deler."
   displayNameEn: Boomerang
-  descriptionEn: Flies 9 units, spins in place for half a second grinding enemies, then comes back. Pierces everything.
+  descriptionEn: Flies 9 units, spins there for half a second, then returns. Pierces everything.
   kind: 0
   damage: 20
   fireInterval: 0.55
@@ -53,6 +53,14 @@ MonoBehaviour:
   icePatchRadius: 0
   icePatchTime: 3
   icePatchSlow: 0.4
+  chargeTime: 0
+  chargeMinDamage: 0.25
+  bounces: 0
+  bounceBonus: 0
+  zapRange: 0
+  zapInterval: 0.2
+  zapTargets: 3
+  stickTime: 0
   colored: 1
   color: 2
   shotsPerOrb: 2
@@ -66,6 +74,7 @@ MonoBehaviour:
   - {fileID: 6810851207348063124, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   - {fileID: -1949373228707647443, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   fireFrameTime: 0.065
+  chargeFrames: []
   bulletSprite: {fileID: -1557427074364932548, guid: 794e335b0ca784f42aef4bb41097bd9c, type: 3}
   bulletFrames:
   - {fileID: -1557427074364932548, guid: 794e335b0ca784f42aef4bb41097bd9c, type: 3}
@@ -78,4 +87,4 @@ MonoBehaviour:
   - {fileID: 1333023985772660656, guid: cc956198e74c4e349937bc8b00e8d62f, type: 3}
   - {fileID: -8846867954449470219, guid: cc956198e74c4e349937bc8b00e8d62f, type: 3}
   hitFrameTime: 0.06
-  fireSound: {fileID: 0}
+  fireSound: {fileID: 8300000, guid: 5cda393889de5b547a09c28cfd9862bb, type: 3}

@@ -53,6 +53,14 @@ MonoBehaviour:
   icePatchRadius: 0
   icePatchTime: 3
   icePatchSlow: 0.4
+  chargeTime: 0
+  chargeMinDamage: 0.25
+  bounces: 0
+  bounceBonus: 0
+  zapRange: 0
+  zapInterval: 0.2
+  zapTargets: 3
+  stickTime: 0
   colored: 1
   color: 0
   shotsPerOrb: 1
@@ -67,6 +75,7 @@ MonoBehaviour:
   - {fileID: 2532155869265160494, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   - {fileID: -3996463281216345045, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   fireFrameTime: 0.075
+  chargeFrames: []
   bulletSprite: {fileID: 9049182003594157322, guid: 622d1529dd5450b47aa37a622ea33424, type: 3}
   bulletFrames:
   - {fileID: 9049182003594157322, guid: 622d1529dd5450b47aa37a622ea33424, type: 3}
@@ -77,4 +86,4 @@ MonoBehaviour:
   - {fileID: 6808398591119333057, guid: 1cec596883e97f7429300a1a4829ae84, type: 3}
   - {fileID: 1432594998197420680, guid: 1cec596883e97f7429300a1a4829ae84, type: 3}
   hitFrameTime: 0.06
-  fireSound: {fileID: 0}
+  fireSound: {fileID: 8300000, guid: 991aee0f5ddb04645848f55ca0c70ebb, type: 3}

@@ -23,6 +23,89 @@ Durumu güncel tut: `[ ]` yapılacak, `[~]` devam ediyor, `[x]` bitti.
 - Yeni fikirler aşamayı bozmasın: `docs/GDD.md` sonundaki "Belki sonra" bölümüne yazılır.
 - Geçmiş notlar: docs/arsiv/PLAN_GECMIS.md
 
+## 24 Aralık test notları: yeni paketler (sıra onaylı)
+Sıra: tek seferde tek paket. Görsel işlerde önce taslak, onay, sonra kod. Paket bitince kullanıcı oynar, sonra commit.
+
+| Paket | İçerik | Maddeler | Durum |
+|---|---|---|---|
+| 1. Hızlı düzeltmeler | Kasalı ekranda orb sayaçları, iki ekran modunun gösterilmesi, orb'ların yerde kalma süresi, hızlı başlangıç | 15, 16, 18 | [~] 24 Aralık'ta oyunda, kısa denetimden geçti; kullanıcı denemesi bekliyor |
+| 2. Senaryo ve kişilik | Bütün konuşmaların metni: uyanış, keşif, tanışma, tur dönüşü, kapılar, boss öncesi ve sonrası. Önce metin onaylanır, sonra sahneler | 6, 8, 11 | [~] onaylanan `docs/SENARYO.md` 24 Aralık'ta oyunda, kısa denetimden geçti; kullanıcı denemesi bekliyor |
+| 3. Öbür boyut | Farklı mekân hissi, ışık adaları, pencereler ve camdan düşen ışık | 13, 14 | [~] altı oda ve koridor 24 Aralık'ta yeni ışıkta, kullanıcı denemesi bekliyor. Kullanıcı boşluk ve kopan duvar istemiyor, ışığı beğendi, moru sevmiyor; onaylanan taslak `docs/mockups/5d/boyut/c_ayni_ev.png` |
+| 4. Ev önü ve açılış | Canlı ev önü, yürünen sokak, etkileşimler, gizemli kurye ve kutu, yönlendirme, kaseti elle takma | 1, 2, 3, 4, 5, 7 | [~] onaylanan taslaklar (`docs/mockups/5d/sokak/`) 24 Aralık'ta oyunda, kısa denetimden geçti; kullanıcı denemesi bekliyor. 7. maddenin odadaki eşyaları (top, çekmece, ayıcık, komodin lambası) 5. pakette |
+| 5. Ev içi etkileşimler | Top, çekmece, ayıcık, komodin lambası ve diğer odalara yenileri | 7, 12 | [~] 17 etkileşim ve dört ipucu resmi 24 Aralık'ta oyuna kondu, kullanıcı denemesi bekliyor |
+| 6. Menüler | Tur sonu, silah ve gelişim ekranları (renk başına 4 silah yeriyle), zincirli arcade makinesi ve TV'de kilitli arcade | 9, 10, 17 | [~] 24 Aralık'ta oyuna kondu (iki menüde de A, canlı silah gösterimi, TV'de tur sonucu, zincirli arcade), kullanıcı denemesi bekliyor |
+| 7. Yeni silah seti | Her renge bir silah daha (17 Aralık notu 8) | 19 | [~] 24 Aralık'ta oyuna kondu (Dolan Top, Seken Disk, Elektrik Küresi, Yapışkan Bomba), kullanıcı denemesi bekliyor |
+| 8. Ses | Efektler, sonra müzik (aşama 6) | 20 | [~] savaş ve menü sesleri 25 Aralık'ta oyunda, kullanıcı denemesi bekliyor. Müzik 25 Aralık'ta oyunda: ev, Arena 1 ve her boss'a ayrı tema; kullanıcı denemesi bekliyor. Ev ve hikâye sesleri de 25 Aralık'ta oyunda, kullanıcı denemesi bekliyor |
+
+Sonra: denge turu (5c, 5. parça), tekrar oynama konuşması (J), arkadaş testi, yayın.
+
+Maddeler (kullanıcının sözlerinden özet) ve kodda bulunan nedenler:
+- 1. Ev önü tek resim gibi. Parçalar ayrı sprite, ama ışık çizimin içinde ve hiçbir şey kıpırdamıyor. Kargo aracının far ışığı da sert kesiliyor.
+- 2. Evin önünden öteye, yolda yürünebilsin.
+- 3. Ev önünde etkileşim yok (ağaç, posta kutusu...).
+- 4. Kurye ve kargo gizemli olsun: lanetli oyunu atıp kaçan adam.
+- 5. Paketin nereye götürüleceği belli değil, yönlendirme lazım.
+- 6. Uyanıştan sonra her şey çok hızlı: keşif, şaşırma, karşılıklı konuşma, neden savaştığımız yok. Boss'larda da öğretici olsun, oyuna nasıl girileceği söylensin.
+- 7. Kaseti kutudan al, tak, TV'yi aç, otur. Odada top, çekmece, ayıcık, komodin lambası.
+- 8. Şakalar kötü, pilot ve çocuk kişiliksiz. (Çocuk hiç konuşmuyor.)
+- 9. Tur sonu ekranı eski (RunSummary: uçan orb'lar ve iki satır yazı).
+- 10. Silah ve gelişim ekranları yenilensin; kasalı ekrana sığmıyor (panel 600x340 ve 480x300, camın yüksekliği yaklaşık 286).
+- 11. Diyaloglar artsın.
+- 12. Ev içi etkileşimler artsın (kullanıcı çok seviyor).
+- 13. Öbür boyut evin gece hâli gibi; daha karanlık, ışığı etkili, başka bir yer olsun. Abartmadan; simsiyah değil.
+- 14. Camdan düşen ışık ve pencere manzarası kötü ("kar mı yağıyor"). Işık, gündüz çiziminin maviye boyanmış hâli; manzara rastgele beyaz noktalar.
+- 15. Kasalı ekranda orb'lar görünmüyor: sayı yalnız renkli silahın yuvasında yazıyor, silahı olmayan rengin orb'u hiç görünmüyor. İki ekran modu olduğu (F8) hiçbir yerde anlatılmıyor.
+- 16. Başlangıç çok uzun: ilk renkli silah 60 kırmızı, ilk dalga en iyi ihtimalle yaklaşık 25-30 kırmızı veriyor.
+- 17. Arcade makinesi salonda zincirli dursun, denenince titresin; TV'de de kilitli görünsün. Ana boss yenilince açılsın.
+- 18. Orb'lar 8 saniyede sönüyor, oyunun başında yetişilmiyor.
+- 19. Her renge bir silah daha.
+- 20. Ses yok (ses dosyası hiç eklenmedi, SoundLibrary boş).
+
+## 24 Aralık, ikinci test: hikâye ve açılış planı (sıra onaylı)
+Paket 8'den (ses) önce yapılır. Notların tamamı aşağıda, her birinin paketi yanında.
+
+| Paket | İçerik | Notlar | Durum |
+|---|---|---|---|
+| 9. Hızlı düzeltmeler | Düşen zincir ve kilit birkaç saniye sonra kaybolur. TV'de kasetlerin yanında arcade seçeneği (ana boss'a kadar zincirli). Öbür boyuta geçiş yaklaşık 0,6 sn'den 3-4 sn'ye çıkar: dalgalanma, renk kayması, karıncalanma. Yeni oyun her renkten 50 orb'la başlar. Kapı dersinin orb'u ayrıca verilir, cüzdandan gitmez | 1, 2, 4, 21, 22 | [~] 24 Aralık'ta oyunda, kısa denetimden geçti; kullanıcı denemesi bekliyor |
+| 10. Senaryo, ikinci yazım | Yalnız metin: `docs/SENARYO.md` baştan yazılır, Türkçe ve İngilizce ayrı ayrı (çeviri değil). Onaysız oyuna girmez. Pilotun adı: önce 4812, ilk parçadan sonra Bulut | 5-17, 19, 20, 23 | [x] 24 Aralık'ta onaylandı |
+| 11. Konuşmanın oynanışı | Cümle içinde duraksama, farklı yazı hızı, yüz ifadeleri (şaşkın, korkmuş, üzgün), titreyen yazı, araya giren hareketler. Yeni metin oyuna girer | 5, 6, 7 | [~] 24 Aralık'ta oyunda, kısa denetimden geçti; kullanıcı denemesi bekliyor |
+| 12. Ölüm ve ara konuşmalar | Ölünce sinyal kaybı ve yakınlaşma aynen kalır, sonra çocuk yatakta uyanır, değişen kısa sözler. Tur sonlarında ve boss'lardan önce ara sıra konuşma | 18, 19 | [~] 24 Aralık'ta oyunda, kısa denetimden geçti; kullanıcı denemesi bekliyor |
+| 13. Eksik kalanlar | Aşağıdaki listenin ilk iki maddesi | 3 | [~] 25 Aralık'ta oyunda (taslaklar `docs/mockups/5d/final/`), kısa denetimden geçti; kullanıcı denemesi bekliyor |
+
+Notlar:
+- 1. Arcade'in kilidi ve zinciri açıldıktan sonra yerde durmasın.
+- 2. TV'den arcade'e ulaşılamıyor (bugün yalnız bitmiş renkli kasetin içinde bir kanal; ana arcade yalnız salondaki makinede).
+- 3. Konuşulup eklenmeyenler çıkarılsın.
+- 4. Öbür boyuta geçiş cızırtısı daha uzun sürsün.
+- 5. Uyanış ve tanışmada duygu ve duraksama yok.
+- 6. Pilotun kim olduğu belli değil, çocuk karşısındaki yabancıya tepki vermiyor.
+- 7. Konuşmalar fazla basit ve kısa.
+- 8. Hikâye hemen "canavarı yen"e geçiyor.
+- 9. Son boss baştan söylenmesin, adı geçmesin; gizem kalsın.
+- 10. Yalnız kapının açılması gerektiği öğrenilsin; çıkış olduğu bile kesin olmasın.
+- 11. Çocuk her şeye hemen uyum sağlıyor ("Parçalar kimde?").
+- 12. Pilot boss'ları tek tek saymasın.
+- 13. Pilot insan gibi konuşsun.
+- 14. Kablolar açıklanmasın, çocuk keşfetsin.
+- 15. "I am. From afar." anlaşılmıyor.
+- 16. Pilotun adı yok.
+- 17. Pilotun sonra odada kalması iyi, kalsın.
+- 18. Ölünce yatakta uyanma ve değişen sözler.
+- 19. Tur sonunda ve boss'tan önce ara konuşmalar.
+- 20. Kapıya orb verme ayin gibi duruyor ("kan", "sıcak", "ısındı", "seni duydu", "hissediyorlar").
+- 21. Yeni oyunda her renkten 50 orb.
+- 22. Kapı dersi oyuncunun topladığı orb'u almasın.
+- 23. Şakalar kötü.
+
+Konuşulup yapılmayanlar (kodla karşılaştırıldı):
+1. (25 Aralık'ta oyunda) Çekirdek yenildikten sonraki son sahne (SENARYO 12).
+2. (25 Aralık'ta oyunda) Renkli kaseti odaya taşıyıp konsola elle takmak (GDD 12.0).
+3. Ses (paket 8).
+4. Denge turu, J konuşması, silah silah sıkma hissi, Vezir konuşması, oturum incelemesi.
+5. Oyunun ve konsolun adı.
+6. Arkadaş testi ve yayın.
+7. Bilerek sonraya bırakılanlar: düşman başına ayrı ölüm ve atak çizimleri, 2.5D, GDD "Belki sonra".
+
 ## Sıradaki paketler (19 Aralık, test notlarından kalanlar)
 Kural: tek seferde tek paket. Paket bitince kullanıcı oynar, onaylar, burada kutu işaretlenir, commit.
 Düzen: Claude görev dosyası yazar ve kontrol eder; kodu ve çizimi Antigravity yapar (kod için Claude/GPT, çizim için Gemini modelleri).

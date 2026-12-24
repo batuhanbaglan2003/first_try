@@ -19,6 +19,8 @@ public class HomeExit : Interactable
     private static bool AllPlaced => Placed(0) && Placed(1) && Placed(2) && Placed(3);
     private static bool Open => AllPlaced || GameState.Instance.Data.bossDefeated;
 
+    protected override bool WorksAlone => true;
+
     protected override void Interact()
     {
         if (Carried >= 0) { StartCoroutine(Place(Carried)); return; }
@@ -42,7 +44,7 @@ public class HomeExit : Interactable
         }
         flashing = false;
         HomeReturn.Current.PlaceDone();
-        if (AllPlaced) Sfx.Play(Sfx.Lib?.exitOpen);
+        if (AllPlaced) Sfx.Play(Sfx.Lib?.doorOpen);
     }
 
     private void LateUpdate()

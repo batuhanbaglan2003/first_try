@@ -5,7 +5,8 @@ using UnityEngine;
 // Mermi (oyuncunun ve düşmanların). Havuzdan alınır, süresi dolunca ya da duvara çarpınca havuza döner.
 // Renkli silahın mermisi kendi rengindeki düşmana fazla vurur (GDD 6.1).
 // Oyuncu silahlarının özel etkileri (GDD 6.3): patlama (Bomba Atar, Güdümlü Roket, Mayın), yavaşlatma (Buz),
-// sıçrama (Şimşek), gidip dönme (Bumerang), hedefe dönme (Güdümlü Roket), yerde bekleme (Mayın), sönme (Alev).
+// sıçrama (Şimşek), gidip dönme (Bumerang), hedefe dönme (Güdümlü Roket), yerde bekleme (Mayın), sönme (Alev),
+// dolma (Dolan Top), duvardan sekme (Seken Disk), yakındakileri çarpma (Elektrik Küresi), yapışma (Yapışkan Bomba).
 [RequireComponent(typeof(Rigidbody2D))]
 public class Bullet : MonoBehaviour
 {
@@ -22,6 +23,7 @@ public class Bullet : MonoBehaviour
     private int pitLayer;
     private int targetLayer;
     private int targetMask;
+    private int solidMask;
     private int hitsLeft;
     private Vector3 baseScale;
 
@@ -42,6 +44,16 @@ public class Bullet : MonoBehaviour
     private float mineArm, mineScan, chainTimer;
     const float MineArmTime = 0.3f, MineHuntRange = 3f, MineHopSpeed = 14f, MineChainRange = 2.8f, MineChainDelay = 0.09f;
     private bool isMine;
+    private float charge;                 // Dolan Top: 0..1
+    private int frameFrom, frameCount;    // bulletFrames'in oynayan bölümü (0: hepsi)
+    private int bouncesLeft;              // Seken Disk
+    private float bounceLock, zapTimer;
+    private bool stuck;                   // Yapışkan Bomba
+    private Enemy stuckTo;
+    private int stuckSerial;
+    private Vector2 stuckOffset;
+    private float lampPhase;
+    private SpriteRenderer lamp;
     private float speed;
     private readonly HashSet<Collider2D> hitOnce = new HashSet<Collider2D>(); // Bumerang: gidişte ve dönüşte birer kez
     private readonly Dictionary<Collider2D, int> outbound = new Dictionary<Collider2D, int>(); // Bumerang: gidişte vurdukları ve canlanma sayıları (dönüşte tok vuruş)
@@ -65,6 +77,7 @@ public class Bullet : MonoBehaviour
         pitLayer = LayerMask.NameToLayer("Pit");
         targetLayer = LayerMask.NameToLayer(targetLayerName);
         targetMask = 1 << targetLayer;
+        solidMask = (1 << wallLayer) | (1 << pitLayer);
     }
 
     public void Launch(Vector2 position, Vector2 direction, float speed, float damage, Action<Bullet> releaseToPool, int maxHits = 1)
@@ -103,6 +116,12 @@ public class Bullet : MonoBehaviour
         mineScan = 0f;
         chainTimer = 0f;
         homingTarget = null;
+        charge = 1f;
+        frameFrom = frameCount = bouncesLeft = 0;
+        bounceLock = zapTimer = lampPhase = 0f;
+        stuck = false;
+        stuckTo = null;
+        if (lamp != null) lamp.enabled = false;
         hitOnce.Clear();
         outbound.Clear();
     }
@@ -133,7 +152,25 @@ public class Bullet : MonoBehaviour
         owner = player;
         isMine = w.kind == WeaponKind.Mine;
         if (w.lifetime > 0f) timer = life = w.lifetime;
-        if (w.returnDistance > 0f) hitsLeft = int.MaxValue; // Bumerang her şeyi deler
+        if (w.returnDistance > 0f || w.bounces > 0) hitsLeft = int.MaxValue; // Bumerang ve Seken Disk her şeyi deler
+        bouncesLeft = w.bounces;
+        if (w.stickTime > 0f) frameCount = 2;
+        if (w.bounces > 0 || w.zapRange > 0f || w.stickTime > 0f) transform.rotation = Quaternion.identity; // ışığı hep yukarıdan
+    }
+
+    // Dolan Top'un boyları: bulletFrames'te her boy iki kare
+    public const int ChargeSizes = 6;
+    public static int ChargeSize(float k) => Mathf.Min(ChargeSizes - 1, Mathf.FloorToInt(k * (ChargeSizes - 1) + 0.001f));
+
+    // Dolan Top: ne kadar dolduysa o kadar iri ve delici; tam dolu top herkesi deler. Configure'dan sonra çağrılır.
+    public void SetCharge(float k)
+    {
+        charge = k;
+        frameFrom = ChargeSize(k) * 2;
+        frameCount = 2;
+        hitsLeft = k >= 1f ? int.MaxValue : 1 + Mathf.FloorToInt(k * 3f);
+        transform.rotation = Quaternion.identity;
+        if (sprite != null && weapon.bulletFrames != null && weapon.bulletFrames.Length > frameFrom) sprite.sprite = weapon.bulletFrames[frameFrom];
     }
 
     // Neon hale (GDD 14): merminin arkasında ışıksız, rengiyle aynı, soluk ve iri bir daire. Karanlıkta mermiler seçilsin.
@@ -169,7 +206,14 @@ public class Bullet : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (active) SyncGlow();
+        if (!active) return;
+        if (stuck) FollowStuck();
+        SyncGlow();
+    }
+
+    private void FixedUpdate()
+    {
+        if (active && weapon != null && weapon.bounces > 0) Ricochet();
     }
 
     private void Update()
@@ -206,10 +250,13 @@ public class Bullet : MonoBehaviour
             if (isMine && UpdateHunterMine()) return;
             if (weapon.returnDistance > 0f) UpdateBoomerang();
             if (weapon.homingTurn > 0f) UpdateHoming();
+            if (weapon.zapRange > 0f) UpdateZap();
+            if (stuck) UpdateLamp();
             UpdateTrail();
         }
 
         if (timer > 0f) return;
+        if (weapon != null && weapon.stickTime > 0f && !stuck) { Stick(null); return; } // kimseye değmedi: yere yapışır
         if (explosionRadius > 0f && !isMine) Explode();
         else Despawn();
     }
@@ -220,7 +267,7 @@ public class Bullet : MonoBehaviour
         if (weapon == null || sprite == null || weapon.bulletFrames == null || weapon.bulletFrames.Length < 2) return;
         bulletAnim += Time.deltaTime;
         int f = Mathf.FloorToInt(bulletAnim / Mathf.Max(0.01f, weapon.bulletFrameTime));
-        f %= weapon.bulletFrames.Length;
+        f = frameCount > 0 ? Mathf.Min(frameFrom + f % frameCount, weapon.bulletFrames.Length - 1) : f % weapon.bulletFrames.Length;
         if (weapon.bulletFrames[f] != null) sprite.sprite = weapon.bulletFrames[f];
     }
 
@@ -243,6 +290,19 @@ public class Bullet : MonoBehaviour
             {
                 case WeaponFeel.Boomerang:
                     fx.Chunk(now, Vector2.zero, weapon.DisplayColor, 0.3f, 0.15f, 900f, 0f, 9, 0.45f);
+                    break;
+                case WeaponFeel.Charge:
+                    fx.Chunk(now + back * 0.2f, Vector2.zero, weapon.DisplayColor, Mathf.Lerp(0.15f, 0.7f, charge), 0.16f, 0f, 0f, 8, 0.35f);
+                    break;
+                case WeaponFeel.Orb:
+                    // Çarpma alanının kenarında titreşen noktalar
+                    for (int i = 0; i < 2; i++)
+                        fx.Chunk(now + UnityEngine.Random.insideUnitCircle.normalized * weapon.zapRange, body.linearVelocity, weapon.DisplayColor, 0.07f, 0.3f, 0f, 0f, 8, 0.6f);
+                    break;
+                case WeaponFeel.Disc:
+                    // Her sekişte iz beyazlaşır ve kalınlaşır
+                    float g = weapon.bounces > 0 ? 1f - Mathf.Clamp01(bouncesLeft / (float)weapon.bounces) : 0f;
+                    fx.Chunk(now, Vector2.zero, Color.Lerp(weapon.DisplayColor, Color.white, 0.15f + 0.5f * g), 0.14f + 0.1f * g, 0.22f, 0f, 0f, 8, 0.6f);
                     break;
                 case WeaponFeel.Bomb:
                     if (UnityEngine.Random.value < 0.5f)
@@ -335,15 +395,24 @@ public class Bullet : MonoBehaviour
     {
         if (!active) return;
 
+        if (stuck) return;
         if (other.gameObject.layer == targetLayer && other.TryGetComponent(out IDamageable target))
         {
+            if (weapon != null && weapon.zapRange > 0f) return; // küre değerek değil çarparak vurur
+            if (weapon != null && weapon.stickTime > 0f)
+            {
+                Stick(target as Enemy);
+                return;
+            }
             if (explosionRadius > 0f)
             {
                 Explode();
                 return;
             }
             bool boomerang = weapon != null && weapon.returnDistance > 0f;
-            if (boomerang && !hitOnce.Add(other)) return;
+            // Dolan Top ve Seken Disk de bir geçişte bir kez: savrulan düşmana yetişip yeniden vurmasın
+            bool once = boomerang || weapon != null && (weapon.chargeTime > 0f || weapon.bounces > 0);
+            if (once && !hitOnce.Add(other)) return;
             // Bumerang dönüşte gidişte vurduğu düşmana değerse tok vuruş (GDD 0.42)
             // Havuzdan aynı collider'la yeniden çıkan başka bir düşman sayılmaz (SpawnSerial)
             int serial = target is Enemy te ? te.SpawnSerial : 0;
@@ -373,6 +442,9 @@ public class Bullet : MonoBehaviour
                 return;
             }
             if (isMine) return;
+            if (weapon != null && weapon.bounces > 0) return; // sekmeyi Ricochet yapar
+            if (weapon != null && weapon.zapRange > 0f) { body.linearVelocity = Vector2.zero; return; } // küre duvarda durur, çarpmaya devam eder
+            if (weapon != null && weapon.stickTime > 0f) { Stick(null); return; }
             DropIce();
             if (explosionRadius > 0f) Explode();
             else Despawn();
@@ -406,8 +478,100 @@ public class Bullet : MonoBehaviour
         if (weapon == null) return;
         if (weapon.slowFactor < 1f && target is Enemy e) e.ApplySlow(weapon.slowFactor, weapon.slowTime);
         DropIce();
-        if (weapon.knockback > 1f && target is Enemy k) k.Knock(direction, weapon.knockback);
+        if (weapon.knockback > 1f && target is Enemy k) k.Knock(direction, Mathf.Lerp(1f, weapon.knockback, charge));
         if (weapon.hitStop > 0f) HitStop.Freeze(weapon.hitStop);
+    }
+
+    // Seken Disk: önündeki duvarı görüp yansır, her sekişte hasarı artar. Son sekişten sonraki duvarda söner.
+    private void Ricochet()
+    {
+        bounceLock -= Time.fixedDeltaTime;
+        Vector2 v = body.linearVelocity;
+        if (v.sqrMagnitude < 0.01f) return;
+        RaycastHit2D wall = default;
+        foreach (var hit in Physics2D.CircleCastAll(body.position, 0.2f, v.normalized, v.magnitude * Time.fixedDeltaTime + 0.05f, solidMask))
+        {
+            // Renk bariyeri (GDD 9.1): katı gövdesi mermiyi ilgilendirmez, kendi rengini geçirir
+            var barrier = hit.collider.GetComponentInParent<ColorBarrier>();
+            if (barrier != null && (hit.collider.gameObject.layer == pitLayer || barrier.Lets(this))) continue;
+            if (!wall || hit.distance < wall.distance) wall = hit;
+        }
+        if (!wall || wall.distance <= 0f && bounceLock > 0f) return;
+        if (WeaponFx.Instance != null) WeaponFx.Instance.DiscBounce(wall.point, wall.normal, weapon);
+        if (bouncesLeft-- <= 0) { Despawn(); return; }
+        bounceLock = 0.06f;
+        hitOnce.Clear(); // sekince aynı düşmana yeniden vurabilir
+        body.linearVelocity = Vector2.Reflect(v, wall.normal);
+        Damage *= 1f + weapon.bounceBonus;
+    }
+
+    // Elektrik Küresi: aralıklarla en yakın birkaç düşmanı çarpar, itmez
+    private static readonly List<(float d, Vector2 at, IDamageable target)> zapList = new List<(float, Vector2, IDamageable)>();
+    private void UpdateZap()
+    {
+        zapTimer -= Time.deltaTime;
+        if (zapTimer > 0f) return;
+        zapTimer = weapon.zapInterval;
+        Vector2 from = body.position;
+        zapList.Clear();
+        foreach (var col in Physics2D.OverlapCircleAll(from, weapon.zapRange, targetMask))
+            if (col.TryGetComponent(out IDamageable t))
+            {
+                Vector2 near = col.ClosestPoint(from);
+                zapList.Add(((near - from).sqrMagnitude, Vector2.Lerp(near, col.bounds.center, 0.5f), t));
+            }
+        zapList.Sort((a, b) => a.d.CompareTo(b.d));
+        Enemy.NoKnockback = true;
+        for (int i = 0; i < zapList.Count && i < weapon.zapTargets; i++)
+        {
+            if (ArenaFx.Instance != null) ArenaFx.Instance.Zigzag(from, zapList[i].at, Color.white, weapon.DisplayColor, 0.06f, 0.1f, 0.25f);
+            ApplyHit(zapList[i].target, Damage, colored, color, zapList[i].at - from, weapon, ShotId, i);
+        }
+        Enemy.NoKnockback = false;
+    }
+
+    // Yapışkan Bomba: düşmana (ölene kadar onunla gider), duvara ya da yere yapışır; süresi dolunca patlar
+    private void Stick(Enemy enemy)
+    {
+        stuck = true;
+        stuckTo = enemy;
+        body.linearVelocity = Vector2.zero;
+        timer = life = weapon.stickTime;
+        frameFrom = 2;
+        frameCount = 1;
+        if (enemy != null)
+        {
+            stuckSerial = enemy.SpawnSerial;
+            stuckOffset = body.position - (Vector2)enemy.transform.position;
+        }
+        if (lamp == null)
+        {
+            var go = new GameObject("Lamp");
+            go.transform.SetParent(transform, false);
+            lamp = go.AddComponent<SpriteRenderer>();
+            lamp.sharedMaterial = sprite.sharedMaterial;
+            lamp.sortingLayerID = sprite.sortingLayerID;
+            lamp.sortingOrder = sprite.sortingOrder + 1;
+        }
+        lamp.enabled = true;
+        UpdateLamp();
+        Sfx.Play(Sfx.Lib?.hit, 0.5f);
+    }
+
+    // Patlamaya yaklaştıkça hızlanan kırmızı lamba
+    private void UpdateLamp()
+    {
+        lampPhase += Time.deltaTime * Mathf.Lerp(6f, 26f, 1f - Mathf.Clamp01(timer / life));
+        if (weapon.bulletFrames != null && weapon.bulletFrames.Length > 4) lamp.sprite = weapon.bulletFrames[(int)lampPhase % 2 == 0 ? 4 : 3];
+    }
+
+    private void FollowStuck()
+    {
+        if (stuckTo == null) return;
+        if (!stuckTo.IsAlive || stuckTo.SpawnSerial != stuckSerial) { stuckTo = null; return; } // taşıyan öldü: olduğu yerde kalır
+        Vector2 at = (Vector2)stuckTo.transform.position + stuckOffset;
+        transform.position = at;
+        body.position = at;
     }
 
     // Buz Tüfeği: çarptığı yerde buz birikintisi (düşmana ya da duvara)
@@ -544,6 +708,7 @@ public class Bullet : MonoBehaviour
         active = false;
         LivePlayer.Remove(this);
         transform.localScale = baseScale;
+        if (lamp != null) lamp.enabled = false;
         if (sprite != null) { Color c = sprite.color; c.a = 1f; sprite.color = c; }
         release(this);
     }

@@ -66,6 +66,10 @@ public class TvFeel : MonoBehaviour
         if (Instance != null) Instance.switching = true;
     }
 
+    // Elle ayarlanan karıncalanma, 0-1; sahne değişince de sürer, 0 kaldırır (öbür boyuta geçiş)
+    private static float manual;
+    public static void Static(float amount) => manual = Mathf.Clamp01(amount);
+
     private void Build()
     {
         canvas = gameObject.AddComponent<Canvas>();
@@ -144,7 +148,8 @@ public class TvFeel : MonoBehaviour
 
         // Kar: hasarda kısa ve yarı saydam, ölümde tam
         float k = 0f;
-        bool full = signalLost || switching || switchFade > 0f;
+        float held = GamePause.IsPaused ? 0f : manual; // duraklatma menüsünü örtmesin
+        bool full = signalLost || switching || switchFade > 0f || held > 0f;
         if (signalLost || switching) k = 1f;
         else if (switchFade > 0f)
         {
@@ -156,6 +161,7 @@ public class TvFeel : MonoBehaviour
             snowTimer -= Time.unscaledDeltaTime;
             k = Mathf.Clamp01(snowTimer / Mathf.Max(0.01f, snowTime)) * 0.3f;
         }
+        k = Mathf.Max(k, held);
         snow.enabled = k > 0f;
         if (snow.enabled)
         {

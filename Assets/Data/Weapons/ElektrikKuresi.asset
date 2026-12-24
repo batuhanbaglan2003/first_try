@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80b952653a0bf5445a8daca805d6dd17, type: 3}
+  m_Name: ElektrikKuresi
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  displayName: "Elektrik K\xFCresi"
+  description: "Yava\u015F gider, yak\u0131n\u0131ndaki 3 d\xFC\u015Fman\u0131 \xE7arpar."
+  displayNameEn: Shock Orb
+  descriptionEn: Drifts slowly and shocks the 3 nearest enemies.
+  kind: 0
+  damage: 4
+  fireInterval: 1.4
+  bulletSpeed: 3
+  projectiles: 1
+  spreadAngle: 0
+  randomSpread: 0
+  maxHits: 1
+  bulletSize: {x: 8, y: 8}
+  lifetime: 3.2
+  fadeOut: 0
+  fireShake: 0
+  playerRecoil: 0
+  gunKick: 0.25
+  cameraKick: 0.1
+  fireFreeze: 0
+  speedJitter: 0
+  knockback: 0
+  hitStop: 0
+  flashScale: 1.5
+  feel: 16
+  slowFactor: 1
+  slowTime: 0
+  chainCount: 0
+  chainRange: 4
+  arcRange: 10
+  returnDistance: 0
+  returnHitDamage: 1
+  hoverTime: 0
+  closeRangeBonus: 1
+  closeRange: 0
+  maxHealthDamage: 0
+  homingTurn: 0
+  maxMines: 6
+  icePatchRadius: 0
+  icePatchTime: 3
+  icePatchSlow: 0.4
+  chargeTime: 0
+  chargeMinDamage: 0.25
+  bounces: 0
+  bounceBonus: 0
+  zapRange: 2.5
+  zapInterval: 0.2
+  zapTargets: 3
+  stickTime: 0
+  colored: 1
+  color: 2
+  shotsPerOrb: 1
+  orbsPerShot: 1
+  explosionRadius: 0
+  fuseTime: 0.8
+  icon: {fileID: -6093621522000603707, guid: 13e733ea3e875a4458b8ea1f7bcb1cd8, type: 3}
+  heldSprite: {fileID: -4635336209002006450, guid: c527e4d307eaffd4b91939b5cceaee07, type: 3}
+  fireFrames:
+  - {fileID: 476758608017206058, guid: c527e4d307eaffd4b91939b5cceaee07, type: 3}
+  - {fileID: -7183362212997786090, guid: c527e4d307eaffd4b91939b5cceaee07, type: 3}
+  fireFrameTime: 0.06
+  chargeFrames: []
+  bulletSprite: {fileID: -2519002363626096982, guid: b572b5c1f94596b4d85a2357db7b375f, type: 3}
+  bulletFrames:
+  - {fileID: -2519002363626096982, guid: b572b5c1f94596b4d85a2357db7b375f, type: 3}
+  - {fileID: 150332107418059337, guid: b572b5c1f94596b4d85a2357db7b375f, type: 3}
+  - {fileID: -7119709880598752111, guid: b572b5c1f94596b4d85a2357db7b375f, type: 3}
+  - {fileID: -4083916459841240403, guid: b572b5c1f94596b4d85a2357db7b375f, type: 3}
+  bulletFrameTime: 0.07
+  hitFrames:
+  - {fileID: 4238047840421968789, guid: d4ae71a055397eb449d64766ee0ecc6c, type: 3}
+  - {fileID: -5571459853750808808, guid: d4ae71a055397eb449d64766ee0ecc6c, type: 3}
+  - {fileID: -1936388725083356386, guid: d4ae71a055397eb449d64766ee0ecc6c, type: 3}
+  hitFrameTime: 0.055
+  fireSound: {fileID: 8300000, guid: 3911af338d612704ab16c03222eba172, type: 3}

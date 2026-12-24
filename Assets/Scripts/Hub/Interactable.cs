@@ -22,6 +22,7 @@ public abstract class Interactable : MonoBehaviour
     private static readonly System.Collections.Generic.List<Interactable> all = new System.Collections.Generic.List<Interactable>();
 
     protected Transform Player => player;
+    public bool Near => playerNear; // "E" görünüyor
 
     protected virtual void Awake()
     {
@@ -53,7 +54,7 @@ public abstract class Interactable : MonoBehaviour
     private void Update()
     {
         // Bir panel (silah ağacı, duraklatma) açıkken odadaki nesneler tepki vermez.
-        if (HubPanels.AnyOpen || GamePause.IsPaused || HomeReturn.Busy || HomeGuide.Busy || HomeCargo.Busy)
+        if (HubPanels.AnyOpen || GamePause.IsPaused || HomeReturn.Busy || RunSummary.Busy || HomeGuide.Busy || HomeCargo.Busy || (HomeGuide.Exploring && !WorksAlone))
         {
             distance = float.PositiveInfinity;
             SetNear(false);
@@ -87,6 +88,8 @@ public abstract class Interactable : MonoBehaviour
     protected virtual void NearChanged(bool near) { }
     // Ek koşul: örn. yan yana tüplerde sadece önünde durulan tüp
     protected virtual bool CanReach() => true;
+    // Pilot gelmeden önceki keşifte de çalışır mı (oyuncak, dış kapı)
+    protected virtual bool WorksAlone => false;
 
     private void EndHold()
     {

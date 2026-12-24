@@ -57,8 +57,12 @@ public class WeaponFx : MonoBehaviour
                 fx.Ring(player, Color.white, 0.2f, 0.9f, 0.18f, 4);
                 fx.Sparks(player, 3, Color.white, 3f, 0.12f, 0.06f);
                 break;
+            case WeaponFeel.Charge:
+                fx.SparksDir(muzzle, aim, 50f, 6, Color.Lerp(w.DisplayColor, Color.white, 0.5f), 8f, 0.18f, 0.08f);
+                break;
             case WeaponFeel.Bomb:
             case WeaponFeel.Rocket:
+            case WeaponFeel.Sticky:
                 // Ağır atış: namludan duman
                 fx.Puff(muzzle, aim * 1.5f, Smoke, 0.2f, 0.7f, 0.3f, 0.55f);
                 fx.Puff(muzzle - aim * 0.2f, aim * 0.6f + Random.insideUnitCircle * 0.5f, Smoke, 0.15f, 0.5f, 0.35f, 0.4f);
@@ -76,6 +80,7 @@ public class WeaponFx : MonoBehaviour
         switch (w.feel)
         {
             case WeaponFeel.Bomb: knock = 2.5f; shake = 0.3f; scorch = true; break;
+            case WeaponFeel.Sticky: knock = 2.5f; shake = 0.3f; scorch = true; break;
             case WeaponFeel.Mine: knock = 2.5f; shake = 0.25f; scorch = false; break;
             case WeaponFeel.Rocket: knock = 3f; shake = 0.35f; scorch = true; break;
             default: return;
@@ -96,6 +101,15 @@ public class WeaponFx : MonoBehaviour
             if (col.TryGetComponent(out Enemy e) && e.IsAlive)
                 e.Knock((Vector2)e.transform.position - center, knock);
         CameraShake.Shake(shake, 0.22f);
+    }
+
+    // Seken Disk duvardan sekince: duvardan dışarı saçılan kıvılcım
+    public void DiscBounce(Vector2 pos, Vector2 normal, WeaponData w)
+    {
+        if (fx == null) return;
+        fx.SparksDir(pos, normal, 70f, 6, Color.Lerp(w.DisplayColor, Color.white, 0.6f), 7f, 0.18f, 0.08f);
+        fx.Ring(pos, Color.Lerp(w.DisplayColor, Color.white, 0.4f), 0.2f, 0.9f, 0.14f, 12);
+        Sfx.Play(Sfx.Lib?.hit, 0.3f);
     }
 
     // ---------- Bumerang ----------
@@ -152,6 +166,15 @@ public class WeaponFx : MonoBehaviour
                 break;
             case WeaponFeel.Ice:
                 fx.Sparks(pos, 3, IceWhite, 4f, 0.2f, 0.08f);
+                break;
+            case WeaponFeel.Charge:
+                fx.SparksDir(pos, dir, 60f, 6, Color.Lerp(c, Color.white, 0.5f), 9f, 0.2f, 0.1f);
+                break;
+            case WeaponFeel.Disc:
+                fx.SparksDir(pos, dir, 40f, 4, Color.white, 8f, 0.14f, 0.07f);
+                break;
+            case WeaponFeel.Orb:
+                fx.Sparks(pos, 2, Color.white, 6f, 0.1f, 0.06f);
                 break;
             case WeaponFeel.Lightning:
                 // Cızırtı: beyaz ve silah renginde kısa, hızlı kıvılcımlar
@@ -222,7 +245,15 @@ public class WeaponFx : MonoBehaviour
                 break;
             }
 
+            case WeaponFeel.Charge:
+                // Topun önünde savrulan iri parçalar
+                for (int i = -1; i <= 1; i++)
+                    fx.Chunk(pos, Rotate(dir, i * 30f) * Random.Range(7f, 10f), c, 0.32f, 0.45f);
+                fx.SparksDir(pos, dir, 50f, 10, Color.Lerp(c, Color.white, 0.4f), 10f, 0.3f, 0.11f);
+                break;
+
             case WeaponFeel.Laser:
+            case WeaponFeel.Disc:
             {
                 // Işından ikiye ayrılır: iki parça ışına dik yönde açılır
                 Vector2 perp = new Vector2(-dir.y, dir.x);
@@ -252,6 +283,7 @@ public class WeaponFx : MonoBehaviour
                 break;
 
             case WeaponFeel.Lightning:
+            case WeaponFeel.Orb:
                 // Kömürleşip dağılır
                 fx.Char(e.BodySprite, 0.22f);
                 fx.Sparks(pos, 6, Color.Lerp(w.DisplayColor, Color.white, 0.4f), 6f, 0.15f, 0.07f);
@@ -267,6 +299,7 @@ public class WeaponFx : MonoBehaviour
             case WeaponFeel.Bomb:
             case WeaponFeel.Mine:
             case WeaponFeel.Rocket:
+            case WeaponFeel.Sticky:
             {
                 // Patlamadan dışarı savrulan parçalar (yön: patlama merkezinden düşmana)
                 bool big = w.feel == WeaponFeel.Rocket;

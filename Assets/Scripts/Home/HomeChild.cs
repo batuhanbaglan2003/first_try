@@ -55,6 +55,9 @@ public class HomeChild : MonoBehaviour
     public Vector2 Script { get; set; }
     // Paketi kucağında taşır (açılış)
     public bool Carrying { get; set; }
+    public int Dir => dir;
+
+    private int lastFoot;
 
     // Başka odaya geçirir; tuş basılıysa yürümeye devam eder
     public void Warp(Vector2 to)
@@ -75,6 +78,7 @@ public class HomeChild : MonoBehaviour
     public void Sit(Vector2 seat)
     {
         sitting = true;
+        Sfx.Play(Sfx.Lib?.cushion);
         timer = 0f;
         StopDash();
         body.linearVelocity = Vector2.zero;
@@ -95,7 +99,7 @@ public class HomeChild : MonoBehaviour
 
     private void Update()
     {
-        bool frozen = sitting || HomeReturn.Busy || HomeGuide.Busy || HomeCargo.Busy || HubPanels.AnyOpen || GamePause.IsPaused;
+        bool frozen = sitting || HomeReturn.Busy || RunSummary.Busy || HomeGuide.Busy || HomeCargo.Busy || HubPanels.AnyOpen || GamePause.IsPaused;
         input = frozen ? Script : Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
         bool nowMoving = input.sqrMagnitude > 0.01f;
         if (nowMoving != moving) { moving = nowMoving; timer = 0f; }
@@ -112,6 +116,10 @@ public class HomeChild : MonoBehaviour
                 else { dir = input.y > 0f ? Up : Down; sprite.flipX = false; }
             }
             int step = (int)(walked / WalkStep);
+            // Ayak yere değdikçe: yandan altı karede iki, önden dört karede iki adım
+            int foot = step / (dir == Side && !Carrying ? 3 : 2);
+            if (moving && foot != lastFoot && walked > 0f && foot > 0) Sfx.PlayVaried(Sfx.Lib?.step, 0.6f, 0.08f);
+            lastFoot = foot;
             if (Carrying) sprite.sprite = frames[moving ? 24 + dir * 4 + step % 4 : 18 + dir * 2 + (int)(timer / IdleFrameTime) % 2];
             else sprite.sprite = !moving ? frames[dir * 2 + (int)(timer / IdleFrameTime) % 2]
                 : walk[dir == Side ? step % 6 : (dir == Down ? 6 : 10) + step % 4];

@@ -293,6 +293,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         SetVisible(false);
         if (TryGetComponent(out PlayerSprite ps) && ps.HasDeathAnim) ps.PlayDeath();
         Sfx.Play(Sfx.Lib?.playerDeath);
+        if (AudioManager.Instance != null) AudioManager.Instance.FadeMusic(0.25f); // müzik geri çekilir
         CameraShake.Shake(0.4f, 0.35f);
         Died?.Invoke();
     }

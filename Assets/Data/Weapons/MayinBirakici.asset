@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MayinBirakici
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   displayName: "May\u0131n B\u0131rak\u0131c\u0131"
-  description: "Avc\u0131 may\u0131n: yakla\u015Fan d\xFC\u015Fmana z\u0131plar, patlay\u0131nca yak\u0131ndaki may\u0131nlar\u0131 da patlat\u0131r. En fazla 6."
+  description: "Yakla\u015Fan d\xFC\u015Fmana z\u0131plar, yak\u0131ndaki may\u0131nlar\u0131 da patlat\u0131r. En fazla 6."
   displayNameEn: Mine Layer
   descriptionEn: 'Hunter mines: hop onto nearby enemies and set off the mines around them. Up to 6.'
   kind: 2
@@ -53,6 +53,14 @@ MonoBehaviour:
   icePatchRadius: 0
   icePatchTime: 3
   icePatchSlow: 0.4
+  chargeTime: 0
+  chargeMinDamage: 0.25
+  bounces: 0
+  bounceBonus: 0
+  zapRange: 0
+  zapInterval: 0.2
+  zapTargets: 3
+  stickTime: 0
   colored: 1
   color: 3
   shotsPerOrb: 1
@@ -66,6 +74,7 @@ MonoBehaviour:
   - {fileID: -785887025914370239, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   - {fileID: 7666069216151032230, guid: 77f59e91c8d6efc41ae358fe46d6e525, type: 3}
   fireFrameTime: 0.07
+  chargeFrames: []
   bulletSprite: {fileID: 995809345099179745, guid: 7f9d6892d7e44214d80dbab451239753, type: 3}
   bulletFrames:
   - {fileID: 995809345099179745, guid: 7f9d6892d7e44214d80dbab451239753, type: 3}
@@ -78,4 +87,4 @@ MonoBehaviour:
   - {fileID: -5842191293464689420, guid: b3db81b50de70af4f9b17488292ef081, type: 3}
   - {fileID: 3547533335027504982, guid: b3db81b50de70af4f9b17488292ef081, type: 3}
   hitFrameTime: 0.06
-  fireSound: {fileID: 0}
+  fireSound: {fileID: 8300000, guid: b65daf33dafa8c54a9aac314ee6b65b4, type: 3}

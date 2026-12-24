@@ -35,6 +35,7 @@ public class GameState : MonoBehaviour
 
     private SaveData data;
     private readonly int[] lastRunKept = new int[4];  // eve giden orb (cüzdana eklenen)
+    private readonly int[] lastRunHand = new int[4];  // tur biterken eldeki orb
 
     public SaveData Data => data; // okumak için. Değiştirmek için aşağıdaki metotlar.
 
@@ -42,6 +43,11 @@ public class GameState : MonoBehaviour
     public string HubNote { get; set; } = "";
 
     public bool HasRunResult { get; private set; }
+    // Ölünerek eve dönülüyor: çocuk yatağında uyanır (HomeGuide okur ve siler)
+    public bool Died { get; set; }
+
+    // Son boss yenildi, son sahne oynuyor (HomeFarewell, HomeEnding). Kaydedilmez
+    public bool Ending { get; set; }
 
     // Arcade masasından girilen tur (GDD 11.3): sınırsız mermi, orb yok, rekor ayrı. Tur bitince kapanır.
     public bool ArcadeRun { get; private set; }
@@ -74,11 +80,19 @@ public class GameState : MonoBehaviour
         Commit();
     }
 
-    // Renk kasetleri (5d): evdeki renk odasında bulunur, TV'de o rengin görevini açar
+    // Renk kasetleri (5d): evdeki renk odasında bulunur, çocuğun odasına taşınır
     public bool HasCassette(EnemyColor color) => data.cassettes[(int)color];
     public void TakeCassette(EnemyColor color)
     {
         data.cassettes[(int)color] = true;
+        Commit();
+    }
+
+    // Kucakta taşınan kaset konsola takılınca görevi açılır (HomeInsert)
+    public bool IsInserted(EnemyColor color) => data.insertedCassettes[(int)color];
+    public void InsertCassette(EnemyColor color)
+    {
+        data.insertedCassettes[(int)color] = true;
         Commit();
     }
 
@@ -93,6 +107,14 @@ public class GameState : MonoBehaviour
     public void SetGuideStep(int step)
     {
         data.guideStep = step;
+        Commit();
+    }
+
+    // Pilotun bir kez söylediği sözler (HomeGuide)
+    public bool HasTold(int bit) => (data.told & (1 << bit)) != 0;
+    public void MarkTold(int bit)
+    {
+        data.told |= 1 << bit;
         Commit();
     }
 
@@ -132,6 +154,7 @@ public class GameState : MonoBehaviour
     public bool LastRunMission { get; private set; }
 
     public int GetLastRunKept(EnemyColor color) => lastRunKept[(int)color];
+    public int GetLastRunHand(EnemyColor color) => lastRunHand[(int)color];
 
     // Tur özeti bir kez gösterildikten sonra çağrılır.
     public void ConsumeRunResult() => HasRunResult = false;
@@ -149,6 +172,7 @@ public class GameState : MonoBehaviour
             int inHand = run.Get((EnemyColor)i);
             int kept = escaped ? inHand : Mathf.CeilToInt(inHand * DeathKeepRatio);
             lastRunKept[i] = kept;
+            lastRunHand[i] = inHand;
             data.wallet[i] += kept;
         }
         if (Mission < 0) data.bestRound = Mathf.Max(data.bestRound, round); // görev 2. dalgadan başlar, rekora sayılmaz
@@ -156,14 +180,19 @@ public class GameState : MonoBehaviour
         Commit();
     }
 
+    // Kapı dersinde pilotun verdiği orb (HomeGuide): hangi kapıya verilirse oraya gider, cüzdandan düşmez. Kaydedilmez.
+    public int DoorGift { get; set; }
+
     // Tüpün önünde E basılı tutulunca (GDD 10): cüzdandan o tüpe en fazla amount orb aktarır.
     // Tüpe giren orb geri çıkmaz. Kaydetmez: yükleme bitince SaveLoad çağrılır.
     public int LoadTube(EnemyColor color, int amount)
     {
         int i = (int)color;
-        int moved = Mathf.Min(amount, data.wallet[i], TubeTarget - data.tubes[i]);
+        bool gift = DoorGift > 0;
+        int moved = Mathf.Min(amount, gift ? DoorGift : data.wallet[i], TubeTarget - data.tubes[i]);
         if (moved <= 0) return 0;
-        data.wallet[i] -= moved;
+        if (gift) DoorGift -= moved;
+        else data.wallet[i] -= moved;
         data.tubes[i] += moved;
         return moved;
     }
@@ -233,6 +262,16 @@ public class GameState : MonoBehaviour
         Commit();
     }
 
+    // Bedava silah (pilotun ilk hediyesi): açılır, o renkte seçili silah yoksa tura girer
+    public void GiveWeapon(int weaponIndex)
+    {
+        if (data.unlockedWeapons[weaponIndex]) return;
+        data.unlockedWeapons[weaponIndex] = true;
+        int c = (int)SaveData.ColorOf(weaponIndex);
+        if (data.loadout[c] < 0) data.loadout[c] = weaponIndex;
+        Commit();
+    }
+
     public bool InLoadout(int weaponIndex) =>
         weaponIndex > 0 && weaponIndex < SaveData.MaxWeapons && data.loadout[(int)SaveData.ColorOf(weaponIndex)] == weaponIndex;
 
@@ -252,7 +291,7 @@ public class GameState : MonoBehaviour
     {
         SaveSystem.Delete();
         data = SaveSystem.Load();
-        HasRunResult = false;
+        HasRunResult = Died = Ending = false;
         ArcadeRun = false;
         ReplayWaves = false;
         Mission = JustWon = -1;

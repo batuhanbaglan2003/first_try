@@ -22,8 +22,26 @@ public class SoundLibrary : ScriptableObject
     public AudioClip exitEnter;      // çıkış kapısından kaçınca
     public AudioClip uiClick;
 
+    [Header("Ev ve hikâye")]
+    public AudioClip step;
+    public AudioClip doorOpen, doorClose;
+    public AudioClip tapeIn, tapeOut;
+    public AudioClip boxOpen, boxShake, putDown;
+    public AudioClip cushion;
+    public AudioClip tvOn, tvStatic;
+    public AudioClip cable;
+    public AudioClip piecePlace;     // dış kapıya parça oturunca
+    public AudioClip knock;          // dış kapının arkası
+    public AudioClip bodyFall, glassTap; // pilot televizyondan çıkarken
+    public AudioClip vanIn, vanOut;
+    public AudioClip talkPilot, talkKid, talkMother; // harf tıkırtısı
+
     [Header("Müzik")]
-    public AudioClip hubMusic;
+    public AudioClip homeMusic;
     public AudioClip arenaMusic;
-    public AudioClip bossMusic;
+    public AudioClip bossBrawlerMusic;
+    public AudioClip bossRacerMusic;
+    public AudioClip bossShroomMusic;
+    public AudioClip bossQueenMusic;
+    public AudioClip bossCoreMusic;
 }

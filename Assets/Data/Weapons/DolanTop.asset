@@ -1,0 +1,103 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80b952653a0bf5445a8daca805d6dd17, type: 3}
+  m_Name: DolanTop
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  displayName: Dolan Top
+  description: "Bas\u0131l\u0131 tut, b\xFCy\xFCs\xFCn. Dolunca herkesi deler."
+  displayNameEn: Charge Ball
+  descriptionEn: Hold to grow it. At full size it pierces everyone.
+  kind: 0
+  damage: 60
+  fireInterval: 0.25
+  bulletSpeed: 13
+  projectiles: 1
+  spreadAngle: 0
+  randomSpread: 0
+  maxHits: 1
+  bulletSize: {x: 15, y: 15}
+  lifetime: 2
+  fadeOut: 0
+  fireShake: 0.25
+  playerRecoil: 9
+  gunKick: 0.5
+  cameraKick: 0.35
+  fireFreeze: 0
+  speedJitter: 0
+  knockback: 1.6
+  hitStop: 0
+  flashScale: 1.8
+  feel: 14
+  slowFactor: 1
+  slowTime: 0
+  chainCount: 0
+  chainRange: 4
+  arcRange: 10
+  returnDistance: 0
+  returnHitDamage: 1
+  hoverTime: 0
+  closeRangeBonus: 1
+  closeRange: 0
+  maxHealthDamage: 0
+  homingTurn: 0
+  maxMines: 6
+  icePatchRadius: 0
+  icePatchTime: 3
+  icePatchSlow: 0.4
+  chargeTime: 0.9
+  chargeMinDamage: 0.25
+  bounces: 0
+  bounceBonus: 0
+  zapRange: 0
+  zapInterval: 0.2
+  zapTargets: 3
+  stickTime: 0
+  colored: 1
+  color: 0
+  shotsPerOrb: 1
+  orbsPerShot: 1
+  explosionRadius: 0
+  fuseTime: 0.8
+  icon: {fileID: -3926911939409051335, guid: 13e733ea3e875a4458b8ea1f7bcb1cd8, type: 3}
+  heldSprite: {fileID: 9057645515654007261, guid: c527e4d307eaffd4b91939b5cceaee07, type: 3}
+  fireFrames:
+  - {fileID: 8351413898985392830, guid: c527e4d307eaffd4b91939b5cceaee07, type: 3}
+  - {fileID: 2523916755860822809, guid: c527e4d307eaffd4b91939b5cceaee07, type: 3}
+  fireFrameTime: 0.06
+  chargeFrames:
+  - {fileID: -9098209162594801115, guid: c527e4d307eaffd4b91939b5cceaee07, type: 3}
+  - {fileID: -4457616061796302105, guid: c527e4d307eaffd4b91939b5cceaee07, type: 3}
+  - {fileID: -4731527396976904326, guid: c527e4d307eaffd4b91939b5cceaee07, type: 3}
+  - {fileID: -2096584838995287269, guid: c527e4d307eaffd4b91939b5cceaee07, type: 3}
+  - {fileID: -5552021757217206111, guid: c527e4d307eaffd4b91939b5cceaee07, type: 3}
+  - {fileID: 3572714447236235251, guid: c527e4d307eaffd4b91939b5cceaee07, type: 3}
+  bulletSprite: {fileID: 8998325132649098922, guid: 4497c9a9c5af26248a9fc160728203ff, type: 3}
+  bulletFrames:
+  - {fileID: 8998325132649098922, guid: 4497c9a9c5af26248a9fc160728203ff, type: 3}
+  - {fileID: -4270662027534863745, guid: 4497c9a9c5af26248a9fc160728203ff, type: 3}
+  - {fileID: -8484579131603384887, guid: 4497c9a9c5af26248a9fc160728203ff, type: 3}
+  - {fileID: -1030903843468111077, guid: 4497c9a9c5af26248a9fc160728203ff, type: 3}
+  - {fileID: 1146959566234380939, guid: 4497c9a9c5af26248a9fc160728203ff, type: 3}
+  - {fileID: -3392442434430455674, guid: 4497c9a9c5af26248a9fc160728203ff, type: 3}
+  - {fileID: -6012545062553740802, guid: 4497c9a9c5af26248a9fc160728203ff, type: 3}
+  - {fileID: -8678586832308603335, guid: 4497c9a9c5af26248a9fc160728203ff, type: 3}
+  - {fileID: -8302178430926248371, guid: 4497c9a9c5af26248a9fc160728203ff, type: 3}
+  - {fileID: 2890422429908325213, guid: 4497c9a9c5af26248a9fc160728203ff, type: 3}
+  - {fileID: 4281257250259391702, guid: 4497c9a9c5af26248a9fc160728203ff, type: 3}
+  - {fileID: 2067040909526961430, guid: 4497c9a9c5af26248a9fc160728203ff, type: 3}
+  bulletFrameTime: 0.08
+  hitFrames:
+  - {fileID: -7124769939717330431, guid: 1cec596883e97f7429300a1a4829ae84, type: 3}
+  - {fileID: 6808398591119333057, guid: 1cec596883e97f7429300a1a4829ae84, type: 3}
+  - {fileID: 1432594998197420680, guid: 1cec596883e97f7429300a1a4829ae84, type: 3}
+  hitFrameTime: 0.06
+  fireSound: {fileID: 8300000, guid: 5bdb14f49b0d20347a6af0bf965f8bad, type: 3}

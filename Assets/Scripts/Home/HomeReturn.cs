@@ -22,7 +22,8 @@ public class HomeReturn : MonoBehaviour
 
     public static HomeReturn Current { get; private set; }
     // Sahne oynarken çocuk yürümez, eşyalar tepki vermez
-    public static bool Busy { get; private set; }
+    public static bool Busy { get => busy || HomeInsert.Busy || HomeEnding.Playing; private set => busy = value; }
+    private static bool busy;
 
     private int carried = -1;
     private bool following;
@@ -103,7 +104,7 @@ public class HomeReturn : MonoBehaviour
         yield return new WaitForSeconds(0.6f); // ekrandaki kar çekilsin
 
         // Kaset yerinden fırlar, ışık izi bırakarak dolaba süzülür
-        Sfx.Play(Sfx.Lib?.exitOpen, 0.5f);
+        Sfx.Play(Sfx.Lib?.tapeOut);
         Vector2 up = consoleSlot + Vector2.up * 0.6f;
         for (float t = 0f; t < PopTime; t += Time.deltaTime)
         {
@@ -126,7 +127,7 @@ public class HomeReturn : MonoBehaviour
         }
         shelf[won].SetActive(true);
         tape.gameObject.SetActive(false);
-        Sfx.Play(Sfx.Lib?.weaponUnlock, 0.5f);
+        Sfx.Play(Sfx.Lib?.tapeIn);
         for (int i = 0; i < 4; i++) Spark(slot, Quaternion.Euler(0f, 0f, 45f + i * 90f) * Vector2.right * 1.1f);
         yield return new WaitForSeconds(0.35f);
         ShowLeaf(side, 0);
@@ -163,7 +164,7 @@ public class HomeReturn : MonoBehaviour
         else GameState.Instance.PlacePiece((EnemyColor)carried);
         ShowPiece(false);
         for (int i = 0; i < 8; i++) Spark(socket, Quaternion.Euler(0f, 0f, 20f + i * 45f) * Vector2.right * 1.6f);
-        Sfx.Play(Sfx.Lib?.weaponUnlock, 0.8f);
+        Sfx.Play(Sfx.Lib?.piecePlace);
     }
 
     public void PlaceDone()

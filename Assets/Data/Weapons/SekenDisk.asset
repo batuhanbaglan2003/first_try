@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80b952653a0bf5445a8daca805d6dd17, type: 3}
+  m_Name: SekenDisk
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  displayName: Seken Disk
+  description: "Duvardan seker, her seki\u015Fte daha sert vurur."
+  displayNameEn: Ricochet Disc
+  descriptionEn: Bounces off walls and hits harder each time.
+  kind: 0
+  damage: 14
+  fireInterval: 0.5
+  bulletSpeed: 14
+  projectiles: 1
+  spreadAngle: 0
+  randomSpread: 0
+  maxHits: 1
+  bulletSize: {x: 10, y: 10}
+  lifetime: 5
+  fadeOut: 0
+  fireShake: 0
+  playerRecoil: 0
+  gunKick: 0.22
+  cameraKick: 0.09
+  fireFreeze: 0
+  speedJitter: 0
+  knockback: 1
+  hitStop: 0
+  flashScale: 1
+  feel: 15
+  slowFactor: 1
+  slowTime: 0
+  chainCount: 0
+  chainRange: 4
+  arcRange: 10
+  returnDistance: 0
+  returnHitDamage: 1
+  hoverTime: 0
+  closeRangeBonus: 1
+  closeRange: 0
+  maxHealthDamage: 0
+  homingTurn: 0
+  maxMines: 6
+  icePatchRadius: 0
+  icePatchTime: 3
+  icePatchSlow: 0.4
+  chargeTime: 0
+  chargeMinDamage: 0.25
+  bounces: 4
+  bounceBonus: 0.25
+  zapRange: 0
+  zapInterval: 0.2
+  zapTargets: 3
+  stickTime: 0
+  colored: 1
+  color: 1
+  shotsPerOrb: 2
+  orbsPerShot: 1
+  explosionRadius: 0
+  fuseTime: 0.8
+  icon: {fileID: 1847840145415455906, guid: 13e733ea3e875a4458b8ea1f7bcb1cd8, type: 3}
+  heldSprite: {fileID: 874115371032882653, guid: c527e4d307eaffd4b91939b5cceaee07, type: 3}
+  fireFrames:
+  - {fileID: 8582167531407730794, guid: c527e4d307eaffd4b91939b5cceaee07, type: 3}
+  - {fileID: 743486371697674874, guid: c527e4d307eaffd4b91939b5cceaee07, type: 3}
+  fireFrameTime: 0.06
+  chargeFrames: []
+  bulletSprite: {fileID: 2546074108964392968, guid: 46f5d1614bd8b4148bfa64764c0a0189, type: 3}
+  bulletFrames:
+  - {fileID: 2546074108964392968, guid: 46f5d1614bd8b4148bfa64764c0a0189, type: 3}
+  - {fileID: 3747492632782986532, guid: 46f5d1614bd8b4148bfa64764c0a0189, type: 3}
+  - {fileID: -6295356400681672520, guid: 46f5d1614bd8b4148bfa64764c0a0189, type: 3}
+  - {fileID: -6597306917511230261, guid: 46f5d1614bd8b4148bfa64764c0a0189, type: 3}
+  bulletFrameTime: 0.035
+  hitFrames:
+  - {fileID: 7258246159298333116, guid: 5b9448e7e7826494198d713e2dc3dd0f, type: 3}
+  - {fileID: 7291579859280152051, guid: 5b9448e7e7826494198d713e2dc3dd0f, type: 3}
+  - {fileID: 4898405628766865685, guid: 5b9448e7e7826494198d713e2dc3dd0f, type: 3}
+  hitFrameTime: 0.06
+  fireSound: {fileID: 8300000, guid: ceeaef93ed8c3e94799ee3267e3dce60, type: 3}

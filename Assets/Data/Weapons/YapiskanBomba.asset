@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80b952653a0bf5445a8daca805d6dd17, type: 3}
+  m_Name: YapiskanBomba
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  displayName: "Yap\u0131\u015Fkan Bomba"
+  description: "D\xFC\u015Fmana ya da duvara yap\u0131\u015F\u0131r, sonra patlar."
+  displayNameEn: Sticky Bomb
+  descriptionEn: Sticks to an enemy or a wall, then explodes.
+  kind: 0
+  damage: 42
+  fireInterval: 0.8
+  bulletSpeed: 11
+  projectiles: 1
+  spreadAngle: 0
+  randomSpread: 0
+  maxHits: 1
+  bulletSize: {x: 8, y: 8}
+  lifetime: 0.9
+  fadeOut: 0
+  fireShake: 0
+  playerRecoil: 3
+  gunKick: 0.35
+  cameraKick: 0.15
+  fireFreeze: 0
+  speedJitter: 0
+  knockback: 1
+  hitStop: 0
+  flashScale: 1.4
+  feel: 17
+  slowFactor: 1
+  slowTime: 0
+  chainCount: 0
+  chainRange: 4
+  arcRange: 10
+  returnDistance: 0
+  returnHitDamage: 1
+  hoverTime: 0
+  closeRangeBonus: 1
+  closeRange: 0
+  maxHealthDamage: 0
+  homingTurn: 0
+  maxMines: 6
+  icePatchRadius: 0
+  icePatchTime: 3
+  icePatchSlow: 0.4
+  chargeTime: 0
+  chargeMinDamage: 0.25
+  bounces: 0
+  bounceBonus: 0
+  zapRange: 0
+  zapInterval: 0.2
+  zapTargets: 3
+  stickTime: 1.2
+  colored: 1
+  color: 3
+  shotsPerOrb: 1
+  orbsPerShot: 2
+  explosionRadius: 2
+  fuseTime: 0.8
+  icon: {fileID: 3144878638373026711, guid: 13e733ea3e875a4458b8ea1f7bcb1cd8, type: 3}
+  heldSprite: {fileID: 3082986149760988503, guid: c527e4d307eaffd4b91939b5cceaee07, type: 3}
+  fireFrames:
+  - {fileID: -5494502906832240585, guid: c527e4d307eaffd4b91939b5cceaee07, type: 3}
+  - {fileID: -6005336392752441902, guid: c527e4d307eaffd4b91939b5cceaee07, type: 3}
+  fireFrameTime: 0.06
+  chargeFrames: []
+  bulletSprite: {fileID: 8334921604452284518, guid: 43dfba280a487214eb748d962c81b7be, type: 3}
+  bulletFrames:
+  - {fileID: 8334921604452284518, guid: 43dfba280a487214eb748d962c81b7be, type: 3}
+  - {fileID: 8267653334170267495, guid: 43dfba280a487214eb748d962c81b7be, type: 3}
+  - {fileID: 6109775239107955096, guid: 43dfba280a487214eb748d962c81b7be, type: 3}
+  - {fileID: -3814460400565978266, guid: 43dfba280a487214eb748d962c81b7be, type: 3}
+  - {fileID: 3798884985740950670, guid: 43dfba280a487214eb748d962c81b7be, type: 3}
+  bulletFrameTime: 0.1
+  hitFrames:
+  - {fileID: 1459474371473266996, guid: 62db0bf8e9d6bf344b994b58e2a7a0d2, type: 3}
+  - {fileID: -8092121125504206297, guid: 62db0bf8e9d6bf344b994b58e2a7a0d2, type: 3}
+  - {fileID: 7321229462600742196, guid: 62db0bf8e9d6bf344b994b58e2a7a0d2, type: 3}
+  - {fileID: -3721243007260559873, guid: 62db0bf8e9d6bf344b994b58e2a7a0d2, type: 3}
+  - {fileID: -6223657968342561793, guid: 62db0bf8e9d6bf344b994b58e2a7a0d2, type: 3}
+  hitFrameTime: 0.06
+  fireSound: {fileID: 8300000, guid: 538caab992c4bf142ae8cec1d23197d5, type: 3}
