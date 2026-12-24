@@ -583,6 +583,57 @@ public static partial class PrototypeBuilder
         AddDoor(RoomHall, RoomLiving, hall.Area(311, 237, 68, 24), down, living.Pos(170, 95));
         AddDoor(RoomLiving, RoomHall, living.Area(148, 82, 44, 12), up, hall.Pos(345, 232));
         so.ApplyModifiedPropertiesWithoutUndo();
+        BuildGuide(child, cam.GetComponent<HomeCamera>(), hall, (RectTransform)labels.parent);
+    }
+
+    // Rehber pilot (GDD 1.1): gövdesi, TV'den fırlama parçaları, konuşma kutusu ve balonu
+    static void BuildGuide(Transform child, HomeCamera cam, HouseRoom hall, RectTransform canvas)
+    {
+        var center = new Vector2(0.5f, 0.5f);
+        Sprite[] Load(string file, string layer, int count, Vector2 pivot) =>
+            AsepriteLayer(file, layer, count, pivot) ?? throw new System.Exception(file + ".aseprite katmanı yok: " + layer);
+        var guide = new GameObject("Guide").AddComponent<HomeGuide>();
+        SpriteRenderer Add(string name, Sprite sprite, int order)
+        {
+            var sr = new GameObject(name).AddComponent<SpriteRenderer>();
+            sr.transform.SetParent(guide.transform, false);
+            sr.sprite = sprite;
+            sr.sortingOrder = order;
+            return sr;
+        }
+        var frames = Load("HomePilot", "Body", 37, new Vector2(0.5f, 1f / 42f));
+        var body = Add("Pilot", frames[0], 0).gameObject.AddComponent<GuideWalker>();
+        SetSprites(body, "frames", frames);
+
+        int tv = HomeRoom.Order(HomePos(0f, 100f).y) + 8;
+        var snows = Load("HomePilotKar", "Snow", 4, center);
+        var snow = Add("Snow", snows[0], tv);
+        snow.sharedMaterial = UnlitMaterial;
+        snow.transform.position = HomePos(166.5f, 61f);
+        var light = AddPointLight(guide.gameObject, Hex("#BED2FF"), 7f, 1.3f);
+        light.transform.position = HomePos(166f, 84f);
+        var glove = Load("HomePilotEl", "Hand", 1, center)[0];
+        SpriteRenderer left = Add("HandL", glove, tv + 1), right = Add("HandR", glove, tv + 1);
+        left.transform.position = HomePos(152f, 74f);
+        right.transform.position = HomePos(181f, 74f);
+
+        var talk = CreateLayer(canvas, "GuideTalk").gameObject.AddComponent<GuideTalk>();
+        talk.transform.SetSiblingIndex(1); // yazıların üstünde, panellerin altında
+        SetSprites(talk, "faces", Load("HomePilotYuz", "Face", 3, center));
+
+        SetRefs(guide, ("child", child.GetComponent<HomeChild>()), ("cam", cam), ("talk", talk), ("body", body),
+            ("upgrades", AssetDatabase.LoadAssetAtPath<UpgradeData>("Assets/Data/Upgrades.asset")), ("snow", snow), ("snowLight", light));
+        SetArray(guide, "hands", left, right);
+        SetSprites(guide, "snows", snows);
+        SetSprites(guide, "dust", Load("EvBits", "DustGlow", 4, center));
+        var so = new SerializedObject(guide);
+        foreach (var (field, at) in new[]
+        {
+            ("screen", HomePos(166f, 62f)), ("look", HomePos(166f, 112f)), ("childBack", HomePos(122f, 161f)), ("landing", HomePos(204f, 160f)),
+            ("tvSpot", HomePos(218f, 146f)), ("chestSpot", HomePos(250f, 209f)), ("homeSpot", HomePos(116f, 182f)),
+            ("exitSpot", hall.Pos(378f, 112f)), ("exitLook", hall.Pos(345f, 62f)),
+        }) so.FindProperty(field).vector2Value = at;
+        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     static void SetArray(Object target, string field, params Object[] values)

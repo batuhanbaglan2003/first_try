@@ -9,7 +9,7 @@ using UnityEngine.Rendering.Universal;
 public class HomeHouse : MonoBehaviour
 {
     [Serializable]
-    public class Room
+    public class RoomInfo
     {
         public Vector2 center, halfSize;
         public Color ambient;
@@ -29,7 +29,7 @@ public class HomeHouse : MonoBehaviour
     [SerializeField] private HomeCamera cam;
     [SerializeField] private Light2D globalLight;
     [SerializeField] private SpriteRenderer fade;
-    [SerializeField] private Room[] rooms;
+    [SerializeField] private RoomInfo[] rooms;
     [SerializeField] private Door[] doors;
     [SerializeField] private HomeDoor[] leaves = new HomeDoor[4]; // renkli kapılar, EnemyColor sırasıyla
 
@@ -37,6 +37,20 @@ public class HomeHouse : MonoBehaviour
 
     private int current, entered = -1; // entered: içine girilen renk odası
     private bool passing, allOpen;
+
+    public static HomeHouse Current { get; private set; }
+    public int Room => current;
+    public bool Passing => passing;
+    public Vector2 Center(int room) => rooms[room].center;
+    public Vector2 HalfSize(int room) => rooms[room].halfSize;
+
+    private void Awake() => Current = this;
+
+    // Kapının önünde durulacak yer (rehber pilot için)
+    private const float FrontGap = 1.4f;
+    private static Vector2 Front(Door d) => d.area.center - d.dir * FrontGap;
+    public Vector2 DoorFront(int from, int to) => Front(Array.Find(doors, d => d.from == from && d.to == to) ?? Array.Find(doors, d => d.from == from));
+    public Vector2 ColorDoorFront(int color) => Front(Array.Find(doors, d => d.color == color));
 
     private void Start()
     {

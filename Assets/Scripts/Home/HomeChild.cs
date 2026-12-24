@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Rigidbody2D), typeof(SpriteRenderer))]
 public class HomeChild : MonoBehaviour
 {
-    private const int Down = 0, Up = 1, Side = 2;
+    public const int Down = 0, Up = 1, Side = 2;
     private const float IdleFrameTime = 0.5f, WalkStep = 0.42f, SitFrameTime = 0.7f; // WalkStep: bir karede alınan yol
     private const float DashDistance = 3.5f, DashTime = 0.15f, DashCooldown = 0.5f, GhostInterval = 0.03f;
 
@@ -59,6 +59,13 @@ public class HomeChild : MonoBehaviour
         body.position = to;
     }
 
+    // Ara sahnede baktığı yön
+    public void Face(int to, bool left = false)
+    {
+        dir = to;
+        sprite.flipX = left;
+    }
+
     // Mindere oturur: yeri sabitlenir, yürüyemez
     public void Sit(Vector2 seat)
     {
@@ -83,7 +90,7 @@ public class HomeChild : MonoBehaviour
 
     private void Update()
     {
-        bool frozen = sitting || HomeReturn.Busy || HubPanels.AnyOpen || GamePause.IsPaused;
+        bool frozen = sitting || HomeReturn.Busy || HomeGuide.Busy || HubPanels.AnyOpen || GamePause.IsPaused;
         input = frozen ? Vector2.zero : Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
         bool nowMoving = input.sqrMagnitude > 0.01f;
         if (nowMoving != moving) { moving = nowMoving; timer = 0f; }

@@ -45,13 +45,23 @@
 3. **Animasyon:** Hazır açılış kareleri oynar (IntroPanel1-5: kaset takılır, dört renk ekrana gelir, çocuk içine çekilir). Atlanabilir.
 4. **Kopya ev:** Çocuk evinin aynısında uyanır. Tek fark: TV'den uzayan dört renkli kablo ve kabloların gittiği dört renkli oda kapısı.
 5. **Dış kapı kilitli:** Çocuk evden çıkmak ister. Dış kapı **son boss kapısıdır** ve üstünde dört boş yuva vardır. Açmak için dört parça gerekir (her renk boss'undan bir tane).
-6. **Rehber:** Ele geçirilmemiş maskot (oyunun kendi kaseti; 0.79: koyu gri, dört renk şeritli etiket) gelir ve oyunu adım adım öğretir.
+6. **Rehber:** Çakma pilot gelir ve oyunu adım adım öğretir.
 7. **Final:** Dört parça takılır, kapı açılır, son boss yenilir, çocuk gerçek evin kapısından çıkar.
 
-**Konuşma:** Altta yazı kutusu, konuşanın küçük yüz resmi, tuşla ilerler.
+**Konuşma:** Ara sahnede altta yazı kutusu, konuşanın küçük yüz resmi, tuşla ilerler. Oynarken konuşanın başının üstünde küçük balon (en çok iki kısa satır), kendiliğinden söner.
+
+**Evdeki öğretici (24 Aralık 2026, oyunda, kullanıcının denemesi bekleniyor):** yalnız yeni kayıtta ve bir kez; adım kayda yazılır. Duraklatma menüsünden atlanır, E basılı tutulunca sahne hızlanır.
+1. Tanışma: TV karıncalanır, pilot camdan fırlayıp yüzüstü düşer, zıplaması havada takılır.
+2. Dış kapı: pilot önden yürür, geride kalan çocuğu bekler. Kapıda dört boş yuvayı gösterir.
+3. TV: mindere oturtur, ilk tura gönderir.
+4. Sandık: ilk renkli silah. Orb yetmiyorsa yeniden TV'yi gösterir.
+5. Renkli kapı: ilk orb'lar verilir.
+6. Veda: pilot evde, çocuğun odasında kalır; yanına gelince arada laf atar (eski kayıtlarda da).
+
+Kod: `HomeGuide` (adımlar ve sözler), `GuideWalker` (yürüyüş), `GuideTalk` (kutu ve balon). Arenanın içindeki öğretici henüz yok.
 
 **NPC'ler (0.31, ayrıntıları sonra):**
-- **Rehber:** Konsolun içinde yaşayan, virüsten kaçmış eski bir oyun karakteri (bir kartuşun maskotu). Tutorial'ı anlatır, boss'lar hakkında ipucu verir. **Görünüş (15 Aralık 2026; 0.79: kaset artık sarı değil koyu gri, bkz. 12.0):** kafası küçük bir kaset olan maskot; kasetin yarım yırtık, dört renk şeritli etiketi yüzüdür. Çocuğun taktığı kasetten çıkmış gibi durur. Bilinen hiçbir oyun karakterine (örneğin kasketli, bıyıklı tesisatçı) benzemez.
+- **Rehber (karar, 23 Aralık 2026):** Çakma bir oyun kahramanı, pilot. 90'ların "9999 oyun 1 arada" kasetlerinden birinden; kendini efsane sanır ama oyununu kimse hatırlamaz. Virüs onu ele geçirmedi, çünkü zaten bozuktu. Kısa boylu, göbekli; deri başlık, gözlük, dev eldiven, soluk pelerin, göğsünde yanlış basılmış bir harf, kenarlarında baskı kayması (yalnız onda olur). Her şeyi zıplayarak çözmeye çalışır, zıplaması havada takılır. Göndermeler sözünde ve hareketindedir; bilinen hiçbir karaktere benzemez (kasket, bıyık, tulum, yeşil külah yok). Eski kaset kafalı maskotun yerine geçer. Çizim: `Tools/aseprite/task_5d/esya/pilot.py`, `docs/mockups/5d/maskot/`.
 - **Önce düşen çocuk:** Çocuktan önce konsola düşmüş başka bir çocuk. Hikâyenin duygusal tarafını taşır.
 
 Giriş ve final çizimleri oyun içi çizimlerden sonra yapılır.
@@ -465,7 +475,7 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 - **Kapılar:** Her renk odasının kapısı o rengin 1500 orb'u verilince açılır (eski dört tüpün yerine).
 - **Genel arena:** TV'den girilen bugünkü arena (bütün renkler, dalgalar, raundlar) orb toplamak için kalır.
 - **Kasetler (0.79, karar):** Konsolda hangi kaset takılıysa o oynanır.
-  - Başta **oyunun kendi kaseti** takılıdır (genel arena); boş kutusu solda, kasetlerin yanında durur. Koyu gridir, etiketi dört renk şeritlidir. Eski sarı kasetin yerine geçer, çünkü sarı odanın kasetiyle karışırdı; maskotun kafası ve IntroPanel kareleri de buna göre değişecek.
+  - Başta **oyunun kendi kaseti** takılıdır (genel arena); boş kutusu solda, kasetlerin yanında durur. Koyu gridir, etiketi dört renk şeritlidir. Eski sarı kasetin yerine geçer, çünkü sarı odanın kasetiyle karışırdı; IntroPanel kareleri de buna göre değişecek.
   - Renk odasının kapısı açılınca içeride o rengin kaseti bulunur. Çocuk onu odasına taşır (yalnız ilk seferde) ve konsola takar; kablo o renkte yanar. Sonraki seferlerde konsolda E ile eldeki kasetlerden seçilir, takma animasyonu yaklaşık yarım saniye.
   - Boss yenilince parça dış kapıya, bitmiş kaset TV'nin üstündeki **camlı dolaba** gider (dört yuva). Tekrar oynama TV'den yapılır.
 - **Oyuna giriş (karar, 23 Aralık 2026):** Çocuk TV'nin önündeki mindere oturur (E), kolu alır, kamera ekrana yaklaşır ve ekranda kaset seçilir. Bulunmamış kasetler kilitli görünür. Kaset seçilince kamera ekranın içine girer, oyun başlar. Esc ile vazgeçip kalkar.

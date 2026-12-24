@@ -14,6 +14,8 @@ public class PauseMenu : MonoBehaviour
     private RectTransform root;
     private readonly List<OsdRow> rows = new List<OsdRow>();
     private int selected;
+    private bool hasSkip;
+    private static bool Teaching => HomeGuide.Current != null && HomeGuide.Current.Teaching;
 
     private void Start()
     {
@@ -49,6 +51,11 @@ public class PauseMenu : MonoBehaviour
         Time.timeScale = paused ? 0f : 1f;
         if (root != null)
         {
+            if (paused && hasSkip != Teaching) // öğretici bittiyse satırı kalkar
+            {
+                Destroy(root.gameObject);
+                Build();
+            }
             if (paused) Select(0);
             root.gameObject.SetActive(paused);
         }
@@ -93,7 +100,8 @@ public class PauseMenu : MonoBehaviour
         var bossArena = BossArena.Current;
         bool canQuit = run != null || bossArena != null;
 
-        int count = canQuit ? 6 : 5;
+        hasSkip = Teaching;
+        int count = 5 + (canQuit ? 1 : 0) + (hasSkip ? 1 : 0);
         var panel = Ui.Rect(root, "Main", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(RowW + 12f, TitleH + count * RowH + 12f));
         Ui.Border(Ui.Image(panel, null, OsdBlue, raycast: true), Ui.White);
 
@@ -115,6 +123,11 @@ public class PauseMenu : MonoBehaviour
         }, () => CrtEffect.Style == 1 ? Loc.T("TV", "TV") : Loc.T("Tüp", "Tube"));
         VolumeRow(panel, Loc.T("Müzik", "Music"), () => AudioManager.MusicVolume, AudioManager.SetMusicVolume);
         VolumeRow(panel, Loc.T("Efekt", "Effects"), () => AudioManager.EffectsVolume, AudioManager.SetEffectsVolume);
+        if (hasSkip) Row(panel, Loc.T("Öğreticiyi atla", "Skip tutorial"), () =>
+        {
+            SetPaused(false);
+            HomeGuide.Current.Skip();
+        });
         if (canQuit)
         {
             string label = run != null && !run.Arcade

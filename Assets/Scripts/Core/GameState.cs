@@ -82,6 +82,13 @@ public class GameState : MonoBehaviour
         Commit();
     }
 
+    // Rehber pilotun öğretici adımı (HomeGuide)
+    public void SetGuideStep(int step)
+    {
+        data.guideStep = step;
+        Commit();
+    }
+
     // Renk görevi (GDD 12.0): TV'ye takılan kasetin rengi (0-3), görev yoksa -1. Bütün düşmanlar o renkte,
     // yalnız o rengin silahları, üç dalga, sonra o rengin boss'u. Eve dönünce biter.
     public int Mission { get; private set; } = -1;

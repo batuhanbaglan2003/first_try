@@ -89,7 +89,7 @@ Her adımda maskot tek cümle söyler, oyuncu yapınca sıradaki gelir.
 | 7 | "Gerisi sende." | Serbest |
 
 ## 3. Küçük fikirler (öneri)
-- Maskot, kargodan çıkan sarı kasetin kendisidir. Virüs onu ele geçirememiştir, çünkü konsola en son o girdi.
+- Maskot artık çakma pilot (GDD 1.1). Son sahnede çocuk tozlu çakma kaseti bulup takar, pilotun oyunu sonunda oynanır (öneri).
 - Son sahne ilk sahneye bağlanır: çocuk dış kapıdan çıkar ve yine evin önündedir, akşamüstü.
 - Çocuk gerçek evde renkli, konsolun içinde beyaz görünür. Fark hemen anlaşılır.
 
