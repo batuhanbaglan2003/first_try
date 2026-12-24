@@ -13,7 +13,7 @@ public class HomeChild : MonoBehaviour
     [SerializeField] private InputActionAsset inputActions;
     [SerializeField] private float moveSpeed = 5.5f;
     [SerializeField] private bool canDash; // öbür boyut
-    [SerializeField] private Sprite[] frames;    // PlayerHome: bekleme 0-5
+    [SerializeField] private Sprite[] frames;    // PlayerHome: bekleme 0-5, taşıma 18-35
     [SerializeField] private Sprite[] walk;      // HomeWalk: yan 0-5, aşağı 6-9, yukarı 10-13
     [SerializeField] private Sprite[] sitFrames; // HomeSit: 2 kare
 
@@ -50,6 +50,11 @@ public class HomeChild : MonoBehaviour
     }
 
     public Vector2 MoveInput => input;
+
+    // Ara sahnede kendiliğinden yürüyüş; sıfırsa durur
+    public Vector2 Script { get; set; }
+    // Paketi kucağında taşır (açılış)
+    public bool Carrying { get; set; }
 
     // Başka odaya geçirir; tuş basılıysa yürümeye devam eder
     public void Warp(Vector2 to)
@@ -90,8 +95,8 @@ public class HomeChild : MonoBehaviour
 
     private void Update()
     {
-        bool frozen = sitting || HomeReturn.Busy || HomeGuide.Busy || HubPanels.AnyOpen || GamePause.IsPaused;
-        input = frozen ? Vector2.zero : Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
+        bool frozen = sitting || HomeReturn.Busy || HomeGuide.Busy || HomeCargo.Busy || HubPanels.AnyOpen || GamePause.IsPaused;
+        input = frozen ? Script : Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
         bool nowMoving = input.sqrMagnitude > 0.01f;
         if (nowMoving != moving) { moving = nowMoving; timer = 0f; }
         timer += Time.deltaTime;
@@ -107,7 +112,8 @@ public class HomeChild : MonoBehaviour
                 else { dir = input.y > 0f ? Up : Down; sprite.flipX = false; }
             }
             int step = (int)(walked / WalkStep);
-            sprite.sprite = !moving ? frames[dir * 2 + (int)(timer / IdleFrameTime) % 2]
+            if (Carrying) sprite.sprite = frames[moving ? 24 + dir * 4 + step % 4 : 18 + dir * 2 + (int)(timer / IdleFrameTime) % 2];
+            else sprite.sprite = !moving ? frames[dir * 2 + (int)(timer / IdleFrameTime) % 2]
                 : walk[dir == Side ? step % 6 : (dir == Down ? 6 : 10) + step % 4];
         }
         if (sitting) sprite.flipX = false;

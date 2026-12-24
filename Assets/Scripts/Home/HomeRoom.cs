@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
 
 // Çocuğun odası (5d): gündüz ve akşam ışığı, çizim sırası. Gerçek evde TV camı (CRT) yoktur,
 // oyunun sahnelerine geçilince geri açılır.
@@ -26,8 +27,23 @@ public class HomeRoom : MonoBehaviour
         {
             crt = CrtEffect.Instance.gameObject;
             crt.SetActive(false);
+            FreeCanvases();
         }
         Apply();
+    }
+
+    // Arayüz TV camının kamerasına bağlanmıştı; cam kapanınca doğrudan ekrana çizilir
+    private void FreeCanvases()
+    {
+        foreach (var cv in FindObjectsByType<Canvas>(FindObjectsInactive.Include))
+        {
+            if (cv.gameObject.scene != gameObject.scene || !cv.isRootCanvas || cv.renderMode != RenderMode.ScreenSpaceCamera) continue;
+            cv.renderMode = RenderMode.ScreenSpaceOverlay;
+            if (!cv.TryGetComponent(out TubeRaycaster tube)) continue;
+            tube.enabled = false;
+            Destroy(tube);
+            cv.gameObject.AddComponent<GraphicRaycaster>();
+        }
     }
 
     private void OnDestroy()

@@ -34,7 +34,7 @@ public class HomeSeat : Interactable
     private int selected = Own;
     private float shake;
 
-    protected override bool CanReach() => !busy;
+    protected override bool CanReach() => !busy && !HomeCargo.Waiting; // açılışta önce kaset takılır
 
     protected override void NearChanged(bool near)
     {
@@ -46,7 +46,14 @@ public class HomeSeat : Interactable
 
     protected override void Interact()
     {
-        if (!busy) StartCoroutine(Play());
+        if (busy) return;
+        if (HomeCargo.Playing) // açılış: kaset seçilmez, çocuk içeri çekilir
+        {
+            busy = true;
+            child.Sit(seat);
+            HomeCargo.Current.Enter();
+        }
+        else StartCoroutine(Play());
     }
 
     private IEnumerator Play()

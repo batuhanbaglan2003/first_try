@@ -16,6 +16,10 @@ public class HomeGuide : MonoBehaviour
     [SerializeField] private SpriteRenderer snow;       // TV'de karıncalanma
     [SerializeField] private Sprite[] snows;
     [SerializeField] private Light2D snowLight;
+    [SerializeField] private SpriteRenderer lying; // yerde yatan çocuk
+    [SerializeField] private Sprite[] lies;        // gözü kapalı, açık
+    [SerializeField] private Vector2 wakeSpot;
+    [SerializeField] private GameObject gameScreen; // TV'deki oyun görüntüsü: uyanışta ekran kapalıdır
     [SerializeField] private SpriteRenderer[] hands = new SpriteRenderer[2]; // camın kenarına tutunan eldivenler
     [SerializeField] private Sprite[] dust;
     [SerializeField] private Vector2 screen, look, childBack, landing, tvSpot, chestSpot, exitSpot, exitLook, homeSpot;
@@ -58,6 +62,7 @@ public class HomeGuide : MonoBehaviour
         ShowSnow(false);
         body.Renderer.enabled = false;
         foreach (var h in hands) h.gameObject.SetActive(false);
+        lying.gameObject.SetActive(false);
         StartCoroutine(Run());
     }
 
@@ -67,6 +72,10 @@ public class HomeGuide : MonoBehaviour
         StopAllCoroutines();
         talk.Hide();
         ShowSnow(false);
+        StaticVeil.Show(0f, null);
+        gameScreen.SetActive(true);
+        lying.gameObject.SetActive(false);
+        child.GetComponent<SpriteRenderer>().enabled = true;
         foreach (var h in hands) h.gameObject.SetActive(false);
         body.transform.rotation = Quaternion.identity;
         body.transform.localScale = Vector3.one;
@@ -79,6 +88,8 @@ public class HomeGuide : MonoBehaviour
     private IEnumerator Run()
     {
         var state = GameState.Instance;
+        if (HomePull.Arrived && state.Data.guideStep == Meet) yield return WakeScene();
+        HomePull.Arrived = false;
         yield return null;
         while (HomeReturn.Busy) yield return null;
         if (state.Data.guideStep == Meet) yield return MeetScene();
@@ -103,6 +114,39 @@ public class HomeGuide : MonoBehaviour
         body.Stand(0);
     }
 
+    // ---- Uyanış: çocuk içeri çekildikten sonra odanın kopyasında yerde yatar, gözünü açar, kalkıp bakınır
+    private IEnumerator WakeScene()
+    {
+        Busy = true;
+        gameScreen.SetActive(false);
+        var kid = child.GetComponent<SpriteRenderer>();
+        kid.enabled = false;
+        child.Warp(wakeSpot);
+        cam.Look(look, 0.01f);
+        lying.gameObject.SetActive(true);
+        lying.sprite = lies[0];
+        foreach (float amount in new[] { 0.8f, 0.6f, 0.35f })
+        {
+            StaticVeil.Show(amount, snow.sharedMaterial);
+            yield return Wait(0.12f);
+        }
+        StaticVeil.Show(0f, null);
+        yield return Wait(1.5f);
+        foreach (var (eyes, time) in new[] { (1, .12f), (0, .3f), (1, .5f), (0, .12f), (1, .6f) })
+        {
+            lying.sprite = lies[eyes];
+            yield return Wait(time);
+        }
+        lying.gameObject.SetActive(false);
+        kid.enabled = true;
+        child.Face(HomeChild.Down);
+        yield return Wait(0.8f);
+        child.Face(HomeChild.Side);
+        yield return Wait(0.7f);
+        child.Face(HomeChild.Side, true);
+        yield return Wait(0.7f);
+    }
+
     // ---- Tanışma: TV karıncalanır, pilot camdan fırlayıp yüzüstü düşer
     private IEnumerator MeetScene()
     {
@@ -119,6 +163,7 @@ public class HomeGuide : MonoBehaviour
             yield return Wait(0.18f);
         }
         ShowSnow(true);
+        gameScreen.SetActive(true);
         yield return Wait(0.3f);
         child.Face(HomeChild.Up);
         yield return Wait(0.35f);

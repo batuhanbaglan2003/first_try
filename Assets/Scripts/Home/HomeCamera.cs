@@ -66,6 +66,15 @@ public class HomeCamera : MonoBehaviour
         Begin(Clamp(point - Vector2.up * lookUp), FollowSize, time);
     }
 
+    // Odayı enine sığdırarak gösterir (ara sahne); yakınlık yine tam sayıdır
+    public void Wide(Vector2 point, float time)
+    {
+        focused = true;
+        int zoom = Mathf.Max(1, Mathf.CeilToInt(Screen.width / (roomHalfSize.x * 32f)));
+        float size = Screen.height / (32f * zoom);
+        Begin(Clamp(point - Vector2.up * lookUp, size), size, time);
+    }
+
     public void Release(float time)
     {
         Begin(Clamp(target.position), FollowSize, time);
@@ -107,9 +116,10 @@ public class HomeCamera : MonoBehaviour
         transform.position = Vector3.SmoothDamp(transform.position, Clamp(target.position), ref velocity, smoothTime);
     }
 
-    private Vector3 Clamp(Vector3 p)
+    private Vector3 Clamp(Vector3 p) => Clamp(p, FollowSize);
+    private Vector3 Clamp(Vector3 p, float size)
     {
-        float size = FollowSize, h = size * View.height, w = size * cam.aspect * View.width;
+        float h = size * View.height, w = size * cam.aspect * View.width;
         float x = Mathf.Max(0f, roomHalfSize.x - w), y = Mathf.Max(0f, roomHalfSize.y - h);
         return Centered(new Vector2(Mathf.Clamp(p.x, roomCenter.x - x, roomCenter.x + x),
             Mathf.Clamp(p.y + lookUp, roomCenter.y - y, roomCenter.y + y)), size);

@@ -58,7 +58,7 @@ public class HomeToy : Interactable
     public static Vector3 Closest(Rect r, Vector3 p) => new Vector3(Mathf.Clamp(p.x, r.xMin, r.xMax), Mathf.Clamp(p.y, r.yMin, r.yMax), p.z);
 
     protected override Vector3 ClosestPoint(Vector3 from) => Closest(zone, from);
-    protected override bool CanReach() => stays || state == State.Idle;
+    protected override bool CanReach() => !HomeCargo.Carrying && (stays || state == State.Idle);
 
     private void Start()
     {

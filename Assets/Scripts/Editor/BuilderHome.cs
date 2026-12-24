@@ -191,7 +191,7 @@ public static partial class PrototypeBuilder
         var foot = childGo.AddComponent<BoxCollider2D>();
         foot.size = new Vector2(0.6f, 0.3f);
         foot.offset = new Vector2(0f, 0.2f);
-        var frames = AsepriteLayer(night ? "PlayerHomeWhite" : "PlayerHome", "Body", 18, feet);
+        var frames = AsepriteLayer(night ? "PlayerHomeWhite" : "PlayerHome", "Body", night ? 18 : 36, feet);
         childSr.sprite = frames[0];
         var child = childGo.AddComponent<HomeChild>();
         SetRefs(child, ("inputActions", input));
@@ -267,6 +267,7 @@ public static partial class PrototypeBuilder
             so.FindProperty("night").boolValue = true;
             so.ApplyModifiedPropertiesWithoutUndo();
             AddTruck(root, truck, input, childGo.transform);
+            new GameObject("IntroGate").AddComponent<IntroGate>(); // yeni kayıtta gerçek eve yollar
             BuildHomeReturn(root, child, homeCam);
             BuildHomeNightUses(input, childGo.transform, chest.gameObject, shelf.gameObject, desk.gameObject);
             return;
@@ -282,6 +283,7 @@ public static partial class PrototypeBuilder
         so.ApplyModifiedPropertiesWithoutUndo();
         skyDay.gameObject.SetActive(false);
         beamDay.gameObject.SetActive(false);
+        BuildRealHouse(input, child, homeCam, root, screen, lights[2], global, cushion.gameObject, padFloor.gameObject, padCable.gameObject);
     }
 
     // Bitmiş kasetin kanal ekranı (HomeReplay): TV ekranıyla aynı tuval, kasetlerin önünde

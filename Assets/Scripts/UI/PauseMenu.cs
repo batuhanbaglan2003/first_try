@@ -15,7 +15,7 @@ public class PauseMenu : MonoBehaviour
     private readonly List<OsdRow> rows = new List<OsdRow>();
     private int selected;
     private bool hasSkip;
-    private static bool Teaching => HomeGuide.Current != null ? HomeGuide.Current.Teaching : ArenaGuide.Current != null && ArenaGuide.Current.Teaching;
+    private static bool Teaching => HomeCargo.Playing || (HomeGuide.Current != null ? HomeGuide.Current.Teaching : ArenaGuide.Current != null && ArenaGuide.Current.Teaching);
 
     private void Start()
     {
@@ -123,10 +123,11 @@ public class PauseMenu : MonoBehaviour
         }, () => CrtEffect.Style == 1 ? Loc.T("TV", "TV") : Loc.T("Tüp", "Tube"));
         VolumeRow(panel, Loc.T("Müzik", "Music"), () => AudioManager.MusicVolume, AudioManager.SetMusicVolume);
         VolumeRow(panel, Loc.T("Efekt", "Effects"), () => AudioManager.EffectsVolume, AudioManager.SetEffectsVolume);
-        if (hasSkip) Row(panel, Loc.T("Öğreticiyi atla", "Skip tutorial"), () =>
+        if (hasSkip) Row(panel, HomeCargo.Playing ? Loc.T("Açılışı atla", "Skip intro") : Loc.T("Öğreticiyi atla", "Skip tutorial"), () =>
         {
             SetPaused(false);
-            if (HomeGuide.Current != null) HomeGuide.Current.Skip();
+            if (HomeCargo.Playing) HomeCargo.Current.Skip();
+            else if (HomeGuide.Current != null) HomeGuide.Current.Skip();
             else ArenaGuide.Current.Skip();
         });
         if (canQuit)

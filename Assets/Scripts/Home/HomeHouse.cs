@@ -37,6 +37,7 @@ public class HomeHouse : MonoBehaviour
 
     private int current, entered = -1; // entered: içine girilen renk odası
     private bool passing, allOpen;
+    private Door last; // tuş bırakılmadan aynı yönde geri dönülmez (dış kapının iki yüzü de yukarıda)
 
     public static HomeHouse Current { get; private set; }
     public int Room => current;
@@ -57,6 +58,15 @@ public class HomeHouse : MonoBehaviour
         fade.gameObject.SetActive(false);
     }
 
+    // Kapıdan geçmeden odaya yerleştirir (açılış)
+    public void Enter(int room, Vector2 at)
+    {
+        current = room;
+        globalLight.color = rooms[room].ambient;
+        child.Warp(at);
+        cam.SetRoom(rooms[room].center, rooms[room].halfSize);
+    }
+
     private bool IsOpen(int color) => color < 0 || allOpen || GameState.Instance.IsTubeFull((EnemyColor)color);
 
     private void Update()
@@ -66,9 +76,11 @@ public class HomeHouse : MonoBehaviour
         if (Keyboard.current != null && Keyboard.current.kKey.wasPressedThisFrame) allOpen = !allOpen;
 #endif
         if (passing) return;
+        if (last != null && Vector2.Dot(child.MoveInput, last.dir) < 0.5f) last = null;
         foreach (var door in doors)
         {
             if (door.from != current || !IsOpen(door.color)) continue;
+            if (last != null && door.to == last.from) continue;
             if (!door.area.Contains((Vector2)child.transform.position) || Vector2.Dot(child.MoveInput, door.dir) < 0.5f) continue;
             StartCoroutine(Pass(door));
             return;
@@ -78,6 +90,7 @@ public class HomeHouse : MonoBehaviour
     private IEnumerator Pass(Door door)
     {
         passing = true;
+        last = door;
         if (door.color >= 0) // kapı itilir
         {
             entered = door.color;

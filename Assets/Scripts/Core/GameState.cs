@@ -82,6 +82,13 @@ public class GameState : MonoBehaviour
         Commit();
     }
 
+    // Açılışın adımı (HomeCargo)
+    public void SetIntroStep(int step)
+    {
+        data.introStep = step;
+        Commit();
+    }
+
     // Rehber pilotun öğretici adımı (HomeGuide)
     public void SetGuideStep(int step)
     {

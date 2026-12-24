@@ -39,11 +39,11 @@
 | Portal | TV ekranının içi; eve dönüş yolu |
 | Pixel art ve CRT ekran | Oyunun eski bir konsolun içinde geçmesinin doğal sonucu |
 
-**Açılış akışı (0.78, kullanıcının kararı; eski 0.31 akışının yerine geçer):** taslaklar `docs/mockups/5d/acilis_*.png`
+**Açılış akışı (0.78, kullanıcının kararı; eski 0.31 akışının yerine geçer):** taslaklar `docs/mockups/5d/acilis/`. Yalnız yeni kayıtta oynar, Esc menüsünden atlanır, E basılı tutulunca kargo sahnesi hızlanır. Baştan sona oyunda (24 Aralık).
 1. **Ev önü:** Oyun gerçek dünyada başlar. Kargo gelir, paket kapının önüne bırakılır. Oyuncu çocuğu yürütür ve etkileşim tuşuyla (E) paketi alır.
 2. **Gerçek ev:** Çocuk paketi kendi odasına, TV'nin yanına taşır. Etkileşim tuşuyla oyunu takar.
-3. **Animasyon:** Hazır açılış kareleri oynar (IntroPanel1-5: kaset takılır, dört renk ekrana gelir, çocuk içine çekilir). Atlanabilir.
-4. **Kopya ev:** Çocuk evinin aynısında uyanır. Tek fark: TV'den uzayan dört renkli kablo ve kabloların gittiği dört renkli oda kapısı.
+3. **İçeri çekilme:** Çocuk mindere oturunca (kaset seçimi açılmaz) ekranda dört renk döner, odaya taşar, çocuğa dolanır ve onu televizyonun içine çeker. Ekran söner, oda boş kalır. Atlanabilir. (Hazır IntroPanel kareleri kullanılmaz.)
+4. **Kopya ev:** Çocuk evinin aynısında, yerde uyanır, kalkıp bakınır; sonra TV karıncalanır ve pilot gelir. Tek fark: TV'den uzayan dört renkli kablo ve kabloların gittiği dört renkli oda kapısı.
 5. **Dış kapı kilitli:** Çocuk evden çıkmak ister. Dış kapı **son boss kapısıdır** ve üstünde dört boş yuva vardır. Açmak için dört parça gerekir (her renk boss'undan bir tane).
 6. **Rehber:** Çakma pilot gelir ve oyunu adım adım öğretir.
 7. **Final:** Dört parça takılır, kapı açılır, son boss yenilir, çocuk gerçek evin kapısından çıkar.
@@ -80,7 +80,7 @@ Giriş ve final çizimleri oyun içi çizimlerden sonra yapılır.
 
 ## 2. Ana döngü
 
-1. **Ev:** Oyun doğrudan öbür boyutun evinde açılır, ayrı bir giriş menüsü yoktur (açılış anlatımı 5d'nin sonunda eklenecek). Oyuncu sandıkta silah açar, geliştirir ve tura her renkten götüreceği silahı seçer. Kitaplıkta can, hız, atılma, çekim ve kalkan alır. Cüzdandaki orb'ları dilediği renkli kapıya elle verir. Sonra TV'nin başına oturup kaset seçer.
+1. **Ev:** Oyun doğrudan öbür boyutun evinde açılır, ayrı bir giriş menüsü yoktur (yeni kayıtta önce gerçek evdeki açılış oynar, 1.1). Oyuncu sandıkta silah açar, geliştirir ve tura her renkten götüreceği silahı seçer. Kitaplıkta can, hız, atılma, çekim ve kalkan alır. Cüzdandaki orb'ları dilediği renkli kapıya elle verir. Sonra TV'nin başına oturup kaset seçer.
 2. **Arena:** Rastgele bir arena düzeninde raundlar başlar. 5 raund bir dalgadır. Raundlar ilerledikçe düşmanlar çoğalır, güçlenir, yeni tipler eklenir ve düşen orb'ların değeri büyür. Oyuncu renkli silahlarına orb harcar. **Arenada yükseltme seçimi yapılmaz.**
 3. **Dalga sonu:** Her dalganın son raundunda bir Bekçi çıkar. Dalga bitince ekranda "1. DALGA TAMAM" yazar ve çıkış kapısı açılır. Oyuncu ya çıkar ya da devam eder.
 4. **Tur sonu:** Kapıdan çıkarsa elindeki bütün orb'ları, ölürse %30'unu cüzdanına götürür.
@@ -751,7 +751,7 @@ Ses en son aşamada eklenir.
 | Sahne | İçerik |
 |---|---|
 | HomeNight | Öbür boyutun evi: oyun burada açılır, turlardan sonra buraya dönülür (12.0) |
-| Home | Çocuğun gerçek odası (açılış) |
+| Home | Gerçek ev (açılış): ev önü, koridor, çocuğun odası |
 | Arena | Arena tilemap'i (düzen açılışta koddan döşenir), oyuncu, raund yöneticisi, HUD. Arcade modu da bu sahneyi kullanır |
 | Boss | Küçük boss arenası, final boss, boss HUD'u |
 

@@ -12,7 +12,7 @@ public static partial class PrototypeBuilder
 
     class HouseRoom
     {
-        public string file;
+        public string file, moves; // moves: kıpırdayan eşyaların dosyası başka evdense
         public float w, h;
         public Color ambient;
         public (string layer, float ground, int plus)[] items; // eşyanın yere bastığı satır; plus: aynı yerdekilerden öndeki
@@ -229,7 +229,7 @@ public static partial class PrototypeBuilder
         foreach (var hidden in new[] { "CableTopOpen", "Tape" }) room.parts[hidden].SetActive(false);
     }
 
-    static string MoveFile(HouseRoom room) => room.file == "HomeRoom" ? "HomeOyun" : room.file + "Oyun";
+    static string MoveFile(HouseRoom room) => room.moves != null ? room.moves : room.file == "HomeRoom" ? "HomeOyun" : room.file + "Oyun";
     static Sprite[] MoveFrames(HouseRoom room, string layer, int count) => AsepriteLayer(MoveFile(room), layer, count, new Vector2(0.5f, 0.5f), gaps: true);
 
     // Kareleri olan eşya (ev_oyun.py): ışıklı ve "Glow" parçası
@@ -525,8 +525,31 @@ public static partial class PrototypeBuilder
         SetRefs(arcade.AddComponent<ArcadeTable>(), ("inputActions", input), ("player", child), ("prompt", Prompt(arcade, living.Pos(42, 60))),
             ("screen", living.parts["ArcadeScreen"].GetComponent<SpriteRenderer>()));
 
+        var so = MakeHouse(child, rooms, leaves, out var cam);
+        void AddDoor(int from, int to, Rect area, Vector2 dir, Vector2 spawn, int color = -1) => AddHouseDoor(so, from, to, area, dir, spawn, color);
+        Vector2 up = Vector2.up, down = Vector2.down;
+        Vector2 childDoor = HomePos(149, 228);
+        AddDoor(RoomChild, RoomHall, new Rect(childDoor.x, childDoor.y - 1f, 34f / 16f, 1.6f), down, hall.Pos(157, 117));
+        AddDoor(RoomHall, RoomChild, hall.Area(146, 104, 22, 12), up, HomePos(166, 214));
+        AddDoor(RoomHall, RoomBath, hall.Area(232, 104, 22, 12), up, bath.Pos(110, 176), (int)EnemyColor.Blue);
+        AddDoor(RoomBath, RoomHall, bath.Area(93, 181, 34, 24), down, hall.Pos(243, 117));
+        AddDoor(RoomHall, RoomParents, hall.Area(488, 104, 22, 12), up, parents.Pos(134, 184), (int)EnemyColor.Red);
+        AddDoor(RoomParents, RoomHall, parents.Area(117, 189, 34, 24), down, hall.Pos(499, 117));
+        AddDoor(RoomHall, RoomLaundry, hall.Area(46, 168, 22, 12), up, laundry.Pos(110, 176), (int)EnemyColor.Green);
+        AddDoor(RoomLaundry, RoomHall, laundry.Area(93, 181, 34, 24), down, hall.Pos(57, 181));
+        AddDoor(RoomHall, RoomKitchen, hall.Area(592, 168, 22, 12), up, kitchen.Pos(134, 186), (int)EnemyColor.Yellow);
+        AddDoor(RoomKitchen, RoomHall, kitchen.Area(117, 191, 34, 24), down, hall.Pos(603, 181));
+        AddDoor(RoomHall, RoomLiving, hall.Area(311, 237, 68, 24), down, living.Pos(170, 95));
+        AddDoor(RoomLiving, RoomHall, living.Area(148, 82, 44, 12), up, hall.Pos(345, 232));
+        so.ApplyModifiedPropertiesWithoutUndo();
+        BuildGuide(child, cam.GetComponent<HomeCamera>(), hall, (RectTransform)labels.parent);
+    }
+
+    // Odaları bilen HomeHouse ve kararma perdesi. Kapılar sonra AddHouseDoor ile eklenir
+    static SerializedObject MakeHouse(Transform child, HouseRoom[] rooms, Object[] leaves, out Camera cam)
+    {
         // Kararma perdesi kameranın önünde
-        var cam = Camera.main != null && Camera.main.gameObject.scene == child.gameObject.scene ? Camera.main : null;
+        cam = Camera.main != null && Camera.main.gameObject.scene == child.gameObject.scene ? Camera.main : null;
         foreach (var go in child.gameObject.scene.GetRootGameObjects())
             if (go.TryGetComponent<HomeCamera>(out var hc)) cam = hc.GetComponent<Camera>();
         var fade = CreateBox("Fade", Vector2.zero, new Vector2(60f, 40f), Hex("#0E0B16"), 32000);
@@ -556,34 +579,20 @@ public static partial class PrototypeBuilder
         SetRoom(RoomChild, Vector2.zero, new Vector2(HomeCanvasW, HomeCanvasH) / 32f, global.color);
         for (int i = 0; i < rooms.Length; i++) SetRoom(i + 1, rooms[i].center, new Vector2(rooms[i].w, rooms[i].h) / 32f, rooms[i].ambient);
 
+        so.FindProperty("doors").arraySize = 0;
+        return so;
+    }
+
+    static void AddHouseDoor(SerializedObject so, int from, int to, Rect area, Vector2 dir, Vector2 spawn, int color = -1)
+    {
         var doors = so.FindProperty("doors");
-        doors.arraySize = 0;
-        void AddDoor(int from, int to, Rect area, Vector2 dir, Vector2 spawn, int color = -1)
-        {
-            var p = doors.GetArrayElementAtIndex(doors.arraySize++);
-            p.FindPropertyRelative("from").intValue = from;
-            p.FindPropertyRelative("to").intValue = to;
-            p.FindPropertyRelative("area").rectValue = area;
-            p.FindPropertyRelative("dir").vector2Value = dir;
-            p.FindPropertyRelative("spawn").vector2Value = spawn;
-            p.FindPropertyRelative("color").intValue = color;
-        }
-        Vector2 up = Vector2.up, down = Vector2.down;
-        Vector2 childDoor = HomePos(149, 228);
-        AddDoor(RoomChild, RoomHall, new Rect(childDoor.x, childDoor.y - 1f, 34f / 16f, 1.6f), down, hall.Pos(157, 117));
-        AddDoor(RoomHall, RoomChild, hall.Area(146, 104, 22, 12), up, HomePos(166, 214));
-        AddDoor(RoomHall, RoomBath, hall.Area(232, 104, 22, 12), up, bath.Pos(110, 176), (int)EnemyColor.Blue);
-        AddDoor(RoomBath, RoomHall, bath.Area(93, 181, 34, 24), down, hall.Pos(243, 117));
-        AddDoor(RoomHall, RoomParents, hall.Area(488, 104, 22, 12), up, parents.Pos(134, 184), (int)EnemyColor.Red);
-        AddDoor(RoomParents, RoomHall, parents.Area(117, 189, 34, 24), down, hall.Pos(499, 117));
-        AddDoor(RoomHall, RoomLaundry, hall.Area(46, 168, 22, 12), up, laundry.Pos(110, 176), (int)EnemyColor.Green);
-        AddDoor(RoomLaundry, RoomHall, laundry.Area(93, 181, 34, 24), down, hall.Pos(57, 181));
-        AddDoor(RoomHall, RoomKitchen, hall.Area(592, 168, 22, 12), up, kitchen.Pos(134, 186), (int)EnemyColor.Yellow);
-        AddDoor(RoomKitchen, RoomHall, kitchen.Area(117, 191, 34, 24), down, hall.Pos(603, 181));
-        AddDoor(RoomHall, RoomLiving, hall.Area(311, 237, 68, 24), down, living.Pos(170, 95));
-        AddDoor(RoomLiving, RoomHall, living.Area(148, 82, 44, 12), up, hall.Pos(345, 232));
-        so.ApplyModifiedPropertiesWithoutUndo();
-        BuildGuide(child, cam.GetComponent<HomeCamera>(), hall, (RectTransform)labels.parent);
+        var p = doors.GetArrayElementAtIndex(doors.arraySize++);
+        p.FindPropertyRelative("from").intValue = from;
+        p.FindPropertyRelative("to").intValue = to;
+        p.FindPropertyRelative("area").rectValue = area;
+        p.FindPropertyRelative("dir").vector2Value = dir;
+        p.FindPropertyRelative("spawn").vector2Value = spawn;
+        p.FindPropertyRelative("color").intValue = color;
     }
 
     // Rehber pilot (GDD 1.1): gövdesi, TV'den fırlama parçaları, konuşma kutusu ve balonu
@@ -612,6 +621,9 @@ public static partial class PrototypeBuilder
         snow.transform.position = HomePos(166.5f, 61f);
         var light = AddPointLight(guide.gameObject, Hex("#BED2FF"), 7f, 1.3f);
         light.transform.position = HomePos(166f, 84f);
+        var lies = Load("HomeUyan", "Body", 2, center);
+        var lying = Add("Lying", lies[0], HomeRoom.Order(HomePos(0f, 125f).y));
+        lying.transform.position = HomePos(156f, 118f);
         var glove = Load("HomePilotEl", "Hand", 1, center)[0];
         SpriteRenderer left = Add("HandL", glove, tv + 1), right = Add("HandR", glove, tv + 1);
         left.transform.position = HomePos(152f, 74f);
@@ -622,14 +634,15 @@ public static partial class PrototypeBuilder
         SetSprites(talk, "faces", Load("HomePilotYuz", "Face", 3, center));
 
         SetRefs(guide, ("child", child.GetComponent<HomeChild>()), ("cam", cam), ("talk", talk), ("body", body),
-            ("upgrades", AssetDatabase.LoadAssetAtPath<UpgradeData>("Assets/Data/Upgrades.asset")), ("snow", snow), ("snowLight", light));
+            ("upgrades", AssetDatabase.LoadAssetAtPath<UpgradeData>("Assets/Data/Upgrades.asset")), ("snow", snow), ("snowLight", light), ("lying", lying), ("gameScreen", GameObject.Find("Room/ScreenOn")));
         SetArray(guide, "hands", left, right);
         SetSprites(guide, "snows", snows);
+        SetSprites(guide, "lies", lies);
         SetSprites(guide, "dust", Load("EvBits", "DustGlow", 4, center));
         var so = new SerializedObject(guide);
         foreach (var (field, at) in new[]
         {
-            ("screen", HomePos(166f, 62f)), ("look", HomePos(166f, 112f)), ("childBack", HomePos(122f, 161f)), ("landing", HomePos(204f, 160f)),
+            ("screen", HomePos(166f, 62f)), ("look", HomePos(166f, 112f)), ("childBack", HomePos(122f, 161f)), ("wakeSpot", HomePos(157f, 125f)), ("landing", HomePos(204f, 160f)),
             ("tvSpot", HomePos(218f, 146f)), ("chestSpot", HomePos(250f, 209f)), ("homeSpot", HomePos(116f, 182f)),
             ("exitSpot", hall.Pos(378f, 112f)), ("exitLook", hall.Pos(345f, 62f)),
         }) so.FindProperty(field).vector2Value = at;
