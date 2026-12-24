@@ -8,6 +8,15 @@ public class PlayerLoadout : MonoBehaviour
 {
     [SerializeField] private UpgradeData upgrades;
 
+    private int lent; // pilotun alıştırmada ödünç verdiği silah (ArenaGuide), yoksa 0
+
+    public void Lend(int weaponIndex)
+    {
+        if (lent == weaponIndex) return;
+        lent = weaponIndex;
+        Apply();
+    }
+
     private void Start() => Apply();
 
     private void OnEnable() => GameState.Instance.Changed += Apply;
@@ -53,6 +62,7 @@ public class PlayerLoadout : MonoBehaviour
             {
                 foreach (int i in s.loadout)
                     if (i > 0 && i < upgrades.weapons.Length && s.unlockedWeapons[i]) slots.Add(MakeSlot(s, i));
+                if (lent > 0 && !slots.Exists(x => x.weaponIndex == lent)) slots.Add(MakeSlot(s, lent));
             }
             weapon.SetSlots(slots, s.selectedWeapon);
         }

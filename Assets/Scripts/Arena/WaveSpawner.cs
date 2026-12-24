@@ -530,6 +530,13 @@ public class WaveSpawner : MonoBehaviour
         return Random.value < chance + OvertimeElite; // 0.69: uzatma
     }
 
+    // Pilotun alıştırması (ArenaGuide): ekranda, yarıktan çıkan yavaş düşman
+    public void SpawnLesson(int type, EnemyColor color, float speed)
+    {
+        speedMultiplier = speed; // BeginRound yeniden ayarlar
+        if (TryPickRiftPoint(out Vector2 point)) StartCoroutine(SpawnFromRift(type, point, color, false));
+    }
+
     private IEnumerator SpawnFromRift(int type, Vector2 point, EnemyColor color, bool elite)
     {
         pending++;

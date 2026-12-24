@@ -144,7 +144,8 @@ public class GuideTalk : MonoBehaviour
         float half = layer.rect.width * 0.5f - 34f;
         float x = child.position.x <= head.position.x ? at.x - 12f : at.x + 12f - size.x;
         x = Mathf.Clamp(x, -half, half - size.x);
-        balloon.anchoredPosition = new Vector2(Mathf.Round(x), Mathf.Round(at.y + 5f));
+        float top = layer.rect.height * 0.5f - size.y - (HomeHouse.Current != null ? 8f : 42f); // arenada üst göstergelerin altında
+        balloon.anchoredPosition = new Vector2(Mathf.Round(x), Mathf.Round(Mathf.Min(at.y + 5f, top)));
         tail.anchoredPosition = new Vector2(Mathf.Clamp(Mathf.Round((at.x - x) / Zoom), 7f, balloon.sizeDelta.x - 7f), 0f);
     }
 }

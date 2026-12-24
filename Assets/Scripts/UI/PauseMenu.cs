@@ -15,7 +15,7 @@ public class PauseMenu : MonoBehaviour
     private readonly List<OsdRow> rows = new List<OsdRow>();
     private int selected;
     private bool hasSkip;
-    private static bool Teaching => HomeGuide.Current != null && HomeGuide.Current.Teaching;
+    private static bool Teaching => HomeGuide.Current != null ? HomeGuide.Current.Teaching : ArenaGuide.Current != null && ArenaGuide.Current.Teaching;
 
     private void Start()
     {
@@ -126,7 +126,8 @@ public class PauseMenu : MonoBehaviour
         if (hasSkip) Row(panel, Loc.T("Öğreticiyi atla", "Skip tutorial"), () =>
         {
             SetPaused(false);
-            HomeGuide.Current.Skip();
+            if (HomeGuide.Current != null) HomeGuide.Current.Skip();
+            else ArenaGuide.Current.Skip();
         });
         if (canQuit)
         {

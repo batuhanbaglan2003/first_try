@@ -58,7 +58,17 @@
 5. Renkli kapı: ilk orb'lar verilir.
 6. Veda: pilot evde, çocuğun odasında kalır; yanına gelince arada laf atar (eski kayıtlarda da).
 
-Kod: `HomeGuide` (adımlar ve sözler), `GuideWalker` (yürüyüş), `GuideTalk` (kutu ve balon). Arenanın içindeki öğretici henüz yok.
+Kod: `HomeGuide` (adımlar ve sözler), `GuideWalker` (yürüyüş), `GuideTalk` (kutu ve balon).
+
+**Arenadaki öğretici (24 Aralık 2026, oyunda, kullanıcının denemesi bekleniyor):** yeni kayıtta, ilk turda, 1. dalgadan önce. Adımlar oyuncu yapınca geçer, alıştırmada hasar alınmaz. Pilot arenada durur, düşmanlar ona dokunmaz.
+1. Ateş: 3 yavaş kırmızı Koşucu.
+2. Orb: düşen orb'lar toplanır (hepsi sönerse yeni düşman gelir).
+3. Kırmızıya kırmızı: ödünç Üçlü Atış, 2 tuşu, toplanan orb mermi olur. Alıştırma bitince geri alınır.
+4. Atılma: bir Nişancı ateş eder, bir kez atılınca geçer.
+5. 1. dalga normal başlar.
+6. Öğretici sürerken 1. dalga bitip kapı açılınca pilot çıkışı söyler ve kapının yanında bekler.
+
+Yarıda çıkılırsa baştan başlar, duraklatma menüsünden atlanır. Kod: `ArenaGuide`; `RoundManager.Start` çağırır.
 
 **NPC'ler (0.31, ayrıntıları sonra):**
 - **Rehber (karar, 23 Aralık 2026):** Çakma bir oyun kahramanı, pilot. 90'ların "9999 oyun 1 arada" kasetlerinden birinden; kendini efsane sanır ama oyununu kimse hatırlamaz. Virüs onu ele geçirmedi, çünkü zaten bozuktu. Kısa boylu, göbekli; deri başlık, gözlük, dev eldiven, soluk pelerin, göğsünde yanlış basılmış bir harf, kenarlarında baskı kayması (yalnız onda olur). Her şeyi zıplayarak çözmeye çalışır, zıplaması havada takılır. Göndermeler sözünde ve hareketindedir; bilinen hiçbir karaktere benzemez (kasket, bıyık, tulum, yeşil külah yok). Eski kaset kafalı maskotun yerine geçer. Çizim: `Tools/aseprite/task_5d/esya/pilot.py`, `docs/mockups/5d/maskot/`.

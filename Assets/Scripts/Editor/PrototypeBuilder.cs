@@ -232,6 +232,7 @@ public static partial class PrototypeBuilder
             ("orbSprite", GameSprite("IconOrb")),  ("dashDisc", GameSprite("DashDisc")), ("dashIcon", UpgradeIconSprites()?[3] ?? GameSprite("IconDash")), ("dashRing", GameSprite("DashRing")),
             ("cardSprite", LoadSprite("Card")), ("arrowSprite", LoadSprite("Arrow")));
         SetSprites(hud, "orbIcons", OrbIconSprites());
+        BuildArenaGuide(canvas, spawner, orbSpawner, tracker, player.GetComponent<PlayerController>());
         SetHealthHudSprites(hud);
         var hso = new SerializedObject(hud);
         hso.FindProperty("viewHalfSize").vector2Value = ArenaViewHalf;
@@ -246,6 +247,26 @@ public static partial class PrototypeBuilder
         AssetDatabase.SaveAssets();
 
         Debug.Log("[PrototypeBuilder] Arena kuruldu: " + scenePath);
+    }
+
+    // Rehber pilotun arenadaki hâli (GDD 1.1): gövdesi ve balonu
+    static void BuildArenaGuide(RectTransform canvas, WaveSpawner spawner, OrbSpawner orbs, RunTracker tracker, PlayerController player)
+    {
+        var guide = new GameObject("Guide").AddComponent<ArenaGuide>();
+        var frames = AsepriteLayer("HomePilot", "Body", 37, new Vector2(0.5f, 1f / 42f));
+        var sr = new GameObject("Pilot").AddComponent<SpriteRenderer>();
+        sr.transform.SetParent(guide.transform, false);
+        sr.sprite = frames[0];
+        sr.sharedMaterial = UnlitMaterial; // arena karanlık, pilot okunsun
+        sr.enabled = false;
+        var body = sr.gameObject.AddComponent<GuideWalker>();
+        SetSprites(body, "frames", frames);
+        var so = new SerializedObject(body);
+        so.FindProperty("fixedOrder").intValue = 4; // düşmanların arkasında
+        so.ApplyModifiedPropertiesWithoutUndo();
+        var talk = CreateLayer(canvas, "GuideTalk").gameObject.AddComponent<GuideTalk>();
+        SetSprites(talk, "faces", AsepriteLayer("HomePilotYuz", "Face", 3, new Vector2(0.5f, 0.5f)));
+        SetRefs(guide, ("talk", talk), ("body", body), ("spawner", spawner), ("orbs", orbs), ("tracker", tracker), ("player", player));
     }
 
     // ---------- Prefab'lar ----------

@@ -11,6 +11,7 @@ public class GuideWalker : MonoBehaviour
 
     [SerializeField] private Sprite[] frames;
     [SerializeField] private float speed = 6.4f;
+    [SerializeField] private int fixedOrder; // arenada sabit çizim sırası; evde 0: yere göre
 
     private const float WalkStep = 0.42f, Cell = 0.5f, Body = 0.28f;
 
@@ -29,7 +30,7 @@ public class GuideWalker : MonoBehaviour
     private void Awake()
     {
         sr = GetComponent<SpriteRenderer>();
-        wallMask = LayerMask.GetMask("Wall");
+        wallMask = LayerMask.GetMask("Wall", "Pit");
     }
 
     public void PlaceAt(int room, Vector2 at)
@@ -55,7 +56,7 @@ public class GuideWalker : MonoBehaviour
         Show(mouth > 0 ? (mouth == 1 ? Talk + 1 : Talk + 2) : t > 4.2f ? Idle + 4 : (int)(t / 0.55f) % 2);
     }
 
-    private void Sort() => sr.sortingOrder = HomeRoom.Order(transform.position.y);
+    private void Sort() => sr.sortingOrder = fixedOrder > 0 ? fixedOrder : HomeRoom.Order(transform.position.y);
 
     public void Stop()
     {
@@ -134,7 +135,9 @@ public class GuideWalker : MonoBehaviour
         Vector2 start = transform.position;
         if (Clear(start, target)) { path.Add(target); return; }
         var house = HomeHouse.Current;
-        Vector2 half = house.HalfSize(Room), origin = house.Center(Room) - half;
+        // Evde bütün oda, arenada iki nokta ile çevresi aranır
+        Vector2 half = house != null ? house.HalfSize(Room) : new Vector2(Mathf.Abs(target.x - start.x), Mathf.Abs(target.y - start.y)) * 0.5f + Vector2.one * 6f;
+        Vector2 origin = (house != null ? house.Center(Room) : (start + target) * 0.5f) - half;
         int w = Mathf.CeilToInt(half.x * 2f / Cell), h = Mathf.CeilToInt(half.y * 2f / Cell);
         Vector2 At(int i) => origin + new Vector2((i % w + 0.5f) * Cell, (i / w + 0.5f) * Cell);
         var free = new bool[w * h];

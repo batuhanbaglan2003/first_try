@@ -15,6 +15,7 @@ public class OrbSpawner : MonoBehaviour
     private ObjectPool<Orb> pool;
     private readonly List<Orb> active = new List<Orb>();
     private ObjectPool<OrbFlash> flashes;
+    public int OnGround => active.Count;
 
     private void Awake()
     {

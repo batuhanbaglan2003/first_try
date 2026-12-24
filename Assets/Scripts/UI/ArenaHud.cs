@@ -509,8 +509,10 @@ public class ArenaHud : MonoBehaviour
         return layout != null ? Color.Lerp(ArenaLayout.Neon(layout.WallColor), Color.white, 0.15f) : ExitColor;
     }
 
+    private static string Warmup => Loc.T("ISINMA", "WARM-UP"); // pilotun alıştırması (ArenaGuide)
     private void RefreshRound()
     {
+        if (rounds != null && rounds.Round <= 0 && ArenaGuide.Current != null && ArenaGuide.Current.Teaching && shownRound != Warmup) roundText.text = shownRound = Warmup;
         if (rounds == null || rounds.Round <= 0) return;
         int left = rounds.InBreak || spawner == null ? -2 : spawner.Remaining;
         string r = Loc.T("DALGA", "WAVE") + $" {rounds.WaveShown} · " + Loc.T("RAUND", "ROUND") + $" {rounds.RoundInWave}/{RoundManager.RoundsPerWave}";

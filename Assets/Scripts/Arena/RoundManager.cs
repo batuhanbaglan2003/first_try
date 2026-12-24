@@ -96,6 +96,11 @@ public class RoundManager : MonoBehaviour
         first = Mathf.Max(1, editorStartRound);
 #endif
         if (mission) first += (MissionFirstWave - 1) * RoundsPerWave;
+        if (ArenaGuide.Current != null && ArenaGuide.Current.Wanted)
+        {
+            yield return null;
+            yield return ArenaGuide.Current.Lesson(); // pilotun alıştırması, raund daha başlamadı
+        }
         Round = first;
         WavesCleared = WaveShown - 1;
         yield return null; // HUD olaylara abone olsun
