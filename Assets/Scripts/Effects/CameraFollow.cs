@@ -14,6 +14,8 @@ public class CameraFollow : MonoBehaviour
     [SerializeField] private Vector2 viewHalfSize = new Vector2(15f, 8.4375f); // 480x270 piksel / 16 / 2
 
     private Vector3 velocity;
+    private Vector2 lead; // boss savaşında boss'a doğru kayma
+    private const float BossLead = 0.4f, MaxBossLead = 3.2f, MaxOffset = 4.2f, LeadSpeed = 6f;
 
     private void Start()
     {
@@ -27,12 +29,17 @@ public class CameraFollow : MonoBehaviour
         Vector3 goal = target.position;
 
         // Nişan alınan yöne doğru biraz kay: önündeki alanı daha çok gör
+        Vector2 offset = Vector2.zero;
         if (Mouse.current != null)
         {
             Vector3 mouse = cam.ScreenToWorldPoint(CrtEffect.CorrectScreenPoint(Mouse.current.position.ReadValue()));
-            Vector2 offset = Vector2.ClampMagnitude((mouse - target.position) * lookAhead, maxLookAhead);
-            goal += (Vector3)offset;
+            offset = Vector2.ClampMagnitude((mouse - target.position) * lookAhead, maxLookAhead);
         }
+        // Boss da görünsün: kamera biraz ona doğru kayar, ışınlanınca sıçramaz
+        var boss = FinalBoss.Current;
+        Vector2 toBoss = boss != null ? Vector2.ClampMagnitude((boss.transform.position - target.position) * BossLead, MaxBossLead) : Vector2.zero;
+        lead = Vector2.MoveTowards(lead, toBoss, LeadSpeed * Time.deltaTime);
+        goal += (Vector3)Vector2.ClampMagnitude(offset + lead, MaxOffset);
 
         transform.position = Vector3.SmoothDamp(transform.position, Clamp(goal), ref velocity, smoothTime);
     }
@@ -42,6 +49,7 @@ public class CameraFollow : MonoBehaviour
     private Vector3 Clamp(Vector3 p)
     {
         Rect o = CrtEffect.Opening;
+        if (BossArena.Current != null) o.yMax -= BossHud.Band / 360f * CrtEffect.UiRect.height; // üstte boss'un barı
         Vector2 view = viewHalfSize * 2f;
         p.x -= (o.center.x - 0.5f) * view.x;
         p.y -= (o.center.y - 0.5f) * view.y;

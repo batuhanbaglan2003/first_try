@@ -1,19 +1,17 @@
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 // Boss can barı (GDD 11.2, 11.4): üst ortada, her boss'un kendi biçiminde ve kendi renginde. Çizimler hazırdır
 // (Resources/BossBars.png, boss_bar_oyun.py): satır boss'un barı, sütunlar boş / yeni giden can / dolu / eşik haritası.
 // Eşik haritası her pikselin hangi canda dolduğunu söyler; piyonlar ve yavru mantarlar da canla birlikte böyle söner.
-// Çekirdek'te dört tüp vardır, sırası gelen rengin satırı kullanılır.
+// Çekirdek'te dört tüp vardır, sırası gelen rengin satırı kullanılır. Ad yazmaz: açılışta ortada yazıyor.
+// TV'siz modda boss barın altına girerse bar saydamlaşır.
 public class BossHud : MonoBehaviour
 {
     private const int W = 240, H = 52, Core = 4;
-    private const float Zoom = 4f / 3f, LossDelay = 0.35f, LossSpeed = 0.55f;
-
-    // Adın çizimdeki yeri (sol üst); Çekirdek'te ortası
-    static readonly Vector2[] NameAt = { new Vector2(30, 22), new Vector2(26, 23), new Vector2(33, 24), new Vector2(80, 24), new Vector2(105, 29) };
-    private const int OriginX = 12, OriginY = 6;
+    // Üstte barın kapladığı yer (tuval birimi): TV'li modda şeridin boyu; kamera arenayı bunun altında tutar
+    public const float Band = 42f;
+    private const float LossDelay = 0.35f, LossSpeed = 0.55f;
 
     private Color32[] atlas;
     private int atlasWidth, atlasHeight;
@@ -42,20 +40,35 @@ public class BossHud : MonoBehaviour
         built = boss;
         row = boss.Solo ? (int)boss.StartColor : Core;
         phase = drawnRow = -1;
-        root = Ui.Rect(transform, "BossBar", new Vector2(0.5f, 1f), new Vector2(0f, 2f), new Vector2(W, H));
-        root.localScale = Vector3.one * Zoom;
-        TubeLayout.On(gameObject).Move(root, new Vector2(0f, -8f)); // TV'siz modda camın kavisine iner
+        // Çizimin dolu yeri bandın tam ortasına gelir (başlar ve bayraklar yüzünden satırların ortası farklı)
+        RectInt drawn = Drawn(row);
+        var at = new Vector2(Mathf.Round(W / 2f - drawn.center.x), Mathf.Round(drawn.center.y - Band / 2f));
+        root = Ui.Rect(transform, "BossBar", new Vector2(0.5f, 1f), at, new Vector2(W, H));
+        TubeLayout.On(gameObject).Move(root, new Vector2(0f, -6f)); // TV'siz modda camın kavisine iner
         image = PixelCanvas.Image(Ui.Stretch(root, "Bar"));
+    }
 
-        // Ad, koyu kenarlı
-        bool middle = row == Core;
-        Vector2 at = NameAt[row] + new Vector2(OriginX, OriginY);
-        foreach (var (x, y, c) in new[] { (1, 0, PixelCanvas.Hex(0x10121E)), (-1, 0, PixelCanvas.Hex(0x10121E)), (0, 1, PixelCanvas.Hex(0x10121E)), (0, -1, PixelCanvas.Hex(0x10121E)), (0, 0, (Color32)Ui.White) })
-        {
-            var t = Ui.Text(Ui.At(root, "Name", at.x + x - (middle ? 60f : 0f), at.y + y, 120f, 16f), boss.DisplayName, 9,
-                middle ? TextAlignmentOptions.Center : TextAlignmentOptions.Left, c);
-            t.textWrappingMode = TextWrappingModes.NoWrap;
-        }
+    // Satırın dolu pikselleri (y yukarıdan aşağı)
+    private RectInt Drawn(int r)
+    {
+        int x0 = W, x1 = 0, y0 = H, y1 = 0;
+        for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+                if (atlas[(atlasHeight - 1 - r * H - y) * atlasWidth + W * 2 + x].a == 0) continue;
+                x0 = Mathf.Min(x0, x);
+                x1 = Mathf.Max(x1, x + 1);
+                y0 = Mathf.Min(y0, y);
+                y1 = Mathf.Max(y1, y + 1);
+            }
+        return new RectInt(x0, y0, x1 - x0, y1 - y0);
+    }
+
+    private bool Covers(FinalBoss boss)
+    {
+        if (CrtEffect.Style == 1 || Camera.main == null) return false;
+        Vector2 top = Camera.main.WorldToViewportPoint(boss.transform.position + Vector3.up * 1.4f);
+        return top.y > 1f - (Band + 8f) / 360f && Mathf.Abs(top.x - 0.5f) < 0.23f;
     }
 
     private void Update()
@@ -77,7 +90,9 @@ public class BossHud : MonoBehaviour
         if ((lossWait -= Time.deltaTime) <= 0f) loss = Mathf.MoveTowards(loss, now, LossSpeed * Time.deltaTime);
         loss = Mathf.Max(loss, now);
         Draw(row == Core ? Core + Mathf.Clamp(phase, 0, 3) : row, now > 0f ? Mathf.Max(1, Mathf.FloorToInt(now * 100f)) : 0, Mathf.FloorToInt(loss * 100f));
-        image.color = boss.Transitioning && Mathf.FloorToInt(Time.time * 12f) % 2 == 0 ? new Color(0.5f, 0.52f, 0.6f) : Color.white;
+        Color tint = boss.Transitioning && Mathf.FloorToInt(Time.time * 12f) % 2 == 0 ? new Color(0.5f, 0.52f, 0.6f) : Color.white;
+        tint.a = Mathf.MoveTowards(image.color.a, Covers(boss) ? 0.35f : 1f, Time.deltaTime * 4f);
+        image.color = tint;
     }
 
     private void Draw(int r, int fill, int lost)

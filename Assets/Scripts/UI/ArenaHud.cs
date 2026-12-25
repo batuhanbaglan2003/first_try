@@ -93,7 +93,7 @@ public class ArenaHud : MonoBehaviour
         var root = (RectTransform)transform;
         // Üst şerit: kalpler, raund yazısı ve orb'lar aynı koyu bandın içinde dursun
         tube = TubeLayout.On(gameObject);
-        tube.ShowOnly(Ui.TopStrip(root).gameObject, false); // 0.70: TV'siz modda şerit yok, küçük kutular var
+        tube.ShowOnly(Ui.TopStrip(root, BossArena.Current != null ? BossHud.Band : Ui.StripH).gameObject, false); // 0.70: TV'siz modda şerit yok, küçük kutular var
         // Oklar en altta: HUD parçaları üstlerinde kalsın
         gameObject.AddComponent<OffscreenArrows>().Build(root, arrowSprite, viewHalfSize);
         gameObject.AddComponent<DamageNumbers>().Build(root, viewHalfSize);

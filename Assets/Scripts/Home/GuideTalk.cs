@@ -12,6 +12,7 @@ public class GuideTalk : MonoBehaviour
 
     private const float CharsPerSecond = 30f, SlowRate = 0.55f, DotPause = 0.3f, StopPause = 0.42f, CommaPause = 0.16f, HoldTime = 3.2f, TipTime = 5f;
     private const int BoxWidth = 300;
+    private const float BossSide = 48f;
     private const float Zoom = 4f / 3f; // 1080p'de yazının pikseli tam 4 ekran pikseli
     static readonly Color Light = new Color32(0xF0, 0xEB, 0xDC, 0xFF);
 
@@ -292,7 +293,9 @@ public class GuideTalk : MonoBehaviour
         float half = layer.rect.width * 0.5f - 34f;
         float x = other.position.x <= who.position.x ? at.x - 12f : at.x + 12f - size.x;
         x = Mathf.Clamp(x, -half, half - size.x);
-        float top = layer.rect.height * 0.5f - size.y - (HomeHouse.Current != null ? 8f : BossArena.Current != null ? 72f : 42f); // arenada üst göstergelerin, boss'ta can barının altında
+        float top = layer.rect.height * 0.5f - size.y - (HomeHouse.Current != null ? 8f : BossArena.Current != null ? 82f : 42f); // arenada üst göstergelerin, boss'ta can barının altında
+        if (Boss >= 0 && at.y + 5f > top) // yukarıdaki boss'un üstüne binmez, yanında durur
+            x = Mathf.Clamp(at.x <= 0f ? at.x + BossSide : at.x - BossSide - size.x, -half, half - size.x);
         tail.gameObject.SetActive(at.y + 5f <= top); // konuşan ekranın üstünde kalınca uç onu göstermez
         balloon.anchoredPosition = new Vector2(Mathf.Round(x), Mathf.Round(Mathf.Min(at.y + 5f, top)));
         tail.anchoredPosition = new Vector2(Mathf.Clamp(Mathf.Round((at.x - x) / Zoom), 7f, balloon.sizeDelta.x - 7f), Boss < 0 ? 1f : TalkFrame.TailOverlap);

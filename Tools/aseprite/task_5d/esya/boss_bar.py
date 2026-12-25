@@ -15,16 +15,16 @@ def yazi(c, m, x, y, k=W, al=0, golge=O):
     yaz(lambda a, b: c.p(a, b, k), m, x, y)
 def kes(d, x0, y0, x1, y1): return {(x - x0, y - y0): v for (x, y), v in d.items() if x0 <= x < x1 and y0 <= y < y1}
 def kafa(c, d, x, y, k): c.d(d, x, y, 1, tone(k))
-def hap(c, x, y, w, h, k, f, son=None, bos='1A1C2A'): # yuvarlak uçlu cam boru
+def hap(c, x, y, w, h, k, f, son=None, bos='1A1C2A', ters=0): # yuvarlak uçlu cam boru; ters: soldan sağa boşalır
     for j in range(h):
         i = 2 if j in (0, h - 1) else 1 if j in (1, h - 2) else 0
         c.r(x + i, y + j, w - 2 * i, 1, O)
     q = ton(k)
     for j in range(1, h - 1):
         i = 2 if j in (1, h - 2) else 1; n = w - 2 * i; m = max(0, min(n, round((w - 2) * f) - i + 1))
-        c.r(x + i, y + j, n, 1, mix(bos, 'FFFFFF', .08 if j == 2 else 0)); c.r(x + i, y + j, m, 1, q['l'] if j <= 2 else q['d'] if j >= h - 3 else q['m'])
-        if son and son > f: a = round((w - 2) * son); c.r(x + i + m, y + j, max(0, min(n, a - i + 1) - m), 1, W)
-        if 0 < m < n: c.p(x + i + m - 1, y + j, q['w'])
+        c.r(x + i, y + j, n, 1, mix(bos, 'FFFFFF', .08 if j == 2 else 0)); c.r(x + i + (n - m) * ters, y + j, m, 1, q['l'] if j <= 2 else q['d'] if j >= h - 3 else q['m'])
+        if son and son > f: a = round((w - 2) * son); g = max(0, min(n, a - i + 1) - m); c.r(x + i + (n - m - g if ters else m), y + j, g, 1, W)
+        if 0 < m < n: c.p(x + i + (n - m if ters else m - 1), y + j, q['w'])
 # ---- Dev: dövüş oyunu barı. Eğik dilimler, iki ucu dikenli omuzluk
 def dev(c, x, y, f, son):
     q = ton(HUE['r']); n, dw, h = 10, 17, 11; bx, by = x + 22, y + 10
@@ -107,7 +107,7 @@ def cekirdek(c, x, y, asama, f, son):
     for a in range(4): # devre yolları
         ux = yer[a] + 19; ren = HUE[k[a]] if a == asama else K2; c.r(ux, by + 11, 1, 6, ren); c.r(min(ux, cx), by + 17 + a % 2 * 0, abs(ux - cx), 1, ren) if a == asama else None; c.r(ux - 1, by + 16, 3, 3, ren)
     for a in range(4):
-        d = 0 if a < asama else 1 if a > asama else f; hap(c, yer[a], by, 39, 11, HUE[k[a]], d, son if a == asama else None)
+        d = 0 if a < asama else 1 if a > asama else f; hap(c, yer[a], by, 39, 11, HUE[k[a]], d, son if a == asama else None, ters=1)
         for ex in (yer[a] - 1, yer[a] + 35): c.r(ex, by - 1, 6, 13, O); c.r(ex + 1, by, 4, 11, K3); c.r(ex + 1, by, 1, 11, K4); c.r(ex + 4, by, 1, 11, K2)
         if a < asama: [c.p(yer[a] + 14 + i, by + 2 + j, K4) for i, j in ((0, 0), (1, 1), (1, 2), (2, 3), (4, 3), (3, 4), (5, 5), (5, 6), (6, 0), (6, 1), (5, 2))] # çatlak
     kafa(c, kes(S_['BossCekirdek'][0], 0, 0, 48, 31), cx - 24, y - 2, hu); yazi(c, 'ÇEKİRDEK', cx, by + 21, W, 1)
