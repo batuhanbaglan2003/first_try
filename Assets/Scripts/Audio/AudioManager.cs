@@ -34,9 +34,14 @@ public class AudioManager : MonoBehaviour
         sfx = gameObject.AddComponent<AudioSource>();
         lowSfx = gameObject.AddComponent<AudioSource>();
         lowSfx.pitch = 0.7f;
-        music = gameObject.AddComponent<AudioSource>();
+        var musicBox = new GameObject("Music"); // ayrı nesne: boğuklaştırma efektlere değmesin
+        musicBox.transform.SetParent(transform, false);
+        music = musicBox.AddComponent<AudioSource>();
         music.loop = true;
-        intro = gameObject.AddComponent<AudioSource>();
+        intro = musicBox.AddComponent<AudioSource>();
+        muffle = musicBox.AddComponent<AudioLowPassFilter>();
+        muffle.cutoffFrequency = OpenHz;
+        muffle.enabled = false;
         AudioListener.volume = 1f;
         ApplyVolumes();
 
@@ -109,6 +114,11 @@ public class AudioManager : MonoBehaviour
         if (library == null || library.arenaSongs.Length == 0) return;
         if (arenaRest.Count == 0) arenaRest.AddRange(library.arenaSongs.OrderBy(_ => Random.value));
         int from = wave <= 1 ? 0 : wave <= 3 ? 3 : wave <= 5 ? 5 : 3, to = wave <= 1 ? 3 : wave <= 3 ? 6 : 8; // 6. dalgadan sonra beşi birden, uzun turda sıkmasın
+        PlayArenaSong(from, to);
+    }
+
+    private void PlayArenaSong(int from, int to)
+    {
         var fit = arenaRest.FindAll(s => { int i = System.Array.IndexOf(library.arenaSongs, s); return i >= from && i < to; });
         if (fit.Count == 0) fit = arenaRest;
         var song = fit[Random.Range(0, (fit.Count + 1) / 2)];
@@ -138,7 +148,38 @@ public class AudioManager : MonoBehaviour
     private float duck = 1f, duckUntil;
     public void Duck() => duckUntil = Time.unscaledTime + DuckTime;
 
-    private void ApplyMusicVolume() => music.volume = intro.volume = MusicVolume * musicLevel * fade * duck;
+    // Müzik oyuna tepki verir (GDD 15): dalga arasında kısılır ve yumuşar, Bekçi varken yükselir ve sert müziğe geçer, can azken boğuklaşır
+    const float CalmLevel = 0.7f, CalmHz = 2500f, GuardLevel = 1.25f, LowHz = 900f, OpenHz = 22000f, MoodTime = 1.2f;
+    const float LowHealth = 0.3f, LowHealthEnd = 0.4f; // sınırda açılıp kapanmasın
+    const int HardSongs = 5; // bu sıradan sonraki arena müzikleri serttir
+    private AudioLowPassFilter muffle;
+    private float mood = 1f, open = 1f; // düzey ve açıklık (0 boğuk, 1 açık)
+    private bool lowHealth, guardHere;
+    private PlayerHealth player;
+
+    private void UpdateMood()
+    {
+        var round = RoundManager.Current;
+        if (player == null && (round != null || BossArena.Current != null)) player = FindAnyObjectByType<PlayerHealth>();
+        lowHealth = player != null && player.HealthRatio < (lowHealth ? LowHealthEnd : LowHealth);
+        bool calm = round != null && round.WaveBreak, guard = round != null && round.GuardianHere;
+        if (guard && !guardHere && nextClip == null && fadeTarget == 1f && System.Array.IndexOf(library.arenaSongs, music.clip) is >= 0 and < HardSongs)
+            PlayArenaSong(HardSongs, library.arenaSongs.Length);
+        guardHere = guard;
+
+        float level = calm ? CalmLevel : guard ? GuardLevel : 1f, hz = lowHealth ? LowHz : calm ? CalmHz : OpenHz;
+#if UNITY_WEBGL && !UNITY_EDITOR
+        if (lowHealth) level *= 0.6f; // tarayıcıda süzgeç çalışmıyor, onun yerine müzik geri çekilir
+#endif
+        float step = Time.unscaledDeltaTime / MoodTime, openTo = Mathf.InverseLerp(Mathf.Log(LowHz), Mathf.Log(OpenHz), Mathf.Log(hz));
+        if (mood != level) { mood = Mathf.MoveTowards(mood, level, step); ApplyMusicVolume(); }
+        if (open == openTo) return;
+        open = Mathf.MoveTowards(open, openTo, step);
+        muffle.enabled = open < 1f;
+        muffle.cutoffFrequency = LowHz * Mathf.Pow(OpenHz / LowHz, open); // kulak frekansı oranla duyar
+    }
+
+    private void ApplyMusicVolume() => music.volume = intro.volume = MusicVolume * musicLevel * fade * duck * mood;
 
     // Çalan müziği kısar: 0 susturur. Sonraki PlayMusic yeniden açar
     public void FadeMusic(float target)
@@ -149,6 +190,7 @@ public class AudioManager : MonoBehaviour
 
     private void Update()
     {
+        if (library != null) UpdateMood();
         float duckTarget = Time.unscaledTime < duckUntil ? DuckLevel : 1f;
         if (fade != fadeTarget || duck != duckTarget)
         {

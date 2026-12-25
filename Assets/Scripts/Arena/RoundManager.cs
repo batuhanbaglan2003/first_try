@@ -51,6 +51,8 @@ public class RoundManager : MonoBehaviour
     private bool mission;
     public int WaveShown => mission ? Wave - MissionFirstWave + 1 : Wave;
     public bool InBreak { get; private set; }
+    public bool WaveBreak => InBreak && LastRound; // dalga bitti, sonraki başlamadı
+    public bool GuardianHere => spawner != null && (spawner.Guardian != null || spawner.MiniBoss != null);
 
     // Bir düşmanın düşürdüğü orb'un değeri (GDD 9.3)
     public int OrbValue => OrbValueOf(Wave);

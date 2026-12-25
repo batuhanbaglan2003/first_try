@@ -133,8 +133,8 @@ def ogg(p, a, sr, kbps=160):
     open(p, 'wb').write(out.raw[:n])
 
 # Oyuna giren müzikler: beste -> SoundLibrary alanı (Assets/Audio/Music/<alan>.ogg). Arena 1 seçildi (25 Aralık 2026)
-OYUN = {'ev_ortak_yumusak': 'homeMusic', 'arena_4': 'Arena/1_gece', 'a_santral': 'Arena/2_santral', 'a_dans': 'Arena/3_dans', 'arena_3': 'Arena/4_kosu', # sakinden serte (AudioManager.NextArenaMusic)
-        'a_yurek_1': 'Arena/5_yurek', 'a_arena1_g': 'Arena/6_arena1', 'a_mizrak': 'Arena/7_mizrak', 'a_kac': 'Arena/8_kac',
+OYUN = {'ev_ortak_yumusak': 'homeMusic', 'arena_4': 'Arena/1_gece', 'a_santral': 'Arena/2_santral', 'a_dans': 'Arena/3_dans', 'arena_3_2': 'Arena/4_kosu', # sakinden serte (AudioManager.NextArenaMusic)
+        'a_yurek_1': 'Arena/5_yurek', 'a_arena1_g': 'Arena/6_arena1', 'a_mizrak_1': 'Arena/7_mizrak', 'a_kac': 'Arena/8_kac',
         'boss_dev_2': 'bossBrawlerMusic',
         'boss_yarisci_2': 'bossRacerMusic', 'boss_mantar_2': 'bossShroomMusic', 'boss_vezir_2': 'bossQueenMusic', 'boss_cekirdek_ortak': 'bossCoreMusic'}
 
@@ -400,11 +400,23 @@ def cekirdek_ortak():
     ['0.00800.0.007.5.', '0.00800.0.008.75'], '0.0.8.0.0.0.8.8.', 'x.x...x.x.x...x.', '....x.......x...', 'x.x.x.x.x.x.x.x.', 2, rms=.16, alcak=True)
 
 # ---- Ek arena müzikleri (26 Aralık 2026): turlar hep aynı müzikle geçmesin
-def arena_c():
+EZGI = { # Mızrak ve Koşu için ezgi denemeleri: (A, B). Bas, davul ve akorlar aynı; oyunun ortak ezgisi bilerek yok
+    'mizrak_1': ("""B5.2 B5.1 B5.1 B5.4 C#6.2 D6.2 B5.4 | D6.6 C#6.2 B5.8 | A5.2 A5.1 A5.1 A5.4 B5.2 C#6.2 A5.4 | C#6.6 B5.2 A#5.8 | B5.2 B5.1 B5.1 B5.4 C#6.2 D6.2 B5.4 | F#6.6 E6.2 D6.8 | E6.2 E6.1 E6.1 E6.4 D6.2 C#6.2 B5.4 | C#6.4 A#5.4 F#5.4 r.4""",
+                 'B5.8 D6.8 | C#6.6 B5.2 A5.8 | A5.8 C#6.8 | B5.12 F#5.4 | D6.6 C#6.2 B5.8 | E6.6 D6.2 C#6.8 | C#6.6 D6.2 C#6.4 A#5.4 | F#6.4 C#6.4 A#5.4 r.4'),
+    'mizrak_2': ("""F#5.2 B5.6 C#6.2 D6.6 | D6.2 C#6.2 B5.4 G5.8 | E5.2 A5.6 B5.2 C#6.6 | C#6.2 B5.2 A#5.4 F#5.8 | F#5.2 B5.6 C#6.2 D6.6 | F#6.2 E6.2 D6.4 A5.8 | G6.2 F#6.2 E6.4 B5.8 | A#5.4 C#6.4 F#6.4 r.4""",
+                 'D6.4 B5.4 G5.8 | E6.4 C#6.4 A5.8 | C#6.6 B5.2 A5.8 | B5.12 D6.4 | D6.4 B5.4 G6.8 | E6.6 D6.2 C#6.8 | A#5.6 B5.2 C#6.8 | C#6.4 A#5.4 F#5.4 r.4'),
+    'kosu_1': ("""B5.3 B5.3 A5.2 B5.4 G5.4 | A5.3 A5.3 G5.2 A5.4 F#5.4 | G5.3 G5.3 F#5.2 G5.4 E5.4 | F#5.3 G5.3 A5.10 | B5.3 B5.3 A5.2 B5.4 E6.4 | D6.3 D6.3 C6.2 D6.4 B5.4 | C6.3 C6.3 B5.2 C6.4 E6.4 | D#6.4 B5.4 F#5.4 r.4""",
+               'D6.8 B5.8 | A5.6 B5.2 A5.4 F#5.4 | G5.6 A5.2 B5.8 | C6.6 B5.2 G5.8 | D6.6 E6.2 D6.8 | F#6.6 E6.2 D6.8 | E6.6 D6.2 C6.8 | B5.4 D#6.4 F#6.4 r.4'),
+    'kosu_2': ("""E5.2 F#5.2 G5.4 B5.8 | A5.6 G5.2 F#5.8 | E5.2 F#5.2 G5.4 C6.8 | A5.6 B5.2 A5.4 F#5.4 | E5.2 F#5.2 G5.4 B5.8 | D6.6 C6.2 B5.8 | C6.2 B5.2 A5.4 E6.8 | D#6.4 F#6.4 B5.4 r.4""",
+               'B5.4 B5.4 D6.8 | A5.4 A5.4 F#5.8 | G5.4 G5.4 B5.8 | E6.6 D6.2 C6.8 | B5.4 B5.4 D6.8 | D6.4 F#6.4 A5.8 | E6.4 D6.4 C6.8 | D#6.6 C#6.2 B5.4 r.4')}
+
+def arena_c(k=''):
     """Koşan arena: açık ve kararlı"""
-    return boss2('arena_3', 6, 'Em D C D Em G Am B', '''E5.4 B5.4 A5.2 G5.2 E5.4 | D5.2 F#5.2 A5.4 F#5.8 | E5.4 G5.4 C6.4 B5.2 G5.2 | A5.6 F#5.2 D5.8
+    a, b = EZGI['kosu_' + k] if k else ('''E5.4 B5.4 A5.2 G5.2 E5.4 | D5.2 F#5.2 A5.4 F#5.8 | E5.4 G5.4 C6.4 B5.2 G5.2 | A5.6 F#5.2 D5.8
     | E5.4 B5.4 A5.2 G5.2 E5.4 | G5.4 B5.4 D6.6 B5.2 | C6.4 A5.4 E5.4 A5.4 | F#5.4 B5.4 D#5.4 r.4''',
-    'G D Em C G D Am B', 'B5.6 A5.6 D6.4 | A5.12 F#5.4 | G5.4 B5.4 E6.8 | C6.6 B5.2 G5.8 | D6.6 B5.2 G5.8 | F#5.4 A5.4 D6.8 | C6.4 E6.4 A5.8 | B5.4 F#5.4 D#5.4 r.4',
+        'B5.6 A5.6 D6.4 | A5.12 F#5.4 | G5.4 B5.4 E6.8 | C6.6 B5.2 G5.8 | D6.6 B5.2 G5.8 | F#5.4 A5.4 D6.8 | C6.4 E6.4 A5.8 | B5.4 F#5.4 D#5.4 r.4')
+    return boss2('arena_3' + (k and '_' + k), 6, 'Em D C D Em G Am B', a,
+    'G D Em C G D Am B', b,
     ['0.0.8.0.0.0.8.5.', '0.0.8.0.0.5.7.8.'], '0---8---0---8---', 'x.....x.x.......', '....x.......x...', 'x.x.x.x.x.x.x.o.', 2, rms=.15, arp=(0, 1, 2, 3), canli=True)
 
 def arena_d():
@@ -487,10 +499,12 @@ def t_sakaci():
     'D# F A# Gm Cm Gm D D', 'G5.4 A#5.4 D#6.8 | C6.6 A5.2 F5.8 | D6.4 A#5.4 F5.8 | G5.12 A#5.4 | D#6.4 C6.4 G5.8 | D6.4 A#5.4 G5.8 | F#5.4 A5.4 D6.8 | C6.4 A5.4 F#5.4 r.4',
     ['0.......5.......', '0.......5...6.7.'], '0---5---8---5---', 'x.......x.......', '....x.......x.xx', '..x...x...x...x.', ins='Kisa', insB='Piyano', gir='vur', vur='....x.......x...', yuksel=2)
 
-def t_mizrak():
+def t_mizrak(k=''):
     """Spear of Justice havası: dörtnala, kahramanca"""
-    return tarz('a_mizrak', 6, 'Bm G A F# Bm D Em F#', '''B5.6 F#5.2 B5.4 D6.4 | D6.6 B5.2 G5.8 | C#6.6 A5.2 C#6.4 E6.4 | C#6.8 A#5.8 | B5.6 F#5.2 B5.2 C#6.2 D6.4 | F#6.6 D6.2 A5.8 | G6.4 E6.4 B5.4 E6.4 | F#6.4 C#6.4 A#5.4 r.4''',
-    'G A F#m Bm G A F# F#', 'B5.4 D6.4 G6.8 | E6.6 C#6.2 A5.8 | A5.4 C#6.4 F#6.8 | D6.12 B5.4 | D6.6 B5.2 G5.8 | E6.6 C#6.2 A5.8 | A#5.4 C#6.4 F#6.8 | E6.4 C#6.4 A#5.4 r.4',
+    a, b = EZGI['mizrak_' + k] if k else ('''B5.6 F#5.2 B5.4 D6.4 | D6.6 B5.2 G5.8 | C#6.6 A5.2 C#6.4 E6.4 | C#6.8 A#5.8 | B5.6 F#5.2 B5.2 C#6.2 D6.4 | F#6.6 D6.2 A5.8 | G6.4 E6.4 B5.4 E6.4 | F#6.4 C#6.4 A#5.4 r.4''',
+        'B5.4 D6.4 G6.8 | E6.6 C#6.2 A5.8 | A5.4 C#6.4 F#6.8 | D6.12 B5.4 | D6.6 B5.2 G5.8 | E6.6 C#6.2 A5.8 | A#5.4 C#6.4 F#6.8 | E6.4 C#6.4 A#5.4 r.4')
+    return tarz('a_mizrak' + (k and '_' + k), 6, 'Bm G A F# Bm D Em F#', a,
+    'G A F#m Bm G A F# F#', b,
     ['0.000.000.000.00', '0.000.000.008.75'], '0.0.0.0.0.0.0.0.', 'x.xx..x.x.xx..x.', '....x.......x...', 'x...x...x...x...', ins='Boru', insB='Lead', gir='bas', arp=(0, 1, 2, 3, 4, 3, 2, 1))
 
 def t_disli():
@@ -570,14 +584,17 @@ if __name__ == '__main__':
     if '--yurek' in sys.argv:
         with ProcessPoolExecutor(3) as ex: print(*ex.map(export, [t_yurek_yeni(k) for k in YUREK]), sep='\n')
         sayfa('yurek_ezgi.html', 'Yürek için yeni ezgi', [('Yeni ezgiler', [('a_yurek_1', '1 Oyunun ezgisi'), ('a_yurek_2', '2 Tezahürat'), ('a_yurek_3', '3 Şarkı')]), ('Eski hâli', [('a_yurek', 'Yürek')])]); sys.exit()
+    if '--ezgi' in sys.argv:
+        with ProcessPoolExecutor(4) as ex: print(*ex.map(export, [t_mizrak('1'), t_mizrak('2'), arena_c('1'), arena_c('2')]), sep='\n')
+        sayfa('mizrak_kosu_ezgi.html', 'Mızrak ve Koşu için yeni ezgiler', [('Mızrak', [('a_mizrak_1', '1 Dörtnala'), ('a_mizrak_2', '2 Kahraman'), ('a_mizrak', 'Şimdiki')]), ('Koşu', [('arena_3_1', '1 Koşar adım'), ('arena_3_2', '2 Tırmanış'), ('arena_3', 'Şimdiki')])]); sys.exit()
     if '--ortak' in sys.argv:
         with ProcessPoolExecutor(3) as ex: print(*ex.map(export, [ev_ortak(), ev_ortak('Can'), cekirdek_ortak()]), sep='\n')
         sayfa('ortak_ezgi.html', 'Oyunun ezgisi: ev ve son boss', [('Ev, yeni ezgi', [('ev_ortak_yumusak', 'Ev, yumuşak'), ('ev_ortak_can', 'Ev, çan sesli')]), ('Son boss, yeni ezgi', [('boss_cekirdek_ortak', 'Son boss')]),
               ('Eski hâlleri', [('ev_1_arena', 'Ev'), ('boss_cekirdek_2', 'Son boss')]), ('Aynı ezgi arenada', [('a_yurek_1', 'Yürek')])]); sys.exit()
     if '--sekiz' in sys.argv: # arenada çalan sekiz müzik
-        with ProcessPoolExecutor(4) as ex: print(*ex.map(export, [arena_d(), t_santral(), t_dans(), arena_c(), t_yurek_yeni('1'), arena_a_tarz('g'), t_mizrak(), t_kac()]), sep='\n')
-        sayfa('arena_sekiz.html', 'Arenadaki sekiz müzik', [('Sakin: 1. dalga', [('arena_4', 'Gece'), ('a_santral', 'Santral'), ('a_dans', 'Dans')]), ('Orta: 2. ve 3. dalga', [('arena_3', 'Koşu'), ('a_yurek_1', 'Yürek'), ('a_arena1_g', 'Arena 1 Ağır')]),
-              ('Sert: 4. dalgadan sonra', [('a_mizrak', 'Mızrak'), ('a_kac', 'Kaç')])]); sys.exit()
+        with ProcessPoolExecutor(4) as ex: print(*ex.map(export, [arena_d(), t_santral(), t_dans(), arena_c('2'), t_yurek_yeni('1'), arena_a_tarz('g'), t_mizrak('1'), t_kac()]), sep='\n')
+        sayfa('arena_sekiz.html', 'Arenadaki sekiz müzik', [('Sakin: 1. dalga', [('arena_4', 'Gece'), ('a_santral', 'Santral'), ('a_dans', 'Dans')]), ('Orta: 2. ve 3. dalga', [('arena_3_2', 'Koşu'), ('a_yurek_1', 'Yürek'), ('a_arena1_g', 'Arena 1 Ağır')]),
+              ('Sert: 4. dalgadan sonra', [('a_mizrak_1', 'Mızrak'), ('a_kac', 'Kaç')])]); sys.exit()
     if '--boss' in sys.argv:
         with ProcessPoolExecutor(4) as ex: print(*ex.map(export, [dev2(), yarisci2(), mantar2(), vezir2(), cekirdek2()]), sep='\n')
         B = [('dev', 'Dev'), ('yarisci', 'Yarışçı'), ('mantar', 'Mantar'), ('vezir', 'Vezir'), ('cekirdek', 'Çekirdek')]
