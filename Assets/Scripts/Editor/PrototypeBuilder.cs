@@ -701,13 +701,22 @@ public static partial class PrototypeBuilder
         return SavePrefab(go, "ExitPortal").GetComponent<ExitPortal>();
     }
 
+    // Yalnız orb ve düşman mermisi: sahne kurmadan
+    public static void BuildShotPrefabs()
+    {
+        BuildOrbPrefab();
+        BuildEnemyBulletPrefab();
+        AssetDatabase.SaveAssets();
+    }
+
     static Orb BuildOrbPrefab()
     {
         var go = new GameObject("Orb");
         go.layer = LayerMask.NameToLayer("Orb");
-        // Çizim kendi boyunda (8-14 piksel), ölçek 1 (GDD 9.3, 14.5)
+        // Çizim kendi boyunda (7-13 piksel), ölçek 1 (GDD 9.3, 14.5)
+        var gems = AsepriteLayer("OrbGems", "Body", 32, new Vector2(0.5f, 0.5f));
         var sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = GameSprite("Orb8_0");
+        sr.sprite = gems[0];
         sr.sortingOrder = 4;
         sr.sharedMaterial = UnlitMaterial;
         AddPointLight(go, Color.white, 1f, 0.6f, 0.15f); // hafif parıltı (GDD 14.1), rengi Orb verir
@@ -739,10 +748,7 @@ public static partial class PrototypeBuilder
 
         var orb = go.AddComponent<Orb>();
         SetRefs(orb, ("ring", rsr), ("orbiter", orbiter.transform));
-        var frames = new Sprite[8];
-        for (int t = 0; t < 4; t++)
-            for (int f = 0; f < 2; f++) frames[t * 2 + f] = GameSprite($"Orb{OrbSizes[t]}_{f}");
-        SetSprites(orb, "tierFrames", frames);
+        SetSprites(orb, "gems", gems);
         return SavePrefab(go, "Orb").GetComponent<Orb>();
     }
 
@@ -791,7 +797,8 @@ public static partial class PrototypeBuilder
         go.layer = LayerMask.NameToLayer("EnemyBullet");
 
         var sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = GameSprite("BulletEnemy"); // 6x6 piksel, kendi boyunda
+        var shots = AsepriteLayer("EnemyShots", "Body", 80, new Vector2(0.5f, 0.5f));
+        sr.sprite = shots[0]; // çizim atana göre değişir, çarpışma dairesi hepsinde aynı
         sr.sortingOrder = 8;
         sr.sharedMaterial = UnlitMaterial;
 
@@ -807,6 +814,7 @@ public static partial class PrototypeBuilder
         var so = new SerializedObject(bullet);
         so.FindProperty("targetLayerName").stringValue = "Player";
         so.ApplyModifiedPropertiesWithoutUndo();
+        SetSprites(bullet, "shots", shots);
         return SavePrefab(go, "EnemyBullet").GetComponent<Bullet>();
     }
 

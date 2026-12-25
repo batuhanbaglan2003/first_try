@@ -182,7 +182,7 @@ public class UpgradeStandUI : MonoBehaviour
             bool can = GameState.Instance.CanAfford(e.price);
             float left = Mathf.Round(42 - (kinds * 9f + 2f + n.Length * 6f) / 2f);
             for (int c = 0, k = 0; c < 4; c++)
-                if (e.price[c] > 0) Ui.Image(Ui.At(card, "Orb", left + k++ * 9f, 130, 9, 9), orbIcons[c], ((EnemyColor)c).ToColor()).preserveAspect = true;
+                if (e.price[c] > 0) Ui.Image(Ui.At(card, "Orb", left + k++ * 9f, 130, 9, 9), orbIcons[c], Color.white).preserveAspect = true;
             Ui.Line(card, "Price", left + kinds * 9f + 2f, 129, 50, n, TextAlignmentOptions.Left, can ? Ink : Faded);
         }
         var b = card.gameObject.AddComponent<Button>();

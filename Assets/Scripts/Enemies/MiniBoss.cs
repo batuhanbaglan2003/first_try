@@ -515,7 +515,7 @@ public class MiniBoss : Enemy
         var pool = EnemyBulletPool.Instance;
         if (pool == null) return;
         float a = angleDeg * Mathf.Deg2Rad;
-        Bullet b = pool.Fire(origin, new Vector2(Mathf.Cos(a), Mathf.Sin(a)), speed, BulletDamage, ColorType.ToColor());
+        Bullet b = pool.Fire(origin, new Vector2(Mathf.Cos(a), Mathf.Sin(a)), speed, BulletDamage, ColorType, BulletArt.Crescent + (int)ColorType);
         b.SetLifetime(BulletLife);
     }
 

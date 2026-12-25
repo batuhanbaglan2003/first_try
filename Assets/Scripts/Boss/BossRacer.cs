@@ -42,6 +42,7 @@ public class BossRacer : FinalBoss
     private bool lapNext; // hücumdan sonra sırayla tur ya da drift
 
     public override string DisplayName => Loc.T("YARIŞÇI", "THE RACER");
+    protected override BulletArt Shot => BulletArt.Ring;
 
     protected override void OnSpawn()
     {

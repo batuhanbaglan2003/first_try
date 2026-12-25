@@ -94,8 +94,17 @@ public class AudioManager : MonoBehaviour
     {
         if (library == null) return;
         if (sceneName == SceneLoader.Boss) FadeMusic(0f); // hangi boss olduğunu BossArena bilir
-        else if (sceneName == SceneLoader.Arena) PlayMusic(library.arenaMusic);
+        else if (sceneName == SceneLoader.Arena) NextArenaMusic();
         else PlayMusic(library.homeMusic, HomeLevel);
+    }
+
+    // Arenanın üç müziği sırayla: her turda ve her yeni haritada sıradaki (RoundManager.NextMap)
+    private int arenaSong = -1;
+    public void NextArenaMusic()
+    {
+        if (library == null) return;
+        arenaSong = (arenaSong + 1) % 3;
+        PlayMusic(arenaSong == 0 ? library.arenaMusic : arenaSong == 1 ? library.arenaRunMusic : library.arenaNightMusic);
     }
 
     // Müzik efektlerin altında kalır; ev müziği zaten kısık bestelendiği için oranı daha yüksek

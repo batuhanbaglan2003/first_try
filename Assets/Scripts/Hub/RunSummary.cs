@@ -22,6 +22,7 @@ public class RunSummary : MonoBehaviour
     [Header("Cüzdana uçan orb'lar")]
     [SerializeField] private Transform source;
     [SerializeField] private SpriteRenderer orbPrefab;
+    [SerializeField] private Sprite[] orbIcons;
     [SerializeField] private HubHud hud;
     [SerializeField] private int maxVisualOrbs = 30; // renk başına en fazla bu kadar orb uçar
     [SerializeField] private float flightTime = 0.8f;
@@ -297,7 +298,7 @@ public class RunSummary : MonoBehaviour
     private IEnumerator Fly(Camera view, EnemyColor color, int amount, System.Action done)
     {
         var orb = Instantiate(orbPrefab, source.position, Quaternion.identity);
-        orb.color = color.ToColor();
+        orb.sprite = orbIcons[(int)color];
 
         Vector3 start = source.position + (Vector3)(Random.insideUnitCircle * 0.5f);
         Vector3 control = start + Vector3.up * 2f + (Vector3)(Random.insideUnitCircle * 1.2f);

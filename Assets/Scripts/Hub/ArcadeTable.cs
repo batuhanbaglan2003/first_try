@@ -12,7 +12,7 @@ public class ArcadeTable : Interactable
     [SerializeField] private float lockedGlow = 0.4f;
     [SerializeField] private float dropRange = 5f;
 
-    private const int ToldOpen = 5; // zincirin düştüğü bir kez görüldü (GameState.HasTold)
+    private const int ToldOpen = 6; // zincirin düştüğü bir kez görüldü (GameState.HasTold)
     private const float ShakeTime = 0.35f, Pixel = 1f / 16f;
 
     private Vector3 home;

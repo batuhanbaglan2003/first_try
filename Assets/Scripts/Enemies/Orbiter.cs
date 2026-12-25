@@ -62,6 +62,6 @@ public class Orbiter : Enemy
     {
         Vector2 dir = ((Vector2)target.position - body.position).normalized;
         NotifyFired();
-        EnemyBulletPool.Instance?.Fire(body.position + dir * 0.6f * BodyScale, dir, BulletSpeed, 1, ColorType.ToColor());
+        EnemyBulletPool.Instance?.Fire(body.position + dir * 0.6f * BodyScale, dir, BulletSpeed, 1, ColorType, BulletArt.Ring);
     }
 }

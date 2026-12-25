@@ -190,7 +190,7 @@ public class WeaponTreeUI : MonoBehaviour
         {
             if (price[c] <= 0) continue;
             var color = ((EnemyColor)c).ToColor();
-            Ui.Image(Ui.At(parent, "Orb", left + k++ * 9f, y + 1f, 9, 9), orbIcons[c], ok ? color : Color.Lerp(color, Color.gray, 0.55f)).preserveAspect = true;
+            Ui.Image(Ui.At(parent, "Orb", left + k++ * 9f, y + 1f, 9, 9), orbIcons[c], ok ? Color.white : new Color(0.55f, 0.55f, 0.55f)).preserveAspect = true;
         }
         Ui.Line(parent, "Price", left + kinds * 9f + 2f, y, 60, n, TextAlignmentOptions.Left, ok ? can : cannot);
     }

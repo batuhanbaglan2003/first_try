@@ -440,6 +440,7 @@ public static partial class PrototypeBuilder
         prompt.transform.position = hall.Pos(px + 17f, py - 44f);
         prompt.GetComponent<SpriteRenderer>().sortingOrder = 590;
         SetRefs(loader, ("inputActions", input), ("player", child), ("tube", tube), ("orbPrefab", orb), ("prompt", prompt));
+        SetSprites(loader, "orbIcons", OrbIconSprites());
         return door;
     }
 

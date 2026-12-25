@@ -55,14 +55,14 @@ class Song:
             r, iv = chord(s.ch[b]); notes = [r + i for i in iv] + [r + 12 + iv[0], r + 12 + iv[1]]
             for k in range(0, s.L, step): s.add(ch, b * s.L + k, step * .95, octv * 12 + notes[order[(k // step) % len(order)] % len(notes)], ins, vol)
     def bass(s, pat, octv, bars=None, saw=11, tri=True):
-        """pat: 16 karakter; 0 kök, 5 beşli, 8 oktav, - uzat, . sus"""
+        """pat: 16 karakter; 0 kök, 5 beşli, 8 oktav, 3 küçük üçlü, 4 dörtlü, 6 tritone, 7 küçük yedili, - uzat, . sus"""
         for b in bars or range(s.bars):
             r, _ = chord(s.ch[b]); p = pat[b % len(pat)] if isinstance(pat, list) else pat; base = octv * 12 + r + (12 if r < 3 else 0)
             for k, x in enumerate(p):
                 if x in '-.': continue
                 l = 1
                 while k + l < s.L and p[k + l] == '-': l += 1
-                n = base + {'0': 0, '5': 7, '8': 12}[x]
+                n = base + {'0': 0, '1': 1, '2': 2, '3': 3, '4': 5, '6': 6, '5': 7, '7': 10, '8': 12}[x]
                 if saw: s.add('VRC6Saw', b * s.L + k, l * .9, n, 'Bas', saw)
                 if tri: s.add('Triangle', b * s.L + k, l * .9, n + 12 * (tri is not True and tri or 0), 'BasYumusak')
     def drums(s, kick, snare, hat, bars=None, sv=12, hv=10):
@@ -131,8 +131,8 @@ def ogg(p, a, sr, kbps=160):
     open(p, 'wb').write(out.raw[:n])
 
 # Oyuna giren müzikler: beste -> SoundLibrary alanı (Assets/Audio/Music/<alan>.ogg). Arena 1 seçildi (25 Aralık 2026)
-OYUN = {'ev': 'homeMusic', 'arena_1': 'arenaMusic', 'boss_dev': 'bossBrawlerMusic', 'boss_yarisci': 'bossRacerMusic',
-        'boss_mantar': 'bossShroomMusic', 'boss_vezir': 'bossQueenMusic', 'boss_cekirdek': 'bossCoreMusic'}
+OYUN = {'ev_1_arena': 'homeMusic', 'arena_1': 'arenaMusic', 'arena_3': 'arenaRunMusic', 'arena_4': 'arenaNightMusic', 'boss_dev_2': 'bossBrawlerMusic',
+        'boss_yarisci_2': 'bossRacerMusic', 'boss_mantar_2': 'bossShroomMusic', 'boss_vezir_2': 'bossQueenMusic', 'boss_cekirdek_2': 'bossCoreMusic'}
 
 def export(s):
     p = os.path.join(OUT, s.ad); open(p + '.fms.txt', 'w', encoding='utf-8', newline='\n').write(s.text())
@@ -263,20 +263,141 @@ def ev():
     s.bass('0-------5---8---', 2, saw=0, tri=1)
     return s
 
-if __name__ == '__main__':
-    os.makedirs(OUT, exist_ok=True)
-    from concurrent.futures import ProcessPoolExecutor
-    with ProcessPoolExecutor(4) as ex: print(*ex.map(export, [ev(), arena_a(), arena_b(), dev(), yarisci(), mantar(), vezir(), cekirdek()]), sep='\n')
+# ---- Ev için yeni seçenekler (26 Aralık 2026): eskisi çiftlik oyunu gibi duruyordu. Üçü de minör, seyrek ve gece havasında
+def ev_arena():
+    """Arena ezgisinin evdeki sakin hâli"""
+    s = Song('ev_1_arena', 9, 'Am Am F G Am Am F E  C G Am Em F C Dm E  Am F C G Am F Dm E', '''
+      A4.6 C5.6 E5.4 | C5.6 B4.2 A4.8 | A4.6 C5.6 F5.4 | D5.8 B4.4 r.4 | A4.6 C5.6 E5.4 | A5.6 G5.2 E5.8 | F5.6 E5.2 C5.8 | B4.8 G#4.4 r.4
+    | E5.6 D5.6 G5.4 | D5.8 B4.4 D5.4 | C5.6 E5.6 A5.4 | G5.12 r.4 | A5.6 G5.2 F5.4 C5.4 | E5.6 G5.6 E5.4 | F5.4 A5.4 D5.8 | E5.4 G#5.4 B5.8
+    | r.4 A5.4 E5.4 C5.4 | r.4 A5.4 F5.4 C5.4 | r.4 G5.4 E5.4 C5.4 | r.4 G5.4 D5.4 B4.4 | r.4 A5.4 C6.4 A5.4 | A5.8 F5.4 C5.4 | D5.4 F5.4 A5.8 | G#5.8 E5.4 r.4''')
+    s.rms = .085; s.miks = {'Noise': .16, 'VRC6Saw': .32}; ana, ara = list(range(16)), list(range(16, 24))
+    s.lead('Yumusak', 13, 5, 3); s.arp('VRC6Square1', 'ArpUzun', 8, (0, 1, 2, 3, 4, 3, 2, 1), 4, 2)
+    s.bass('0.....0.8...5...', 2, ana, saw=8); s.bass('0-------8-------', 2, ara, saw=0)
+    s.drums('x.........x.....', '........x.......', '..x...x...x...x.', ana, sv=7, hv=6); s.drums('................', '................', '....x.......x...', ara, hv=5)
+    return s
+
+def ev_gece():
+    """Gece ritmi: tıkırdayan bas, soru-cevap melodi"""
+    s = Song('ev_2_gece', 8, 'Em Em C D Em Em C B  G D Am Em C G Am B  Em C G D Am Em B B', '''
+      r.4 E5.2 G5.2 B5.6 A5.2 | G5.6 F#5.2 E5.8 | r.4 E5.2 G5.2 C6.6 B5.2 | A5.6 G5.2 F#5.8 | r.4 E5.2 G5.2 B5.6 A5.2 | G5.4 B5.4 E5.8 | C5.4 E5.4 G5.6 F#5.2 | F#5.8 D#5.4 r.4
+    | B5.6 A5.6 D6.4 | A5.8 F#5.4 D5.4 | C6.6 B5.2 A5.4 E5.4 | G5.12 r.4 | G5.4 E5.4 C5.4 E5.4 | D5.6 G5.6 B5.4 | A5.4 C6.4 B5.2 A5.2 E5.4 | F#5.4 D#5.4 B4.8
+    | B4.12 r.4 | G4.4 C5.4 E5.8 | D5.6 B4.6 G4.4 | A4.12 r.4 | C5.4 E5.4 A5.8 | G5.6 E5.2 B4.8 | D#5.4 F#5.4 B5.8 | A5.4 F#5.4 D#5.4 r.4''')
+    s.rms = .085; s.miks = {'Noise': .18, 'VRC6Saw': .42}; ana, ara = list(range(16)), list(range(16, 24))
+    s.lead('Yumusak', 13, 5, 3); s.arp('VRC6Square1', 'Arp', 7, (0, 2, 1, 3, 2, 1, 3, 2), 4, 2, ana); s.arp('VRC6Square1', 'ArpUzun', 8, (0, 1, 2, 3), 4, 4, ara)
+    s.bass(['0..0..8...0.5...', '0..0..8...0.8.5.'], 2, ana, saw=9); s.bass('0-------5-------', 2, ara, saw=0)
+    s.drums('x.....x...x.....', '....x.......x...', 'x.x.x.x.x.x.x.x.', ana, sv=7, hv=5)
+    return s
+
+def ev_gizem():
+    """Üç vuruşlu, müzik kutusu gibi: hüzünlü ve biraz gizemli, davul yok"""
+    s = Song('ev_3_gizem', 10, 'Am F C E Am F Dm E  F G Em Am Dm Am F E  Am Em F C Dm Am E E', '''
+      E5.6 C5.2 A4.4 | A4.4 C5.4 F5.4 | E5.6 D5.2 G5.4 | G#4.8 B4.4 | E5.6 C5.2 A4.4 | C5.4 F5.4 A5.4 | A5.4 F5.2 E5.2 D5.4 | E5.8 r.4
+    | A5.6 G5.2 F5.4 | G5.4 D5.4 B4.4 | B4.4 E5.4 G5.4 | E5.8 C5.4 | F5.6 E5.2 D5.4 | C5.4 E5.4 A5.4 | A5.4 G5.2 F5.2 C5.4 | B4.8 G#4.4
+    | A5.12 | G5.4 E5.4 B4.4 | A4.4 C5.4 F5.4 | E5.8 G5.4 | F5.4 D5.4 A4.4 | C5.8 E5.4 | G#5.4 E5.4 B4.4 | E5.8 r.4''', 12)
+    s.rms = .085; s.miks = {'Triangle': .5, 'VRC6Square1': .55}
+    s.lead('Yumusak', 13, 6, 4); s.arp('VRC6Square1', 'ArpUzun', 9, (0, 2, 3, 4, 3, 2), 5, 2); s.bass('0---5---8---', 2, saw=0)
+    return s
+
+# ---- Boss'lar, ikinci tur (26 Aralık 2026). Araştırmadan alınan yapı: hiç durmayan kısa bas cümlesi, katman katman büyüme,
+# vuruştan önce bir anlık sessizlik, aydınlık ara bölümde ortak ezgi (3-2-5-1), sonda ton yükselir. Ezgiler özgündür.
+def kaydir(akor, mel, n):
+    f = lambda m: nam(num(m[0]) + n)
+    return ' '.join(re.sub(r'^[A-G]#?', lambda m: N[(N.index(m[0]) + n) % 12], c) for c in akor.split()), re.sub(r'[A-G]#?\d(?=\.)', f, mel)
+
+def boss2(ad, hiz, A, a, B, b, riff, rifB, kick, snare, hat, yuksel=2, L=16, beat=4, rms=.155, ins='Lead', alcak=False, arp=(0, 1, 2, 1)):
+    """giriş 4 (yalnız bas ve zil) + A 8 + A 8 (ikinci ses, sık davul) + B 8 (ferah) + A 8 (yüksek ton)"""
+    r0 = A.split()[0]; au, mu = kaydir(A, a, yuksel); a1 = kaydir(A, a, -12)[1] if alcak else a
+    s = Song(ad, hiz, ' '.join([r0] * 4 + [A, A, B, au]), ' | '.join([f'r.{L}'] * 4 + [a1, a, b, mu]), L, beat); s.rms = rms
+    gir, A1, A2, Bb, A3 = [list(range(i, j)) for i, j in ((0, 4), (4, 12), (12, 20), (20, 28), (28, 36))]
+    s.lead(ins, 13, 5, 2 if hiz < 7 else 3, vib=beat == 4)
+    s.bass(riff, 2, gir + A1 + A2 + A3); s.bass(rifB, 2, Bb)
+    s.arp('VRC6Square1', 'Arp', 6, arp, 4, 1, A1); s.arp('VRC6Square1', 'Arp', 8, arp, 4, 1, A2 + A3); s.arp('VRC6Square1', 'ArpUzun', 9, (0, 1, 2, 3, 4, 3, 2, 1), 4, 2, Bb)
+    for t, l, n in s.mel: # ikinci ses: ezginin altındaki en yakın akor sesi
+        bar = t // L
+        if bar in A2 + A3 and l >= 2:
+            r, iv = chord(s.ch[bar]); alt = next(x for x in range(n - 3, n - 13, -1) if (x - r) % 12 in iv); s.add('VRC6Square2', t, l * .9, alt, 'ArpUzun', 9)
+    s.arp('VRC6Square2', 'Dolgu', 6, (1,), 3, L, A1 + Bb)
+    bos = '.' * L; az = ''.join(x if i % (beat * 2) == 0 else '.' for i, x in enumerate(kick))
+    s.drums(bos, bos, hat, gir[:2], hv=7); s.drums(az, bos, hat, gir[2:3], hv=8); s.drums(kick, ''.join('x' if i >= L // 2 else '.' for i in range(L)), bos, gir[3:], sv=10)
+    s.drums(kick, snare, hat, A1 + A2 + A3, hv=9); s.drums(az, ''.join('x' if i == L - beat else '.' for i in range(L)), hat, Bb, sv=9, hv=7)
+    for son in (A2[-1], Bb[-1], A3[-1]): # sus: son vuruşta her şey kesilir
+        for ch, ev in s.c.items():
+            for t in [t for t in ev if (son + 1) * L * hiz - beat * hiz <= t < (son + 1) * L * hiz]: del ev[t]
+            for t in [t for t in ev if son * L * hiz <= t < (son + 1) * L * hiz]: v = ev[t]; ev[t] = (min(v[0], (son + 1) * L * hiz - beat * hiz - t), *v[1:])
+    return s
+
+def dev2():
+    return boss2('boss_dev_2', 7, 'Gm Gm D# F Gm Gm D# D', '''G5.3 G5.3 D5.2 A#4.3 C5.1 D5.4 | G4.2 A#4.2 D5.2 r.2 D5.3 C5.1 A#4.4 | D#5.3 D#5.3 G5.2 A#5.4 G5.4 | F5.3 F5.3 A5.2 C6.4 A5.4
+    | G5.3 G5.3 D5.2 A#4.3 C5.1 D5.4 | D5.2 G5.2 A#5.2 r.2 A#5.3 A5.1 G5.4 | D#5.4 G5.4 A#5.4 G5.4 | F#5.6 A5.2 D6.4 r.4''',
+    'A# F Gm D# Cm Gm D# D', 'D5.6 C5.6 F5.4 | A5.8 F5.4 C5.4 | A#4.4 D5.4 G5.8 | G5.6 F5.2 D#5.8 | C5.4 D#5.4 G5.8 | A#5.6 A5.2 G5.4 D5.4 | G5.4 A#5.4 D#6.8 | D6.8 F#5.4 r.4',
+    ['0-.0-.7-0-.0-.5-', '0-.0-.7-0-8-7-5-'], '0---5---8---5---', 'x..x....x..x....', '....x.......x...', 'x.x.x.x.x.x.x.o.', 1, rms=.16)
+
+def yarisci2():
+    return boss2('boss_yarisci_2', 5, 'Em G D A Em G C B', '''E5.2 G5.2 B5.2 E6.4 D6.2 B5.4 | B5.2 D6.2 B5.2 G5.6 D5.4 | A5.2 F#5.2 D5.2 F#5.4 A5.2 D6.4 | C#6.4 A5.4 E5.8
+    | E5.2 G5.2 B5.2 E6.4 D6.2 B5.4 | G5.2 B5.2 D6.2 G6.4 F#6.2 D6.4 | E6.4 C6.4 G5.4 C6.4 | D#6.4 B5.4 F#5.4 r.4''',
+    'C D G Em C D B B', 'E5.4 G5.4 C6.8 | D6.6 A5.2 F#5.8 | B5.6 A5.6 D6.4 | G5.12 B5.4 | C6.6 B5.2 G5.4 E5.4 | F#5.4 A5.4 D6.8 | D#6.6 B5.2 F#5.8 | B5.4 D#6.4 F#6.4 r.4',
+    ['0.000.000.005.55', '0.000.000.008.75'], '0.0.8.0.0.0.8.5.', 'x...x...x...x...', '....x.......x.x.', 'x.xxx.xxx.xxx.xx', 2, ins='LeadInce', arp=(0, 1, 2, 3))
+
+def mantar2():
+    return boss2('boss_mantar_2', 9, 'Dm Dm A# A Dm Dm Gm A', '''D5.2 F5.1 A5.2 F5.1 D5.3 r.3 | D5.2 F5.1 A5.2 A#5.1 A5.3 F5.3 | A#5.2 F5.1 D5.2 F5.1 A#5.6 | A5.2 E5.1 C#5.3 E5.6
+    | D5.2 F5.1 A5.2 F5.1 D5.3 r.3 | A5.2 C6.1 D6.3 A5.3 F5.3 | A#5.2 A5.1 G5.3 D5.3 G5.3 | C#6.3 A5.3 E5.3 r.3''',
+    'F C Dm A# Gm Dm A A', 'A5.3 G5.3 C6.6 | E5.3 G5.3 C6.3 G5.3 | F5.3 A5.3 D6.6 | D6.2 C6.1 A#5.3 F5.6 | G5.3 A#5.3 D6.6 | A5.3 F5.3 D5.6 | C#5.3 E5.3 A5.6 | G5.3 E5.3 C#5.3 r.3',
+    ['0..5..8.85..', '0..5..7..5.4'], '0..5..8..5..', 'x.....x.....', '...x.....x..', 'x.xx.xx.xx.x', 1, 12, 3, arp=(0, 1, 2))
+
+def vezir2():
+    return boss2('boss_vezir_2', 6, 'Cm G# Fm G Cm D# Fm G', '''C5.2 D#5.2 G5.2 C6.2 G5.4 D#5.4 | G#5.2 G5.2 G#5.2 C6.2 D#6.4 C6.4 | G#5.2 F5.2 C5.2 F5.2 G#5.4 C6.4 | B5.2 G5.2 D5.2 G5.2 B5.4 D6.4
+    | D#6.2 D6.2 C6.2 G5.2 D#5.4 G5.4 | A#5.2 G5.2 D#5.2 G5.2 A#5.4 D#6.4 | C6.2 G#5.2 F5.2 G#5.2 C6.8 | B5.4 D6.4 G5.4 r.4''',
+    'G# A# D# Cm Fm Cm G G', 'C6.6 A#5.2 G#5.8 | D6.6 C6.2 A#5.8 | G5.6 F5.6 A#5.4 | D#5.12 G5.4 | G#5.4 C6.4 F6.8 | D#6.6 D6.2 C6.4 G5.4 | B5.4 D6.4 G6.8 | F6.4 D6.4 B5.4 r.4',
+    ['0.5.8.5.0.5.8.5.', '0.5.8.5.0.5.8.85'], '0---8---5---8---', 'x.......x.x.....', '....x.......x...', 'x...x.x.x...x.x.', 2, ins='LeadInce', arp=(0, 2, 1, 3))
+
+def cekirdek2():
+    """Arena ezgisinin çevrimi alçaktan başlar, ikinci turda bir oktav yükselir"""
+    return boss2('boss_cekirdek_2', 5, 'Am Am F G Am C F E', '''A5.3 C6.3 E6.2 D6.3 C6.1 A5.4 | E5.2 A5.2 r.2 C6.2 B5.2 A5.2 E5.4 | F5.3 A5.3 C6.2 B5.3 A5.1 F5.4 | G5.2 B5.2 r.2 D6.2 G6.4 D6.4
+    | E6.3 E6.3 C6.2 A5.3 B5.1 C6.4 | G5.2 C6.2 r.2 E6.2 D6.2 C6.2 G5.4 | A5.3 C6.3 F6.2 E6.4 C6.4 | B5.4 G#5.4 E5.4 r.4''',
+    'F G C Am Dm Am E E', 'A5.6 G5.2 F5.4 C6.4 | B5.6 A5.2 G5.4 D6.4 | E6.6 D6.6 G6.4 | C6.12 A5.4 | F6.6 E6.2 D6.4 A5.4 | C6.4 E6.4 A5.8 | G#5.4 B5.4 E6.8 | D6.4 B5.4 G#5.4 r.4',
+    ['0.00800.0.007.5.', '0.00800.0.008.75'], '0.0.8.0.0.0.8.8.', 'x.x...x.x.x...x.', '....x.......x...', 'x.x.x.x.x.x.x.x.', 2, rms=.16, alcak=True)
+
+# ---- Ek arena müzikleri (26 Aralık 2026): turlar hep aynı müzikle geçmesin
+def arena_c():
+    """Koşan arena: açık ve kararlı"""
+    return boss2('arena_3', 6, 'Em D C D Em G Am B', '''E5.4 B5.4 A5.2 G5.2 E5.4 | D5.2 F#5.2 A5.4 F#5.8 | E5.4 G5.4 C6.4 B5.2 G5.2 | A5.6 F#5.2 D5.8
+    | E5.4 B5.4 A5.2 G5.2 E5.4 | G5.4 B5.4 D6.6 B5.2 | C6.4 A5.4 E5.4 A5.4 | F#5.4 B5.4 D#5.4 r.4''',
+    'G D Em C G D Am B', 'B5.6 A5.6 D6.4 | A5.12 F#5.4 | G5.4 B5.4 E6.8 | C6.6 B5.2 G5.8 | D6.6 B5.2 G5.8 | F#5.4 A5.4 D6.8 | C6.4 E6.4 A5.8 | B5.4 F#5.4 D#5.4 r.4',
+    ['0.0.8.0.0.0.8.5.', '0.0.8.0.0.5.7.8.'], '0---8---0---8---', 'x.....x.x.......', '....x.......x...', 'x.x.x.x.x.x.x.o.', 2, rms=.15, arp=(0, 1, 2, 3))
+
+def arena_d():
+    """Gece arenası: vuruş arasına düşen, sallanan ezgi"""
+    return boss2('arena_4', 7, 'Cm Cm G# A# Cm D# Fm G', '''r.2 C5.2 D#5.2 G5.4 r.2 D#5.4 | r.2 C5.2 D#5.2 G5.4 r.2 C6.4 | G#5.4 D#5.4 C5.4 D#5.4 | F5.6 D5.2 A#4.8
+    | r.2 C5.2 D#5.2 G5.4 r.2 D#5.4 | A#5.4 G5.4 D#5.4 G5.4 | G#5.4 C6.4 F5.8 | G5.4 B5.4 D5.4 r.4''',
+    'D# A# Cm G# Fm Cm G G', 'G5.6 F5.6 A#5.4 | F5.8 D5.4 A#4.4 | D#5.4 G5.4 C6.8 | C6.6 A#5.2 G#5.8 | G#5.4 F5.4 C5.8 | D#5.4 G5.4 C6.8 | B5.6 G5.2 D5.8 | F5.4 D5.4 B4.4 r.4',
+    ['0.80.080.0800.85', '0.80.080.0807.8.'], '0-----8---5-----', 'x...x...x...x...', '....x.......x..x', '..o...o...o...o.', 2, rms=.15, ins='LeadInce', arp=(0, 2, 1, 3))
+
+def sayfa(dosya, baslik, AD):
     import base64
-    AD = [('Ev', [('ev', 'Ev')]), ('Arena', [('arena_1', 'Arena 1'), ('arena_2', 'Arena 2')]),
-          ("Boss'lar", [('boss_dev', 'Dev'), ('boss_yarisci', 'Yarışçı'), ('boss_mantar', 'Mantar'), ('boss_vezir', 'Vezir'), ('boss_cekirdek', 'Çekirdek')])]
     veri = ','.join(f'"{k}":"{base64.b64encode(open(os.path.join(OUT, k + ".mp3"), "rb").read()).decode()}"' for _, g in AD for k, _ in g)
     govde = ''.join(f'<h2>{b}</h2><div>' + ''.join(f'<button data-k="{k}"><i></i>{n}</button>' for k, n in g) + '</div>' for b, g in AD)
-    open(os.path.join(OUT, '..', 'muzik.html'), 'w', encoding='utf-8').write('''<!DOCTYPE html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Müzikler</title>
+    open(os.path.join(OUT, '..', dosya), 'w', encoding='utf-8').write('''<!DOCTYPE html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>''' + baslik + '''</title>
 <style>body{background:#171a21;color:#e6e6e6;font:17px system-ui;max-width:680px;margin:32px auto;padding:0 16px}h2{font-size:18px;margin:28px 0 10px}
 div{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}button{position:relative;overflow:hidden;min-height:60px;font:600 17px system-ui;color:#e6e6e6;background:#2a2f3a;border:2px solid #444b5a;border-radius:6px;cursor:pointer}
 button:hover{background:#363d4b}button.on{border-color:#e6e6e6;background:#3d4657}i{position:absolute;left:0;bottom:0;height:5px;width:0;background:#e6e6e6}button:focus-visible{outline:3px solid #ffd27a}</style>
-<h1>Müzikler</h1><p>Basınca çalar, yeniden basınca durur.</p>''' + govde + '''<script>const D={''' + veri + '''};let cur,btn;
+<h1>''' + baslik + '''</h1><p>Basınca çalar, yeniden basınca durur.</p>''' + govde + '''<script>const D={''' + veri + '''};let cur,btn;
 function dur(){if(cur){cur.pause();btn.classList.remove('on');btn.firstChild.style.width=0;cur=null}}
 document.querySelectorAll('button').forEach(b=>b.onclick=()=>{const ayni=btn===b&&cur;dur();if(ayni)return;const a=new Audio('data:audio/mpeg;base64,'+D[b.dataset.k]);a.loop=true;
 a.ontimeupdate=()=>{if(cur===a)b.firstChild.style.width=100*a.currentTime/a.duration+'%'};cur=a;btn=b;b.classList.add('on');a.play()});</script></html>''')
+
+if __name__ == '__main__':
+    os.makedirs(OUT, exist_ok=True)
+    from concurrent.futures import ProcessPoolExecutor
+    if '--ev' in sys.argv:
+        with ProcessPoolExecutor(3) as ex: print(*ex.map(export, [ev_arena(), ev_gece(), ev_gizem()]), sep='\n')
+        sayfa('ev_muzik.html', 'Ev müziği seçenekleri', [('Yeni', [('ev_1_arena', '1 Sakin arena'), ('ev_2_gece', '2 Gece ritmi'), ('ev_3_gizem', '3 Müzik kutusu')]), ('Şu an oyunda', [('ev', 'Ev'), ('arena_1', 'Arena')])]); sys.exit()
+    if '--arena' in sys.argv:
+        with ProcessPoolExecutor(2) as ex: print(*ex.map(export, [arena_c(), arena_d()]), sep='\n')
+        sayfa('arena_muzik.html', 'Arena müzikleri', [('Yeni', [('arena_3', '3 Koşu'), ('arena_4', '4 Gece')]), ('Daha önce dinlediklerin', [('arena_1', '1 (oyunda)'), ('arena_2', '2')])]); sys.exit()
+    if '--boss' in sys.argv:
+        with ProcessPoolExecutor(4) as ex: print(*ex.map(export, [dev2(), yarisci2(), mantar2(), vezir2(), cekirdek2()]), sep='\n')
+        B = [('dev', 'Dev'), ('yarisci', 'Yarışçı'), ('mantar', 'Mantar'), ('vezir', 'Vezir'), ('cekirdek', 'Çekirdek')]
+        sayfa('boss_muzik.html', 'Boss müzikleri', [('Yeni', [(f'boss_{k}_2', a) for k, a in B]), ('Şu an oyunda', [(f'boss_{k}', a) for k, a in B])]); sys.exit()
+    with ProcessPoolExecutor(4) as ex: print(*ex.map(export, [ev(), arena_a(), arena_b(), dev(), yarisci(), mantar(), vezir(), cekirdek()]), sep='\n')
+    sayfa('muzik.html', 'Müzikler', [('Ev', [('ev', 'Ev')]), ('Arena', [('arena_1', 'Arena 1'), ('arena_2', 'Arena 2')]),
+          ("Boss'lar", [('boss_dev', 'Dev'), ('boss_yarisci', 'Yarışçı'), ('boss_mantar', 'Mantar'), ('boss_vezir', 'Vezir'), ('boss_cekirdek', 'Çekirdek')])])

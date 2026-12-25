@@ -54,7 +54,7 @@ public class Blinker : Enemy
                 {
                     float a = i * 90f * Mathf.Deg2Rad;
                     Vector2 d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-                    EnemyBulletPool.Instance.Fire(destination + d * 0.6f * BodyScale, d, 6f, 1, ColorType.ToColor());
+                    EnemyBulletPool.Instance.Fire(destination + d * 0.6f * BodyScale, d, 6f, 1, ColorType, BulletArt.Ghost);
                 }
             }
             marking = false;

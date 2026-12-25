@@ -33,9 +33,8 @@ public static partial class PrototypeBuilder
     static SpriteRenderer BuildSummaryOrb()
     {
         var go = new GameObject("SummaryOrb");
-        go.transform.localScale = new Vector3(0.5f, 0.5f, 1);
         var sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = LoadSprite("Circle");
+        sr.sprite = OrbIconSprites()[0]; // rengini uçuran koyar
         sr.sortingOrder = 25;
         sr.sharedMaterial = UnlitMaterial;
         return SavePrefab(go, "SummaryOrb").GetComponent<SpriteRenderer>();
@@ -479,6 +478,7 @@ public static partial class PrototypeBuilder
         var summary = source.AddComponent<RunSummary>();
         SetRefs(summary, ("cam", cam), ("screen", screen), ("title", Add("Title", titles[0], 632)), ("snow", Add("Snow", snows[0], 640)),
             ("spark", One("Spark")), ("material", UnlitMaterial), ("source", source.transform), ("orbPrefab", orb), ("hud", hud));
+        SetSprites(summary, "orbIcons", OrbIconSprites());
         SetSprites(summary, "cells", new[] { "R", "B", "Y", "G" }.Select(k => One("Cell" + k)).ToArray());
         SetSprites(summary, "noise", AsepriteLayer("TvSonuc", "Noise", 2, center, 80f));
         SetSprites(summary, "digits", AsepriteLayer("TvSonuc", "Digits", 10, center, 80f));

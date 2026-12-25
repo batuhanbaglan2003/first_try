@@ -817,13 +817,15 @@ public class FinalBoss : Enemy
         ShootFrom(body.position + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * BodyRadius, angleDeg, speed);
     }
 
+    protected virtual BulletArt Shot => BulletArt.Core;
+
     protected void ShootFrom(Vector2 origin, float angleDeg, float speed)
     {
         var pool = EnemyBulletPool.Instance;
         if (pool == null) return;
         float a = angleDeg * Mathf.Deg2Rad;
         Vector2 dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-        Bullet b = pool.Fire(origin, dir, speed, BossBulletDamage, ColorType.ToColor());
+        Bullet b = pool.Fire(origin, dir, speed, BossBulletDamage, ColorType, Shot);
         b.SetLifetime(BulletLife);
     }
 

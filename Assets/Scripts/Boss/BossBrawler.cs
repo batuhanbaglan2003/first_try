@@ -23,6 +23,7 @@ public class BossBrawler : FinalBoss
     private readonly List<GameObject> fxObjects = new List<GameObject>();
 
     public override string DisplayName => Loc.T("DEV", "THE BRAWLER");
+    protected override BulletArt Shot => BulletArt.Crescent;
 
     // Yürürken yürüme çizimi
     public override string IdleClip => body != null && body.linearVelocity.sqrMagnitude > 1f ? "walk" : "idle";

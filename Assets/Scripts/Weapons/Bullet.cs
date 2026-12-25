@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+// Düşman mermisinin biçimi (EnemyShots.aseprite sırası)
+public enum BulletArt { Dart, HeavyDart, Ring, Ghost, Cannon, Crescent, Eye, Rocket, Spore, Core }
+
 // Mermi (oyuncunun ve düşmanların). Havuzdan alınır, süresi dolunca ya da duvara çarpınca havuza döner.
 // Renkli silahın mermisi kendi rengindeki düşmana fazla vurur (GDD 6.1).
 // Oyuncu silahlarının özel etkileri (GDD 6.3): patlama (Bomba Atar, Güdümlü Roket, Mayın), yavaşlatma (Buz),
@@ -126,13 +129,19 @@ public class Bullet : MonoBehaviour
         outbound.Clear();
     }
 
-    // Renk bariyeri için: renkli oyuncu mermisi silahın rengi, düşman mermisi çiziminin rengi
-    public bool IsColor(EnemyColor c)
+    // Renk bariyeri için: renkli oyuncu mermisi silahın, düşman mermisi atanın rengi
+    public bool IsColor(EnemyColor c) => (colored || dressed) && color == c;
+
+    // Düşman mermisinin çizimi atana göre; rengi çizimin içinde. shots: BulletArt x 4 renk x 2 kare
+    [SerializeField] private Sprite[] shots;
+    private bool dressed;
+    private const float ShotFps = 9f;
+    public void Dress(EnemyColor c, BulletArt art)
     {
-        if (colored) return color == c;
-        if (sprite == null) return false;
-        Color a = sprite.color, b = c.ToColor();
-        return Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 0.15f;
+        dressed = true;
+        color = c;
+        frameFrom = (int)art * 8 + (int)c * 2;
+        sprite.sprite = shots[frameFrom];
     }
 
     // Silahın rengi ve patlaması. fuse: patlayan merminin ömrü.
@@ -197,7 +206,7 @@ public class Bullet : MonoBehaviour
         Vector3 ls = transform.lossyScale;
         glow.transform.localScale = new Vector3(size / Mathf.Max(0.0001f, ls.x), size / Mathf.Max(0.0001f, ls.y), 1f);
         glow.transform.rotation = Quaternion.identity;
-        Color c = sprite.color;
+        Color c = dressed ? color.ToColor() : sprite.color;
         Color.RGBToHSV(c, out float h, out float s, out float v);
         Color n = s < 0.15f ? Color.white : Color.HSVToRGB(h, Mathf.Max(s, 0.75f), 1f);
         n.a = GlowAlpha * c.a;
@@ -264,6 +273,11 @@ public class Bullet : MonoBehaviour
     // 0.68: mermi kare animasyonu (I paketi Bullet*.aseprite). Silahın bulletFrames'i dolarsa kareleri sırayla gösterir.
     private void AnimateBullet()
     {
+        if (dressed)
+        {
+            sprite.sprite = shots[frameFrom + (Mathf.FloorToInt((life - timer) * ShotFps) & 1)];
+            return;
+        }
         if (weapon == null || sprite == null || weapon.bulletFrames == null || weapon.bulletFrames.Length < 2) return;
         bulletAnim += Time.deltaTime;
         int f = Mathf.FloorToInt(bulletAnim / Mathf.Max(0.01f, weapon.bulletFrameTime));

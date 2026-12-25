@@ -335,7 +335,7 @@ public class WalletView
             var slot = Ui.Rect(Root, "Color" + i, new Vector2(0, 0.5f), new Vector2(i * slotW, 0), new Vector2(slotW, 16));
             var ic = icons != null && icons.Length == 4 && icons[i] != null ? icons[i] : icon;   // renk başına şekil (0.36)
             float sz = ic != icon ? iconSize + 1f : iconSize;
-            Ui.Image(Ui.Rect(slot, "Icon", new Vector2(0, 0.5f), Vector2.zero, new Vector2(sz, sz)), ic, color).preserveAspect = true;
+            Ui.Image(Ui.Rect(slot, "Icon", new Vector2(0, 0.5f), Vector2.zero, new Vector2(sz, sz)), ic, ic != icon ? Color.white : color).preserveAspect = true; // taşın rengi çizimin içinde
             texts[i] = Ui.Text(Ui.Rect(slot, "Count", new Vector2(0, 0.5f), new Vector2(iconSize + gap, 1), new Vector2(slotW - iconSize - gap, 16)),
                 "0", fontSize, TextAlignmentOptions.Left, color);
             texts[i].textWrappingMode = TextWrappingModes.NoWrap;

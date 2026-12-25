@@ -32,6 +32,7 @@ public class BossShroom : FinalBoss
     private readonly List<GameObject> activeFx = new List<GameObject>();
 
     public override string DisplayName => Loc.T("MANTAR", "THE SHROOM");
+    protected override BulletArt Shot => BulletArt.Spore;
 
     protected override IEnumerator SoloCycle(int cycle)
     {

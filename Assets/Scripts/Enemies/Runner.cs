@@ -86,12 +86,11 @@ public class Runner : Enemy
         var pool = EnemyBulletPool.Instance;
         if (pool == null) return;
         float startAngle = Random.Range(0f, 360f);
-        Color c = ColorType.ToColor();
         for (int i = 0; i < GuardianRingCount; i++)
         {
             float a = (startAngle + i * (360f / GuardianRingCount)) * Mathf.Deg2Rad;
             Vector2 d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-            pool.Fire(body.position + d * 0.7f * BodyScale, d, GuardianRingSpeed, GuardianRingDamage, c);
+            pool.Fire(body.position + d * 0.7f * BodyScale, d, GuardianRingSpeed, GuardianRingDamage, ColorType, BulletArt.Cannon);
         }
         NotifyFired();
     }

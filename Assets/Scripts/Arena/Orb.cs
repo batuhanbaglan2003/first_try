@@ -15,8 +15,8 @@ public class Orb : MonoBehaviour
     [SerializeField] private SpriteRenderer ring;   // büyük orb'un ince halkası (değer 10 ve üstü)
     [SerializeField] private Transform orbiter;     // dev orb'un etrafında dönen parça (değer 25)
     [SerializeField] private float orbiterSpeed = 240f;
-    // Boy boy çizimler (GDD 9.3): 8, 10, 12, 14 piksel, her biri 2 parıltı karesi. Boşsa daire büyütülür.
-    [SerializeField] private Sprite[] tierFrames;
+    // Kesme taşlar (GDD 9.3): renk x 4 boy x 2 parıltı karesi, rengi çizimin içinde
+    [SerializeField] private Sprite[] gems;
     [SerializeField] private float sparkleFps = 3f;
     // Toplanmayan orb söner; son 2 sn yanıp söner. İlk dalgalarda süre uzun: yeni oyuncu yetişebilsin.
     const float BlinkTime = 2f;
@@ -46,18 +46,16 @@ public class Orb : MonoBehaviour
     private float speed;
     private Vector2 scatterVelocity;
     private float scatterTimer;
-    private Vector3 baseScale;
     private float baseGlow;
     private int tier;
     private float sparkleOffset;
-    private float ringScale = 1.7f;
-    private bool Drawn => tierFrames != null && tierFrames.Length >= 8;
+    private float ringScale;
+    private Sprite Gem(int frame) => gems[(int)ColorType * 8 + tier * 2 + frame];
 
     private void Awake()
     {
         sprite = GetComponent<SpriteRenderer>();
         glow = GetComponentInChildren<Light2D>();
-        baseScale = transform.localScale;
         if (glow != null) baseGlow = glow.intensity;
     }
 
@@ -72,20 +70,9 @@ public class Orb : MonoBehaviour
         ColorType = color;
         Value = value;
         tier = value >= 25 ? 3 : value >= 10 ? 2 : value >= 3 ? 1 : 0;
-        float size = 1f + tier * 0.25f; // 8, 10, 12, 14 piksel
-        if (Drawn)
-        {
-            // Çizim kendi boyunda: büyütülmez, halka orb'un etrafına oturur
-            transform.localScale = baseScale;
-            sparkleOffset = UnityEngine.Random.value;
-            sprite.sprite = tierFrames[tier * 2];
-            ringScale = tier >= 3 ? 1.1f : 0.95f;
-        }
-        else
-        {
-            transform.localScale = baseScale * size;
-            ringScale = 1.7f;
-        }
+        sparkleOffset = UnityEngine.Random.value;
+        sprite.sprite = Gem(0);
+        ringScale = tier >= 3 ? 1.1f : 0.95f;
         if (glow != null) glow.intensity = baseGlow * (value >= 25 ? 2.5f : value >= 10 ? 2f : value >= 3 ? 1.4f : 1f);
         // GDD 9.3: büyük orb'da ince halka, dev orb'da dönen halka
         if (ring != null)
@@ -101,7 +88,6 @@ public class Orb : MonoBehaviour
             var os = orbiter.GetComponentInChildren<SpriteRenderer>();
             if (os != null) os.color = Color.Lerp(color.ToColor(), Color.white, 0.5f);
         }
-        sprite.color = color.ToColor();
         if (glow != null) glow.color = color.ToColor();
         player = target;
         onCollect = collect;
@@ -121,7 +107,7 @@ public class Orb : MonoBehaviour
             ring.transform.localScale = Vector3.one * ringScale * pulse;
         }
         // Parıltı: iki kare arasında gidip gelir, her orb kendi zamanında
-        if (Drawn) sprite.sprite = tierFrames[tier * 2 + (Mathf.FloorToInt(Time.time * sparkleFps + sparkleOffset * 2f) & 1)];
+        sprite.sprite = Gem(Mathf.FloorToInt(Time.time * sparkleFps + sparkleOffset * 2f) & 1);
 
         if (scatterTimer > 0f)
         {

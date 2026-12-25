@@ -243,7 +243,7 @@ public class Shooter : Enemy
         for (int i = 0; i < n; i++)
         {
             float a = (baseAngle + (i - (n - 1) / 2f) * GuardianFan) * Mathf.Deg2Rad;
-            pool.Fire(body.position + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 0.7f * BodyScale, new Vector2(Mathf.Cos(a), Mathf.Sin(a)), Stats.bulletSpeed, Stats.bulletDamage, ColorType.ToColor());
+            pool.Fire(body.position + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 0.7f * BodyScale, new Vector2(Mathf.Cos(a), Mathf.Sin(a)), Stats.bulletSpeed, Stats.bulletDamage, ColorType, IsGuardian ? BulletArt.HeavyDart : BulletArt.Dart);
         }
     }
 }

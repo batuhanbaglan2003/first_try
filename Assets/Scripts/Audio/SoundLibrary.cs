@@ -35,10 +35,13 @@ public class SoundLibrary : ScriptableObject
     public AudioClip bodyFall, glassTap; // pilot televizyondan çıkarken
     public AudioClip vanIn, vanOut;
     public AudioClip talkPilot, talkKid, talkMother; // harf tıkırtısı
+    public AudioClip talkBrawler, talkQueen, talkRacer, talkShroom, talkCore; // boss'ların sesi (BossSpeech)
 
     [Header("Müzik")]
     public AudioClip homeMusic;
-    public AudioClip arenaMusic;
+    public AudioClip arenaMusic;      // arenada üçü sırayla: her yeni haritada sıradaki
+    public AudioClip arenaRunMusic;
+    public AudioClip arenaNightMusic;
     public AudioClip bossBrawlerMusic;
     public AudioClip bossRacerMusic;
     public AudioClip bossShroomMusic;

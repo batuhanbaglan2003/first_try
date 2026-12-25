@@ -27,11 +27,11 @@ public class EnemyBulletPool : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    public Bullet Fire(Vector2 position, Vector2 direction, float speed, float damage, Color color)
+    public Bullet Fire(Vector2 position, Vector2 direction, float speed, float damage, EnemyColor color, BulletArt art)
     {
         Bullet b = pool.Get();
-        b.GetComponent<SpriteRenderer>().color = color;
         b.Launch(position, direction, speed, damage, pool.Release);
+        b.Dress(color, art);
         return b;
     }
 }

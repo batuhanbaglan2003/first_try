@@ -6,6 +6,7 @@ using UnityEngine;
 public class TubeLoader : Interactable
 {
     [SerializeField] private Tube tube;
+    [SerializeField] private Sprite[] orbIcons;
     [SerializeField] private SpriteRenderer orbPrefab; // oyuncudan kapıya uçan küçük orb
     [SerializeField] private float startRate = 10f;
     [SerializeField] private float maxRate = 200f;
@@ -87,8 +88,7 @@ public class TubeLoader : Interactable
     private System.Collections.IEnumerator FlyOrb()
     {
         var orb = Instantiate(orbPrefab, Player.position, Quaternion.identity);
-        orb.color = tube.Color.ToColor();
-        orb.transform.localScale *= 0.6f;
+        orb.sprite = orbIcons[(int)tube.Color];
         Vector3 start = Player.position + (Vector3)(Random.insideUnitCircle * 0.3f);
         Vector3 end = tube.Mouth;
         Vector3 control = (start + end) / 2f + Vector3.up * 1f + (Vector3)(Random.insideUnitCircle * 0.5f);
