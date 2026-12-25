@@ -33,10 +33,12 @@ public class PauseMenu : MonoBehaviour
     {
         var kb = Keyboard.current;
         if (kb == null) return;
+        if (openedFrame == Time.frameCount) return; // açan tuş ilk satıra da basmasın
         if (GamePause.IsPaused && root != null && root.gameObject.activeSelf) Navigate(kb);
         if (!kb.escapeKey.wasPressedThisFrame) return;
         // Çıkış ekranı Esc'yi kendisi karşılar (kapanır), duraklatma açılmasın
         if (ExitScreen.IsOpen || ExitScreen.ClosedFrame == Time.frameCount) return;
+        if (MainMenu.Current != null && MainMenu.Current.Locked) return;
         if (HomeSeat.IsSeated) return; // TV başında Esc minderden kaldırır
 
         if (treeUI != null && WeaponTreeUI.IsOpen) treeUI.Close();
@@ -44,8 +46,18 @@ public class PauseMenu : MonoBehaviour
         else SetPaused(!GamePause.IsPaused);
     }
 
+    // Ana menünün ayarları
+    private int openedFrame = -1;
+    public static int ClosedFrame { get; private set; } = -1;
+    public void Open()
+    {
+        openedFrame = Time.frameCount;
+        SetPaused(true);
+    }
+
     private void SetPaused(bool paused)
     {
+        if (!paused) ClosedFrame = Time.frameCount;
         GamePause.IsPaused = paused;
         Time.timeScale = paused ? 0f : 1f;
         if (root != null)
@@ -97,25 +109,26 @@ public class PauseMenu : MonoBehaviour
         // Savaştan çıkış (GDD 13): boss'ta cezasız; normal turda ölüm sayılır; arcade'de rekor yazılır
         var run = RunTracker.Current;
         var bossArena = BossArena.Current;
+        bool menu = MainMenu.Current != null, home = !menu && run == null && bossArena == null && !Teaching;
         bool canQuit = run != null || bossArena != null;
 
         hasSkip = Teaching;
-        int count = 5 + (canQuit ? 1 : 0) + (hasSkip ? 1 : 0);
+        int count = (menu ? 4 : 5) + (canQuit || home ? 1 : 0) + (hasSkip ? 1 : 0);
         var panel = Ui.Rect(root, "Main", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(RowW + 12f, TitleH + count * RowH + 12f));
         Ui.Border(Ui.Image(panel, null, OsdBlue, raycast: true), Ui.White);
 
         // Başlık: duraklat simgesi ve yazı, altında çizgi
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < 2 && !menu; i++)
             Ui.Image(Ui.Rect(panel, "PauseSign", new Vector2(0f, 1f), new Vector2(16f + i * 6f, -9f), new Vector2(4f, 11f)), null, Ui.White);
-        Ui.Text(Ui.Rect(panel, "Title", new Vector2(0f, 1f), new Vector2(34f, -6f), new Vector2(180f, 16f)),
-            Loc.T("DURAKLATILDI", "PAUSED"), 11, TextAlignmentOptions.Left).textWrappingMode = TextWrappingModes.NoWrap;
+        Ui.Text(Ui.Rect(panel, "Title", new Vector2(0f, 1f), new Vector2(menu ? 16f : 34f, -6f), new Vector2(180f, 16f)),
+            menu ? Loc.T("AYARLAR", "SETTINGS") : Loc.T("DURAKLATILDI", "PAUSED"), 11, TextAlignmentOptions.Left).textWrappingMode = TextWrappingModes.NoWrap;
         Ui.Image(Ui.Rect(panel, "Line", new Vector2(0.5f, 1f), new Vector2(0f, -TitleH + 2f), new Vector2(RowW, 1f)), null, Ui.White);
 
-        Row(panel, Loc.T("Devam et", "Resume"), () => SetPaused(false));
+        Row(panel, menu ? Loc.T("Geri", "Back") : Loc.T("Devam et", "Resume"), () => SetPaused(false));
         // Dil (GDD 13): menü hemen yeni dilde kurulur. Odada sahne yeniden yüklenir, arenada geri kalanı sonraki sahnede değişir.
         Row(panel, Loc.T("Dil", "Language"), ToggleLanguage, () => Loc.En ? "English" : "Türkçe");
         // CRT ekran modu (GDD 14.7): TV'siz bombeli ya da TV kasalı; F8 ile de değişir
-        Row(panel, Loc.T("Ekran (F8)", "Screen (F8)"), () =>
+        if (!menu) Row(panel, Loc.T("Ekran (F8)", "Screen (F8)"), () =>
         {
             CrtEffect.ToggleStyle();
             Select(selected);
@@ -142,6 +155,12 @@ public class PauseMenu : MonoBehaviour
                 else bossArena.QuitToHub();
             });
         }
+        if (home) Row(panel, Loc.T("Ana menü", "Main menu"), () =>
+        {
+            GameState.Instance.SaveLoad();
+            SetPaused(false);
+            SceneLoader.LoadMenu();
+        });
         Select(selected);
     }
 
@@ -189,6 +208,7 @@ public class PauseMenu : MonoBehaviour
         {
             // Odada kayıp yok: sahne yeni dilde baştan kurulur
             SetPaused(false);
+            MainMenu.ReopenSettings = MainMenu.Current != null;
             UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
             return;
         }

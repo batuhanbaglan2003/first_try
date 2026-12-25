@@ -4,7 +4,7 @@ using UnityEngine.UI;
 // Boss can barı (GDD 11.2, 11.4): üst ortada, her boss'un kendi biçiminde ve kendi renginde. Çizimler hazırdır
 // (Resources/BossBars.png, boss_bar_oyun.py): satır boss'un barı, sütunlar boş / yeni giden can / dolu / eşik haritası.
 // Eşik haritası her pikselin hangi canda dolduğunu söyler; piyonlar ve yavru mantarlar da canla birlikte böyle söner.
-// Çekirdek'te dört tüp vardır, sırası gelen rengin satırı kullanılır. Ad yazmaz: açılışta ortada yazıyor.
+// Çekirdek'te dört tüp vardır, sırası gelen rengin satırı kullanılır; son aşamada tüpler boştur, canla birlikte ortadaki yüzü çatlar. Ad yazmaz: açılışta ortada yazıyor.
 // TV'siz modda boss barın altına girerse bar saydamlaşır.
 public class BossHud : MonoBehaviour
 {
@@ -89,7 +89,19 @@ public class BossHud : MonoBehaviour
         health = now;
         if ((lossWait -= Time.deltaTime) <= 0f) loss = Mathf.MoveTowards(loss, now, LossSpeed * Time.deltaTime);
         loss = Mathf.Max(loss, now);
-        Draw(row == Core ? Core + Mathf.Clamp(phase, 0, 3) : row, now > 0f ? Mathf.Max(1, Mathf.FloorToInt(now * 100f)) : 0, Mathf.FloorToInt(loss * 100f));
+        if (boss.Rewound >= 0f && boss is BossCore { Colorless: true }) // parçalar durdurdu: kendi yüzü
+        {
+            Draw(Core + 4, 100, 100);
+            return;
+        }
+        if (boss.Rewound >= 0f) // Çekirdek geri sarıyor: tüpler sondan başa dolar, baştan sona boşalır
+        {
+            int full = Mathf.Min(3, Mathf.FloorToInt(boss.Rewound)), part = Mathf.FloorToInt((boss.Rewound - full) * 100f);
+            Draw(Core + 3 - full, part, part);
+            image.color = Color.white;
+            return;
+        }
+        Draw(row == Core ? Core + Mathf.Clamp(phase, 0, 4) : row, now > 0f ? Mathf.Max(1, Mathf.FloorToInt(now * 100f)) : 0, Mathf.FloorToInt(loss * 100f));
         Color tint = boss.Transitioning && Mathf.FloorToInt(Time.time * 12f) % 2 == 0 ? new Color(0.5f, 0.52f, 0.6f) : Color.white;
         tint.a = Mathf.MoveTowards(image.color.a, Covers(boss) ? 0.35f : 1f, Time.deltaTime * 4f);
         image.color = tint;

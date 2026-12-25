@@ -41,6 +41,8 @@ public static partial class PrototypeBuilder
         BuildArena();
         BuildBoss();
         BuildHome();
+        BuildMenu();
+        BindIcon();
         // Kurulumdan sonra editörde ev açık kalsın (Play de evden başlar, DevTools)
         EditorSceneManager.OpenScene(HomeNightPath);
     }

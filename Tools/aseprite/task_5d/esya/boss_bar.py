@@ -111,6 +111,22 @@ def cekirdek(c, x, y, asama, f, son):
         for ex in (yer[a] - 1, yer[a] + 35): c.r(ex, by - 1, 6, 13, O); c.r(ex + 1, by, 4, 11, K3); c.r(ex + 1, by, 1, 11, K4); c.r(ex + 4, by, 1, 11, K2)
         if a < asama: [c.p(yer[a] + 14 + i, by + 2 + j, K4) for i, j in ((0, 0), (1, 1), (1, 2), (2, 3), (4, 3), (3, 4), (5, 5), (5, 6), (6, 0), (6, 1), (5, 2))] # çatlak
     kafa(c, kes(S_['BossCekirdek'][0], 0, 0, 48, 31), cx - 24, y - 2, hu); yazi(c, 'ÇEKİRDEK', cx, by + 21, W, 1)
+# ---- Çekirdek'in kendi yüzü (son aşama): dört tüp boş, canı ortadaki yüzde. Can azaldıkça yüz parça parça söner, araları çatlar
+def kendi(c, x, y, f, son):
+    cx, by = x + 105, y + 8
+    for a, u in enumerate((cx - 105, cx - 64, cx + 25, cx + 66)):
+        c.r(u + 19, by + 11, 1, 6, K2); c.r(u + 18, by + 16, 3, 3, K2); hap(c, u, by, 39, 11, HUE['rbyg'[a]], 0)
+        for ex in (u - 1, u + 35): c.r(ex, by - 1, 6, 13, O); c.r(ex + 1, by, 4, 11, K3); c.r(ex + 1, by, 1, 11, K4); c.r(ex + 4, by, 1, 11, K2)
+        [c.p(u + 14 + i, by + 2 + j, K4) for i, j in ((0, 0), (1, 1), (1, 2), (2, 3), (4, 3), (3, 4), (5, 5), (5, 6), (6, 0), (6, 1), (5, 2))]
+    d = kes(S_['BossCekirdek'][0], 0, 0, 48, 31); kafa(c, d, cx - 24, y - 2, 'D8DCE4')
+    # parçalar: merkezlerine en yakın pikseller; dıştan içe söner, son sönen gözlerin arası
+    M = ((5, 6), (43, 5), (4, 25), (44, 26), (15, 2), (33, 3), (14, 28), (34, 28), (9, 15), (39, 15), (18, 21), (30, 22), (18, 11), (30, 11), (24, 16)); n = len(M)
+    yak = lambda q: min(range(n), key=lambda i: (q[0] - M[i][0]) ** 2 + 1.6 * (q[1] - M[i][1]) ** 2)
+    P = {q: yak(q) for q in d}
+    for q, i in P.items():
+        son_can = 1 - (i + 1) / n; a, b = cx - 24 + q[0], y - 2 + q[1]; kenar = any(P.get((q[0] + u, q[1] + v), i) != i for u, v in ((1, 0), (0, 1)))
+        if kenar and f <= son_can + .12: c.p(a, b, O) # önce çatlar
+        if f <= son_can: c.p(a, b, W if son > son_can else O if kenar else mix(''.join('%02X' % int(z) for z in d[q]), '12141F', .8))
 # ---- Balonlar: her boss'un kendi biçimi
 def balon(c, tip, m, cx, alt, k):
     q = ton(k); L = m.split('\n'); w = max(en(l) for l in L) + 14; h = 11 * len(L) + 8; x, y = int(cx - w / 2), alt - h - (11 if tip == 'dev' else 7); zem = '151A2B'; ic, dis = set(), set()

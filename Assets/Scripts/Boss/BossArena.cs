@@ -6,14 +6,12 @@ using UnityEngine;
 // kapıda seçilen (GameState.PendingBoss) açılır, diğerleri kapanır. Duvarlar boss'un rengine döner.
 // Renk boss'u yenilince o rengin tüpü mühürlenir ve odaya dönülür.
 // Açılış yazısı, Çekirdek'in aşama duyuruları,
-// yeşil aşamanın çağırdığı Koşucular, yenilince beyaz patlama ve son sahne (HomeFarewell), oyuncu ölünce odaya dönüş.
+// Vezir'in piyonları, yenilince beyaz patlama ve son sahne (HomeFarewell), oyuncu ölünce odaya dönüş.
 // Burada tur (RunTracker) yoktur: renkli silahların mermisi sınırsızdır ve orb düşmez.
 public class BossArena : MonoBehaviour
 {
     [SerializeField] private FinalBoss[] bosses = new FinalBoss[5]; // kırmızı, mavi, sarı, yeşil, Çekirdek
-    [SerializeField] private Enemy dronePrefab;    // Kovan'ın dronları (Sürü)
     [SerializeField] private PlayerHealth player;
-    [SerializeField] private Enemy runnerPrefab;   // yeşil aşamada çağrılan Koşucu
     [SerializeField] private QueenPawn pawnPrefab; // Vezir'in öfkede çağırdığı piyon
     [SerializeField] private ArenaHud hud;
     [SerializeField] private EndScreen endScreen;
@@ -29,15 +27,6 @@ public class BossArena : MonoBehaviour
     private BossSpeech speech;
     private readonly List<Enemy> minions = new List<Enemy>();
 
-    // Yaşayan çağrılmış düşman sayısı (Kovan dron göndermeye karar verirken bakar)
-    public int MinionCount
-    {
-        get
-        {
-            minions.RemoveAll(m => m == null);
-            return minions.Count;
-        }
-    }
     private bool over;
 
     private void Awake() => Current = this;
@@ -56,11 +45,14 @@ public class BossArena : MonoBehaviour
         for (int i = 0; i < bosses.Length; i++)
             if (bosses[i] != null) bosses[i].gameObject.SetActive(i == pick);
         boss = bosses[pick];
+        if (!boss.Solo) boss.StartPhase = GameState.Instance.CoreReached;
         boss.PhaseStarted += OnPhaseStarted;
         boss.Spawn(bossStart, boss.StartColor, player.transform, _ => OnBossDefeated());
         if (AudioManager.Instance != null && Sfx.Lib != null) AudioManager.Instance.PlayMusic(Theme(Sfx.Lib));
-        WallNeon.Instance?.SetRoom(pick); // boss'un kendi odası (0.77)
+        WallNeon.Instance?.SetRoom(boss.Solo ? pick : (int)boss.StartColor); // boss'un kendi odası; Çekirdek kasetleri oynatır, oda renkle değişir
         WallNeon.Instance?.SetColor(boss.StartColor, withFlash: false); // duvarlar baştan boss'un renginde
+        bool ownFace = !boss.Solo && boss.StartPhase == OwnFace;
+        if (ownFace) OwnRoom();
         yield return null; // HUD kendini Start'ta kurar
         player.RefillShields(); // kalkanlar dolu başlar (yükleme sırası yüzünden boş kalıyordu)
         if (boss.Solo)
@@ -71,6 +63,7 @@ public class BossArena : MonoBehaviour
                 : Loc.T("Bu renkte silahın yok: Tek Atış vurur", "No weapon of this color: Single Shot hurts it");
             hud.Announce($"<color=#{hex}>{boss.DisplayName}</color>", rule);
         }
+        else if (ownFace) hud.Announce(boss.DisplayName, AnyWeapon);
         else hud.Announce(boss.DisplayName, Loc.T("Dört rengini de kır", "Break all four of its colors"));
         if (boss.Solo && !GameState.Instance.IsSealed(boss.StartColor)) talk.ShowTip(Tip(boss.StartColor));
         yield return new WaitForSeconds(introTime);
@@ -102,10 +95,32 @@ public class BossArena : MonoBehaviour
     // Her aşamada ortada rengin adı yazar (GDD 11.2)
     private void OnPhaseStarted(EnemyColor color)
     {
+        if (!boss.Solo && boss.Phase == OwnFace) // Çekirdek'in kendi yüzü: renksiz, bütün silahlar vurur
+        {
+            GameState.Instance.CoreReached = boss.Phase;
+            OwnRoom();
+            if (AudioManager.Instance != null && Sfx.Lib != null) AudioManager.Instance.PlayMusic(Theme(Sfx.Lib)); // geri sararken susmuştu
+            if (boss.StartPhase != OwnFace) hud.Announce(boss.DisplayName, AnyWeapon); // buradan başladıysa açılışta yazdı
+            return;
+        }
         WallNeon.Instance?.SetColor(color, withFlash: true); // duvarlar boss'un rengine döner
+        if (!boss.Solo)
+        {
+            WallNeon.Instance?.SetRoom((int)color);
+            GameState.Instance.CoreReached = boss.Phase;
+        }
         if (boss.Solo) return; // renk boss'unun adı açılışta yazdı
         string hex = ColorUtility.ToHtmlStringRGB(color.ToColor());
         hud.Announce($"<color=#{hex}>{ColorName(color)}</color>", RuleText(color));
+    }
+
+    const int OwnFace = 4; // Çekirdek'in son aşaması, kendi odasının sırası da bu
+    private static string AnyWeapon => Loc.T("Her silah vurur", "Every weapon hurts it");
+
+    private static void OwnRoom()
+    {
+        WallNeon.Instance?.SetRoom(OwnFace);
+        WallNeon.Instance?.SetPlain();
     }
 
     // Bu renkteki silah ve temel silah vurur (turda o renkte silah yoksa diğerleri %50)
@@ -120,22 +135,6 @@ public class BossArena : MonoBehaviour
         EnemyColor.Yellow => Loc.T("SARI", "YELLOW"),
         _ => Loc.T("YEŞİL", "GREEN"),
     };
-
-    // Yeşil aşama: boss'un yanına Koşucu çıkar (en fazla maxMinions tane)
-    public void SpawnMinion(Vector2 position, EnemyColor color, bool drone = false)
-    {
-        Enemy prefab = drone && dronePrefab != null ? dronePrefab : runnerPrefab;
-        if (over || prefab == null) return;
-        minions.RemoveAll(m => m == null);
-        if (minions.Count >= maxMinions) return;
-        Enemy e = Instantiate(prefab);
-        minions.Add(e);
-        e.Spawn(position, color, player.transform, m =>
-        {
-            minions.Remove(m);
-            Destroy(m.gameObject);
-        }, emerge: true);
-    }
 
     // Vezir'in piyonu (boss yenileme): minyon sınırına tabi
     public QueenPawn SpawnPawn(Vector2 position, Vector2 facing, EnemyColor color)
@@ -207,6 +206,7 @@ public class BossArena : MonoBehaviour
             ? (Loc.En ? $"{boss.DisplayName} won." : $"{boss.DisplayName} kazandı.")
             : Loc.T("Kapı hâlâ açık.", "The door is still open.");
         GameState.Instance.Died = true;
+        if (boss.Solo && GameState.Instance.Mission >= 0 && !GameState.Instance.IsSealed(boss.StartColor)) GameState.Instance.FailedAt = 3;
         SceneLoader.LoadHome();
     }
 
@@ -229,28 +229,33 @@ public class BossArena : MonoBehaviour
         boss.Halt(); // son sözünü olduğu yerde söyler
         if (speech != null) yield return speech.Lost();
         boss.gameObject.SetActive(false);
-
-        // Gövde etrafında küçük patlamalar, ardından büyük beyaz patlama
         var fx = ArenaFx.Instance;
+
+        // Renk boss'u kendi oyununa göre yıkılır ve yerde kalır (BossFall); tüp mühürlenir, odaya dönülür
+        if (boss.Solo)
+        {
+            fx?.Explosion(center, 2.5f, Color.white, 0f);
+            CameraShake.Shake(0.35f, 0.3f);
+            endScreen.Flash();
+            BossFall.Play(boss.BodySprite, (int)boss.StartColor, boss.StartColor.ToColor(), -1f);
+            GameState.Instance.SealTube(boss.StartColor);
+            yield return new WaitForSeconds(4.2f);
+            SceneLoader.LoadHome();
+            yield break;
+        }
+
+        // Çekirdek: gövde etrafında küçük patlamalar, ardından büyük beyaz patlama, sonra son sahne
         for (int i = 0; i < 5; i++)
         {
             Vector2 p = center + Random.insideUnitCircle * 1.5f;
-            fx?.Explosion(p, 1f, (boss.Solo ? boss.StartColor : (EnemyColor)(i % 4)).ToColor(), 0.2f);
+            fx?.Explosion(p, 1f, ((EnemyColor)(i % 4)).ToColor(), 0.2f);
             yield return new WaitForSeconds(0.12f);
         }
         fx?.Explosion(center, 5f, Color.white, 0f);
         CameraShake.Shake(0.6f, 0.6f);
         endScreen.Flash();
 
-        // Renk boss'u: tüp mühürlenir, odaya dönülür (son sahne sadece Çekirdek'te)
-        if (boss.Solo)
-        {
-            GameState.Instance.SealTube(boss.StartColor);
-            yield return new WaitForSeconds(2.5f);
-            SceneLoader.LoadHome();
-            yield break;
-        }
-
+        GameState.Instance.CoreReached = 0;
         // Yeniden savaş: bitiş sahnesi oynamaz, doğruca eve
         if (GameState.Instance.Rematch)
         {

@@ -6,10 +6,10 @@ using UnityEngine;
 public static class DevTools
 {
     const string HomeScene = "Assets/Scenes/Home.unity"; // gerçek ev: açıkken Play oradan başlar
-    const string HomeNightScene = "Assets/Scenes/HomeNight.unity";
+    const string MenuScene = "Assets/Scenes/Menu.unity";
     const string RebuildFlag = "Tools/aseprite/.rebuild_unity";
 
-    // Play'e basınca editörde hangi sahne açık olursa olsun oyun evden başlar (gerçek oyundaki gibi).
+    // Play'e basınca editörde hangi sahne açık olursa olsun oyun ana menüden başlar (gerçek oyundaki gibi).
     static DevTools()
     {
         EditorApplication.delayCall += () => { SetStartScene(); CheckRebuildFlag(); };
@@ -28,7 +28,7 @@ public static class DevTools
     static void SetStartScene()
     {
         string open = UnityEngine.SceneManagement.SceneManager.GetActiveScene().path;
-        var home = AssetDatabase.LoadAssetAtPath<UnityEditor.SceneAsset>(open == HomeScene ? HomeScene : HomeNightScene);
+        var home = AssetDatabase.LoadAssetAtPath<UnityEditor.SceneAsset>(open == HomeScene ? HomeScene : MenuScene);
         if (home != null) UnityEditor.SceneManagement.EditorSceneManager.playModeStartScene = home;
     }
 
@@ -52,6 +52,36 @@ public static class DevTools
         PlayerSettings.runInBackground = true;
         AssetDatabase.SaveAssets();
         Debug.Log("[DevTools] WebGL ayarları uygulandı.");
+    }
+
+    // Windows deneme build'i: Builds/Windows (git'e girmez). Yeniden alınca üstüne yazar, oyuncunun kaydı durur
+    // (kayıt şirket ve ürün adına bağlıdır, ad değişirse sıfırdan başlar).
+    [MenuItem("Dört Tüp/Windows build al", priority = 42)]
+    public static void BuildWindows()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) { Debug.LogWarning("[DevTools] Önce Play'den çık."); return; }
+        Build("Builds/Windows/" + PlayerSettings.productName + ".exe", BuildTarget.StandaloneWindows64, "Builds/sonuc.txt");
+    }
+
+    // Tarayıcı sürümü (itch.io): Builds/Web. Bitince Unity yeniden Windows hedefine döner
+    [MenuItem("Dört Tüp/Tarayıcı build'i al", priority = 42)]
+    public static void BuildWeb()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) { Debug.LogWarning("[DevTools] Önce Play'den çık."); return; }
+        try { Build("Builds/Web", BuildTarget.WebGL, "Builds/sonuc_web.txt"); }
+        finally { EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Standalone, BuildTarget.StandaloneWindows64); }
+    }
+
+    static void Build(string path, BuildTarget target, string log)
+    {
+        var report = BuildPipeline.BuildPlayer(EditorBuildSettings.scenes, path, target, BuildOptions.None);
+        var s = report.summary;
+        string text = $"{s.result}, {s.totalErrors} hata, {s.totalSize / 1048576} MB, {s.totalTime.TotalSeconds:0} sn";
+        foreach (var step in report.steps)
+            foreach (var m in step.messages)
+                if (m.type == LogType.Error || m.type == LogType.Exception) text += "\n" + m.content;
+        System.IO.File.WriteAllText(log, text);
+        Debug.Log("[DevTools] Build: " + text);
     }
 
     // Denge turu (PLAN 5c Parça 5): gerçek kaydı yedekler, boş kayıtla başlar. "Gerçek kaydı geri yükle" eski hâline döndürür.

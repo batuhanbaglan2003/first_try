@@ -33,7 +33,8 @@ public class Exploder : Enemy
         hitMask = LayerMask.GetMask("Player", "Enemy");
     }
 
-    public override float ActionProgress => lit && !IsGuardian ? 1f - Mathf.Clamp01(fuseTimer / Stats.fuseTime) : -1f;
+    // Bekçi, bomba atmadan önce şişme karelerini kullanır
+    public override float ActionProgress => IsGuardian ? bigWarn : lit ? 1f - Mathf.Clamp01(fuseTimer / Stats.fuseTime) : -1f;
 
     protected override void OnSpawn()
     {

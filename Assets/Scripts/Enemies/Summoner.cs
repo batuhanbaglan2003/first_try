@@ -110,7 +110,8 @@ public class Summoner : Enemy
     private void OnDestroy() { if (throwLine != null) Destroy(throwLine.gameObject); }
 
     // Çizim: parlarken ekran karlanır, sonra Koşucu "yayınlar"; açık kalan Bekçinin ekranı da karlanır
-    public override float ActionProgress => IsOpen ? Mathf.Repeat(Time.time * 6f, 1f) : timer < Warn && timer > 0f ? 1f - timer / Warn : -1f;
+    public override float ActionProgress => IsOpen ? Mathf.Repeat(Time.time * 6f, 1f) : timer < Warn && timer > 0f ? 1f - timer / Warn
+        : bigWarn >= 0f ? Mathf.Repeat(Time.time * 4f, 1f) : -1f; // yavru fırlatırken de ekranı yayında
 
     private int LiveMinions()
     {

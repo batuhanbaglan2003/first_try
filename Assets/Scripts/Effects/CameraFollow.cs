@@ -37,9 +37,10 @@ public class CameraFollow : MonoBehaviour
         }
         // Boss da görünsün: kamera biraz ona doğru kayar, ışınlanınca sıçramaz
         var boss = FinalBoss.Current;
-        Vector2 toBoss = boss != null ? Vector2.ClampMagnitude((boss.transform.position - target.position) * BossLead, MaxBossLead) : Vector2.zero;
-        lead = Vector2.MoveTowards(lead, toBoss, LeadSpeed * Time.deltaTime);
-        goal += (Vector3)Vector2.ClampMagnitude(offset + lead, MaxOffset);
+        float pull = boss != null ? boss.CameraPull : 1f;
+        Vector2 toBoss = boss != null ? Vector2.ClampMagnitude((boss.transform.position - target.position) * BossLead * pull, MaxBossLead * pull) : Vector2.zero;
+        lead = Vector2.MoveTowards(lead, toBoss, LeadSpeed * pull * Time.deltaTime);
+        goal += (Vector3)Vector2.ClampMagnitude(offset + lead, Mathf.Max(MaxOffset, MaxBossLead * pull));
 
         transform.position = Vector3.SmoothDamp(transform.position, Clamp(goal), ref velocity, smoothTime);
     }

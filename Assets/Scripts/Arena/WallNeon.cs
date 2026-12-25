@@ -19,10 +19,11 @@ public class WallNeon : MonoBehaviour
     const float EdgeWidth = 1.5f / 16f, EdgeFlashWidth = 3f / 16f, GlowScale = 4f, FlashTime = 0.7f, Tint = 0.75f;
     private readonly List<SpriteRenderer> parts = new List<SpriteRenderer>();
     private EnemyColor color = EnemyColor.Red;
-    private SpriteRenderer roomFloor;
+    private SpriteRenderer roomFloor, roomWall;
     const float FloorTint = 0.4f;
     public bool HasRoom => roomFloor != null;
     private float flash;
+    private bool plain;
 
     private void Awake()
     {
@@ -41,7 +42,13 @@ public class WallNeon : MonoBehaviour
     public void SetRoom(int index)
     {
         if (roomFloors == null || roomWalls == null || index >= roomFloors.Length || index >= roomWalls.Length) return;
-        if (roomFloors[index] == null || roomWalls[index] == null || HasRoom) return;
+        if (roomFloors[index] == null || roomWalls[index] == null) return;
+        if (HasRoom) // Çekirdek renk değiştirince oda da değişir
+        {
+            roomFloor.sprite = roomFloors[index];
+            roomWall.sprite = roomWalls[index];
+            return;
+        }
         foreach (var old in GetComponentsInChildren<UnityEngine.Tilemaps.TilemapRenderer>()) old.enabled = false;
         SpriteRenderer Make(string name, Sprite s, int order)
         {
@@ -54,7 +61,7 @@ public class WallNeon : MonoBehaviour
             return sr;
         }
         roomFloor = Make("RoomFloor", roomFloors[index], -10);
-        var wall = Make("WallFrame", roomWalls[index], 2); // adı ArenaLayout.Paint'in boyadığı duvar parçası
+        var wall = roomWall = Make("WallFrame", roomWalls[index], 2); // adı ArenaLayout.Paint'in boyadığı duvar parçası
         if (edgeMaterial != null) wall.sharedMaterial = edgeMaterial;
         parts.Add(wall);
         Apply();
@@ -63,7 +70,16 @@ public class WallNeon : MonoBehaviour
     public void SetColor(EnemyColor c, bool withFlash)
     {
         color = c;
+        plain = false;
         flash = withFlash ? FlashTime : 0f;
+        Apply();
+    }
+
+    // Renksiz: Çekirdek'in kendi yüzü
+    public void SetPlain()
+    {
+        plain = true;
+        flash = 0f;
         Apply();
     }
 
@@ -77,7 +93,7 @@ public class WallNeon : MonoBehaviour
     private void Apply()
     {
         float f = flash > 0f ? flash / FlashTime : 0f;
-        Color neon = ArenaLayout.Neon(color);
+        Color neon = plain ? new Color(0.72f, 0.75f, 0.84f) : ArenaLayout.Neon(color);
         Color tint = Color.Lerp(Color.white, neon, Tint);
         if (f > 0f)
         {

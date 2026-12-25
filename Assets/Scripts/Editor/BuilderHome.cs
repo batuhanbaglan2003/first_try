@@ -56,7 +56,7 @@ public static partial class PrototypeBuilder
         {
             BuildHomeObjects(night);
             EditorSceneManager.SaveScene(scene, path);
-            AddSceneToBuild(path, first: night); // oyun öbür boyutun evinde açılır (GDD 2)
+            AddSceneToBuild(path); // oyun menüyle açılır (BuilderMenu)
         }
         finally
         {

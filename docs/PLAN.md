@@ -102,10 +102,15 @@ Konuşulup yapılmayanlar (kodla karşılaştırıldı):
 1. (25 Aralık'ta oyunda) Çekirdek yenildikten sonraki son sahne (SENARYO 12).
 2. (25 Aralık'ta oyunda) Renkli kaseti odaya taşıyıp konsola elle takmak (GDD 12.0).
 3. Ses (paket 8).
-4. Denge turu, J konuşması, silah silah sıkma hissi, Vezir konuşması, oturum incelemesi.
-5. Oyunun ve konsolun adı.
+4. Denge turu, J konuşması, Vezir konuşması, oturum incelemesi.
+5. (26 Aralık) Oyunun adı Chroma Rush. Konsolun adı yok.
 6. Arkadaş testi ve yayın.
-7. Bilerek sonraya bırakılanlar: düşman başına ayrı ölüm ve atak çizimleri, 2.5D, GDD "Belki sonra".
+7. (26 Aralık'ta kontrol edildi) Düşman ölüm kareleri oyunda, hepsinin var. Dört renk boss'unun ve Vezir'in piyonunun yenilme çizimleri de oyunda (`BossFall`), kullanıcı deneyecek.
+8. Windows deneme build'i: `Dört Tüp/Windows build al` → `Builds/Windows` (26 Aralık'ta alındı, açılıyor).
+9. (26 Aralık'ta kontrol edildi) Çağıran, Patlayan ve Blinker'ın saldırı kareleri var ve oyunda (`EnemySprite.actionCount`). Bekçi Patlayan ve Çağıran büyük harekette hazır karelerini kullanmıyordu, bağlandı. Bölünen, sürü ve minyonların ayrı saldırı pozu yok (temasla vuruyorlar).
+10. (26 Aralık, İPTAL) Boss barında yarı can işareti: kullanıcı istemedi.
+11. (26 Aralık) Ana menü için altı taslak (`docs/mockups/5d/anamenu/yeni_1..6`, `menu_taslak.py`), kullanıcı bugünkü menüyü seçti; menü aynen kalıyor. Yalnız el fikri beğenildi; ilk el çizimi yapay bulundu, ikincisi de zayıf bulundu; üçüncüsü `el_cizim.py` ve `menu_el.py` → `el_taslak.gif` onaylandı ve oyuna kondu (`MenuHand.cs`, `Resources/MenuHand.png`). Silahların sıkma hissi iyi bulundu, iş kapandı.
+12. Bilerek sonraya bırakılanlar: 2.5D, GDD "Belki sonra".
 
 ## Bitirme planı (25 Aralık, kullanıcının yeni maddeleri; sıra öneri, onay bekliyor)
 Her paket: taslak ya da kısa tasarım → kullanıcı onayı → oyun. İçerikteki hareketler öneridir, onaysız kodlanmaz.
@@ -117,10 +122,18 @@ Her paket: taslak ya da kısa tasarım → kullanıcı onayı → oyun. İçerik
 | 14c. Son boss'la yeniden savaş | Oyun bitince TV'de arcade makinesinin yanına ikinci makine gelir; kazanınca bitiş sahnesi oynamaz (kullanıcının ek maddesi) | [~] 25 Aralık, oyunda (`GameState.Rematch`), kullanıcı deneyecek |
 | 15. Bekçiler | Atılan ve Nişancı iyi, ötekiler boş: Patlayan (yalnız yürüyüp mayın bırakıyor, en öncelikli), Kalkanlı (mermi süngeri), Koşucu, Çağıran, Prizma. Her birine bir büyük, uyarılı hareket | [~] 25 Aralık: beşi de oyunda, ayrıntı GDD 8.1. Kullanıcı denemesi bekliyor |
 | 16. Dört renk boss'u | Dev, Vezir, Yarışçı, Mantar: yeni hareketler, öfkede savaşın değişmesi. Dördü de oyunda, test bekliyor | [ ] |
-| 17. Son boss | Baştan kurulan savaş: her renkte yenilen boss'un oyununa döner, hareketleri ve arena değişir; yüzleri; sonda kendi yüzü | [ ] |
-| 18. Ana menü ve tanıtım | Menü; evdeki silah sandığı, gelişim masası, kapılar, kayıt/çıkış gezilmeden de öğrenilsin (pilot bugün gelişim masasını hiç göstermiyor) | [ ] |
+| 17. Son boss | Baştan kurulan savaş: her renkte yenilen boss'un oyununa döner, hareketleri ve arena değişir; yüzleri; sonda kendi yüzü (tasarım onaylandı, GDD 11.2). Adımlar: yüz ve el taslağı, kırmızı ve mavi, sarı ve yeşil ve final | [~] tamamı oyunda (dört renk, geri sarma, kendi yüzü), kullanıcı deneyecek |
+| 18. Ana menü ve tanıtım | Menü; evdeki silah sandığı, gelişim masası, kapılar, kayıt/çıkış gezilmeden de öğrenilsin (pilot bugün gelişim masasını hiç göstermiyor) | [~] 25 Aralık, oyunda (`MainMenu`, `HomeGuide.ShelfStep/TourStep`), kullanıcı deneyecek |
 | 19. Denge turu | Silahlar, canlar, orb kazancı, ses oranları (5c parça 5); 15-17 bittikten sonra | [ ] |
-| 20. Kimlik ve yayın | Oyunun adı, masaüstü ikonu, imleç, pencere adı (bugün `first_try`), tekrar oynama konuşması (J), tarayıcı sürümü, arkadaş testi | [ ] |
+| 20. Kimlik ve yayın | Oyunun adı, masaüstü ikonu, imleç, pencere adı, tekrar oynama konuşması (J), tarayıcı sürümü, arkadaş testi | [~] ad Chroma Rush (26 Aralık), ikon, imleç ve pencere adı oyunda; J, tarayıcı ve test kaldı |
+
+### Test notları (25 Aralık, kullanıcı ve kardeşi)
+- [~] Son boss'un mavi aşaması çok basit. Üç hareket oyunda (eksilen tahta, yürüyen piyonlar, kaçan şah), kullanıcı deneyecek.
+- [ ] Yeşil aşaması da çok basit, 4. aşama hemen geçiliyor. Üç hareket oyunda (akan adalar, şişen mantar, çatlak ada), kullanıcı deneyecek.
+- [~] Son savaş kısa: 1 dakikada yarısı bitti. Oyunda: aşama canı 7500, kapalıyken hasar yarı, saniyelik hasara sınır. Gerçek süre ölçülmedi, kullanıcı deneyecek.
+- [~] Bulut daha çok konuşsun (görev bitince, aralarda). Sözler oyunda (SENARYO 17), kullanıcı deneyecek.
+- Geri kalan her şey beğenildi.
+- Paket 18 ve 20 taslakları `docs/mockups/5d/anamenu/`: seçilenler: C menüsü (kasetler), A ikonu, 1. nişangâh. Üçü de oyunda.
 
 ## Sıradaki paketler (19 Aralık, test notlarından kalanlar)
 Kural: tek seferde tek paket. Paket bitince kullanıcı oynar, onaylar, burada kutu işaretlenir, commit.

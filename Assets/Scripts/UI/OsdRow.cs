@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 // Duraklatma menüsünün bir satırı (eski TV'lerin ekran üstü menüsü): solda ad, sağda değer ya da kademeli çubuk.
 // Seçili satır beyaz şerit olur, yazısı koyulaşır. Seçimi ve tuşları PauseMenu yönetir.
-public class OsdRow : MonoBehaviour, IPointerEnterHandler, IPointerDownHandler, IPointerClickHandler, IDragHandler
+public class OsdRow : MonoBehaviour, IPointerMoveHandler, IPointerDownHandler, IPointerClickHandler, IDragHandler
 {
     public const int Steps = 10;
     static readonly Color Ink = new Color32(0x16, 0x1A, 0x44, 0xFF);
@@ -71,7 +71,7 @@ public class OsdRow : MonoBehaviour, IPointerEnterHandler, IPointerDownHandler, 
         }
     }
 
-    public void OnPointerEnter(PointerEventData e) => Hovered?.Invoke();
+    public void OnPointerMove(PointerEventData e) => Hovered?.Invoke();
 
     public void OnPointerDown(PointerEventData e)
     {

@@ -32,6 +32,7 @@ MonoBehaviour:
   doorClose: {fileID: 8300000, guid: a5907aec3f60ce040a9928f7da8945f8, type: 3}
   tapeIn: {fileID: 8300000, guid: 7b013eac45e354a4bb7ab99247db41f8, type: 3}
   tapeOut: {fileID: 8300000, guid: b9370631cc84d1b4784464728cd0d593, type: 3}
+  tapeRewind: {fileID: 8300000, guid: c1b661bd0d8e372489ae5fb9d1a35b7a, type: 3}
   boxOpen: {fileID: 8300000, guid: cc5891a7a8bd5024480905b880f1f7a5, type: 3}
   boxShake: {fileID: 8300000, guid: b1f0d4f52cab00c47a68ff133b69a6d5, type: 3}
   putDown: {fileID: 8300000, guid: a0071850d17094549b3449a4e6741bac, type: 3}

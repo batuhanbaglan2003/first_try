@@ -1,0 +1,1289 @@
+fileFormatVersion: 2
+guid: d2699b173cbbe0041b3bae40b957f6ee
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3937780973098131359
+    second: BossFall_0
+  - first:
+      213: 5696882644807664417
+    second: BossFall_1
+  - first:
+      213: -240980603522589883
+    second: BossFall_2
+  - first:
+      213: -2897969974370729919
+    second: BossFall_3
+  - first:
+      213: 6926087088751021003
+    second: BossFall_4
+  - first:
+      213: -1538280439525944765
+    second: BossFall_5
+  - first:
+      213: -2175666153085286456
+    second: BossFall_6
+  - first:
+      213: -6303050397209430812
+    second: BossFall_7
+  - first:
+      213: -7586513411210261097
+    second: BossFall_8
+  - first:
+      213: 5139637250304681694
+    second: BossFall_9
+  - first:
+      213: -2981668521848690963
+    second: BossFall_10
+  - first:
+      213: -2130452453111174846
+    second: BossFall_11
+  - first:
+      213: 5376938506860610471
+    second: BossFall_12
+  - first:
+      213: -1278391874152835653
+    second: BossFall_13
+  - first:
+      213: -3122751564804031377
+    second: BossFall_14
+  - first:
+      213: -8353870299142042622
+    second: BossFall_15
+  - first:
+      213: 6003714909875693254
+    second: BossFall_16
+  - first:
+      213: 6063827271462428583
+    second: BossFall_17
+  - first:
+      213: 8571657115306564855
+    second: BossFall_18
+  - first:
+      213: 4359532269414992882
+    second: BossFall_19
+  - first:
+      213: 5480447977340595004
+    second: BossFall_20
+  - first:
+      213: -805639434683399138
+    second: BossFall_21
+  - first:
+      213: 2720991911766280636
+    second: BossFall_22
+  - first:
+      213: 8768850839349868126
+    second: BossFall_23
+  - first:
+      213: -3409072915823701691
+    second: BossFall_24
+  - first:
+      213: -4310520673343393465
+    second: BossFall_25
+  - first:
+      213: 7907325879257251403
+    second: BossFall_26
+  - first:
+      213: -6329477215251977495
+    second: BossFall_27
+  - first:
+      213: -4123555821026831129
+    second: BossFall_28
+  - first:
+      213: 2471070562377351280
+    second: BossFall_29
+  - first:
+      213: -130634277323328135
+    second: BossFall_30
+  - first:
+      213: 8031789104530525526
+    second: BossFall_31
+  - first:
+      213: 5556617083438187614
+    second: BossFall_32
+  - first:
+      213: -3529030582906764621
+    second: BossFall_33
+  - first:
+      213: 5352481175520224759
+    second: BossFall_34
+  - first:
+      213: 390238254824601520
+    second: BossFall_35
+  - first:
+      213: -3275497996620881502
+    second: BossFall_36
+  - first:
+      213: 6017417658672744587
+    second: BossFall_37
+  - first:
+      213: 1338999940754090753
+    second: BossFall_38
+  - first:
+      213: -8085576164707906345
+    second: BossFall_39
+  - first:
+      213: 8209264857429269553
+    second: BossFall_40
+  - first:
+      213: -2140100518621645150
+    second: BossFall_41
+  - first:
+      213: -7291671350276780736
+    second: BossFall_42
+  - first:
+      213: -4409612392325084897
+    second: BossFall_43
+  - first:
+      213: 6673321539710382607
+    second: BossFall_44
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: BossFall_0
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 258
+        width: 50
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 160a13771113a59c0800000000000000
+      internalID: -3937780973098131359
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_1
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 299
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12349d205946f0f40800000000000000
+      internalID: 5696882644807664417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_2
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 302
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54bd649fa6dd7acf0800000000000000
+      internalID: -240980603522589883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_3
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 299
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14082e399a758c7d0800000000000000
+      internalID: -2897969974370729919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_4
+      rect:
+        serializedVersion: 2
+        x: 171
+        y: 258
+        width: 55
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bcb8c60e2876e1060800000000000000
+      internalID: 6926087088751021003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_5
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 258
+        width: 52
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 342df15271ee6aae0800000000000000
+      internalID: -1538280439525944765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_6
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 256
+        width: 51
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c7c283392b7ec1e0800000000000000
+      internalID: -2175666153085286456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_7
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 256
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e472f80f011788a0800000000000000
+      internalID: -6303050397209430812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_8
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 257
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79d43116f3a47b690800000000000000
+      internalID: -7586513411210261097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_9
+      rect:
+        serializedVersion: 2
+        x: 333
+        y: 256
+        width: 45
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed6a6c229d8a35740800000000000000
+      internalID: 5139637250304681694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_10
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 258
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de6ae35e64cfe96d0800000000000000
+      internalID: -2981668521848690963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_11
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 257
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 249e27118cc1f62e0800000000000000
+      internalID: -2130452453111174846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_12
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 258
+        width: 45
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a3cb807519be9a40800000000000000
+      internalID: 5376938506860610471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_13
+      rect:
+        serializedVersion: 2
+        x: 461
+        y: 258
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb5df591d5d324ee0800000000000000
+      internalID: -1278391874152835653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_14
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 194
+        width: 48
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6c7f023ff1c9a4d0800000000000000
+      internalID: -3122751564804031377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_15
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 194
+        width: 61
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20cc3ff3937111c80800000000000000
+      internalID: -8353870299142042622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_16
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 194
+        width: 65
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c66bd7c6ea715350800000000000000
+      internalID: 6003714909875693254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_17
+      rect:
+        serializedVersion: 2
+        x: 257
+        y: 194
+        width: 64
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7af18de96ca072450800000000000000
+      internalID: 6063827271462428583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_18
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 192
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7fc1c465bb4a4f670800000000000000
+      internalID: 8571657115306564855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_19
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 192
+        width: 49
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fb4551508b208c30800000000000000
+      internalID: 4359532269414992882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_20
+      rect:
+        serializedVersion: 2
+        x: 379
+        y: 192
+        width: 22
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3be46316667e0c40800000000000000
+      internalID: 5480447977340595004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_21
+      rect:
+        serializedVersion: 2
+        x: 415
+        y: 194
+        width: 38
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1446aed33bc1d4f0800000000000000
+      internalID: -805639434683399138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_22
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 194
+        width: 26
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb94a813ab7e2c520800000000000000
+      internalID: 2720991911766280636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_23
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 140
+        width: 44
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e56b5d7016731b970800000000000000
+      internalID: 8768850839349868126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_24
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 138
+        width: 44
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5415ceebe3a80b0d0800000000000000
+      internalID: -3409072915823701691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_25
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 139
+        width: 55
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 741b3642944fd24c0800000000000000
+      internalID: -4310520673343393465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_26
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 177
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4eb16c0ef67cbd60800000000000000
+      internalID: 7907325879257251403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_27
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 131
+        width: 58
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ea2afaf10e2928a0800000000000000
+      internalID: -6329477215251977495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_28
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 132
+        width: 78
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e4933c04df26c6c0800000000000000
+      internalID: -4123555821026831129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_29
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 182
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0704d6d85910b4220800000000000000
+      internalID: 2471070562377351280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_30
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 146
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97537a021d4ef2ef0800000000000000
+      internalID: -130634277323328135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_31
+      rect:
+        serializedVersion: 2
+        x: 227
+        y: 138
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65d0566e2a5a67f60800000000000000
+      internalID: 8031789104530525526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_32
+      rect:
+        serializedVersion: 2
+        x: 401
+        y: 132
+        width: 78
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5443331cc11d1d40800000000000000
+      internalID: 5556617083438187614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_33
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 132
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b24a58e16d560fc0800000000000000
+      internalID: -3529030582906764621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_34
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 66
+        width: 50
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f529dd3545d74a40800000000000000
+      internalID: 5352481175520224759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_35
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 66
+        width: 53
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b7b69c00a76a6500800000000000000
+      internalID: 390238254824601520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_36
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 66
+        width: 61
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a1a8e82de71b82d0800000000000000
+      internalID: -3275497996620881502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_37
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 64
+        width: 81
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b880a5a9a79228350800000000000000
+      internalID: 6017417658672744587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_38
+      rect:
+        serializedVersion: 2
+        x: 325
+        y: 66
+        width: 70
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10baaee0a55159210800000000000000
+      internalID: 1338999940754090753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_39
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 66
+        width: 70
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7dc483241534acf80800000000000000
+      internalID: -8085576164707906345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_40
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 2
+        width: 33
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13c5b2ea4ea2de170800000000000000
+      internalID: 8209264857429269553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_41
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 2
+        width: 40
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a67de3cae5dc42e0800000000000000
+      internalID: -2140100518621645150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_42
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 2
+        width: 43
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04d0cd33a87ceca90800000000000000
+      internalID: -7291671350276780736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_43
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 2
+        width: 17
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f198d4e64e8edc2c0800000000000000
+      internalID: -4409612392325084897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossFall_44
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 2
+        width: 27
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f02766665966c9c50800000000000000
+      internalID: 6673321539710382607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      BossFall_0: -3937780973098131359
+      BossFall_1: 5696882644807664417
+      BossFall_10: -2981668521848690963
+      BossFall_11: -2130452453111174846
+      BossFall_12: 5376938506860610471
+      BossFall_13: -1278391874152835653
+      BossFall_14: -3122751564804031377
+      BossFall_15: -8353870299142042622
+      BossFall_16: 6003714909875693254
+      BossFall_17: 6063827271462428583
+      BossFall_18: 8571657115306564855
+      BossFall_19: 4359532269414992882
+      BossFall_2: -240980603522589883
+      BossFall_20: 5480447977340595004
+      BossFall_21: -805639434683399138
+      BossFall_22: 2720991911766280636
+      BossFall_23: 8768850839349868126
+      BossFall_24: -3409072915823701691
+      BossFall_25: -4310520673343393465
+      BossFall_26: 7907325879257251403
+      BossFall_27: -6329477215251977495
+      BossFall_28: -4123555821026831129
+      BossFall_29: 2471070562377351280
+      BossFall_3: -2897969974370729919
+      BossFall_30: -130634277323328135
+      BossFall_31: 8031789104530525526
+      BossFall_32: 5556617083438187614
+      BossFall_33: -3529030582906764621
+      BossFall_34: 5352481175520224759
+      BossFall_35: 390238254824601520
+      BossFall_36: -3275497996620881502
+      BossFall_37: 6017417658672744587
+      BossFall_38: 1338999940754090753
+      BossFall_39: -8085576164707906345
+      BossFall_4: 6926087088751021003
+      BossFall_40: 8209264857429269553
+      BossFall_41: -2140100518621645150
+      BossFall_42: -7291671350276780736
+      BossFall_43: -4409612392325084897
+      BossFall_44: 6673321539710382607
+      BossFall_5: -1538280439525944765
+      BossFall_6: -2175666153085286456
+      BossFall_7: -6303050397209430812
+      BossFall_8: -7586513411210261097
+      BossFall_9: 5139637250304681694
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

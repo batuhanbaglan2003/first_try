@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Menu.unity
+    guid: cca67c9b0f843f14f86d06d5ed1f5a4d
+  - enabled: 1
     path: Assets/Scenes/HomeNight.unity
     guid: 0ce7291189fffc041a945af15e5292a8
   - enabled: 1

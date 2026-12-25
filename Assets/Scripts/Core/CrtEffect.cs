@@ -57,8 +57,12 @@ public class CrtEffect : MonoBehaviour
         BuildUiTube();
         SceneManager.sceneLoaded += OnSceneLoaded;
         Apply();
-        SetStyle(PlayerPrefs.GetInt("crt_style", 0) == 1 ? 1 : 0); // 0.69: son seçilen mod (oyun kaydından ayrı anahtar)
+        SetStyle(WantedStyle(SceneManager.GetActiveScene()));
     }
+
+    // Son seçilen mod (oyun kaydından ayrı anahtar). Ana menüde TV kasası yok: masa sığmıyor, F8 de çalışmaz
+    private static bool InMenu(Scene scene) => scene.name == SceneLoader.Menu;
+    private static int WantedStyle(Scene scene) => !InMenu(scene) && PlayerPrefs.GetInt("crt_style", 0) == 1 ? 1 : 0;
 
     private void OnDestroy()
     {
@@ -71,6 +75,7 @@ public class CrtEffect : MonoBehaviour
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         Apply();
+        if (Style != WantedStyle(scene)) SetStyle(WantedStyle(scene));
         AttachCanvases(); // yeni sahnenin arayüzü ilk kareden camın içinde
         LayoutUi();
     }
@@ -881,7 +886,7 @@ public class CrtEffect : MonoBehaviour
     // Duraklatma menüsü ve F8: modu değiştirir ve hatırlar
     public static void ToggleStyle()
     {
-        if (Instance == null) return;
+        if (Instance == null || InMenu(SceneManager.GetActiveScene())) return;
         Instance.SetStyle((Style + 1) % 2);
         PlayerPrefs.SetInt("crt_style", Style);
     }

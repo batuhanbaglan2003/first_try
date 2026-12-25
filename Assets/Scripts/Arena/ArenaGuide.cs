@@ -164,7 +164,8 @@ public class ArenaGuide : MonoBehaviour
     // ---- Tur boyunca televizyonun başından seslenir (docs/SENARYO.md): her söz ilk seferde, sonra seyrek
     private const int ToldShouts = 22; // kayıttaki ilk bit
     private const float ShoutGap = 25f, ShoutHold = 2.2f, ShoutAgain = 0.3f, CalmTime = 75f;
-    private readonly bool[] shouted = new bool[6];
+    private readonly bool[] shouted = new bool[10];
+    private static int ShoutBit(int i) => i < 6 ? ToldShouts + i : 53 + i - 6;
     private float shoutWait;
 
     private static TalkLine Shouted(int i) => i switch
@@ -174,17 +175,21 @@ public class ArenaGuide : MonoBehaviour
         2 => TalkLine.P("...Nasıl yapıyorsun bunu?", "...How are you doing that?", TalkLine.Mood.Smile),
         3 => TalkLine.P("Kalıyor musun? Tamam. Tamam.", "You're staying? Okay. Okay.", TalkLine.Mood.Away),
         4 => TalkLine.P("Göremiyorum seni! Hâlâ orada mısın?", "I can't see you! Are you still there?", TalkLine.Mood.Scared),
+        6 => TalkLine.P("Hepsi gitti!", "They're all gone!", TalkLine.Mood.Smile),
+        7 => TalkLine.P("Kalkanın gitti, dikkat!", "Your shield's down, careful!", TalkLine.Mood.Scared),
+        8 => TalkLine.P("Işıklar yerde kaldı!", "You're leaving the lights behind!"),
+        9 => TalkLine.P("Bu sonuncusu. Sonra o geliyor.", "This is the last one. Then it's him.", TalkLine.Mood.Scared),
         _ => TalkLine.P("Buraya kimse gelmemişti.", "No one's ever made it this far.", TalkLine.Mood.Scared),
     };
 
     private void Shout(int i)
     {
         var state = GameState.Instance;
-        bool first = !state.HasTold(ToldShouts + i);
+        bool first = !state.HasTold(ShoutBit(i));
         if (shoutWait > 0f || talk.BoxOpen || talk.BalloonOpen || shouted[i]) return;
         shouted[i] = true; // turda bir kez
         if (!first && Random.value > ShoutAgain) return;
-        if (first) state.MarkTold(ToldShouts + i);
+        if (first) state.MarkTold(ShoutBit(i));
         shoutWait = ShoutGap;
         talk.ShowTip(Shouted(i), ShoutHold);
     }
@@ -196,7 +201,10 @@ public class ArenaGuide : MonoBehaviour
         var rounds = RoundManager.Current;
         bool counts = state.Mission < 0 && !tracker.Arcade;
         int far = RoundManager.WaveOf(state.Data.bestRound);
-        float calm = 0f, stayed = 0f;
+        const int ManyKills = 8, ManyOrbs = 25;
+        const float KillWindow = 0.5f, LeftTime = 5f;
+        float calm = 0f, stayed = 0f, left = 0f, window = 0f;
+        int alive = 0, shields = health.Shields;
         bool door = false;
         void Hurt() => calm = 0f;
         health.Hurt += Hurt;
@@ -208,12 +216,23 @@ public class ArenaGuide : MonoBehaviour
             door = ExitPortal.Current != null;
             if (body.Renderer.enabled) continue; // arenada yanındayken bağırmaz
             if (stayed > 0f && (stayed -= Time.deltaTime) <= 0f) Shout(3);
+            bool broke = health.Shields < shields;
+            shields = health.Shields;
+            window += Time.deltaTime;
+            int now = Enemy.Active.Count;
+            bool many = alive - now >= ManyKills;
+            if (many || window > KillWindow || now > alive) { alive = now; window = 0f; }
+            left = orbs.OnGround > ManyOrbs ? left + Time.deltaTime : 0f;
             if (rounds.InBreak) continue;
             calm += Time.deltaTime;
             if (health.HealthRatio < 0.25f) Shout(1);
             else if (rounds.Special == SpecialRound.Blackout) Shout(4);
             else if (spawner.Guardian != null) Shout(0);
             else if (counts && far > 1 && rounds.Wave > far) Shout(5);
+            else if (broke) Shout(7);
+            else if (state.Mission >= 0 && !tracker.Arcade && rounds.WavesCleared == RoundManager.MissionWaves - 1) Shout(9);
+            else if (many) Shout(6);
+            else if (left > LeftTime) Shout(8);
             else if (calm > CalmTime) Shout(2);
         }
         health.Hurt -= Hurt;

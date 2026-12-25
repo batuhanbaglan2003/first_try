@@ -1,6 +1,8 @@
-# Dört Tüp — Oyun Tasarım Belgesi (GDD)
+# Chroma Rush — Oyun Tasarım Belgesi (GDD)
 
-> Çalışma adı. Sürüm 0.79, 23 Aralık 2026.
+Oyunun adı (karar, 26 Aralık 2026): **Chroma Rush**. Eski çalışma adı Dört Tüp; Unity menüsünde ve kayıt anahtarlarında (`dorttup_`) öyle kaldı.
+
+> Sürüm 0.79, 23 Aralık 2026.
 > Bu belge hem tasarım hem uygulama referansıdır. Sayısal değerler başlangıç değerleridir, oynanış testinden sonra ayarlanacaktır.
 > Değişiklik geçmişi: docs/arsiv/GDD_GECMIS.md
 
@@ -457,18 +459,24 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 
 ### 11.2 Final boss (Çekirdek / The Core; adı savaşa girince görünür)
 
-- 48x48, arenanın ortasında. Dört aşaması vardır, her aşamada bir renge bürünür: kırmızı, mavi, sarı, yeşil. Her aşama 6000 can (toplam 24.000). Boss bir duvardır: tam gelişmiş bir silahla bir aşama ~40 sn, gelişmemiş silahla birkaç dakika sürer, bu sürede boss'un ağır hasarı gelişmemiş oyuncuyu öldürür. Boss'u geçmek için önce arenada orb kasıp silahları ve canı geliştirmek gerekir.
+- **Yeni savaş (karar, 25 Aralık 2026; paket 17). Hepsi oyunda, kullanıcı deneyecek:** Çekirdek bir konsol ve oyuncuya kendi kasetlerini oynatır. Renk değişince oda o boss'un odasına dönüşür. Taslak: `docs/mockups/5d/cekirdek/`.
+  - **Kırmızı (neşeli sunucu yüzü, ring):** Yerinde durur, iki dev eliyle dövüşür: yumruk, tokat, alkış (iki el ortada birleşir). Son yumruk yere saplanır, çıkana kadar (2,4 sn) açık kalır. Yarı canda bir yumruk fazla, iki tokat peş peşe.
+  - **Mavi (kibar yüz, satranç salonu):** Sıralı oyun: kaleler satır ve sütunu süpürür, atlar L çizer, tahta şerit şerit yanar (güvenli şerit kayar); hamlesi bitince sıra oyuncuya geçer, 2,6 sn açık kalır. Yarı canda kaleler çoğalır, atlara kale eşlik eder.
+  - **Sarı (telaşlı yüz, pist):** Zemin aşağı akar ve oyuncuyu taşır, alt kenar yakar. Trafik (sekiz şeridin beşi yanar, arabalar iner), sekerek akan lastikler, sonunda üstüne dalış; dibe varınca motoru boğulur, yol durur, 2,6 sn açık kalır. Yarı canda yol hızlanır, trafik artar.
+  - **Yeşil (zorlama gülümseme, yarıda düşer; mantar bahçesi):** Asit yükselir, yalnız sekiz ada güvenlidir. Oyuncunun üstüne zıplar, indiği ada batar (kaçacak komşu ada hep kalır), boşa inerse 1,3 sn sersemler. Beş zıplamadan sonra asit çekilir, 2,8 sn açık kalır; ardından asit havuzu ve mermi tükürür.
+  - **Geri sarma:** Yeşil bitince görüntü kaset gibi geri sarar, bar dolar, ilk oda döner, yeniden "Hoş geldin!" der. Oyuncunun topladığı dört parça etrafında döner, sırayla tüplerine saplanıp kaseti durdurur; her biri barda bir tüpü boşaltır. Sahne yaklaşık 13 sn sürer, oyuncu bu sırada hasar almaz.
+  - **Kendi yüzü (beşinci aşama):** Renksiz ve kırık. Bütün silahlar vurur. Kısa bir karıncalanmayla kanal değiştirir gibi dört oyunun odasına geçip kısa hareketler yapar (yumruk ve alkış, kaleler ve şeritler, trafik, zıplama). Her iki hareketten sonra (yarı canda üç) kendi odasında 2,2 sn açık kalır. Canı %12'nin altına inince saldırmayı bırakır ve sözünü söyler; o sırada hasar almaz, sonra bekler. Son atışı oyuncu yapar, tek isabet yeter.
+  - **Mavi ve yeşilin ikinci turu (karar, 25 Aralık 2026):** İkisi çok kolay geçiliyordu.
+    - Mavi: tahtanın kareleri çatlayıp düşer (atılma üstünden geçer, bir süre sonra geri gelir); piyonlar satır satır yürür, sona varan Vezir olur; sıra oyuncuya geçince boss kendiliğinden açılmaz, tahtada kaçan şah vurulursa 3,6 sn açılır, kaçırılırsa yalnız 1,2 sn.
+    - Yeşil: adalar yavaşça akar ve oyuncuyu taşır; çatlak adaya indirilen boss düşer ve 4 sn açık kalır; vurulmayan mantar şişip patlar.
+  - **Süre (karar, 25 Aralık 2026):** Aşama başına 7500 can (eskiden 5000). Açık değilken hasar yarıdır. Saniyede alabileceği hasar da sınırlıdır (kapalı 130, açık 250; fazlası beşte bire iner), böylece güçlü silah aşamayı birkaç saniyede bitirmez. Hedef renk başına yaklaşık 45 sn. Ölünce bulunulan renkten devam edilir. Son aşamada barda dört tüp boş durur, ortadaki yüz çatladıkça canının azaldığı görülür.
+- Boss bir duvardır: gelişmemiş silahla ağır hasarı oyuncuyu öldürür, geçmek için önce arenada orb kasıp silahları ve canı geliştirmek gerekir.
 - **Hasar:** Her aşamada o rengin silahı (1,5 kat) ve **temel silah (Tek Atış, tam hasar)** vurur; diğer renkli silahlar engellenir. Turda o renkte silah yoksa savaş kilitlenmesin diye diğer her şey %50 vurur. Aşama başındaki yazı bunu söyler ("Sadece KIRMIZI silah vurur"). Boss mermisi 24 can, teması ve mayını 36, ışını 40.
 - **Aşama değişimi:** 1,5 sn beyaz parlar ve dokunulmaz olur, sonra yeni rengine geçer. Ekranın ortasında aşamanın rengi yazar.
-- **Saldırılar** (hepsi uyarılı, bkz. 8):
-  - **Kırmızı:** Uyarı çizgisiyle (0,5 sn) oyuncuya 3 kez hücum eder, her hücumun sonunda oyuncuya 5'li yelpaze atar; ardından etrafına 14 mermilik halka.
-  - **Mavi:** 3 ince ışının yerini 0,8 sn çizgiyle gösterir, sonra ışınları 3,5 sn ateşler, ışınlar döner. Bu sırada 0,7 sn'de bir oyuncuya tek mermi atar.
-  - **Sarı:** 3 kollu, seyrek, dönen mermi sarmalı (kollar arasında geniş boşluk).
-  - **Yeşil:** 6 sn'de bir arenaya 9 mayın saçar; 3,5 sn'de bir 3 Koşucu çağırır ve etrafına yavaş 10'lu halka atar.
 - Üstte boss'un can barı, aşama renklerine bölünmüş. İlk aşama (kırmızı) en soldadır: bar bütün olarak soldan sağa azalır.
 - **Boss barları ve balonları (karar, 25 Aralık 2026):** Her boss'un barı kendi oyunundan gelir ve kendi rengindedir (HUD'da renk olmaz kuralının tek istisnası): Dev dikenli dövüş barı, Vezir piyonları tek tek giden satranç suru, Yarışçı damalı bayraklı devir göstergesi, Mantar yavruları solan sap, Çekirdek ortada kendisi ve dört tüp. Yeni giden can kısa süre beyaz kalır. Çekirdek'in tüpleri soldan sağa boşalır: önce kırmızı, sonra mavi, sarı, yeşil. Bar üst şeridin içinde ve ortadadır, boss'un adı yanında yazmaz (açılışta ortada yazar); kamera savaşta boss'a doğru biraz kayar, arena barın altında başlar. Balonları da kendi biçimindedir. Taslak: `docs/mockups/5d/bar/`.
 - **Yenilince:** Beyaz bir patlama, son sahne (12.0), ardından odaya dönüş. Arcade masası açılır.
-- **Yenilirse (0.26):** Ortada küçük bir panel (0.39'dan beri monitör kasalı) çıkar: "Tekrar dene" (aynı boss baştan başlar) ve "Odaya dön (3)". 3 sn içinde seçilmezse odaya dönülür (geri sayım düğmede yazar). Tüpler dolu ve kapı açık kalır. Renk boss'larında da aynıdır.
+- **Yenilirse (0.26):** Ortada küçük bir panel (0.39'dan beri monitör kasalı) çıkar: "Tekrar dene" (aynı boss baştan, Çekirdek ulaşılan renkten başlar) ve "Odaya dön (3)". 3 sn içinde seçilmezse odaya dönülür (geri sayım düğmede yazar). Tüpler dolu ve kapı açık kalır. Renk boss'larında da aynıdır.
 - Boss'u yenmek kalıcı bir güç vermez.
 
 ### 11.4 Renk boss'ları (0.20)
@@ -501,6 +509,8 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
   - **Şapka:** Şapkasını atar; şapka ineceği yeri göstererek beş kez peşinden zıplar, sonra döner. Şapkasızken açıktır.
   - **Yarı can, asit yükselir:** 3 sn uyarıda beş ada belirir (ilki yakınında, ötekiler atılarak geçilecek uzaklıkta), sonra yeri 10 sn asit kaplar; ada dışında yarım saniyede bir 12 hasar. Çekilir, 7 sn sonra adalar başka yerde çıkar. Asit varken oyuk ve sarmaşık yok, spor topu 3'e iner.
 - **Çizimler:** Yeni boss çizimleri Antigravity'den gelecek; gelene kadar eski çizimler kullanılır.
+- **Yenilişleri (karar, 26 Aralık 2026):** Her renk boss'u son sözünden sonra kendi oyununa göre yıkılır ve ev açılana kadar yerde kalır: Dev devrilir, kemeri düşer; Vezir çatlayıp satranç taşı gibi yatar, tacı önüne yuvarlanır; Yarışçı'nın tekeri kopar, aradığı bitiş çizgisinde durur; Mantar ezilir, üstünden küçük bir mantar çıkar. Vezir'in piyonu da devrilir. Çekirdek'in sonu ayrıdır (11.2, 12.0). Çizim: `boss_yenilme.py`.
+
 ### 11.5 Boss hareketi (0.22)
 
 - Bütün boss'lar (Çekirdek dahil) engelin etrafından dolaşır: önlerini gövde genişliğinde yoklar, kapalıysa 30'ar derece yana döner; yine de ilerleyemezlerse yarım saniye yana kaçarlar.
@@ -550,6 +560,7 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
   - **Dalgalar:** Görevin üç dalgası (aynı zorluk), sonra eve.
   - **Arcade:** O renkte sonsuz dalga, ölünce eve. Zorluk görevdeki gibi 2. dalgadan başlar. Final boss yenilene kadar kilitli (11.3).
   - Üçünde de o rengin bütün silahları kullanılır, renkli mermi sınırsızdır. Orb, ilerleme ve rekor yoktur; dolap ve parça sahnesi tekrar oynamaz.
+- **Evi gezdirme (karar, 25 Aralık 2026):** İlk turdan sonra Bulut kapılardan önce kitaplığı (gelişimler), vedadan sonra disketi (kayıt ve çıkış) ve televizyonu gösterir; oyuncu beklemek zorunda değildir. Gösterilen eşya ilk kullanılana kadar arada bir parıldar.
 - **Öneri ve taslaklar (22 Aralık):** `docs/HIKAYE_TASLAK.md` ve `docs/mockups/5d/`. Kullanıcı kararı bekliyor.
 - **Açık sorular:** Son boss Çekirdek mi, çocukla bağlantılı yeni bir şey mi? Ev kaç odalı, odalar nasıl dizilir? Standlar (silah, gelişim) nerede durur?
 
@@ -590,6 +601,9 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 - **Menü stili:** Arenadaki duvarlar gibi: koyu gövde, ince renkli kenar. Düğmeler de bu stilde.
 - **Gelişim ekranı (karar, 24 Aralık 2026):** Kitaplığın rafı. Her gelişim rafta bir eşya: Can ilk yardım kutusu, Hız ayakkabı, Çekim mıknatıs, Atılma kaykay, Kalkan dört renkli oyuncak kalkan. Altlarındaki kâğıtta ad, seviye kutucukları ve fiyat; en altta seçilenin şimdiki ve sonraki değeri ile cüzdan. Üstüne gelince seçilir, tıklayınca (klavyede yön ve E) alınır, eşya rafta zıplar.
 - **Silah ekranı (karar, 24 Aralık 2026):** Sandığın içi. Dört renk sütununda bütün silahlar tek ekranda, dipte Tek Atış. Tura alınanda pirinç etiket, kilitlide koyu gölge ve fiyat. Sağdaki kâğıtta seçili silahın canlı ateş gösterimi, adı, açıklaması, Hasar, Hız ve Verim geliştirmeleri ve "AÇ" ya da "TURA AL" düğmesi. Fare ya da yön tuşlarıyla gezilir. Fiyat yetmiyorsa soluk yazar.
+- **Ana menü (karar, 25 Aralık 2026):** Oyun burada açılır. Masada dört kaset: Devam et, Yeni oyun, Ayarlar, Çıkış (tarayıcıda çıkış yok). Seçilen kalkar; basılınca çocuğun eli uzanıp kaseti tutar, konsola takar, ışık yanar, oyun açılır (el yalnız takarken görünür). Kayıt yoksa "Devam et" soluktur. Kayıt varken yeni oyun önce sorar, "Hayır" seçili gelir. Ayarlar duraklatma menüsünün satırlarını açar. Evdeki duraklatma menüsünde "Ana menü" satırı vardır. Çizim: `menu_kaset.py`. Menü hep TV'siz (camlı) görünümde açılır: TV kasası ve F8 burada yok, masa sığmıyor (26 Aralık 2026).
+- **İmleç (karar, 25 Aralık 2026):** Savaşta ortası noktalı artı, eldeki silahın renginde (Tek Atış'ta krem). Menülerde ok, tıklanabilir yerde el. Çizim: `ikon_oyun.py`.
+- **Masaüstü ikonu (karar, 25 Aralık 2026):** Ekranında beyaz çocuğun yüzü olan televizyon.
 - **Duraklatma (0.72):** Eski TV'lerin mavi ekran üstü menüsü gibi satırlar, seçili satır beyaz şerit: devam et, dil, ekran (TV / Tüp), müzik ve efekt (ayrı, 10 kademeli çubuk), savaşta odaya dön. Fareyle ya da ok tuşları/WASD ve Enter ile kullanılır. Oyunu sıfırlama yok.
 - **Dil:** Oyun İngilizce ve Türkçe. Varsayılan İngilizce; duraklatma menüsünden değişir ("Language: English" / "Dil: Türkçe") ve kaydedilir. Odada değiştirince oda yeni dilde yeniden kurulur; arenada menü hemen, geri kalan yazılar sonraki sahnede değişir. Yazılar kodda iki dilde yan yana durur (Loc.T). Silah adları ve açıklamalarının İngilizcesi silah verisinde. Belgeler (GDD, PLAN) Türkçe kalır.
 - **Font:** m5x7 piksel font.

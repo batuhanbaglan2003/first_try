@@ -42,6 +42,8 @@ SES = {
  'playerHurt':  ('Hasar alma', .16, 5000, lambda: mix(tone(330, 160, .11, H, .5, curve=2), tone(260, 130, .14, H, .5, start=.10, curve=3))),
  'playerDeath': ('Ölüm', .15, 5000, lambda: seq((659, 523, 440, 330, 262), .10, H, .32)),
  'orbPickup':   ('Orb toplama', .10, 6000, lambda: mix(tone(988, 988, .06, H, .4, curve=1), tone(1319, 1319, .16, H, .4, start=.06))),
+ 'tapeRewind':  ('Kaset geri sarar', .09, 5200, lambda: mix(noise(1.9, 900, 5200, .35, att=.2, hold=7, curve=.4),
+                    *[tone(420 * 1.022 ** i * (1.12 if i % 2 else 1), 460 * 1.022 ** i, .04, Q, .4, curve=1.2, start=i * .04) for i in range(46)])),
  # Kapı, kazanma, menü
  'exitOpen':    ('Çıkış açıldı', .11, 5500, lambda: seq((523, 784), .09, H, .18)),
  'exitEnter':   ('Kaçış', .12, 6000, lambda: seq((523, 659, 784, 1047), .06, Q, .20)),

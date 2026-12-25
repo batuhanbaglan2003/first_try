@@ -21,6 +21,8 @@ public class GameState : MonoBehaviour
                 var go = new GameObject("GameState");
                 instance = go.AddComponent<GameState>();
                 instance.data = SaveSystem.Load();
+                long seen = instance.data.lastSeen;
+                instance.DaysAway = seen > 0 ? (float)(DateTime.UtcNow - new DateTime(seen)).TotalDays : 0f;
                 DontDestroyOnLoad(go);
             }
             return instance;
@@ -45,6 +47,10 @@ public class GameState : MonoBehaviour
     public bool HasRunResult { get; private set; }
     // Ölünerek eve dönülüyor: çocuk yatağında uyanır (HomeGuide okur ve siler)
     public bool Died { get; set; }
+    // Renk görevinde nerede kalındı: 0 yok, 1 ilk dalga, 2 son dalga, 3 boss (HomeGuide okur ve siler)
+    public int FailedAt { get; set; }
+    // Oyun açılırken son oynayıştan bu yana geçen gün (HomeGuide okur ve siler)
+    public float DaysAway { get; set; }
 
     // Son boss yenildi, son sahne oynuyor (HomeFarewell, HomeEnding). Kaydedilmez
     public bool Ending { get; set; }
@@ -82,6 +88,8 @@ public class GameState : MonoBehaviour
     public int JustWon { get; set; } = -1;
     // Her boss'a kaç kez yenildiği (yalnız bu oturumda): yeniden denemede sözü değişir (BossSpeech)
     public int[] BossLosses { get; } = new int[5];
+    // Çekirdek'te ulaşılan renk (yalnız bu oturumda): düşünce buradan devam edilir, yenilince sıfırlanır
+    public int CoreReached { get; set; }
     // Boss'un parçası dış kapıya takıldı mı
     public bool IsPiecePlaced(EnemyColor color) => data.placedPieces[(int)color];
     public void PlacePiece(EnemyColor color)
@@ -121,10 +129,11 @@ public class GameState : MonoBehaviour
     }
 
     // Pilotun bir kez söylediği sözler (HomeGuide)
-    public bool HasTold(int bit) => (data.told & (1 << bit)) != 0;
+    public bool HasTold(int bit) => ((bit < 32 ? data.told : data.toldMore) & (1 << (bit & 31))) != 0;
     public void MarkTold(int bit)
     {
-        data.told |= 1 << bit;
+        if (bit < 32) data.told |= 1 << bit;
+        else data.toldMore |= 1 << (bit & 31);
         Commit();
     }
 
@@ -185,6 +194,7 @@ public class GameState : MonoBehaviour
             lastRunHand[i] = inHand;
             data.wallet[i] += kept;
         }
+        FailedAt = Mission < 0 || escaped ? 0 : wavesCleared <= 0 ? 1 : wavesCleared >= RoundManager.MissionWaves - 1 ? 2 : 0;
         if (Mission < 0) data.bestRound = Mathf.Max(data.bestRound, round); // görev 2. dalgadan başlar, rekora sayılmaz
         HasRunResult = true;
         Commit();
@@ -305,12 +315,15 @@ public class GameState : MonoBehaviour
         ArcadeRun = false;
         ReplayWaves = Rematch = false;
         Mission = JustWon = -1;
+        CoreReached = FailedAt = 0;
+        DaysAway = 0f;
         Changed?.Invoke();
     }
 
 
     private void Commit()
     {
+        data.lastSeen = DateTime.UtcNow.Ticks;
         SaveSystem.Save(data);
         Changed?.Invoke();
     }

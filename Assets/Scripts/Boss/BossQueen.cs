@@ -9,10 +9,9 @@ using UnityEngine;
 // Yarı can: terfi. Üç piyon karşı kenara yürür, varan kaleye döner. Hepsi gidince bir süre sonra yeni sıra gelir.
 public class BossQueen : FinalBoss
 {
-    const float Cell = 2f;
     const float HopFade = 0.6f, LineWarn = 0.8f, LineFire = 0.35f, PawnRespawn = 7f;
     const int PawnRow = 3;
-    const float SquareWarn = 1.15f, SquareBurn = 0.35f, SquareRest = 0.25f;
+    const float SquareWarn = 1.15f, SquareRest = 0.25f;
     const int SquareBeats = 4;
     const float KnightWarn = 0.7f, KnightAir = 0.32f, KnightRest = 0.2f, KnightOpen = 1.8f;
     const int KnightHops = 3;
@@ -97,7 +96,7 @@ public class BossQueen : FinalBoss
     private IEnumerator Squares()
     {
         Color c = ColorType.ToColor();
-        var n = Cells;
+        var n = Board;
         int parity = Random.Range(0, 2);
         AttackPose(SquareBeats * (SquareWarn + SquareBurn + SquareRest));
         for (int beat = 0; beat < SquareBeats; beat++, parity = 1 - parity)
@@ -112,86 +111,25 @@ public class BossQueen : FinalBoss
         }
     }
 
-    // Kareler warn süresince yanıp söner, sonra kısa süre yakar
-    private IEnumerator Burn(List<Vector2Int> cells, float warn, Color c)
-    {
-        var root = new GameObject("YananKareler");
-        fxObjects.Add(root);
-        var tiles = new List<SpriteRenderer>();
-        foreach (var cell in cells)
-        {
-            var sq = ArenaFx.Instance != null ? ArenaFx.Instance.MakeLine(c, Cell, 1) : null;
-            if (sq == null) continue;
-            sq.transform.SetParent(root.transform, false);
-            sq.transform.position = CellCenter(cell);
-            sq.transform.localScale = new Vector3(Cell - 0.15f, Cell - 0.15f, 1f);
-            tiles.Add(sq);
-        }
-        Sfx.Warn(0.5f);
-        for (float t = 0f; t < warn; t += Time.deltaTime)
-        {
-            float k = t / warn;
-            Color tc = c;
-            // Yarım tahta birden yandığı için göz yormasın: sert yanıp sönme yok, yavaş dalgayla koyulaşır
-            tc.a = Mathf.Lerp(0.06f, 0.26f, k) + 0.05f * Mathf.Sin(t * 14f);
-            foreach (var s in tiles) s.color = tc;
-            yield return null;
-        }
-        Sfx.Play(Sfx.Lib?.explosion, 0.4f);
-        CameraShake.Shake(0.12f, 0.15f);
-        var hot = new HashSet<Vector2Int>(cells);
-        for (float t = 0f; t < SquareBurn; t += Time.deltaTime)
-        {
-            Color tc = Color.Lerp(c, Color.white, 0.25f * (1f - t / SquareBurn));
-            tc.a = 0.5f * (1f - 0.7f * t / SquareBurn);
-            foreach (var s in tiles) s.color = tc;
-            // Kenarda pay: karenin tam içindeysen yanarsın
-            Vector2Int on = CellOf(PlayerPos);
-            Vector2 d = PlayerPos - CellCenter(on);
-            if (t < SquareBurn * 0.7f && hot.Contains(on) && Mathf.Abs(d.x) < Cell * 0.42f && Mathf.Abs(d.y) < Cell * 0.42f)
-                HurtPlayer(PlayerHealth.ExplosionHp, CellCenter(on));
-            yield return null;
-        }
-        fxObjects.Remove(root);
-        Destroy(root);
-    }
-
     // ----- At hamlesi -----
     // L çizerek sana en yakın kareye sıçrar; yolu ve ineceği artı biçimli beş kare önceden yanar. Sonunda açık kalır.
-    private static readonly Vector2Int[] KnightMoves =
-    {
-        new Vector2Int(1, 2), new Vector2Int(2, 1), new Vector2Int(2, -1), new Vector2Int(1, -2),
-        new Vector2Int(-1, -2), new Vector2Int(-2, -1), new Vector2Int(-2, 1), new Vector2Int(-1, 2),
-    };
-
     private IEnumerator Knight()
     {
         Color c = ColorType.ToColor();
         Vector2Int last = new Vector2Int(-9, -9);
         for (int hop = 0; hop < KnightHops; hop++)
         {
-            Vector2Int here = CellOf(body.position), best = here, move = Vector2Int.zero;
-            float score = float.MaxValue;
-            foreach (var m in KnightMoves)
-            {
-                Vector2Int to = here + m;
-                if (to.x < 1 || to.y < 1 || to.x > Cells.x - 2 || to.y > Cells.y - 2 || to == last) continue;
-                float d = Vector2.Distance(CellCenter(to), PlayerPos);
-                if (d < score) { score = d; best = to; move = m; }
-            }
+            Vector2Int here = CellOf(body.position), best = KnightStep(here, last, out Vector2 corner);
             last = here;
             Vector2 from = body.position, goal = CellCenter(best);
-            // Önce uzun kenar, sonra kısa kenar: atın L'si
-            Vector2 corner = Mathf.Abs(move.x) > Mathf.Abs(move.y) ? new Vector2(goal.x, from.y) : new Vector2(from.x, goal.y);
             var a = AddLine(c, 0.25f);
             var b = AddLine(c, 0.25f);
             if (a != null) ArenaFx.PlaceLine(a, from, corner, 0.25f);
             if (b != null) ArenaFx.PlaceLine(b, corner, goal, 0.25f);
 
-            var cells = new List<Vector2Int> { best, best + Vector2Int.up, best + Vector2Int.down, best + Vector2Int.left, best + Vector2Int.right };
             AttackPose(KnightWarn + KnightAir);
             PoseAs("cast", KnightWarn + KnightAir);
-            StartCoroutine(Burn(cells, KnightWarn + KnightAir, c));
+            StartCoroutine(Burn(Plus(best), KnightWarn + KnightAir, c));
             for (float t = 0f; t < KnightWarn; t += Time.deltaTime)
             {
                 sprite.color = Mathf.FloorToInt(t * 16f) % 2 == 0 ? Color.white : c;
@@ -218,17 +156,11 @@ public class BossQueen : FinalBoss
 
     // ----- Tahta -----
 
-    private Vector2Int Cells => new Vector2Int(Mathf.FloorToInt(arenaHalf.x * 2f / Cell), Mathf.FloorToInt(arenaHalf.y * 2f / Cell));
-    private Vector2 CellCenter(Vector2Int c) => new Vector2(-arenaHalf.x + Cell * (c.x + 0.5f), -arenaHalf.y + Cell * (c.y + 0.5f));
-    private Vector2Int CellOf(Vector2 p) => new Vector2Int(
-        Mathf.Clamp(Mathf.FloorToInt((p.x + arenaHalf.x) / Cell), 0, Cells.x - 1),
-        Mathf.Clamp(Mathf.FloorToInt((p.y + arenaHalf.y) / Cell), 0, Cells.y - 1));
-
     private void BuildBoard()
     {
         var fx = ArenaFx.Instance;
         if (fx == null || (WallNeon.Instance != null && WallNeon.Instance.HasRoom)) return; // tahta odanın zemininde çizili
-        var n = Cells;
+        var n = Board;
         for (int x = 0; x < n.x; x++)
             for (int y = 0; y < n.y; y++)
             {
@@ -244,7 +176,7 @@ public class BossQueen : FinalBoss
     // Kenar kareleri hariç, oyuncuyu gören ve 6-12 birim uzaktaki karelerden rastgele biri; yoksa en uygun olan
     private Vector2 PickCell()
     {
-        var n = Cells;
+        var n = Board;
         Vector2Int here = CellOf(body.position);
         var good = new List<Vector2>();
         Vector2 best = body.position;
@@ -418,8 +350,8 @@ public class BossQueen : FinalBoss
         var arena = BossArena.Current;
         if (arena == null) yield break;
         bool top = PlayerPos.y < 0f;
-        int y = top ? Cells.y - 1 : 0;
-        int mid = Mathf.Clamp(CellOf(PlayerPos).x, 5, Cells.x - 6);
+        int y = top ? Board.y - 1 : 0;
+        int mid = Mathf.Clamp(CellOf(PlayerPos).x, 5, Board.x - 6);
         for (int i = 0; i < PawnRow; i++)
         {
             var pawn = arena.SpawnPawn(CellCenter(new Vector2Int(mid + (i - 1) * 4, y)), top ? Vector2.down : Vector2.up, ColorType);

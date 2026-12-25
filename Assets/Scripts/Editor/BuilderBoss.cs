@@ -18,16 +18,14 @@ public static partial class PrototypeBuilder
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
         var playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "/Player.prefab");
-        var runnerPrefab = AssetDatabase.LoadAssetAtPath<Enemy>(PrefabDir + "/Runner.prefab");
         // Vezir'in piyonu (boss yenileme): BossPawn çizimi (bekleme 2, yürüme 2, ateş 1)
         var pawnPrefab = (QueenPawn)BuildEnemyPrefab<QueenPawn>("Pawn", "Triangle",
             EnsureEnemyData<EnemyData>("Pawn", d => Stats(d, 250, 1f, 3, 0)), art: ("BossPawn", 2, 0.4f, 0), radius: R24);
-        var swarmPrefab = AssetDatabase.LoadAssetAtPath<Enemy>(PrefabDir + "/Swarm.prefab");
         GenerateBossArt();
         var enemyBullet = AssetDatabase.LoadAssetAtPath<Bullet>(PrefabDir + "/EnemyBullet.prefab");
         var explosion = AssetDatabase.LoadAssetAtPath<SpriteRenderer>(PrefabDir + "/ExplosionFx.prefab");
         var particles = AssetDatabase.LoadAssetAtPath<ParticleSystem>(PrefabDir + "/ExplosionParticles.prefab");
-        if (playerPrefab == null || runnerPrefab == null || enemyBullet == null || explosion == null || particles == null)
+        if (playerPrefab == null || enemyBullet == null || explosion == null || particles == null)
         {
             Debug.LogError("[PrototypeBuilder] Önce Arena'yı kur: boss sahnesi Arena'nın prefab'larını kullanır.");
             return;
@@ -109,7 +107,7 @@ public static partial class PrototypeBuilder
         var end = CreateLayer(canvas, "End").gameObject.AddComponent<EndScreen>();
 
         var arena = new GameObject("BossArena").AddComponent<BossArena>();
-        SetRefs(arena, ("player", player.GetComponent<PlayerHealth>()), ("runnerPrefab", runnerPrefab), ("pawnPrefab", pawnPrefab), ("dronePrefab", swarmPrefab),
+        SetRefs(arena, ("player", player.GetComponent<PlayerHealth>()), ("pawnPrefab", pawnPrefab),
             ("hud", hud), ("endScreen", end), ("talk", talk));
         var aso = new SerializedObject(arena);
         var bossList = aso.FindProperty("bosses");
@@ -243,7 +241,7 @@ public static partial class PrototypeBuilder
     // Kütlesi büyük: oyuncu itemez, duvar ve sütunlar onu durdurur.
     static FinalBoss CreateFinalBoss()
     {
-        var data = EnsureEnemyData<EnemyData>("FinalBoss", d => { Stats(d, 0, 1.5f, 3, 0); d.maxHealth = 6000f; }); // aşama başına 6000 can (normal düşman ölçeği uygulanmaz), temas 36 can
+        var data = EnsureEnemyData<EnemyData>("FinalBoss", d => { Stats(d, 0, 1.5f, 3, 0); d.maxHealth = 5000f; }); // aşama başına 5000 can (normal düşman ölçeği uygulanmaz), temas 36 can
 
         var go = new GameObject("Cekirdek");
         go.layer = LayerMask.NameToLayer("Enemy");
@@ -284,7 +282,7 @@ public static partial class PrototypeBuilder
 
         var glow = AddPointLight(go, Color.white, 2.5f, 1.2f, 0.4f); // ölçek 3: gerçek yarıçap 7,5 birim
 
-        var boss = go.AddComponent<FinalBoss>();
+        var boss = go.AddComponent<BossCore>();
         SetRefs(boss, ("data", data), ("ring", rsr), ("core", core.transform), ("glow", glow));
         // Aseprite çizimi (0.76: taçlı, boynuzlu virüs): içteki baklava ve çevredeki halka gizlenir
         if (AddBossArt(go, "BossCekirdek", 2, 2, 3, 48f)) csr.enabled = rsr.enabled = false;

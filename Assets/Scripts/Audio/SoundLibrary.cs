@@ -25,7 +25,7 @@ public class SoundLibrary : ScriptableObject
     [Header("Ev ve hikâye")]
     public AudioClip step;
     public AudioClip doorOpen, doorClose;
-    public AudioClip tapeIn, tapeOut;
+    public AudioClip tapeIn, tapeOut, tapeRewind;
     public AudioClip boxOpen, boxShake, putDown;
     public AudioClip cushion;
     public AudioClip tvOn, tvStatic;

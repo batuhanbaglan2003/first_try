@@ -9,7 +9,7 @@ public class BossSpeech : MonoBehaviour
 {
     private const int Core = 4, ToldCloud = 28; // kayıttaki bit: Bulut'un araya girişi bir kez
     private const float Announce = 2.2f;        // ortadaki büyük yazı bitsin
-    private const float OwnVoice = 0.5f, LastWords = 0.15f;
+    private const float OwnVoice = 0.5f;
 
     private FinalBoss boss;
     private GuideTalk voice, cloud;
@@ -69,6 +69,14 @@ public class BossSpeech : MonoBehaviour
         _ => P("Baştan başlayalım mı? Ben hep baştan başlarım.", "Shall we start over? I always start over."),
     };
 
+    private static TalkLine Finale(int step) => step switch
+    {
+        1 => P("Olmadı. Baştan alalım.", "That's not right. Let's start over."),
+        2 => P("Hoş geldin!", "Welcome!"),
+        3 => P("Neden dönmüyor?", "Why won't it rewind?"),
+        _ => P("Bitirirsen kimse kalmaz.", "If you finish it, no one stays.").Slowly(),
+    };
+
     // who: 0-3 renk boss'u (EnemyColor), 4 Çekirdek. cloudTalk: Bulut'un kutusu
     public void Begin(FinalBoss speaker, int who, GuideTalk cloudTalk, Transform player)
     {
@@ -87,7 +95,7 @@ public class BossSpeech : MonoBehaviour
     {
         var lib = Sfx.Lib;
         voice.Voice = lib == null ? null : sound switch { 0 => lib.talkBrawler, 1 => lib.talkQueen, 2 => lib.talkRacer, 3 => lib.talkShroom, _ => lib.talkCore };
-        voice.BossColor = boss.ColorType.ToColor(); // Çekirdek'te o anki renk
+        voice.BossColor = boss is BossCore { Colorless: true } ? new Color32(0xD8, 0xDC, 0xE4, 0xFF) : (Color32)boss.ColorType.ToColor(); // Çekirdek'te o anki renk
         voice.ShowBalloon(line);
     }
 
@@ -117,13 +125,33 @@ public class BossSpeech : MonoBehaviour
         for (int p = 1; p < 4; p++)
         {
             while (boss.Phase < p) yield return null;
+            if (boss.Phase != p) continue; // savaş ileriki bir renkten başladı
             yield return new WaitForSeconds(Announce);
             if (boss.Phase != p) continue;
             Say(Mask(p), p);
             if (p == 2) yield return CloudSteps(p);
         }
-        yield return Below(3, OwnVoice, LastWords, P("Dur. ...Dur. Oyun daha bitmedi.", "Stop. ...Stop. The game isn't over."), Core);
-        yield return Below(3, LastWords, 0f, P("Bitirirsen kimse kalmaz.", "If you finish it, no one stays.").Slowly(), Core, cut: true);
+        yield return Below(3, OwnVoice, 0.01f, P("Dur. ...Dur. Oyun daha bitmedi.", "Stop. ...Stop. The game isn't over."), Core);
+    }
+
+    // Geri sarma ve son aşama: başlayınca savaşın kalan sözleri susar, sahne ilerledikçe (BossCore.Story) bunlar söylenir
+    private bool ending;
+
+    private void Update()
+    {
+        if (ending || boss is not BossCore core || core.Story == 0) return;
+        ending = true;
+        StopAllCoroutines();
+        StartCoroutine(CoreEnding(core));
+    }
+
+    private IEnumerator CoreEnding(BossCore core)
+    {
+        for (int step = 1; step <= 4; step++)
+        {
+            while (core.Story < step) yield return null;
+            if (core.Story == step) Say(Finale(step), Core);
+        }
     }
 
     // Çekirdek Bulut'a eski numarasıyla seslenir (yalnız ilk seferde)

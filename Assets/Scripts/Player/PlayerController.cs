@@ -100,7 +100,7 @@ public class PlayerController : MonoBehaviour
         }
 
         // Çaprazda daha hızlı gitmesin diye uzunluğu en fazla 1 yapıyoruz.
-        body.linearVelocity = Vector2.ClampMagnitude(moveInput, 1f) * moveSpeed * SpeedMultiplier + recoil + ArenaPieces.PushAt(body.position);
+        body.linearVelocity = Vector2.ClampMagnitude(moveInput, 1f) * moveSpeed * SpeedMultiplier + recoil + ArenaPieces.PushAt(body.position) + FinalBoss.Flow;
         recoil = Vector2.MoveTowards(recoil, Vector2.zero, 60f * Time.fixedDeltaTime);
     }
 

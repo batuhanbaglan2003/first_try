@@ -398,6 +398,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
 
     // Canı yeniden doldurur (final boss'un yeni aşaması)
     protected void RestoreHealth() => health = maxHealth;
+    protected void SetHealth(float value) => health = value;
 
     // Tipe özel başlangıç ayarları (örn. Nişancının atış sayacı).
     protected virtual void OnSpawn() { }

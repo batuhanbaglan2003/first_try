@@ -137,6 +137,7 @@ public class QueenPawn : Enemy
     {
         EndBeams();
         RemoveGoal();
+        if (!rook) BossFall.Play(sprite, BossFall.Pawn, ColorType.ToColor(), 0.7f);
     }
 
     // OnDisable Enemy'nin (Active listesinden çıkar): burada gizlenmemeli

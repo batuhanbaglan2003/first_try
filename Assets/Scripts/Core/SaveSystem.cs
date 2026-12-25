@@ -34,6 +34,8 @@ public class SaveData
     public int introStep;      // açılış (HomeCargo): kargo geldi, paket taşınıyor, kaset takıldı, bitti
     public int guideStep;      // rehber pilotun evdeki öğreticisi (HomeGuide): kaçıncı adımda
     public int told;           // pilotun bir kez söyledikleri: 0-3 renk kasetleri, 4 dış kapı (HomeGuide)
+    public int toldMore;       // aynı şeyin 32'den sonraki bitleri
+    public long lastSeen;      // son kaydın zamanı (UTC, DateTime.Ticks): uzun aradan sonra Bulut sorar
     public bool bossDefeated;  // final boss yenildi mi (GDD 11.2): arcade masası açılır
     public float playTime;     // toplam oynama süresi, saniye (bitiş ekranı için)
     public int arcadeBestRound; // arcade rekoru: ulaşılan en yüksek raund (GDD 11.3)

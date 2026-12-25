@@ -747,9 +747,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 287343750}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8c4251d8b8cfe0b44b818dda48e1d52a, type: 3}
+  m_Script: {fileID: 11500000, guid: b68adeaa9d7d0b648a16354ec071b420, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FinalBoss
+  m_EditorClassIdentifier: Assembly-CSharp::BossCore
   data: {fileID: 11400000, guid: 2b27925bca1642b4b8a0f6ecfb5ecd97, type: 2}
   ring: {fileID: 1020704157}
   core: {fileID: 1129786488}

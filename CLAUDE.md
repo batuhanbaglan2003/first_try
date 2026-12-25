@@ -1,6 +1,6 @@
-# first_try
+# Chroma Rush (klasör adı first_try)
 
-2D arena nişancı oyunu, çalışma adı Dört Tüp (gerçek adı yok). Şimdilik tek geliştirici; 5 kişilik ekip ileride dahil olacak.
+2D arena nişancı oyunu, adı Chroma Rush (eski çalışma adı Dört Tüp). Şimdilik tek geliştirici; 5 kişilik ekip ileride dahil olacak.
 
 ## Plan ve GDD
 - `docs/PLAN.md`: aşama aşama ilerleme planı. Oturum başında hangi aşamada olduğumuza bak, sırayla ilerle, aşama atlama.

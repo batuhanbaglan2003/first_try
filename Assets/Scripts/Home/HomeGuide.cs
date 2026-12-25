@@ -49,6 +49,9 @@ public class HomeGuide : MonoBehaviour
     private int quip = -1;
     private bool pointing; // çocuğun yanındaki ok odadaki televizyonu gösteriyor
     private bool won; // boss yenilip eve dönüldü
+    private int wonColor = -1, failed;  // yenilen boss'un rengi; görevde nerede kalındı (GameState.FailedAt)
+    private float away;                 // son oynayıştan bu yana gün
+    private bool touring;               // kapı dersinden sonra disket ve TV de gösterilecek
     private bool died, returned; // ölünerek dönüldü; turdan yeni dönüldü (oyun kapanıp açılmadı)
     private int fullTubes;
     private static int pausedFrame;
@@ -69,6 +72,11 @@ public class HomeGuide : MonoBehaviour
         Busy = died || state.Data.guideStep == Meet;
         Exploring = false;
         won = state.JustWon >= 0; // HomeReturn.Start sıfırlamadan önce
+        wonColor = state.JustWon;
+        failed = died ? state.FailedAt : 0;
+        away = state.DaysAway;
+        state.FailedAt = 0;
+        state.DaysAway = 0f;
     }
 
     private void OnDestroy()
@@ -91,6 +99,7 @@ public class HomeGuide : MonoBehaviour
             child.Warp(bedSpot);
             child.GetComponent<SpriteRenderer>().enabled = false;
         }
+        if (!HomeEnding.Playing && GameState.Instance.HasTold(ToldTour)) Glints();
         if (!HomeEnding.Playing) StartCoroutine(Run()); // son sahnede pilotu HomeFarewell oynatır
     }
 
@@ -145,8 +154,10 @@ public class HomeGuide : MonoBehaviour
         if (state.Data.guideStep == ExitDoor) yield return ExitStep();
         if (state.Data.guideStep == Tv) yield return TvStep();
         if (state.Data.guideStep == Chest) yield return ChestStep();
+        if (state.Data.guideStep == ColorDoor && !state.HasTold(ToldShelf)) yield return ShelfStep();
         if (state.Data.guideStep == ColorDoor) yield return ColorDoorStep();
         if (state.Data.guideStep == Farewell) yield return FarewellStep();
+        if (touring) yield return TourStep();
         yield return Hang(body.Renderer.enabled);
     }
 
@@ -542,6 +553,85 @@ public class HomeGuide : MonoBehaviour
         state.SetGuideStep(ColorDoor);
     }
 
+    // ---- Evi gezdirme: kitaplık (gelişimler), veda, sonra disket ve TV. Gösterilen eşya ilk kullanılana kadar parıldar
+    private const int ToldShelf = 46, ToldTour = 47, UsedShelf = 48, UsedDisk = 49, UsedTv = 50;
+
+    private IEnumerator ShelfStep()
+    {
+        var state = GameState.Instance;
+        while (state.HasRunResult || HubPanels.AnyOpen) { body.Stand(0); yield return null; }
+        SetLine(Loc.T("Kitaplığa da bak.", "The shelf, too."));
+        Vector2 spot = FreeNear(shelfSpot + Vector2.right * 1.6f);
+        while (!Lead(0, spot) || Vector2.Distance(Kid.position, spot) > 3.5f)
+        {
+            if (UpgradeStandUI.IsOpen) break;
+            yield return null;
+        }
+        while (HubPanels.AnyOpen) yield return null;
+        yield return SceneBegin(null);
+        yield return Say(
+            P("Işıkları buraya verince daha dayanıklı oluyorsun.", "Give the lights to this shelf and you get tougher."),
+            K("Bunlar benim kitaplarım.", "Those are my books."),
+            P("Ben de okuyacaktım. Sayfalar boş.", "I tried to read one. The pages are blank.", Away));
+        SceneEnd();
+        state.MarkTold(ToldShelf);
+    }
+
+    // Yol engelliyse en yakın boş yer
+    private static Vector2 FreeNear(Vector2 want)
+    {
+        int wall = LayerMask.GetMask("Wall", "Pit");
+        for (float r = 0f; r < 3f; r += 0.4f)
+            for (int a = 0; a < 8; a++)
+            {
+                Vector2 p = want + (Vector2)(Quaternion.Euler(0f, 0f, -90f + a * 45f) * Vector3.right * r);
+                if (Physics2D.OverlapCircle(p, 0.35f, wall) == null) return p;
+            }
+        return want;
+    }
+
+    // Vedadan sonra odaya birlikte dönülür. Oyuncu beklemez: oturur, panel açar ya da oyalanırsa pilot susar
+    private IEnumerator TourStep()
+    {
+        touring = false;
+        var desk = FindAnyObjectByType<ExitDesk>();
+        if (desk != null)
+        {
+            var at = desk.GetComponent<SpriteRenderer>().bounds;
+            Vector2 spot = FreeNear(new Vector2(at.center.x - 1.5f, at.min.y - 0.6f));
+            for (float t = 0f; t < 40f && !HomeSeat.IsSeated && !ExitScreen.IsOpen; t += Time.deltaTime)
+            {
+                bool there = Lead(0, spot);
+                if (there && Vector2.Distance(Kid.position, spot) < 5f)
+                {
+                    yield return Remark(P("Bırakmak istersen disketi al. Kaldığın yer durur.", "If you want to stop, take the disk. It keeps your place."));
+                    break;
+                }
+                yield return null;
+            }
+        }
+        for (float t = 0f; t < 12f && !HomeSeat.IsSeated && HomeHouse.Current.Room == 0 && body.Room == 0 && !Lead(0, tvSpot); t += Time.deltaTime) yield return null;
+        if (!HomeSeat.IsSeated && body.Room == 0) yield return Remark(P("Hazır olunca televizyona otur. Ben buradayım.", "Sit at the TV when you're ready. I'll be here."));
+    }
+
+    private static void Glints()
+    {
+        void On<T>(float delay, int bit, System.Func<bool> open) where T : Component
+        {
+            var item = FindAnyObjectByType<T>();
+            if (item == null || GameState.Instance.HasTold(bit)) return;
+            HomeSparkle.On(item, delay, () =>
+            {
+                if (!open()) return false;
+                GameState.Instance.MarkTold(bit);
+                return true;
+            });
+        }
+        On<UpgradeStand>(0.5f, UsedShelf, () => UpgradeStandUI.IsOpen);
+        On<ExitDesk>(1.3f, UsedDisk, () => ExitScreen.IsOpen);
+        On<HomeSeat>(2.1f, UsedTv, () => HomeSeat.IsSeated);
+    }
+
     // ---- Renkli kapı: ilk orb'ları pilot verir, oyuncunun topladığı gitmez
     private const int LessonOrbs = 20;
     private static int GivenOrbs => GameState.Instance.Data.tubes.Sum();
@@ -598,6 +688,9 @@ public class HomeGuide : MonoBehaviour
             K("...Bir şeye dokunma.", "...Don't touch anything."),
             P("Dokunmam.", "I won't.", Smile));
         SceneEnd();
+        GameState.Instance.MarkTold(ToldTour);
+        Glints();
+        touring = true;
         GameState.Instance.SetGuideStep(Done);
     }
 
@@ -638,7 +731,72 @@ public class HomeGuide : MonoBehaviour
         (3, new[] { P("Bugün kapının önünden geçtim. Durmadım.", "I walked past the door today. I didn't stop.", Away), K("Ben de duramıyorum orada.", "I can't stand there either.", Scared) }),
         (4, new[] { K("Hazır mısın?", "You ready?"), P("Sen?", "Are you?"), K("Hayır.", "No.", Scared), P("Ben de.", "Me neither.", Sad) }),
         (4, new[] { P("Ne olursa olsun, dönüp arkana bakma.", "Whatever happens, don't look back.", Sad), K("Bakarım.", "I will.", Angry), P("...Biliyorum.", "...I know.", Sad) }),
+        // Buradan sonrası ikinci bit alanında (ChatBit); yenisi hep sona eklenir
+        (0, new[] { P("Mutfakta bir ışık var. Dolabın içinde.", "There's a light in the kitchen. Inside the cabinet."), K("Buzdolabı o.", "That's the fridge."), P("Kapatınca da yanıyor mu?", "Does it stay on when you close it?"), K("...Bilmiyorum.", "...I don't know.") }),
+        (0, new[] { K("Bu yatakta mı uyuyorsun?", "Do you sleep in that bed?"), P("Hayır. O senin.", "No. It's yours.") }),
+        (1, new[] { P("Pencereden baktım. Karşı evde ışık yanıyor.", "I looked out the window. There's a light on across the street."), K("Kim var orada?", "Who's there?"), P("Hep aynı ışık. Hiç sönmüyor.", "Always the same light. It never goes off.", Away) }),
+        (2, new[] { K("Televizyondan nasıl görünüyorum?", "What do I look like on the TV?"), P("Küçük.", "Small."), K("...", "...", Angry), P("Ama hep ayakta.", "Always standing, though.", Smile) }),
+        (3, new[] { P("Sen gidince kim konuşacak benimle?", "Who's going to talk to me when you leave?", Sad), K("Daha gitmedim.", "I haven't left yet."), P("Doğru.", "Right.", Smile) }),
+        (4, new[] { K("Ayıcığın adı Fındık.", "The bear's name is Hazel."), P("...Söylemem demiştin.", "...You said you wouldn't tell."), K("Söyledim işte.", "Well, I told you.", Smile) }),
     };
+    private static int ChatBit(int i) => i < 15 ? ToldChats + i : 36 + i - 15;
+
+    // Renk görevinden dönünce, parça konuşmasından sonra (EnemyColor sırası)
+    private const int ToldQuest = 32;
+    private static TalkLine[] AfterQuest(int color) => color switch
+    {
+        0 => new[] { P("Kalabalık sustu mu?", "Did the crowd go quiet?"), K("Kimse yoktu ki. Tribünler boştu.", "There wasn't one. The seats were empty.", Sad), P("...O hâlâ duyuyordu demek.", "...So he could still hear them.", Sad) },
+        1 => new[] { K("Taşların hepsini tek başına dizmiş.", "She set up all the pieces by herself."), P("Her gece mi?", "Every night?"), K("Bilmiyorum. Hiç tozlanmamışlardı.", "I don't know. There was no dust on them.", Sad) },
+        2 => new[] { P("Bu gece motor sesi yok.", "No engine tonight.", Away), K("Çizgiyi arıyordu.", "He was looking for the line."), P("Bulsa durur muydu sence?", "Think he'd have stopped if he found it?"), K("Durdu zaten.", "He did stop.") },
+        _ => new[] { K("Ona kaç kişi basmıştır?", "How many people stepped on him?", Sad), P("Herkes. Oyun öyle başlıyor.", "Everyone. That's how the game starts.", Away), K("Ben bir daha basmam.", "I won't do it again.", Angry) },
+    };
+
+    // Görev yarıda kalınca (GameState.FailedAt)
+    private static TalkLine[] FailTalk(int at) => at switch
+    {
+        1 => new[] { P("Kapıları öğrendin en azından.", "At least you know the way in now."), K("Bir tanesini.", "One of them.", Angry), P("Bir tane yeter.", "One's enough.") },
+        2 => new[] { P("Az kalmıştı. Gördüm.", "That was close. I saw."), K("Söyleme.", "Don't say it.", Angry), P("Söylemiyorum.", "I'm not saying it.") },
+        _ => new[] { K("Çok güçlü.", "It's too strong.", Sad), P("Vurmadan önce bir an duruyor. Televizyondan belli oluyor.", "It stops for a second before it hits. You can tell from the TV.") },
+    };
+
+    // Bir şey ilk kez yapılınca: eve girişte sayılır, artınca söylenir
+    private const int ToldWeapon = 42, ToldUpgrade = 43, ToldHalf = 44, ToldArcade = 45;
+    private const float LongAway = 3f; // gün
+    private static int Weapons => GameState.Instance.Data.unlockedWeapons.Count(u => u);
+    private static int Upgrades { get { var d = GameState.Instance.Data; return d.heartLevel + d.speedLevel + d.magnetLevel + d.dashLevel + d.shieldLevel; } }
+    private static int HalfTubes => GameState.Instance.Data.tubes.Count(t => t >= GameState.TubeTarget / 2);
+    private int hadWeapons, hadUpgrades, hadHalf;
+
+    private void CountFirsts() => (hadWeapons, hadUpgrades, hadHalf) = (Weapons, Upgrades, HalfTubes);
+
+    private TalkLine[] FirstTalk()
+    {
+        var state = GameState.Instance;
+        bool Once(bool now, int bit)
+        {
+            if (!now || state.HasTold(bit)) return false;
+            state.MarkTold(bit);
+            return true;
+        }
+        bool weapon = Weapons > hadWeapons, upgrade = Upgrades > hadUpgrades;
+        (hadWeapons, hadUpgrades) = (Weapons, Upgrades);
+        if (Once(weapon, ToldWeapon)) return new[] { P("O hiç oradan çıkmamıştı.", "No one's ever taken that one out.") };
+        if (Once(upgrade, ToldUpgrade)) return new[] { P("Fark ettin mi?", "Feel it?"), K("Biraz.", "A little."), P("Ben buradan fark ettim.", "I can see it from here.", Smile) };
+        if (Once(state.Data.arcadeBestRound > 0, ToldArcade)) return new[] { K("Bunun sonu yok mu?", "Doesn't this one end?"), P("Üstünde yazmıyordu.", "It didn't say on the front.") };
+        if (away < LongAway) return null;
+        away = 0f;
+        return new[] { P("Geldin.", "You came back.", Smile), K("Ne kadar oldu?", "How long was it?"), P("Saatler duruyor, bilemedim.", "The clocks don't move. I couldn't tell.", Away) };
+    }
+
+    // Kapı yarıya gelince pilot çocuğun yanında belirir
+    private IEnumerator HalfTalk()
+    {
+        GameState.Instance.MarkTold(ToldHalf);
+        body.PlaceAt(1, (Vector2)Kid.position + Vector2.right * 1.7f);
+        CrtEffect.Glitch(0.25f);
+        Sfx.Play(Sfx.Lib?.dash, 0.6f);
+        yield return Remark(P("Yarısı doldu. Geçen gün boştu burası.", "It's half full. It was empty the other day."));
+    }
 
     private static TalkLine[] NextChat()
     {
@@ -647,8 +805,8 @@ public class HomeGuide : MonoBehaviour
         var all = Chats;
         for (int i = 0; i < all.Length; i++)
         {
-            if (all[i].pieces != Sealed || state.HasTold(ToldChats + i)) continue;
-            state.MarkTold(ToldChats + i);
+            if (all[i].pieces != Sealed || state.HasTold(ChatBit(i))) continue;
+            state.MarkTold(ChatBit(i));
             return all[i].lines;
         }
         return null;
@@ -718,6 +876,16 @@ public class HomeGuide : MonoBehaviour
             GuideTalk.Unnamed = Sealed == 1;
             return AfterWin(Sealed);
         }
+        if (wonColor >= 0)
+        {
+            int color = wonColor;
+            wonColor = -1;
+            if (!state.HasTold(ToldQuest + color))
+            {
+                state.MarkTold(ToldQuest + color);
+                return AfterQuest(color);
+            }
+        }
         for (int c = 0; c < 4; c++)
         {
             if (!state.HasCassette((EnemyColor)c) || state.IsSealed((EnemyColor)c) || state.HasTold(c)) continue;
@@ -767,6 +935,8 @@ public class HomeGuide : MonoBehaviour
         if (!walkBack) body.PlaceAt(0, homeSpot);
         body.Renderer.enabled = true;
         float wait = 1.5f;
+        CountFirsts();
+        if (failed > 0 && Random.value > 0.6f) failed = 0;
         bool escaped = returned && !died && GameState.Instance.LastRunEscaped && Random.value < 0.45f;
         while (true)
         {
@@ -787,6 +957,12 @@ public class HomeGuide : MonoBehaviour
                 if (!GameState.Instance.HasTold(ToldOpened)) yield return OpenedTalk();
                 continue;
             }
+            if (house.Room == 1 && HalfTubes > hadHalf)
+            {
+                hadHalf = HalfTubes;
+                if (!GameState.Instance.HasTold(ToldHalf)) yield return HalfTalk();
+                continue;
+            }
             if (house.Room != 0) continue;
             var next = NextTalk();
             if (next != null)
@@ -794,6 +970,15 @@ public class HomeGuide : MonoBehaviour
                 yield return SceneBegin(null);
                 yield return Say(next);
                 SceneEnd();
+                wait = QuipTime;
+                escaped = false;
+                continue;
+            }
+            var firsts = wait > QuipTime - 2f ? null : FirstTalk(); // az önce konuştuysa bekler
+            if (firsts == null && failed > 0) { firsts = FailTalk(failed); failed = 0; }
+            if (firsts != null)
+            {
+                foreach (var l in firsts) yield return Remark(l);
                 wait = QuipTime;
                 escaped = false;
                 continue;
