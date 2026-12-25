@@ -116,7 +116,7 @@ Her paket: taslak ya da kısa tasarım → kullanıcı onayı → oyun. İçerik
 | 14b. Ara sahne geçme | Boşluk basılı tutulur, sahne mavi "ileri sar" ekranının arkasında sonuna kadar oynar (kullanıcının ek maddesi) | [~] 25 Aralık, oyunda (`SceneSkip`), kullanıcı deneyecek |
 | 14c. Son boss'la yeniden savaş | Oyun bitince TV'de arcade makinesinin yanına ikinci makine gelir; kazanınca bitiş sahnesi oynamaz (kullanıcının ek maddesi) | [~] 25 Aralık, oyunda (`GameState.Rematch`), kullanıcı deneyecek |
 | 15. Bekçiler | Atılan ve Nişancı iyi, ötekiler boş: Patlayan (yalnız yürüyüp mayın bırakıyor, en öncelikli), Kalkanlı (mermi süngeri), Koşucu, Çağıran, Prizma. Her birine bir büyük, uyarılı hareket | [~] 25 Aralık: beşi de oyunda, ayrıntı GDD 8.1. Kullanıcı denemesi bekliyor |
-| 16. Dört renk boss'u | Dev, Vezir, Yarışçı, Mantar: yeni hareketler, öfkede savaşın değişmesi | [ ] |
+| 16. Dört renk boss'u | Dev, Vezir, Yarışçı, Mantar: yeni hareketler, öfkede savaşın değişmesi. Dördü de oyunda, test bekliyor | [ ] |
 | 17. Son boss | Baştan kurulan savaş: her renkte yenilen boss'un oyununa döner, hareketleri ve arena değişir; yüzleri; sonda kendi yüzü | [ ] |
 | 18. Ana menü ve tanıtım | Menü; evdeki silah sandığı, gelişim masası, kapılar, kayıt/çıkış gezilmeden de öğrenilsin (pilot bugün gelişim masasını hiç göstermiyor) | [ ] |
 | 19. Denge turu | Silahlar, canlar, orb kazancı, ses oranları (5c parça 5); 15-17 bittikten sonra | [ ] |

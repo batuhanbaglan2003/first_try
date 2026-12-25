@@ -5,15 +5,22 @@ using UnityEngine;
 // Yeşil renk boss'u: Mantar canavarı (GDD 11.4, boss yenileme). Eski bir platform oyununun virüsle bozulmuş mantar canavarı.
 // Zıplama (havadayken vurulamaz; gölgesi oyuncuyu izler, son 0,5 sn kilitlenir, iner ve çevresine asit havuzları saçar),
 // spor topları (yavaş süzülür, patlayınca küçük havuz), sarmaşık duvarı (arenayı bölen, dokunana hasar veren şerit).
-// Öfke: zıplama üç kez art arda, her inişte havuz.
+// Oyuklar (üç oyuktan titreyenden çıkar, başını uzatmışken vurulursa açık kalır), şapka (peşinden zıplar, şapkasızken açıktır).
+// Yarı can: asit yükselir. Yeri asit kaplar, yalnız birkaç ada güvenlidir; çekilince adaların yeri değişir.
 public class BossShroom : FinalBoss
 {
     // 0.68: zıplama sıkılaşması (JumpShadow 1.2→1.1, LandRadius 2→2.3, gölge hızı 9→11.5; inişte 10'lu / öfke 12'li yavaş spor halkası)
     const float JumpRise = 0.35f, JumpShadow = 1.1f, JumpLock = 0.5f, LandRadius = 2.3f, JumpShadowSpeed = 11.5f;
-    const int LandPools = 4, JumpRing = 10, JumpRingRage = 12;
+    const int LandPools = 4, JumpRing = 10;
     const float JumpRingSpeed = 4.5f;
     // 0.68: spor topları artışı (SporeBalls 5→7, öfkede 9; SporeSpeed 3→4; SporeFuse 2→1.6)
-    const int SporeBalls = 7, SporeBallsRage = 9;
+    const int SporeBalls = 7, SporeBallsAcid = 3;
+    const int Holes = 3, HoleRounds = 2;
+    const float HoleDig = 0.35f, HoleWait = 0.7f, HoleTell = 0.6f, HolePeek = 0.75f, HoleRadius = 2.6f, HoleOpen = 2f;
+    const int HoleRing = 12, HatHops = 5;
+    const float HatHop = 0.55f, HatRest = 0.2f, HatReach = 4f, HatRadius = 1.4f;
+    const int IslandCount = 5;
+    const float IslandRadius = 2.7f, AcidWarn = 3f, AcidUp = 10f, AcidDown = 0.8f, AcidPause = 7f;
     const float SporeSpeed = 4f, SporeFuse = 1.6f, SporePool = 1f, SporePoolTime = 3f;
     // 0.68: sarmaşık duvarı güçlendirme (VineWarn 0.8→0.7, VineLife 4→5)
     const float VineWarn = 0.7f, VineLife = 5f, VineLength = 9f, VineWidth = 0.5f, VineTick = 0.5f;
@@ -34,23 +41,277 @@ public class BossShroom : FinalBoss
     public override string DisplayName => Loc.T("MANTAR", "THE SHROOM");
     protected override BulletArt Shot => BulletArt.Spore;
 
+    protected override bool HasRageRule => true;
+    protected override float Pace => 1f;
+    private int turn;
+    protected override float DizzyHeight => ArtOverride != null ? 1.4f : base.DizzyHeight; // şapkasızken alçalır
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        turn = 0;
+        acidT = 0f;
+    }
+
+    // 0 zıplama, 1 spor topları, 2 sarmaşık, 3 oyuklar, 4 şapka
+    private static readonly int[] Order = { 0, 1, 3, 2, 4 };
+
     protected override IEnumerator SoloCycle(int cycle)
     {
-        int pick = cycle % 3;                // zıplama, spor, sarmaşık sırayla
-        if (pick == lastAttack) pick = (pick + 1) % 3;
+        int pick = Order[turn++ % Order.Length];
+        // Asit gelirken ve yükselmişken yerden çıkan saldırılar yok: zıplama seni adadan adaya geçirir
+        if (AcidOn && (pick == 2 || pick == 3)) pick = 0;
         lastAttack = pick;
         switch (pick)
         {
-            case 0:
-                CurrentAttack = "jump";
-                int jumps = Rage ? 3 : 1;
-                for (int i = 0; i < jumps; i++) yield return Jump(i > 0);
-                break;
+            case 0: CurrentAttack = "jump"; yield return Jump(false); break;
             case 1: CurrentAttack = "spores"; yield return Spores(); break;
+            case 3: CurrentAttack = "holes"; yield return Burrow(); break;
+            case 4: CurrentAttack = "hat"; yield return Hat(); break;
             default: CurrentAttack = "vines"; yield return Vines(); break;
         }
         // 0.68: tempo artışı (Hover 1.4f*Pace, 1.6, 4f → 0.8f*Pace, 2.1, 4.5f)
-        yield return Hover(0.8f * Pace, 2.1f, 4.5f, 0.5f);
+        yield return Hover(0.8f, 2.1f, 4.5f, 0.5f);
+    }
+
+    private SpriteRenderer Part(int cell, Vector2 pos, int order)
+    {
+        var sr = MakePiece("MantarParcasi", Cells("BossShroomParts", 48)[cell], ColorType.ToColor(), order);
+        sr.transform.position = pos;
+        sr.transform.localScale = BaseSize;
+        activeFx.Add(sr.gameObject);
+        return sr;
+    }
+
+    private void Drop(SpriteRenderer sr)
+    {
+        if (sr == null) return;
+        activeFx.Remove(sr.gameObject);
+        Destroy(sr.gameObject);
+    }
+
+    // ----- Oyuklar -----
+    // Yere girer, çevrende üç oyuk açılır; titreyen oyuktan başını uzatır. O sırada vurursan sersemler, vurmazsan fırlar.
+    private IEnumerator Burrow()
+    {
+        Color c = ColorType.ToColor();
+        moveVelocity = Vector2.zero;
+        PoseAs("crouch", HoleDig + 0.3f);
+        var entry = Part(3, body.position + Vector2.down * 0.8f, 1);
+        yield return new WaitForSeconds(0.3f);
+        Airborne = true; // yerin altındayken vurulamaz
+        yield return Shrink(1f, 0f, HoleDig, c);
+        Drop(entry);
+
+        for (int round = 0; round < HoleRounds; round++)
+        {
+            float off = Random.Range(0f, 360f);
+            var spots = new Vector2[Holes];
+            var holes = new SpriteRenderer[Holes];
+            for (int i = 0; i < Holes; i++)
+            {
+                // Duvara dayanınca üst üste binmesin: sığmayan oyuk ters yana açılır
+                Vector2 want = PlayerPos + Rotate(Vector2.right, off + i * 360f / Holes) * 5f;
+                Vector2 p = Clamp(want);
+                if (Vector2.Distance(p, want) > 1.5f) p = Clamp(PlayerPos - (want - PlayerPos) * 1.7f);
+                spots[i] = p;
+                holes[i] = Part(3, p, 1);
+            }
+            Sfx.Warn(0.5f);
+            for (float t = 0f; t < HoleWait; t += Time.deltaTime)
+            {
+                foreach (var h in holes) h.transform.localScale = BaseSize * Mathf.Clamp01(t / 0.25f);
+                yield return null;
+            }
+            int real = Random.Range(0, Holes);
+            float dust = 0f;
+            for (float t = 0f; t < HoleTell; t += Time.deltaTime)
+            {
+                holes[real].transform.position = spots[real] + Random.insideUnitCircle * 0.12f;
+                dust -= Time.deltaTime;
+                if (dust <= 0f) { dust = 0.12f; ArenaFx.Instance?.Sparks(spots[real], 3, c, 3f, 0.3f, 0.14f); }
+                yield return null;
+            }
+            // Başını uzatır: vurulabilir
+            holes[real].transform.position = spots[real];
+            Teleport(spots[real] + Vector2.up * 0.5f);
+            Airborne = false;
+            PoseAs("crouch", HolePeek);
+            float before = HealthRatio;
+            var ring = ArenaFx.Instance != null ? ArenaFx.Instance.MakeMarker(true, c, HoleRadius, 2) : null;
+            if (ring != null) { ring.transform.position = spots[real]; marks.Add(ring.gameObject); }
+            bool hit = false;
+            for (float t = 0f; t < HolePeek && !hit; t += Time.deltaTime)
+            {
+                transform.localScale = BaseSize * Mathf.Lerp(0.45f, 0.7f, t / HolePeek);
+                sprite.color = c;
+                if (ring != null) ring.color = new Color(c.r, c.g, c.b, Mathf.FloorToInt(t * 14f) % 2 == 0 ? 0.9f : 0.35f);
+                hit = HealthRatio < before;
+                yield return null;
+            }
+            ClearMarks();
+            transform.localScale = BaseSize;
+            foreach (var h in holes) Drop(h);
+            if (hit)
+            {
+                CameraShake.Shake(0.2f, 0.25f);
+                yield return Open(HoleOpen);
+                yield break;
+            }
+            // Fırlar
+            PoseAs("land", 0.4f);
+            CameraShake.Shake(0.25f, 0.3f);
+            Sfx.Play(Sfx.Lib?.explosion, 0.6f);
+            ArenaFx.Instance?.Explosion(spots[real], HoleRadius, c, 0f);
+            if (Vector2.Distance(PlayerPos, spots[real]) < HoleRadius + 0.3f) HurtPlayer(PlayerHealth.BossContactHp, spots[real]);
+            float a = Random.Range(0f, 360f);
+            for (int k = 0; k < HoleRing; k++) Shoot(a + k * 360f / HoleRing, JumpRingSpeed);
+            yield return new WaitForSeconds(0.5f);
+            if (round == HoleRounds - 1) yield break;
+            Airborne = true;
+            yield return Shrink(1f, 0f, HoleDig, c);
+        }
+    }
+
+    private IEnumerator Shrink(float from, float to, float time, Color c)
+    {
+        for (float t = 0f; t < time; t += Time.deltaTime)
+        {
+            float k = Mathf.Lerp(from, to, t / time);
+            transform.localScale = BaseSize * Mathf.Max(0.05f, k);
+            sprite.color = new Color(c.r, c.g, c.b, Mathf.Clamp01(k * 2f));
+            yield return null;
+        }
+        sprite.color = new Color(c.r, c.g, c.b, to);
+    }
+
+    // ----- Şapka -----
+    // Şapkasını atar; şapka ineceği yeri göstererek beş kez peşinden zıplar, sonra döner. O sırada Mantar açıktır.
+    private IEnumerator Hat()
+    {
+        Color c = ColorType.ToColor();
+        yield return Warn(0.4f);
+        var parts = Cells("BossShroomParts", 48);
+        var hat = Part(0, body.position, 9);
+        BeginOpen(20f);
+        ArtOverride = parts[1];
+        Sfx.Play(Sfx.Lib?.dash, 0.7f);
+        Vector2 at = body.position + Vector2.up * 0.8f;
+        for (int hop = 0; hop < HatHops; hop++)
+        {
+            Vector2 from = at, to = Vector2.MoveTowards(at, PlayerPos, hop == 0 ? 7f : HatReach);
+            var ring = ArenaFx.Instance != null ? ArenaFx.Instance.MakeMarker(true, c, HatRadius, 2) : null;
+            if (ring != null) { ring.transform.position = to; marks.Add(ring.gameObject); }
+            float time = hop == 0 ? HatHop * 1.4f : HatHop;
+            for (float t = 0f; t < time; t += Time.deltaTime)
+            {
+                float k = t / time;
+                hat.transform.position = Vector2.Lerp(from, to, k) + Vector2.up * 1.8f * Mathf.Sin(k * Mathf.PI);
+                hat.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Sin(k * Mathf.PI * 2f) * 18f);
+                if (ring != null) ring.color = new Color(c.r, c.g, c.b, Mathf.FloorToInt(t * 14f) % 2 == 0 ? 0.9f : 0.4f);
+                ArtOverride = parts[1 + Mathf.FloorToInt(Time.time * 4f) % 2];
+                yield return null;
+            }
+            at = to;
+            hat.transform.position = at;
+            ClearMarks();
+            Sfx.Play(Sfx.Lib?.explosion, 0.3f);
+            CameraShake.Shake(0.08f, 0.12f);
+            ArenaFx.Instance?.Ring(at, c, 1f, HatRadius * 2f, 0.25f);
+            if (Vector2.Distance(PlayerPos, at) < HatRadius) HurtPlayer(PlayerHealth.ExplosionHp, at);
+            // Yere değince basılır
+            for (float t = 0f; t < HatRest; t += Time.deltaTime)
+            {
+                float k = Mathf.Sin(t / HatRest * Mathf.PI);
+                hat.transform.localScale = Vector3.Scale(BaseSize, new Vector3(1f + 0.2f * k, 1f - 0.3f * k, 1f));
+                yield return null;
+            }
+            hat.transform.localScale = BaseSize;
+        }
+        Vector2 back = at;
+        for (float t = 0f; t < 0.7f; t += Time.deltaTime)
+        {
+            float k = t / 0.7f;
+            hat.transform.position = Vector2.Lerp(back, body.position + Vector2.up * 0.8f, k) + Vector2.up * 2.5f * Mathf.Sin(k * Mathf.PI);
+            hat.transform.Rotate(0f, 0f, 720f * Time.deltaTime);
+            yield return null;
+        }
+        Drop(hat);
+        ArtOverride = null;
+        EndOpen();
+    }
+
+    // ----- Yükselen asit (yarı can) -----
+    // Sıra: adalar belirir ve yer koyulaşır (uyarı) → asit kaplar → çekilir → ara → yeni adalar
+    private float acidT, acidTick;
+    private SpriteRenderer acid;
+    private readonly List<SpriteRenderer> islands = new List<SpriteRenderer>();
+    private bool AcidOn => RageOn && acidT > 0f && acidT < AcidWarn + AcidUp;
+    private bool Flooded => RageOn && acidT > AcidWarn && acidT < AcidWarn + AcidUp;
+
+    protected override void OnUpdate()
+    {
+        base.OnUpdate();
+        if (!RageOn || halted || !IsAlive) return;
+        if (acid == null)
+        {
+            if (CurrentAttack == "holes" || CurrentAttack == "vines") return; // yerden çıkan saldırı bitsin
+            RaiseAcid();
+        }
+        acidT += Time.deltaTime;
+        float up = AcidWarn + AcidUp, end = up + AcidDown;
+        if (acidT >= end + AcidPause) { ClearAcid(); return; }
+
+        acid.sprite = Cells("BossAcid", 64)[Mathf.FloorToInt(Time.time * 4f) % 4];
+        float a = acidT < AcidWarn ? 0.05f + 0.13f * acidT / AcidWarn + 0.03f * Mathf.Sin(acidT * 7f)
+            : acidT < up ? Mathf.Lerp(0.18f, 0.6f, (acidT - AcidWarn) / 0.3f)
+            : Mathf.Lerp(0.6f, 0f, (acidT - up) / AcidDown);
+        Color c = ColorType.ToColor();
+        acid.color = new Color(c.r, c.g, c.b, a);
+        float show = Mathf.Clamp01(acidT / 0.5f) * Mathf.Clamp01((end - acidT) / AcidDown);
+        foreach (var i in islands) i.color = new Color(0.62f, 0.68f, 0.62f, show);
+
+        acidTick -= Time.deltaTime;
+        if (!Flooded || acidT < AcidWarn + 0.3f || acidTick > 0f) return;
+        foreach (var i in islands)
+            if (Vector2.Distance(PlayerPos, i.transform.position) < IslandRadius + 0.2f) return;
+        acidTick = 0.5f;
+        HurtPlayer(PlayerHealth.AcidHp, PlayerPos + Vector2.down);
+    }
+
+    private void RaiseAcid()
+    {
+        acidT = 0f;
+        Sfx.Warn(0.6f);
+        acid = MakePiece("Asit", Cells("BossAcid", 64)[0], Color.clear, 0);
+        acid.drawMode = SpriteDrawMode.Tiled;
+        acid.size = arenaHalf * 2f;
+        // İlk ada yakınında, sonrakiler atılarak geçilecek uzaklıkta
+        Vector2 lim = arenaHalf - Vector2.one * (IslandRadius + 0.3f);
+        var spots = new List<Vector2>();
+        for (int tries = 0; tries < 400 && spots.Count < IslandCount; tries++)
+        {
+            Vector2 near = spots.Count == 0 ? PlayerPos : spots[Random.Range(0, spots.Count)];
+            Vector2 p = near + Rotate(Vector2.right, Random.Range(0f, 360f)) * (spots.Count == 0 ? Random.Range(2f, 4f) : Random.Range(7f, 9f));
+            if (Mathf.Abs(p.x) > lim.x || Mathf.Abs(p.y) > lim.y) continue;
+            if (spots.Exists(q => Vector2.Distance(p, q) < 6.8f)) continue;
+            spots.Add(p);
+        }
+        foreach (var p in spots)
+        {
+            var i = MakePiece("Ada", Cells("BossIsland", 96)[0], Color.clear, 1);
+            i.transform.position = p;
+            i.transform.rotation = Quaternion.Euler(0f, 0f, 90f * Random.Range(0, 4));
+            islands.Add(i);
+        }
+    }
+
+    private void ClearAcid()
+    {
+        if (acid != null) Destroy(acid.gameObject);
+        acid = null;
+        foreach (var i in islands) if (i != null) Destroy(i.gameObject);
+        islands.Clear();
     }
 
     // ----- Zıplama -----
@@ -112,13 +373,13 @@ public class BossShroom : FinalBoss
         if (playerHealth != null && Vector2.Distance(PlayerPos, spot) < LandRadius + 0.3f)
             playerHealth.TakeHit(PlayerHealth.BossContactHp, PlayerPos - spot);
         float off = Random.Range(0f, 360f);
-        for (int k = 0; k < LandPools; k++)
+        for (int k = 0; k < LandPools && !Flooded; k++) // asit yükselmişken ayrıca havuz bırakmaz
         {
             Vector2 p = Clamp(spot + (Vector2)(Quaternion.Euler(0f, 0f, off + k * 90f) * Vector2.right) * 3.2f);
             SpawnAcidPool(p, PoolRadius, PoolDelay, PoolTime, c);
         }
         // 0.68: inişte asit havuzlarına ek 10'lu (öfkede 12'li) yavaş spor halkası
-        int ringCount = Rage ? JumpRingRage : JumpRing;
+        const int ringCount = JumpRing;
         for (int k = 0; k < ringCount; k++)
             Shoot(off + k * 360f / ringCount, JumpRingSpeed);
         yield return new WaitForSeconds(quick ? 0.2f : 0.5f * Pace);
@@ -132,8 +393,8 @@ public class BossShroom : FinalBoss
         yield return Warn(0.45f);
         Color c = ColorType.ToColor();
         float off = Random.Range(0f, 360f);
-        // 0.68: spor topu sayısı 5 → 7 (öfkede 9), çevre topları eşit açıyla dağılır
-        int count = Rage ? SporeBallsRage : SporeBalls;
+        // Asit yükselmişken az top: ada küçük, kaçacak yer kalsın
+        int count = Flooded ? SporeBallsAcid : SporeBalls;
         for (int i = 0; i < count; i++)
         {
             Vector2 aim = i == 0 ? Predict(1.2f) : PlayerPos + (Vector2)(Quaternion.Euler(0f, 0f, off + (i - 1) * 360f / (count - 1)) * Vector2.right) * 3f;
@@ -180,14 +441,6 @@ public class BossShroom : FinalBoss
             yield return null;
         }
         SpawnAcidPool(pos, SporePool, 0.1f, SporePoolTime, c);
-        // 0.68: öfkede patlayan topun 1.5 birim yanında 2 küçük havuz daha bırakır
-        if (Rage)
-        {
-            float sideAng = Random.Range(0f, 360f) * Mathf.Deg2Rad;
-            Vector2 sideDir = new Vector2(Mathf.Cos(sideAng), Mathf.Sin(sideAng));
-            SpawnAcidPool(Clamp(pos + sideDir * 1.5f), SporePool * 0.75f, 0.1f, SporePoolTime, c);
-            SpawnAcidPool(Clamp(pos - sideDir * 1.5f), SporePool * 0.75f, 0.1f, SporePoolTime, c);
-        }
         if (hasPop && ball != null)
         {
             Sfx.Play(Sfx.Lib?.explosion, 0.6f);
@@ -228,7 +481,7 @@ public class BossShroom : FinalBoss
         go.transform.position = position;
         go.transform.localScale = Vector3.one * (radius * 2f / 3f); // çizim 48x48 = 3 birim çap
         var sr = go.AddComponent<SpriteRenderer>();
-        sr.sortingOrder = 1;
+        sr.sortingOrder = 2; // adaların üstünde
         if (sprite != null && sprite.sharedMaterial != null) sr.sharedMaterial = sprite.sharedMaterial;
         activeFx.Add(go);
 
@@ -308,12 +561,6 @@ public class BossShroom : FinalBoss
         StartCoroutine(Vine(Clamp(mid - Vector2.Perpendicular(toBoss) * VineLength / 2f), Clamp(mid + Vector2.Perpendicular(toBoss) * VineLength / 2f)));
         StartCoroutine(Vine(spanA, spanB));
 
-        // Öfkede 4. şerit: oyuncunun o anki gidiş yönüne dik (arkasını kapatan) ek şerit
-        if (Rage)
-        {
-            Vector2 back = PlayerPos - fwd * 2.5f;
-            StartCoroutine(Vine(Clamp(back - Vector2.Perpendicular(fwd) * VineLength / 2f), Clamp(back + Vector2.Perpendicular(fwd) * VineLength / 2f)));
-        }
         yield return new WaitForSeconds(VineWarn + 0.3f);
     }
 
@@ -443,6 +690,7 @@ public class BossShroom : FinalBoss
     {
         ClearMarks();
         ClearActiveFx();
+        ClearAcid();
         transform.localScale = BaseSize;
         sprite.color = ColorType.ToColor();
     }
@@ -452,5 +700,6 @@ public class BossShroom : FinalBoss
         base.OnDestroy();
         ClearMarks();
         ClearActiveFx();
+        ClearAcid();
     }
 }

@@ -42,6 +42,7 @@ public class BossSprite : MonoBehaviour
     {
         if (frames == null || frames.Length == 0 || boss == null) return;
         timer += Time.deltaTime;
+        if (boss.ArtOverride != null) { sr.sprite = boss.ArtOverride; return; }
         if (clipNames != null && clipNames.Length > 0) { PlayClips(); return; }
         int pose = boss.Pose;
         if (pose == 2 && specialCount == 0) pose = attackCount > 0 ? 1 : 0; // özel çizimi yoksa saldırı çizimi

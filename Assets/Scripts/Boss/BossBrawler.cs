@@ -4,16 +4,21 @@ using UnityEngine;
 
 // Kırmızı renk boss'u: Dövüş devi (GDD 11.4, boss yenileme). Eski bir dövüş oyununun virüsle bozulmuş devi.
 // Hücum (Koç'tan kalan tahminli hücum ve sersemleme), zıplayıp yere vurma, yakında üçlü yumruk.
-// Öfke: hücumlar ikişer gelir, ikinci hücum birincinin bittiği yerden döner.
+// Fırlayan yumruk (dönene kadar açık kalır), iplerden sekme (yolu yerde görünür).
+// Yarı can: büyük kombo. Hücum, yere vurma ve yumruklar durmadan peş peşe gelir, sonunda soluksuz kalır.
 public class BossBrawler : FinalBoss
 {
     // 0.68: hücum ve yere vurma güçlendirmesi (DashSpeed 18→20, ChargeWave 13→16, SlamRing 18→20, öfke 2. halka 12, SlamAir 0.8→0.65)
     const float DashSpeed = 20f;
-    const int ChargeWave = 16, SlamRing = 20, SlamRingRage = 12;
+    const int ChargeWave = 16, SlamRing = 20;
+    const float ChargeOpen = 1.2f, RopeOpen = 1f, ComboOpen = 2.8f;
+    const float FistWarn = 0.7f, FistLock = 0.2f, FistSpeed = 17f, FistBack = 11f, FistRange = 12f, FistHang = 0.35f, FistRadius = 1.1f;
+    const float RopeWarn = 1.2f, RopeLock = 0.4f, RopeSpeed = 19f;
+    const int RopeLegs = 4; // üç sekme
     const float SlamAir = 0.65f, SlamRise = 0.25f;
     // 0.68: yumruk sıkılaştırması (PunchWarn 0.35→0.28, PunchReach 4→4.5, PunchBullets 5→6; öfke 4. yumruk 72° ve 7 mermi)
-    const float ComboRange = 4.5f, PunchWarn = 0.28f, PunchCone = 60f, PunchConeRage = 72f, PunchReach = 4.5f;
-    const int PunchBullets = 6, PunchBulletsRage = 7;
+    const float ComboRange = 4.5f, PunchWarn = 0.28f, PunchCone = 60f, PunchReach = 4.5f;
+    const int PunchBullets = 6, Punches = 3;
     const float ShockwaveFrameTime = 0.07f, PunchConeFrameTime = 0.095f;
 
     [SerializeField] private Sprite[] shockwaveFrames; // FxShockwave (80x80, play: 5 kare, 70 ms)
@@ -28,42 +33,217 @@ public class BossBrawler : FinalBoss
     // Yürürken yürüme çizimi
     public override string IdleClip => body != null && body.linearVelocity.sqrMagnitude > 1f ? "walk" : "idle";
 
+    protected override bool HasRageRule => true;
+    protected override float Pace => 1f;
+    private int turn; // uzaktayken sıradaki saldırı
+
     protected override IEnumerator SoloCycle(int cycle)
     {
-        // Yakındaysan yumruk; uzakta hücum ve yere vurma sırayla
+        // Yarı can: büyük kombo ile uzak saldırılar sırayla
+        if (RageOn && lastAttack != 5)
+        {
+            lastAttack = 5;
+            CurrentAttack = "grand";
+            yield return GrandCombo();
+            yield return Hover(0.8f, 2.8f, 6f);
+            yield break;
+        }
+        // Yakındaysan yumruk; uzakta hücum, fırlayan yumruk, yere vurma, sekme sırayla
         int pick;
         if (ToPlayer.magnitude < ComboRange && lastAttack != 2) pick = 2;
-        else pick = lastAttack == 0 ? 1 : 0;
+        else
+        {
+            int[] order = { 0, 3, 1, 4 };
+            pick = order[turn++ % order.Length];
+        }
         // Oyuncuya doğru hücum yolu çok kısaysa (duvara dayalı) hücum yerine yere vurma
         if (pick == 0 && WallDistance(ToPlayer.normalized) < 2.5f) pick = 1;
         lastAttack = pick;
         switch (pick)
         {
-            case 0: CurrentAttack = "charge"; yield return Charges(); break;
+            case 0: CurrentAttack = "charge"; yield return Charges(3, true); break;
             case 1: CurrentAttack = "slam"; yield return Slam(); break;
+            case 3: CurrentAttack = "fist"; yield return Fist(); break;
+            case 4: CurrentAttack = "ropes"; yield return Ropes(); break;
             default: CurrentAttack = "combo"; yield return Combo(); break;
         }
         // 0.68: tempo artışı (Hover 0.9f*Pace, 2.2f, 5f → 0.5f*Pace, 2.8f, 6f)
-        yield return Hover(0.5f * Pace, 2.8f, 6f);
+        yield return Hover(0.5f, 2.8f, 6f);
+    }
+
+    // ----- Büyük kombo (yarı can) -----
+    // Dövüş oyunundaki uzun kombo gibi: araya nefes koymaz, bitince uzun süre açık kalır
+    private IEnumerator GrandCombo()
+    {
+        yield return Charges(2, false);
+        yield return Slam();
+        yield return Combo();
+        yield return Charges(1, false);
+        yield return Slam();
+        yield return Open(ComboOpen);
+    }
+
+    // ----- Fırlayan yumruk -----
+    // Yönü çizgiyle gösterilir; yumruk uçar, uçta biraz asılı kalır ve geri döner. Dönene kadar Dev açıktır.
+    private IEnumerator Fist()
+    {
+        yield return SeekSight(1f, 3f);
+        moveVelocity = Vector2.zero;
+        Color c = ColorType.ToColor();
+        Vector2 dir = ToPlayer.normalized;
+        float range = 0f;
+        var line = AddLine(c, FistRadius * 1.6f);
+        AttackPose(FistWarn);
+        PoseAs("punch", FistWarn + 0.1f);
+        Sfx.Warn(0.5f);
+        for (float t = 0f; t < FistWarn; t += Time.deltaTime)
+        {
+            if (t < FistWarn - FistLock) dir = ToPlayer.normalized;
+            range = Mathf.Min(FistRange, WallDistance(dir) + BodyRadius);
+            if (line != null)
+            {
+                ArenaFx.PlaceLine(line, body.position, body.position + dir * range, FistRadius * 1.6f);
+                Color lc = c;
+                lc.a = Mathf.FloorToInt(t * 14f) % 2 == 0 ? 0.35f : 0.12f;
+                line.color = lc;
+            }
+            sprite.color = Mathf.FloorToInt(t * 16f) % 2 == 0 ? Color.white : c;
+            yield return null;
+        }
+        RemoveLine(line);
+        sprite.color = c;
+
+        var go = new GameObject("DevYumruk");
+        fxObjects.Add(go);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = Bit(0);
+        sr.sharedMaterial = sprite.sharedMaterial;
+        sr.sortingOrder = 9;
+        sr.color = c;
+        go.transform.localScale = Vector3.one * 1.5f;
+        go.transform.rotation = Quaternion.Euler(0f, 0f, AngleOf(dir));
+        sr.flipY = dir.x < 0f;
+        Sfx.Play(Sfx.Lib?.dash, 0.9f);
+        CameraShake.Shake(0.12f, 0.2f);
+        stunned = true;
+        ClearPose();
+        OpenUp(10f);
+        Vector2 at = body.position + dir * BodyRadius, end = body.position + dir * range;
+        float hang = FistHang;
+        bool back = false;
+        for (float life = 0f; life < 6f; life += Time.deltaTime)
+        {
+            if (!back)
+            {
+                at = Vector2.MoveTowards(at, end, FistSpeed * Time.deltaTime);
+                if (at == end)
+                {
+                    if (hang == FistHang) CameraShake.Shake(0.15f, 0.2f);
+                    hang -= Time.deltaTime;
+                    back = hang <= 0f;
+                }
+            }
+            else
+            {
+                at = Vector2.MoveTowards(at, body.position, FistBack * Time.deltaTime);
+                if (Vector2.Distance(at, body.position) < 0.4f) break;
+            }
+            // Asılıyken titrer: geri döneceği anlaşılır
+            Vector2 shake = !back && at == end ? Random.insideUnitCircle * 0.12f : Vector2.zero;
+            go.transform.position = at + shake;
+            sr.color = !back && at == end && Mathf.FloorToInt(Time.time * 16f) % 2 == 0 ? Color.white : c;
+            if (Vector2.Distance(PlayerPos, at) < FistRadius) HurtPlayer(PlayerHealth.ExplosionHp, at);
+            yield return null;
+        }
+        fxObjects.Remove(go);
+        Destroy(go);
+        EndOpen();
+    }
+
+    // ----- İpten sekme -----
+    // Gideceği bütün yol önceden yerde görünür, sonra o yolu iplerden üç kez sekerek geçer
+    private IEnumerator Ropes()
+    {
+        moveVelocity = Vector2.zero;
+        Color c = ColorType.ToColor();
+        var path = new Vector2[RopeLegs + 1];
+        var legs = new SpriteRenderer[RopeLegs];
+        for (int i = 0; i < RopeLegs; i++) legs[i] = AddLine(c, 0.3f);
+        AttackPose(RopeWarn);
+        PoseAs("charge", RopeWarn);
+        Sfx.Warn(0.6f);
+        for (float t = 0f; t < RopeWarn; t += Time.deltaTime)
+        {
+            if (t < RopeWarn - RopeLock) RopePath(path);
+            for (int i = 0; i < RopeLegs; i++)
+            {
+                if (legs[i] == null) continue;
+                ArenaFx.PlaceLine(legs[i], path[i], path[i + 1], 0.3f);
+                // Sıra sıra yanar: hangi yolu önce gideceği okunur
+                Color lc = c;
+                lc.a = Mathf.FloorToInt(t * 10f) % (RopeLegs + 1) == i ? 1f : 0.35f;
+                legs[i].color = lc;
+            }
+            sprite.color = Mathf.FloorToInt(t * 16f) % 2 == 0 ? Color.white : c;
+            yield return null;
+        }
+        sprite.color = c;
+        for (int i = 0; i < RopeLegs; i++)
+        {
+            Vector2 to = path[i + 1], dir = (to - body.position).normalized;
+            float length = Vector2.Distance(body.position, to), left = length / RopeSpeed + 0.2f;
+            Sfx.Play(Sfx.Lib?.dash, 0.8f);
+            PoseAs("charge", left + 0.1f);
+            Vector2 start = body.position;
+            while (left > 0f && Vector2.Distance(start, body.position) < length - 0.1f)
+            {
+                left -= Time.deltaTime;
+                moveVelocity = dir * RopeSpeed;
+                yield return null;
+            }
+            moveVelocity = Vector2.zero;
+            RemoveLine(legs[i]);
+            CameraShake.Shake(0.15f, 0.25f);
+            ArenaFx.Instance?.Sparks(body.position + dir * BodyRadius, 10, c, 6f, 0.25f, 0.14f);
+        }
+        yield return Open(RopeOpen);
+    }
+
+    // İlk bacak oyuncuya doğru, sonrakiler duvardan yansıyarak
+    private void RopePath(Vector2[] path)
+    {
+        Vector2 dir = Aim();
+        // Dik çarpıp aynı çizgide gidip gelmesin
+        if (Mathf.Abs(dir.x) < 0.3f || Mathf.Abs(dir.y) < 0.3f)
+            dir = new Vector2(Mathf.Sign(dir.x) * Mathf.Max(0.3f, Mathf.Abs(dir.x)), Mathf.Sign(dir.y) * Mathf.Max(0.3f, Mathf.Abs(dir.y))).normalized;
+        path[0] = body.position;
+        Vector2 room = arenaHalf - Vector2.one * (BodyRadius + 0.15f);
+        for (int i = 0; i < RopeLegs; i++)
+        {
+            Vector2 p = path[i];
+            float tx = Mathf.Abs(dir.x) < 0.001f ? 99f : (Mathf.Sign(dir.x) * room.x - p.x) / dir.x;
+            float ty = Mathf.Abs(dir.y) < 0.001f ? 99f : (Mathf.Sign(dir.y) * room.y - p.y) / dir.y;
+            float t = Mathf.Max(0f, Mathf.Min(tx, ty));
+            path[i + 1] = p + dir * t;
+            if (tx < ty) dir.x = -dir.x;
+            else dir.y = -dir.y;
+        }
     }
 
     // ----- Hücum -----
-    // Normalde 3 hücum. Öfkede 2 çift: çiftin ikincisi kısa uyarıyla hemen döner. Son hücum duvara çarparsa sersemler.
-    private IEnumerator Charges()
+    // Uyarı çizgisiyle duvara kadar hücum. opens: son hücum duvara çarparsa açık kalır (büyük komboda kalmaz)
+    private IEnumerator Charges(int charges, bool opens)
     {
-        bool rage = Rage;
-        int charges = rage ? 4 : 3;
         for (int i = 0; i < charges; i++)
         {
-            bool second = rage && i % 2 == 1;
             // 0.68: görüş arama hızlandı (SeekSight 1.5f, 2.5f → 1.0f, 3.0f)
-            if (!second) yield return SeekSight(1.0f, 3.0f);
+            yield return SeekSight(1.0f, 3.0f);
             moveVelocity = Vector2.zero;
             Vector2 dir = Aim();
             float length = WallDistance(dir);
             var line = AddLine(ColorType.ToColor(), 0.2f);
             // 0.68: hücum uyarıları kısaldı (ikinci hücum 0.3→0.25, normal +0.1→+0.02)
-            float warn = second ? 0.25f : ChargeWarn * (rage ? 0.8f : 1f) + 0.02f;
+            float warn = ChargeWarn + 0.02f;
             AttackPose(warn + length / DashSpeed + 0.3f);
             PoseAs("charge", warn + length / DashSpeed + 0.3f);
             for (float t = 0f; t < warn; t += Time.deltaTime)
@@ -110,10 +290,8 @@ public class BossBrawler : FinalBoss
             for (int k = 0; k < ChargeWave; k++)
                 ShootFrom(hitPoint - dir * 0.4f, away - 80f + k * 160f / (ChargeWave - 1), 5.5f);
 
-            // 0.68: sersemleme kısaldı (1.1 → 0.9, öfke 0.75 → 0.6)
-            if (i == charges - 1 && hitWall) yield return Stunned(rage ? 0.6f : 0.9f);
-            else if (rage && !second) yield return new WaitForSeconds(0.1f); // çiftin ikincisi hemen
-            else yield return new WaitForSeconds(0.45f * Pace);
+            if (opens && i == charges - 1 && hitWall) yield return Open(ChargeOpen);
+            else yield return new WaitForSeconds(opens ? 0.45f : 0.2f);
         }
     }
 
@@ -169,29 +347,18 @@ public class BossBrawler : FinalBoss
         else fx?.Explosion(body.position, 2.5f, c, 0f);
         float off = Random.Range(0f, 360f);
         for (int k = 0; k < SlamRing; k++) Shoot(off + k * 360f / SlamRing, 5.5f);
-        // 0.68: öfkede 0.35 sn sonra dönüşümlü açıyla ikinci 12'li halka
-        if (Rage)
-        {
-            yield return new WaitForSeconds(0.35f);
-            float off2 = off + 180f / SlamRingRage;
-            for (int k = 0; k < SlamRingRage; k++) Shoot(off2 + k * 360f / SlamRingRage, 5.5f);
-            Sfx.Play(Sfx.Lib?.explosion, 0.5f);
-        }
-        yield return new WaitForSeconds(0.3f * Pace);
+        yield return new WaitForSeconds(0.3f);
     }
 
     // ----- Üçlü yumruk -----
     // Her yumruktan önce oyuncuya bakan koni yanıp söner, sonra koniye yelpaze ve küçük bir adım.
-    // 0.68: öfkede 4 yumruk; dördüncüsü geniş koni (72°) ve 7 mermi; adım 0.12 → 0.16 sn
     private IEnumerator Combo()
     {
         Color c = ColorType.ToColor();
-        int punches = Rage ? 4 : 3;
-        for (int p = 0; p < punches; p++)
+        for (int p = 0; p < Punches; p++)
         {
-            bool wide = p == 3;
-            float coneDeg = wide ? PunchConeRage : PunchCone;
-            int bullets = wide ? PunchBulletsRage : PunchBullets;
+            const float coneDeg = PunchCone;
+            const int bullets = PunchBullets;
             moveVelocity = Vector2.zero;
             Vector2 dir = ToPlayer.normalized;
             float baseAngle = AngleOf(dir);

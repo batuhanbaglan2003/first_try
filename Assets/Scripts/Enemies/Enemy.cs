@@ -194,9 +194,20 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         bigWarn = -1f;
         bigVelocity = Vector2.zero;
         bigTimer = BigEvery;
-        if (!open || !alive) return;
-        openTimer = OpenTime;
+        if (open && alive) OpenUp(OpenTime);
+    }
+
+    // Açık kalma (boss'lar da kullanır): durur, iki kat hasar alır
+    protected void OpenUp(float time)
+    {
+        openTimer = time;
         ShowDizzy(true);
+    }
+
+    protected void CloseUp()
+    {
+        openTimer = 0f;
+        ShowDizzy(false);
     }
 
     // Geri dönen bomba: hasar alır, hareketi yarıda kalır ve sersemler
@@ -216,11 +227,13 @@ public abstract class Enemy : MonoBehaviour, IDamageable
                 if (!on || ArenaFx.Instance == null) continue;
                 dizzy[i] = ArenaFx.Instance.MakeLine(Color.white, 0.12f, 13);
                 dizzy[i].transform.SetParent(transform, false);
-                dizzy[i].transform.localScale = Vector3.one * 0.12f;
+                dizzy[i].transform.localScale = Vector3.one * (0.24f / transform.localScale.x);
             }
             dizzy[i].gameObject.SetActive(on);
         }
     }
+
+    protected virtual float DizzyHeight => 0.75f * BodyScale + 0.7f;
 
     private void UpdateOpen()
     {
@@ -236,7 +249,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         {
             if (dizzy[i] == null) continue;
             float a = Time.time * 5f + i * Mathf.PI * 2f / 3f;
-            dizzy[i].transform.position = transform.position + new Vector3(Mathf.Cos(a) * 0.9f, 0.75f * BodyScale + 0.7f + Mathf.Sin(a) * 0.25f);
+            dizzy[i].transform.position = transform.position + new Vector3(Mathf.Cos(a) * 0.9f, DizzyHeight + Mathf.Sin(a) * 0.25f);
         }
         if (flashTimer <= 0f) sprite.color = RestColor();
     }

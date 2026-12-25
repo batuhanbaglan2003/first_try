@@ -1,0 +1,769 @@
+fileFormatVersion: 2
+guid: 47311dc1e57a4d4d826c0285a3702b27
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4708763090396805864
+    second: BossBars_0
+  - first:
+      213: 3053131678542040434
+    second: BossBars_1
+  - first:
+      213: 4254983643850477712
+    second: BossBars_2
+  - first:
+      213: 205345107621922938
+    second: BossBars_3
+  - first:
+      213: 1590462713845403011
+    second: BossBars_4
+  - first:
+      213: -8623697651741766794
+    second: BossBars_5
+  - first:
+      213: -6130730251349000408
+    second: BossBars_6
+  - first:
+      213: -3258181829227061684
+    second: BossBars_7
+  - first:
+      213: -4607626014403539832
+    second: BossBars_8
+  - first:
+      213: 3223059774203451374
+    second: BossBars_9
+  - first:
+      213: 8393249383632411559
+    second: BossBars_10
+  - first:
+      213: -7164590916012919146
+    second: BossBars_11
+  - first:
+      213: -1462807458964580784
+    second: BossBars_12
+  - first:
+      213: -5014185005041409859
+    second: BossBars_13
+  - first:
+      213: 8756025760839935561
+    second: BossBars_14
+  - first:
+      213: 286929501636150627
+    second: BossBars_15
+  - first:
+      213: 4677407535940756489
+    second: BossBars_16
+  - first:
+      213: 6483331397529786262
+    second: BossBars_17
+  - first:
+      213: 2329522499102577952
+    second: BossBars_18
+  - first:
+      213: -6179176314029381381
+    second: BossBars_19
+  - first:
+      213: 12760365323203032
+    second: BossBars_20
+  - first:
+      213: 2220530612094592596
+    second: BossBars_21
+  - first:
+      213: 5421145653128644918
+    second: BossBars_22
+  - first:
+      213: 2531480384073785233
+    second: BossBars_23
+  - first:
+      213: 2403416248359128596
+    second: BossBars_24
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 0
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: BossBars_0
+      rect:
+        serializedVersion: 2
+        x: 12
+        y: 385
+        width: 207
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8158d69daec17aeb0800000000000000
+      internalID: -4708763090396805864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_1
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 385
+        width: 207
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27d8dffd517ee5a20800000000000000
+      internalID: 3053131678542040434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_2
+      rect:
+        serializedVersion: 2
+        x: 492
+        y: 385
+        width: 207
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0901ec8841dbc0b30800000000000000
+      internalID: 4254983643850477712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_3
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 0
+        width: 241
+        height: 416
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a784b24994889d200800000000000000
+      internalID: 205345107621922938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_4
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 330
+        width: 201
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38d424f5965721610800000000000000
+      internalID: 1590462713845403011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_5
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 330
+        width: 201
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67bcf811da8725880800000000000000
+      internalID: -8623697651741766794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_6
+      rect:
+        serializedVersion: 2
+        x: 491
+        y: 330
+        width: 201
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82ff99281554beaa0800000000000000
+      internalID: -6130730251349000408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_7
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 272
+        width: 223
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4ed94f83ec98c2d0800000000000000
+      internalID: -3258181829227061684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_8
+      rect:
+        serializedVersion: 2
+        x: 244
+        y: 272
+        width: 223
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88cc0a95d8c6e00c0800000000000000
+      internalID: -4607626014403539832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_9
+      rect:
+        serializedVersion: 2
+        x: 484
+        y: 272
+        width: 223
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee75f33c9cb9abc20800000000000000
+      internalID: 3223059774203451374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_10
+      rect:
+        serializedVersion: 2
+        x: 7
+        y: 220
+        width: 217
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ab1da658dfca7470800000000000000
+      internalID: 8393249383632411559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_11
+      rect:
+        serializedVersion: 2
+        x: 247
+        y: 220
+        width: 217
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6963f028582429c90800000000000000
+      internalID: -7164590916012919146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_12
+      rect:
+        serializedVersion: 2
+        x: 487
+        y: 220
+        width: 217
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 056df99cd5013bbe0800000000000000
+      internalID: -1462807458964580784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_13
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 172
+        width: 215
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db0aa60ed490a6ab0800000000000000
+      internalID: -5014185005041409859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_14
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 172
+        width: 215
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 946a80fb907a38970800000000000000
+      internalID: 8756025760839935561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_15
+      rect:
+        serializedVersion: 2
+        x: 490
+        y: 172
+        width: 215
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3654a9c8cd06bf300800000000000000
+      internalID: 286929501636150627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_16
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 120
+        width: 215
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 904eb793f5d79e040800000000000000
+      internalID: 4677407535940756489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_17
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 120
+        width: 215
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69756ee4e8b69f950800000000000000
+      internalID: 6483331397529786262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_18
+      rect:
+        serializedVersion: 2
+        x: 490
+        y: 120
+        width: 215
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0251a4fde50245020800000000000000
+      internalID: 2329522499102577952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_19
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 68
+        width: 215
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf865cd81e72f3aa0800000000000000
+      internalID: -6179176314029381381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_20
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 68
+        width: 215
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d13b421c755d2000800000000000000
+      internalID: 12760365323203032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_21
+      rect:
+        serializedVersion: 2
+        x: 490
+        y: 68
+        width: 215
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45667caa3d8e0de10800000000000000
+      internalID: 2220530612094592596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_22
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 16
+        width: 215
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 639c262cf37cb3b40800000000000000
+      internalID: 5421145653128644918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_23
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 16
+        width: 215
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19f56983fff912320800000000000000
+      internalID: 2531480384073785233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossBars_24
+      rect:
+        serializedVersion: 2
+        x: 490
+        y: 16
+        width: 215
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41e09d21856aa5120800000000000000
+      internalID: 2403416248359128596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      BossBars_0: -4708763090396805864
+      BossBars_1: 3053131678542040434
+      BossBars_10: 8393249383632411559
+      BossBars_11: -7164590916012919146
+      BossBars_12: -1462807458964580784
+      BossBars_13: -5014185005041409859
+      BossBars_14: 8756025760839935561
+      BossBars_15: 286929501636150627
+      BossBars_16: 4677407535940756489
+      BossBars_17: 6483331397529786262
+      BossBars_18: 2329522499102577952
+      BossBars_19: -6179176314029381381
+      BossBars_2: 4254983643850477712
+      BossBars_20: 12760365323203032
+      BossBars_21: 2220530612094592596
+      BossBars_22: 5421145653128644918
+      BossBars_23: 2531480384073785233
+      BossBars_24: 2403416248359128596
+      BossBars_3: 205345107621922938
+      BossBars_4: 1590462713845403011
+      BossBars_5: -8623697651741766794
+      BossBars_6: -6130730251349000408
+      BossBars_7: -3258181829227061684
+      BossBars_8: -4607626014403539832
+      BossBars_9: 3223059774203451374
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

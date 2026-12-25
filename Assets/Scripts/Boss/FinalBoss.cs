@@ -62,7 +62,11 @@ public class FinalBoss : Enemy
     };
     // Renk boss'u canı yarıya inince öfkelenir: saldırılar sıklaşır ve çoğalır
     public bool Rage => Solo && HealthRatio < 0.5f;
-    protected float Pace => Rage ? 0.65f : 1f;
+    protected virtual float Pace => Rage ? 0.65f : 1f;
+    // Yarı canda savaşın kuralı değişen boss'lar (GDD 11.4): saldırı bitince durup parlar, yeni kural ondan sonra başlar
+    protected virtual bool HasRageRule => false;
+    protected bool RageOn { get; private set; }
+    private const float RagePause = 1.3f;
     protected bool raged;
 
     // Renk boss'larının alt sınıfları için (boss yenileme, GDD 0.55)
@@ -140,6 +144,7 @@ public class FinalBoss : Enemy
         Transitioning = false;
         halted = false;
         raged = false;
+        RageOn = false;
         stunned = false;
         attackPoseUntil = 0f;
         moveVelocity = Vector2.zero;
@@ -164,6 +169,8 @@ public class FinalBoss : Enemy
         StopAllCoroutines();
         ClearLines();
         if (airborne) Airborne = false;
+        CloseUp();
+        ArtOverride = null;
         OnHalt();
         moveVelocity = Vector2.zero;
         sprite.color = ColorType.ToColor(); // saldırı ortasında kalan beyaz/soluk/küçük görünüm kalmasın
@@ -669,6 +676,7 @@ public class FinalBoss : Enemy
         int cycle = 0;
         while (true)
         {
+            if (HasRageRule && Rage && !RageOn) yield return BeginRage();
             yield return SoloCycle(cycle);
             cycle++;
         }
@@ -685,6 +693,80 @@ public class FinalBoss : Enemy
             default: CurrentAttack = "idle"; yield return Hover(1f, 2f, 5f); break; // BossShroom değiştirir
         }
     }
+
+    private IEnumerator BeginRage()
+    {
+        moveVelocity = Vector2.zero;
+        CurrentAttack = "rage";
+        AttackPose(RagePause);
+        for (float t = 0f; t < RagePause; t += Time.deltaTime)
+        {
+            float k = t / RagePause;
+            sprite.color = Mathf.FloorToInt(t * Mathf.Lerp(6f, 22f, k)) % 2 == 0 ? Color.white : ColorType.ToColor();
+            transform.localScale = BaseSize * (1f + 0.2f * k);
+            yield return null;
+        }
+        sprite.color = ColorType.ToColor();
+        transform.localScale = BaseSize;
+        ArenaFx.Instance?.Ring(body.position, ColorType.ToColor(), 2f, 14f, 0.5f);
+        CameraShake.Shake(0.3f, 0.3f);
+        RageOn = true;
+    }
+
+    // Açık kalma: durur, başında üç ışık döner, iki kat hasar alır (Bekçilerle aynı kural)
+    protected IEnumerator Open(float time)
+    {
+        moveVelocity = Vector2.zero;
+        ClearPose();
+        BeginOpen(time);
+        while (IsOpen) yield return null;
+        EndOpen();
+    }
+
+    protected void BeginOpen(float time)
+    {
+        stunned = true;
+        ClearPose();
+        OpenUp(time);
+    }
+
+    protected void EndOpen()
+    {
+        CloseUp();
+        stunned = false;
+        sprite.color = ColorType.ToColor();
+    }
+
+    protected void HurtPlayer(int hp, Vector2 from) { if (playerHealth != null) playerHealth.TakeHit(hp, PlayerPos - from); }
+
+    // Küçük boss parçaları (Resources/BossBits.png, 24x24): 0 yumruk, 1 kale, 2 lastik
+    public static Sprite Bit(int i) => Cells("BossBits", 24)[i];
+
+    // Resources'taki şeridi kare karelere böler (16 PPU). FullRect: asit gibi döşenen çizimler için
+    private static readonly Dictionary<string, Sprite[]> sheets = new Dictionary<string, Sprite[]>();
+    protected static Sprite[] Cells(string sheetName, int size)
+    {
+        if (sheets.TryGetValue(sheetName, out var cells) && cells[0] != null) return cells;
+        var sheet = Resources.Load<Texture2D>(sheetName);
+        cells = new Sprite[sheet.width / size];
+        for (int k = 0; k < cells.Length; k++)
+            cells[k] = Sprite.Create(sheet, new Rect(k * size, 0, size, size), new Vector2(0.5f, 0.5f), 16f, 0, SpriteMeshType.FullRect);
+        sheets[sheetName] = cells;
+        return cells;
+    }
+
+    protected SpriteRenderer MakePiece(string pieceName, Sprite art, Color color, int order)
+    {
+        var sr = new GameObject(pieceName).AddComponent<SpriteRenderer>();
+        sr.sprite = art;
+        sr.sharedMaterial = sprite.sharedMaterial;
+        sr.sortingOrder = order;
+        sr.color = color;
+        return sr;
+    }
+
+    // Boss'un çiziminin yerine geçer (şapkasız Mantar); BossSprite bakar
+    public Sprite ArtOverride { get; protected set; }
 
     // Sersemleme: durur, sönük renkte titrer
     protected IEnumerator Stunned(float time)

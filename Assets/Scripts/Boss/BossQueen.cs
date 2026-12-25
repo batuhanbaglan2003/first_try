@@ -5,11 +5,17 @@ using UnityEngine;
 // Mavi renk boss'u: Satranç Veziri (GDD 11.4, boss yenileme). Eski bir satranç oyununun virüsle bozulmuş veziri.
 // Arena 2x2 birimlik karelere bölünür, zemin savaşta sönük bir satranç tahtası olur.
 // Hamle (kareden kareye ışınlanma), çizgi ateşi (düz ve çapraz 8 yönde delici ışın), nişan (Gözcü'den kalan).
-// Öfke: iki piyon çağırır; piyon ölünce 10 sn sonra yerine yenisi gelir (en fazla 2).
+// Kareler (tahtanın bir rengi, sonra öbürü patlar), at hamlesi (L çizen üç sıçrama, sonunda açık kalır).
+// Yarı can: terfi. Üç piyon karşı kenara yürür, varan kaleye döner. Hepsi gidince bir süre sonra yeni sıra gelir.
 public class BossQueen : FinalBoss
 {
     const float Cell = 2f;
-    const float HopFade = 0.6f, LineWarn = 0.8f, LineFire = 0.35f, PawnRespawn = 10f;
+    const float HopFade = 0.6f, LineWarn = 0.8f, LineFire = 0.35f, PawnRespawn = 7f;
+    const int PawnRow = 3;
+    const float SquareWarn = 1.15f, SquareBurn = 0.35f, SquareRest = 0.25f;
+    const int SquareBeats = 4;
+    const float KnightWarn = 0.7f, KnightAir = 0.32f, KnightRest = 0.2f, KnightOpen = 1.8f;
+    const int KnightHops = 3;
     const float HopMin = 6f, HopMax = 12f;
     const float ChessWarnFrameTime = 0.09f, ChessPlayFrameTime = 0.065f;
 
@@ -26,63 +32,188 @@ public class BossQueen : FinalBoss
     private readonly List<GameObject> board = new List<GameObject>();
     private readonly List<GameObject> fxObjects = new List<GameObject>();
     private readonly List<QueenPawn> pawns = new List<QueenPawn>();
-    private bool pawnsCalled;
     private float pawnTimer;
-    private int linesRunning;
 
     public override string DisplayName => Loc.T("VEZİR", "THE QUEEN");
 
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        pawnsCalled = false;
         pawnTimer = 0f;
-        linesRunning = 0;
+        order = Random.Range(0, 4);
         pawns.Clear();
     }
+
+    protected override bool HasRageRule => true;
+    protected override float Pace => 1f;
+    private int order;
 
     protected override IEnumerator SoloCycle(int cycle)
     {
         if (board.Count == 0) BuildBoard();
-        if (Rage && !pawnsCalled)
+        if (RageOn && pawnTimer <= 0f && pawns.Count == 0)
         {
-            pawnsCalled = true;
-            pawnTimer = PawnRespawn; // çağırma sırasında yedek piyon çıkmasın
             CurrentAttack = "pawns";
             yield return CallPawns();
         }
         CurrentAttack = "move";
         PoseAs("vanish", HopFade + 0.3f);
-        yield return Teleport(HopFade * (Rage ? 0.8f : 1f), PickCell());
-        // Çizgi ateşi ve nişan sırayla (aynısı üst üste yok)
-        int pick = lastAttack == 1 ? 2 : lastAttack == 2 ? 1 : Random.Range(1, 3);
-        lastAttack = pick;
-        if (pick == 1)
+        yield return Teleport(HopFade, PickCell());
+        // Dört saldırı sırayla: çizgiler, kareler, nişan, at
+        lastAttack = order++ % 4;
+        switch (lastAttack)
         {
-            CurrentAttack = "lines";
-            yield return Lines();
+            case 0:
+                CurrentAttack = "lines";
+                yield return LineSet(0f);
+                break;
+            case 1:
+                CurrentAttack = "squares";
+                yield return Squares();
+                break;
+            case 2:
+                CurrentAttack = "snipe";
+                PoseAs("aim", SnipeAim + 0.25f + SnipeFire);
+                yield return Snipe(1);
+                break;
+            default:
+                CurrentAttack = "knight";
+                yield return Knight();
+                break;
         }
-        else
-        {
-            CurrentAttack = "snipe";
-            PoseAs("aim", SnipeAim * Pace + 0.25f + SnipeFire);
-            yield return Snipe(Rage ? 3 : 1);
-        }
-        yield return new WaitForSeconds(0.5f * Pace);
+        yield return new WaitForSeconds(0.5f);
     }
 
     protected override void OnUpdate()
     {
         base.OnUpdate();
-        if (!pawnsCalled || !Started || halted) return;
+        if (!RageOn || halted) return;
         pawns.RemoveAll(p => p == null || !p.IsAlive);
-        if (pawns.Count >= 2) { pawnTimer = PawnRespawn; return; }
-        pawnTimer -= Time.deltaTime;
-        if (pawnTimer <= 0f)
+        if (pawns.Count == 0) pawnTimer -= Time.deltaTime;
+    }
+
+    // ----- Kareler -----
+    // Tahtanın bir rengi yanıp söner ve patlar, ardından öbürü: oyuncu her vuruşta öbür renge geçer
+    private IEnumerator Squares()
+    {
+        Color c = ColorType.ToColor();
+        var n = Cells;
+        int parity = Random.Range(0, 2);
+        AttackPose(SquareBeats * (SquareWarn + SquareBurn + SquareRest));
+        for (int beat = 0; beat < SquareBeats; beat++, parity = 1 - parity)
         {
-            pawnTimer = PawnRespawn;
-            SpawnPawn(Random.value < 0.5f ? -1 : 1);
+            PoseAs("cast", SquareWarn + SquareBurn);
+            var cells = new List<Vector2Int>();
+            for (int x = 0; x < n.x; x++)
+                for (int y = 0; y < n.y; y++)
+                    if ((x + y) % 2 == parity) cells.Add(new Vector2Int(x, y));
+            yield return Burn(cells, SquareWarn, c);
+            yield return new WaitForSeconds(SquareRest);
         }
+    }
+
+    // Kareler warn süresince yanıp söner, sonra kısa süre yakar
+    private IEnumerator Burn(List<Vector2Int> cells, float warn, Color c)
+    {
+        var root = new GameObject("YananKareler");
+        fxObjects.Add(root);
+        var tiles = new List<SpriteRenderer>();
+        foreach (var cell in cells)
+        {
+            var sq = ArenaFx.Instance != null ? ArenaFx.Instance.MakeLine(c, Cell, 1) : null;
+            if (sq == null) continue;
+            sq.transform.SetParent(root.transform, false);
+            sq.transform.position = CellCenter(cell);
+            sq.transform.localScale = new Vector3(Cell - 0.15f, Cell - 0.15f, 1f);
+            tiles.Add(sq);
+        }
+        Sfx.Warn(0.5f);
+        for (float t = 0f; t < warn; t += Time.deltaTime)
+        {
+            float k = t / warn;
+            Color tc = c;
+            // Yarım tahta birden yandığı için göz yormasın: sert yanıp sönme yok, yavaş dalgayla koyulaşır
+            tc.a = Mathf.Lerp(0.06f, 0.26f, k) + 0.05f * Mathf.Sin(t * 14f);
+            foreach (var s in tiles) s.color = tc;
+            yield return null;
+        }
+        Sfx.Play(Sfx.Lib?.explosion, 0.4f);
+        CameraShake.Shake(0.12f, 0.15f);
+        var hot = new HashSet<Vector2Int>(cells);
+        for (float t = 0f; t < SquareBurn; t += Time.deltaTime)
+        {
+            Color tc = Color.Lerp(c, Color.white, 0.25f * (1f - t / SquareBurn));
+            tc.a = 0.5f * (1f - 0.7f * t / SquareBurn);
+            foreach (var s in tiles) s.color = tc;
+            // Kenarda pay: karenin tam içindeysen yanarsın
+            Vector2Int on = CellOf(PlayerPos);
+            Vector2 d = PlayerPos - CellCenter(on);
+            if (t < SquareBurn * 0.7f && hot.Contains(on) && Mathf.Abs(d.x) < Cell * 0.42f && Mathf.Abs(d.y) < Cell * 0.42f)
+                HurtPlayer(PlayerHealth.ExplosionHp, CellCenter(on));
+            yield return null;
+        }
+        fxObjects.Remove(root);
+        Destroy(root);
+    }
+
+    // ----- At hamlesi -----
+    // L çizerek sana en yakın kareye sıçrar; yolu ve ineceği artı biçimli beş kare önceden yanar. Sonunda açık kalır.
+    private static readonly Vector2Int[] KnightMoves =
+    {
+        new Vector2Int(1, 2), new Vector2Int(2, 1), new Vector2Int(2, -1), new Vector2Int(1, -2),
+        new Vector2Int(-1, -2), new Vector2Int(-2, -1), new Vector2Int(-2, 1), new Vector2Int(-1, 2),
+    };
+
+    private IEnumerator Knight()
+    {
+        Color c = ColorType.ToColor();
+        Vector2Int last = new Vector2Int(-9, -9);
+        for (int hop = 0; hop < KnightHops; hop++)
+        {
+            Vector2Int here = CellOf(body.position), best = here, move = Vector2Int.zero;
+            float score = float.MaxValue;
+            foreach (var m in KnightMoves)
+            {
+                Vector2Int to = here + m;
+                if (to.x < 1 || to.y < 1 || to.x > Cells.x - 2 || to.y > Cells.y - 2 || to == last) continue;
+                float d = Vector2.Distance(CellCenter(to), PlayerPos);
+                if (d < score) { score = d; best = to; move = m; }
+            }
+            last = here;
+            Vector2 from = body.position, goal = CellCenter(best);
+            // Önce uzun kenar, sonra kısa kenar: atın L'si
+            Vector2 corner = Mathf.Abs(move.x) > Mathf.Abs(move.y) ? new Vector2(goal.x, from.y) : new Vector2(from.x, goal.y);
+            var a = AddLine(c, 0.25f);
+            var b = AddLine(c, 0.25f);
+            if (a != null) ArenaFx.PlaceLine(a, from, corner, 0.25f);
+            if (b != null) ArenaFx.PlaceLine(b, corner, goal, 0.25f);
+
+            var cells = new List<Vector2Int> { best, best + Vector2Int.up, best + Vector2Int.down, best + Vector2Int.left, best + Vector2Int.right };
+            AttackPose(KnightWarn + KnightAir);
+            PoseAs("cast", KnightWarn + KnightAir);
+            StartCoroutine(Burn(cells, KnightWarn + KnightAir, c));
+            for (float t = 0f; t < KnightWarn; t += Time.deltaTime)
+            {
+                sprite.color = Mathf.FloorToInt(t * 16f) % 2 == 0 ? Color.white : c;
+                yield return null;
+            }
+            sprite.color = c;
+            Sfx.Play(Sfx.Lib?.dash, 0.6f);
+            for (float t = 0f; t < KnightAir; t += Time.deltaTime)
+            {
+                float k = t / KnightAir;
+                Vector2 p = k < 0.6f ? Vector2.Lerp(from, corner, k / 0.6f) : Vector2.Lerp(corner, goal, (k - 0.6f) / 0.4f);
+                Teleport(p);
+                transform.localScale = BaseSize * (1f + 0.35f * Mathf.Sin(k * Mathf.PI));
+                yield return null;
+            }
+            Teleport(goal);
+            transform.localScale = BaseSize;
+            RemoveLine(a);
+            RemoveLine(b);
+            yield return new WaitForSeconds(SquareBurn + KnightRest);
+        }
+        yield return Open(KnightOpen);
     }
 
     // ----- Tahta -----
@@ -133,24 +264,7 @@ public class BossQueen : FinalBoss
     }
 
     // ----- Çizgi ateşi -----
-    // Düz ve çapraz 8 çizgi yerde yanıp söner, sonra delici ışın olur. Öfkede 0,4 sn sonra 22,5° kaymış ikinci set.
-    private IEnumerator Lines()
-    {
-        moveVelocity = Vector2.zero;
-        linesRunning = 0;
-        if (Rage) StartCoroutine(DelayedLineSet(0.4f, 22.5f));
-        yield return LineSet(0f);
-        while (linesRunning > 0) yield return null;
-    }
-
-    private IEnumerator DelayedLineSet(float delay, float offset)
-    {
-        linesRunning++;
-        yield return new WaitForSeconds(delay);
-        yield return LineSet(offset);
-        linesRunning--;
-    }
-
+    // Düz ve çapraz 8 çizgi yerde yanıp söner, sonra delici ışın olur.
     private IEnumerator LineSet(float offset)
     {
         Color c = ColorType.ToColor();
@@ -297,30 +411,22 @@ public class BossQueen : FinalBoss
 
     // ----- Piyonlar -----
 
+    // Oyuncuya uzak olan üst ya da alt kenardan üç piyon çıkar, karşı kenara yürür
     private IEnumerator CallPawns()
     {
         yield return Warn(0.5f);
-        SpawnPawn(-1);
-        SpawnPawn(1);
+        var arena = BossArena.Current;
+        if (arena == null) yield break;
+        bool top = PlayerPos.y < 0f;
+        int y = top ? Cells.y - 1 : 0;
+        int mid = Mathf.Clamp(CellOf(PlayerPos).x, 5, Cells.x - 6);
+        for (int i = 0; i < PawnRow; i++)
+        {
+            var pawn = arena.SpawnPawn(CellCenter(new Vector2Int(mid + (i - 1) * 4, y)), top ? Vector2.down : Vector2.up, ColorType);
+            if (pawn != null) pawns.Add(pawn);
+        }
         pawnTimer = PawnRespawn;
         yield return new WaitForSeconds(0.4f);
-    }
-
-    // Vezir'in sağındaki ya da solundaki kare; oyuncuya bakan yönde yürür
-    private void SpawnPawn(int side)
-    {
-        var arena = FindAnyObjectByType<BossArena>();
-        if (arena == null) return;
-        Vector2Int here = CellOf(body.position);
-        Vector2Int c = here;
-        c.x = here.x + side * 2;
-        if (c.x < 1 || c.x > Cells.x - 2) c.x = here.x - side * 2; // kenarda: öbür yana
-        c.x = Mathf.Clamp(c.x, 1, Cells.x - 2);
-        Vector2 pos = CellCenter(c);
-        Vector2 to = PlayerPos - pos;
-        Vector2 facing = Mathf.Abs(to.x) > Mathf.Abs(to.y) ? new Vector2(Mathf.Sign(to.x), 0f) : new Vector2(0f, Mathf.Sign(to.y));
-        var pawn = arena.SpawnPawn(pos, facing, ColorType);
-        if (pawn != null) pawns.Add(pawn);
     }
 
     private void ClearFx()
@@ -331,7 +437,6 @@ public class BossQueen : FinalBoss
 
     protected override void OnHalt()
     {
-        linesRunning = 0;
         ClearFx();
         foreach (var g in board) if (g != null) Destroy(g);
         board.Clear();
