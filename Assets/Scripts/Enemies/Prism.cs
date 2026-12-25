@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 // Prizma: yavaşça oyuncuya yürür. Sadece kendi rengindeki renkli silahtan tam hasar alır,
@@ -17,15 +18,19 @@ public class Prism : Enemy
     private readonly SpriteRenderer[] beamLines = new SpriteRenderer[3]; // 0.68: 3 ışınlık yelpaze (O11)
     private PlayerHealth playerHealth;
     private static int wallMaskP;
-    // Bekçi numarası (GDD 9.4): 7 sn'de bir 1 sn uyarı, sonra 3 sn yavaş dönen 3 kollu ışın (durur)
-    const float ArmsEvery = 7f, ArmsWarn = 1f, ArmsTime = 3f, ArmsSpin = 35f, ArmsLength = 7f, ArmsHitGap = 0.8f;
-    private float armsTimer, armsAngle, armsHitCooldown;
+    // Bekçinin büyük hareketi (GDD 8.1): sırayla üçe bölünme ve 3 kollu dönen ışın.
+    // Bölününce üçü de ışın atar; gerçeği vurulursa kopyalar kırılır ve sersemler. Vurulmazsa kopyalar kaybolur, açık vermez.
+    const float ArmsWarn = 1f, ArmsTime = 3f, ArmsSpin = 35f, ArmsLength = 7f, ArmsHitGap = 0.8f;
+    const float SplitTime = 0.45f, SplitDistance = 5.5f, SplitWarn = 1.1f, SplitLock = 0.3f, SplitFire = 0.3f, SplitRest = 0.7f;
+    const int SplitVolleys = 3;
+    private bool armsNext, splitDone, revealed;
     private readonly SpriteRenderer[] arms = new SpriteRenderer[3];
+    private readonly PrismCopy[] copies = new PrismCopy[2];
 
     protected override void OnSpawn()
     {
         beamTimer = BeamEvery * Random.Range(0.6f, 1f);
-        armsTimer = ArmsEvery * 0.5f;
+        armsNext = splitDone = revealed = false;
         HideBeam();
         if (target != null) target.TryGetComponent(out playerHealth);
         if (spinner == null && ArenaFx.Instance != null)
@@ -47,60 +52,149 @@ public class Prism : Enemy
     {
         foreach (var a in arms) if (a != null) Destroy(a.gameObject);
         foreach (var b in beamLines) if (b != null) Destroy(b.gameObject);
+        BreakCopies();
     }
 
-    // Bekçi: 3 kollu dönen ışın. Uyarıda ince çizgiler, sonra kalın ışınlar; değen oyuncu 0,8 sn'de bir vurulur.
-    private void GuardianArms()
+    // ---------- Bekçinin büyük hareketi ----------
+
+    protected override bool HasBigMove => true;
+    private bool opens;
+    protected override bool BigOpens => opens;
+
+    protected override IEnumerator BigMove()
     {
-        armsTimer -= Time.fixedDeltaTime;
-        if (armsTimer > ArmsWarn) { HideArms(); body.linearVelocity = ChaseVelocity(data.moveSpeed * MoveSpeedBonus * SpeedMultiplier); return; } // 0.68: hız +%30 (O11)
-        body.linearVelocity = Vector2.zero;
-        if (armsTimer > 0f && armsTimer + Time.fixedDeltaTime > ArmsWarn) armsAngle = Random.Range(0f, 360f);
-        bool firing = armsTimer <= 0f;
-        if (firing) armsAngle += ArmsSpin * Time.fixedDeltaTime;
-        if (armsHitCooldown > 0f) armsHitCooldown -= Time.fixedDeltaTime;
         if (wallMaskP == 0) wallMaskP = LayerMask.GetMask("Wall", "Pit"); // 0.67: ışın çukurda durur
-        for (int i = 0; i < 3; i++)
+        bool turn = armsNext;
+        armsNext = !armsNext;
+        opens = turn;
+        return turn ? Arms() : Split();
+    }
+
+    // 3 kollu dönen ışın: uyarıda ince çizgiler, sonra kalın ışınlar; değen oyuncu 0,8 sn'de bir vurulur
+    private IEnumerator Arms()
+    {
+        float angle = Random.Range(0f, 360f), cooldown = 0f;
+        Sfx.Warn(0.6f);
+        for (float t = 0f; t < ArmsWarn + ArmsTime; t += Time.fixedDeltaTime)
         {
-            if (arms[i] == null && ArenaFx.Instance != null) arms[i] = ArenaFx.Instance.MakeLine(Color.white, 0.06f, 7);
-            if (arms[i] == null) continue;
-            float a = (armsAngle + i * 120f) * Mathf.Deg2Rad;
-            Vector2 d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-            RaycastHit2D wall = Physics2D.Raycast(body.position, d, ArmsLength, wallMaskP);
-            Vector2 end = body.position + d * (wall ? wall.distance : ArmsLength);
-            arms[i].gameObject.SetActive(true);
-            if (!firing)
+            bool firing = t >= ArmsWarn;
+            bigWarn = firing ? -1f : t / ArmsWarn;
+            if (firing) angle += ArmsSpin * Time.fixedDeltaTime;
+            cooldown -= Time.fixedDeltaTime;
+            for (int i = 0; i < 3; i++)
+                if (Ray(i, body.position, Direction(angle + i * 120f), ArmsLength, firing, t) && cooldown <= 0f) { cooldown = ArmsHitGap; Hurt(Direction(angle + i * 120f)); }
+            yield return Step;
+        }
+    }
+
+    private IEnumerator Split()
+    {
+        // Oyuncunun çevresinde üç yer; gerçeği rastgele birine gider
+        var spots = new Vector2[3];
+        float off = Random.Range(0f, 360f);
+        for (int i = 0; i < 3; i++) spots[i] = Spot(off + i * 120f);
+        int mine = Random.Range(0, 3);
+        Vector2 from = body.position;
+        for (int i = 0, k = 0; i < 3; i++) if (i != mine) copies[k++] = PrismCopy.Make(this, from, 0.45f * BodyScale * GuardianScale);
+        SetVulnerable(false);
+        Sfx.Warn(0.6f);
+        for (float t = 0f; t < SplitTime; t += Time.fixedDeltaTime)
+        {
+            float e = Mathf.SmoothStep(0f, 1f, t / SplitTime);
+            Teleport(Vector2.Lerp(from, spots[mine], e));
+            for (int i = 0, k = 0; i < 3; i++)
             {
-                Color c = Color.Lerp(ColorType.ToColor(), Color.white, 0.5f);
-                c.a = Mathf.FloorToInt(armsTimer * 14f) % 2 == 0 ? 0.7f : 0.25f;
-                arms[i].color = c;
-                ArenaFx.PlaceLine(arms[i], body.position, end, 0.06f);
-                continue;
+                if (i == mine) continue;
+                if (copies[k] != null) copies[k].transform.position = Vector2.Lerp(from, spots[i], e);
+                k++;
             }
-            arms[i].color = Color.Lerp(ColorType.ToColor(), Color.white, 0.7f);
-            ArenaFx.PlaceLine(arms[i], body.position, end, BeamHalfWidth * 2f * 0.7f);
-            if (armsHitCooldown <= 0f && playerHealth != null)
+            yield return Step;
+        }
+        Teleport(spots[mine]);
+        SetVulnerable(true);
+        splitDone = true;
+
+        var dirs = new Vector2[3];
+        for (int v = 0; v < SplitVolleys; v++)
+        {
+            bool hit = false;
+            for (float t = 0f; t < SplitWarn + SplitFire + SplitRest; t += Time.fixedDeltaTime)
             {
-                Vector2 p = playerHealth.transform.position;
-                Vector2 seg = end - body.position;
-                float t = Mathf.Clamp01(Vector2.Dot(p - body.position, seg) / Mathf.Max(seg.sqrMagnitude, 0.001f));
-                if ((p - (body.position + seg * t)).sqrMagnitude < BeamHalfWidth * BeamHalfWidth)
+                if (revealed) { opens = true; yield break; }
+                bool resting = t >= SplitWarn + SplitFire, firing = t >= SplitWarn;
+                for (int i = 0; i < 3; i++)
                 {
-                    armsHitCooldown = ArmsHitGap;
-                    playerHealth.TakeHit(PlayerHealth.BulletHp, d);
+                    PrismCopy copy = i == 0 ? null : copies[i - 1];
+                    if (resting || i > 0 && (copy == null || copy.Broken)) { if (arms[i] != null) arms[i].gameObject.SetActive(false); continue; }
+                    Vector2 at = i == 0 ? body.position : (Vector2)copy.transform.position;
+                    if (t < SplitWarn - SplitLock) dirs[i] = ((Vector2)target.position - at).normalized;
+                    if (Ray(i, at, dirs[i], BeamLength, firing, t) && !hit) { hit = true; Hurt(dirs[i]); }
                 }
+                yield return Step;
             }
         }
-        if (armsTimer <= -ArmsTime) { armsTimer = ArmsEvery; HideArms(); }
+    }
+
+    protected override void OnBigEnd()
+    {
+        splitDone = revealed = false;
+        HideArms();
+        BreakCopies();
+        SetVulnerable(true);
+    }
+
+    private void BreakCopies()
+    {
+        for (int i = 0; i < copies.Length; i++)
+        {
+            if (copies[i] != null) { if (gameObject.activeInHierarchy) copies[i].Break(); else Destroy(copies[i].gameObject); }
+            copies[i] = null;
+        }
+    }
+
+    // Oyuncunun çevresinde duvarsız bir yer; sığmazsa yaklaşır
+    private Vector2 Spot(float angle)
+    {
+        float r = 0.45f * BodyScale * GuardianScale;
+        for (float d = SplitDistance; d >= 3.5f; d -= 0.5f)
+            for (int k = 0; k < 5; k++)
+            {
+                Vector2 p = (Vector2)target.position + Direction(angle + (k + 1) / 2 * (k % 2 == 0 ? 12f : -12f)) * new Vector2(d, d * 0.75f); // ekran yassı: üstte ve altta daha yakın
+                if (WaveSpawner.Instance != null) p = WaveSpawner.Instance.ClampToArena(p);
+                if (Vector2.Distance(p, target.position) > 3f && Physics2D.OverlapCircle(p, r, wallMaskP) == null) return p;
+            }
+        return body.position;
+    }
+
+    private static Vector2 Direction(float deg) => new Vector2(Mathf.Cos(deg * Mathf.Deg2Rad), Mathf.Sin(deg * Mathf.Deg2Rad));
+
+    private void Hurt(Vector2 dir) { if (playerHealth != null) playerHealth.TakeHit(PlayerHealth.BulletHp, dir); }
+
+    // Uyarı çizgisi ya da ışın çizer; ışın oyuncuya değiyorsa true
+    private bool Ray(int i, Vector2 from, Vector2 dir, float length, bool firing, float t)
+    {
+        if (arms[i] == null && ArenaFx.Instance != null) arms[i] = ArenaFx.Instance.MakeLine(Color.white, 0.06f, 7);
+        if (arms[i] == null) return false;
+        RaycastHit2D wall = Physics2D.Raycast(from, dir, length, wallMaskP);
+        Vector2 seg = dir * (wall ? wall.distance : length);
+        arms[i].gameObject.SetActive(true);
+        Color c = Color.Lerp(ColorType.ToColor(), Color.white, firing ? 0.7f : 0.5f);
+        if (!firing) c.a = Mathf.FloorToInt(t * 14f) % 2 == 0 ? 0.7f : 0.25f;
+        arms[i].color = c;
+        ArenaFx.PlaceLine(arms[i], from, from + seg, firing ? BeamHalfWidth * 2f * 0.7f : 0.06f);
+        if (!firing || playerHealth == null) return false;
+        Vector2 p = playerHealth.transform.position;
+        float k = Mathf.Clamp01(Vector2.Dot(p - from, seg) / Mathf.Max(seg.sqrMagnitude, 0.001f));
+        return (p - (from + seg * k)).sqrMagnitude < BeamHalfWidth * BeamHalfWidth;
     }
 
     private void HideArms() { foreach (var a in arms) if (a != null) a.gameObject.SetActive(false); }
-    public override float WarnProgress => IsGuardian ? (armsTimer > 0f && armsTimer < ArmsWarn ? 1f - armsTimer / ArmsWarn : -1f)
+    public override float WarnProgress => IsGuardian ? bigWarn
         : IsElite && beamTimer > BeamTime && beamTimer < BeamWarn ? 1f - beamTimer / BeamWarn : -1f;
 
     protected override void Move()
     {
-        if (IsGuardian) { GuardianArms(); return; }
+        if (IsGuardian) { body.linearVelocity = ChaseVelocity(data.moveSpeed * MoveSpeedBonus * SpeedMultiplier); return; }
         bool busy = IsElite && beamTimer < BeamWarn;
         body.linearVelocity = busy ? Vector2.zero : ChaseVelocity(data.moveSpeed * MoveSpeedBonus * SpeedMultiplier); // 0.68: hız +%30 (O11)
         if (!IsElite || ArenaFx.Instance == null) return;
@@ -168,11 +262,15 @@ public class Prism : Enemy
     protected override void OnUpdate()
     {
         if (spinner == null) return;
+        spinner.localScale = Vector3.one * (IsGuardian ? 0.5f : 1f); // büyük gövdede kalın artı gibi durmasın
         spinner.Rotate(0, 0, 180f * Time.deltaTime);
         Color c = Color.Lerp(ColorType.ToColor(), Color.white, 0.5f + 0.5f * Mathf.Sin(Time.time * 6f));
         foreach (var sr in spinner.GetComponentsInChildren<SpriteRenderer>()) sr.color = c;
     }
 
     protected override float ModifyDamage(float amount, Vector2 hitDirection, bool colorBonus)
-        => colorBonus ? amount : amount * OtherDamage;
+    {
+        if (splitDone) revealed = true; // gerçeği bulundu
+        return colorBonus || IsOpen || splitDone ? amount : amount * OtherDamage; // açıkken her silah tam vurur
+    }
 }

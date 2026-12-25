@@ -290,8 +290,14 @@ Tablodaki can ve hız değerleri temel değerlerdir. 0.16'dan beri düşman say�
 - Her dalganın 5. raundunda, raundun düşmanlarına ek olarak bir Bekçi çıkar; 2. dalgadan itibaren iki Bekçi (her biri %70 can, ikincisi 6 sn sonra, ortada "İKİ BEKÇİ"). Raund, Bekçiler ve diğer düşmanlar ölünce biter.
 - **Gezgin Bekçi (0.56):** 3. dalgadan itibaren özel olmayan raundlarda %20 ihtimalle raundun 6. saniyesinde tek bir Bekçi çıkar (%60 can).
 - Bekçi, o ana kadar açılmış tiplerden birinin büyük ve elit hâlidir: 2 kat boy, can 300 + dalga başına 300, etrafında kendi renginde parlayan bir halka.
-- Tipine göre bir ek saldırısı vardır: Koşucu Bekçisi kısa atılmalar yapar, Nişancı Bekçisi 5'li yelpaze atar, Patlayan Bekçisi giderken mayın bırakır, Atılan Bekçisi üst üste 3 kez atılır.
+- Tipine göre bir ek saldırısı vardır: Nişancı Bekçisi 5'li yelpaze atar, Patlayan Bekçisi giderken 2,7 sn'de bir mayın bırakır, Atılan Bekçisi üst üste 3 kez atılır.
 - **Bekçi numaraları (0.56):** Koşucu Bekçisi 3,5 sn'de bir arkasına yavru Koşucu bırakır (aynı anda en fazla 4). Nişancı Bekçisi 6 sn'de bir durur, gideceğin yerin bir yanından öbürüne 80° tarayan ışın atar (0,7 sn başlangıç çizgisi yanıp söner, 0,9 sn tarar, duvarda durur, tarama başına bir kez 24 hasar). Patlayan Bekçisi ölünce 6 parça saçar, parçalar düştüğü yerde 1 sn yanıp sönüp patlar (1,3 birim). Atılan Bekçisi atılırken duvara çarparsa seker ve atılmaya devam eder (atılma başına 2 sekme).
+- **Büyük hareketler (25 Aralık 2026):** Atılan ve Nişancı dışındaki beş Bekçi yaklaşık 4,5 sn yürüdükten sonra büyük hareketini yapar: önce uyarı, sonra hareket, sonunda 2 sn açık kalma. Açık Bekçi durur, başının üstünde üç ışık döner ve iki kat hasar alır. Aynı anda tek Bekçi büyük hareket yapar, ötekiler sırasını bekler.
+  - Bombacı: üç bomba atar, düşecekleri yer halkayla görünür, yere inen bomba 1,5 sn sonra patlar (1,7 birim, 18 can). Yerdeki bomba vurulursa Bekçiye geri uçar: canının %5'i kadar hasar ve sersemleme. Yalnız böyle açık verir.
+  - Kalkanlı: iki kalkanı döner ve kırılmaz, mermi yuttukça parlar. Hareketinde sana döner, yuttuğu kadar mermiyi (4-11) 120° yelpazeyle saçar, kalkanları parçalanır ve açık kalır.
+  - Koşucu: geri çekilir, dört yavrusunu iki yanına dizer, yol çizgileri çıkar, hep birlikte hücum ederler. Aralarında kaçacak boşluk vardır. Hücum bitince açık kalır.
+  - Çağıran: halkasından üç yavruyu sırayla fırlatır. Sıradaki yanıp söner, fırlamadan vurulursa o atış boşa gider. Sonra ekranı karlanır, açık kalır.
+  - Prizma: sırayla iki hareket yapar. Üçe bölünür, üçü de ışın atar (3 kez); kopyalar soluktur, gerçeği vurulursa kopyalar kırılır ve açık kalır, bulunamazsa açık vermez. Öbür hareketi 3 kollu dönen ışındır, sonunda açık kalır. Açıkken her silah tam hasar verir.
 - Ekranın üstünde Bekçi'nin can barı görünür (0.76: dalga yazısının altında aynı genişlikte kutu; solda bekçinin resmi, yanında adı, altında beyaz çerçeveli bar; giden can kısa süre soluk kalır).
 - Ölünce kendi renginde 20 orb (o dalganın değerinde) saçar.
 - Raund başladıktan 4 sn sonra çıkar, ortada "BEKÇİ" yazar. Düşmanların patlamaları ona vurmaz.

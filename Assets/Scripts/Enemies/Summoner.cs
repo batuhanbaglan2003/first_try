@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -27,8 +28,89 @@ public class Summoner : Enemy
         minions.Clear();
     }
 
-    // Çizim: parlarken ekran karlanır, sonra Koşucu "yayınlar"
-    public override float ActionProgress => timer < Warn && timer > 0f ? 1f - timer / Warn : -1f;
+    // Büyük hareketi: halkadan üç yavruyu sırayla fırlatır; sıradaki yanıp söner, fırlamadan vurulursa atış boşa gider
+    const int ThrowCount = 3, ThrowNeeds = 3;
+    const float ThrowWarn = 0.8f, ThrowLock = 0.2f, ThrowGap = 0.25f, ThrowSpeed = 13f, ThrowTime = 0.9f;
+    private SpriteRenderer throwLine;
+    private Enemy throwing;
+
+    protected override bool HasBigMove => true;
+    protected override bool CanStartBig
+    {
+        get
+        {
+            if (timer <= Warn) return false;
+            int ready = 0;
+            foreach (var m in minions) if (Ready(m)) ready++;
+            return ready >= ThrowNeeds;
+        }
+    }
+    private bool Ready(Enemy m) => m != null && m.IsAlive && m.InOrbitOf(this);
+
+    protected override IEnumerator BigMove()
+    {
+        for (int i = 0; i < ThrowCount; i++)
+        {
+            // Halkada oyuncuya en yakın olan
+            throwing = null;
+            float best = float.MaxValue;
+            foreach (var m in minions)
+            {
+                if (!Ready(m)) continue;
+                float d = (m.transform.position - target.position).sqrMagnitude;
+                if (d < best) { best = d; throwing = m; }
+            }
+            if (throwing == null) yield break;
+            Sfx.Warn(0.5f);
+            int serial = throwing.SpawnSerial;
+            Vector2 dir = Vector2.right;
+            for (float t = 0f; t < ThrowWarn; t += Time.fixedDeltaTime)
+            {
+                if (!Ready(throwing) || throwing.SpawnSerial != serial) { throwing = null; break; }
+                bigWarn = t / ThrowWarn;
+                Vector2 at = throwing.transform.position;
+                if (t < ThrowWarn - ThrowLock) dir = ((Vector2)target.position - at).normalized;
+                bool white = Mathf.FloorToInt(t * Mathf.Lerp(8f, 20f, bigWarn)) % 2 == 0;
+                throwing.BodySprite.color = white ? Color.white : throwing.RestColor();
+                ShowLine(at, dir, white);
+                yield return Step;
+            }
+            bigWarn = -1f;
+            HideLine();
+            if (throwing != null)
+            {
+                throwing.BodySprite.color = throwing.RestColor();
+                throwing.Fling(dir * ThrowSpeed, ThrowTime);
+                Sfx.Play(Sfx.Lib?.dash, 0.6f);
+                throwing = null;
+            }
+            for (float t = 0f; t < ThrowGap; t += Time.fixedDeltaTime) yield return Step;
+        }
+    }
+
+    protected override void OnBigEnd()
+    {
+        HideLine();
+        if (throwing != null && throwing.IsAlive) throwing.BodySprite.color = throwing.RestColor();
+        throwing = null;
+    }
+
+    private void ShowLine(Vector2 from, Vector2 dir, bool bright)
+    {
+        if (ArenaFx.Instance == null) return;
+        if (throwLine == null) throwLine = ArenaFx.Instance.MakeLine(Color.white, 0.1f, 3);
+        throwLine.gameObject.SetActive(true);
+        Color c = ColorType.ToColor();
+        c.a = bright ? 0.8f : 0.4f;
+        throwLine.color = c;
+        ArenaFx.PlaceLine(throwLine, from, from + dir * ThrowSpeed * ThrowTime, 0.1f);
+    }
+
+    private void HideLine() { if (throwLine != null) throwLine.gameObject.SetActive(false); }
+    private void OnDestroy() { if (throwLine != null) Destroy(throwLine.gameObject); }
+
+    // Çizim: parlarken ekran karlanır, sonra Koşucu "yayınlar"; açık kalan Bekçinin ekranı da karlanır
+    public override float ActionProgress => IsOpen ? Mathf.Repeat(Time.time * 6f, 1f) : timer < Warn && timer > 0f ? 1f - timer / Warn : -1f;
 
     private int LiveMinions()
     {

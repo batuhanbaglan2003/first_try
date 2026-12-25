@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 // Kalkanlı: yavaşça oyuncuya yürür. Önünde oyuncuya dönük bir kalkan var:
@@ -14,19 +15,17 @@ public class Shielder : Enemy
     const float ShieldHealth = 30f;
     const float ShieldRegrow = 4f;
     // Bekçi numarası (GDD 9.4): önde ve arkada iki kalkan, oyuncudan bağımsız sürekli döner; açık yanlar sürekli değişir
-    const float GuardianSpin = 55f, GuardianShieldHealth = 90f;
-    // 0.68: Kalkanlı Bekçi 5 sn'de bir 0,6 sn titreyip uyarır, sonra 0,35 sn 3,5x hızla atılır (O8)
-    const float LungeEvery = 5f, LungeWarn = 0.6f, LungeTime = 0.35f, LungeSpeed = 3.5f, LungeShakeSpeed = 1.5f;
-    private float MaxShield => IsGuardian ? GuardianShieldHealth : ShieldHealth;
+    const float GuardianSpin = 55f;
+    // Bekçinin büyük hareketi: kalkanlar yuttukça parlar, sonra yuttuğunu yelpaze hâlinde saçar ve iner
+    const float FullCharge = 0.12f;      // en yüksek canının bu kadarını yutunca dolar
+    const float BurstWarn = 0.9f, BurstLock = 0.25f, BurstTurn = 260f, BurstArc = 120f, BurstSpeed = 7f;
+    const int BurstMin = 4, BurstExtra = 7;
+    private float charge;
+    private float MaxShield => ShieldHealth;
 
     private float shieldHealth = ShieldHealth;
     private float brokenTimer;   // > 0: kalkan kırık
     private float shieldFlash;   // kalkan vuruş alınca kısa beyaz
-    private float lungeTimer;    // 0.68: > LungeWarn bekleme, (0, LungeWarn] uyarı, (-LungeTime, 0] atılma (O8)
-    private Vector2 lungeDir, lungeShake;
-    private int lungeStep;
-
-    public override float WarnProgress => IsGuardian && lungeTimer > 0f && lungeTimer <= LungeWarn ? 1f - lungeTimer / LungeWarn : -1f;
 
     private SpriteRenderer shield;
     private readonly SpriteRenderer[] sides = new SpriteRenderer[2]; // güçlü türün yan kalkanları
@@ -38,9 +37,7 @@ public class Shielder : Enemy
     {
         shieldHealth = MaxShield;
         brokenTimer = 0f;
-        lungeTimer = LungeEvery; // 0.68: ilk hamle 5 sn sonra (O8)
-        lungeDir = Vector2.zero;
-        lungeStep = 0;
+        charge = 0f;
         // Kalkan doğarken oyuncuya dönük başlar
         if (target != null)
         {
@@ -66,44 +63,43 @@ public class Shielder : Enemy
         for (int i = 0; i < 2; i++) if (sides[i] != null) sides[i].gameObject.SetActive(IsElite || IsGuardian && i == 0);
     }
 
+    protected override bool HasBigMove => true;
+
+    protected override IEnumerator BigMove()
+    {
+        Sfx.Warn(0.6f);
+        for (float t = 0f; t < BurstWarn; t += Time.fixedDeltaTime)
+        {
+            bigWarn = t / BurstWarn;
+            bigVelocity = Random.insideUnitCircle * 1.5f * bigWarn;
+            Vector2 to = (Vector2)target.position - body.position;
+            if (t < BurstWarn - BurstLock && to.sqrMagnitude > 0.001f)
+                facing = Vector3.RotateTowards(facing, to.normalized, BurstTurn * Mathf.Deg2Rad * Time.fixedDeltaTime, 0f);
+            yield return Step;
+        }
+        var pool = EnemyBulletPool.Instance;
+        int n = BurstMin + Mathf.RoundToInt(BurstExtra * charge);
+        float mid = Mathf.Atan2(facing.y, facing.x) * Mathf.Rad2Deg;
+        for (int i = 0; i < n && pool != null; i++)
+        {
+            float a = (mid + ((float)i / (n - 1) - 0.5f) * BurstArc) * Mathf.Deg2Rad;
+            Vector2 d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            pool.Fire(body.position + d * 0.75f * BodyScale, d, BurstSpeed, 1f, ColorType, BulletArt.Cannon);
+        }
+        SpecialFor(0.3f);
+        Sfx.Play(Sfx.Lib?.explosion, 0.5f);
+        CameraShake.Shake(0.15f, 0.15f + 0.15f * charge);
+        charge = 0f;
+        brokenTimer = OpenFor; // kalkanlar parçalanır, açık kaldığı sürece yok
+        breakTime = Drawn && ShielderBreak != null && ShielderBreak.Length > 0 ? 0f : -1f;
+    }
+
     protected override void Move()
     {
         Vector2 toPlayer = (Vector2)target.position - body.position;
         if (IsGuardian)
         {
             facing = Quaternion.Euler(0f, 0f, GuardianSpin * Time.fixedDeltaTime) * facing;
-            // 0.68: Kalkanlı Bekçi kalkan hamlesi (5 sn'de bir, 0,6 sn titreme uyarısı + 0,35 sn 3,5x atılma) (O8)
-            float prev = lungeTimer;
-            lungeTimer -= Time.fixedDeltaTime;
-            if (prev > LungeWarn && lungeTimer <= LungeWarn)
-            {
-                lungeDir = toPlayer.sqrMagnitude > 0.001f ? toPlayer.normalized : facing;
-                Sfx.Warn(0.6f);
-            }
-            if (lungeTimer > 0f && lungeTimer <= LungeWarn)
-            {
-                if (lungeStep++ % 2 == 0) lungeShake = Random.insideUnitCircle.normalized * LungeShakeSpeed;
-                else lungeShake = -lungeShake;
-                body.linearVelocity = lungeShake;
-                sprite.color = Mathf.FloorToInt(lungeTimer * 20f) % 2 == 0 ? Color.white : ColorType.ToColor();
-                return;
-            }
-            if (lungeTimer <= 0f && lungeTimer > -LungeTime)
-            {
-                if (prev > 0f)
-                {
-                    sprite.color = ColorType.ToColor();
-                    if (toPlayer.sqrMagnitude > 0.001f) lungeDir = toPlayer.normalized;
-                    SpecialFor(LungeTime);
-                }
-                body.linearVelocity = lungeDir * data.moveSpeed * LungeSpeed * SpeedMultiplier;
-                return;
-            }
-            if (lungeTimer <= -LungeTime)
-            {
-                lungeTimer = LungeEvery;
-                lungeDir = Vector2.zero;
-            }
         }
         else if (toPlayer.sqrMagnitude > 0.001f)
             facing = Vector3.RotateTowards(facing, toPlayer.normalized, TurnSpeed * Mathf.Deg2Rad * Time.fixedDeltaTime, 0f);
@@ -151,6 +147,12 @@ public class Shielder : Enemy
         // Hasar aldıkça soluklaşır, vuruşta kısa beyaz parlar
         Color c = Color.Lerp(ColorType.ToColor(), Color.white, 0.6f);
         c.a = Mathf.Lerp(0.35f, 1f, shieldHealth / MaxShield);
+        if (IsGuardian)
+        {
+            // Yuttukça beyazlar ve büyür, dolunca titrer
+            c = Color.Lerp(ColorType.ToColor(), Color.white, 0.25f + 0.75f * charge);
+            shield.transform.localScale *= 1f + 0.25f * charge + (charge >= 1f ? 0.05f * Mathf.Sin(Time.time * 30f) : 0f);
+        }
         shield.color = shieldFlash > 0f ? Color.white : c;
         if (IsGuardian && sides[0] != null)
         {
@@ -179,11 +181,18 @@ public class Shielder : Enemy
 
     protected override float ModifyDamage(float amount, Vector2 hitDirection, bool colorBonus)
     {
-        if (hitDirection.sqrMagnitude < 0.0001f) return amount;
+        if (hitDirection.sqrMagnitude < 0.0001f || IsOpen) return amount;
         // Mermi kalkanın önünden geliyorsa (hareket yönü kalkanın baktığı yönün tersi) engellenir
         float dot = Vector2.Dot(-hitDirection.normalized, facing);
         bool fromFront = IsGuardian ? Mathf.Abs(dot) > BlockCos : dot > (IsElite ? EliteBlockCos : BlockCos);
         if (!fromFront || brokenTimer > 0f) return amount;
+
+        if (IsGuardian)
+        {
+            charge = Mathf.Min(1f, charge + amount / (MaxHealth * FullCharge));
+            shieldFlash = 0.05f;
+            return 0f;
+        }
 
         // Kalkan emer; kırılınca fazlası geçmez, sonraki vuruşlar önden de işler
         shieldHealth -= amount;

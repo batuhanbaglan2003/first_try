@@ -104,7 +104,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     public SpriteRenderer BodySprite => sprite; // Alev erime efekti
     // Çizim (yeni hareketler): son vurulma anı ve saldırı hazırlığı ilerlemesi (0-1, yoksa -1)
     public float HitTime { get; private set; } = -10f;
-    public virtual float WarnProgress => -1f;
+    public virtual float WarnProgress => bigWarn;
     // Halka (Çağıran Bekçisi, GDD 9.4): yavru merkezin etrafında döner, merkez ölünce serbest kalır
     private Enemy orbitCenter;
     private Vector2 lanePush; // bu karede eklenen hız şeridi itişi
@@ -115,7 +115,132 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         orbitCenter = center;
         orbitAngle = angleDeg;
         orbitRadius = radius;
+        lane = false;
     }
+    // Koşucu Bekçisi: yavru merkezin yanında sabit bir aralıkta gider (hücum düzeni)
+    private bool lane;
+    private Vector2 laneOffset;
+    const float LaneSpeed = 17f;
+    public void SetLane(Enemy center, Vector2 offset)
+    {
+        orbitCenter = center;
+        laneOffset = offset;
+        lane = true;
+    }
+    public bool InOrbitOf(Enemy center) => orbitCenter == center && !lane;
+    public void LeaveFormation()
+    {
+        orbitCenter = null;
+        lane = false;
+    }
+    // Çağıran Bekçisi: yavru fırlatılır, süre bitince ya da duvarda serbest kalır
+    private Vector2 flingVelocity;
+    private float flingTimer;
+    public void Fling(Vector2 velocity, float time)
+    {
+        LeaveFormation();
+        flingVelocity = velocity;
+        flingTimer = time;
+    }
+
+    // ---------- Bekçinin büyük hareketi (GDD 8.1) ----------
+    // Uyarı, hareket, sonra açık kalma: durur ve iki kat hasar alır. Aynı anda tek Bekçi yapar.
+    const float BigFirst = 2.5f, BigEvery = 4.5f, BigRange = 11f, OpenTime = 2f, OpenDamage = 2f;
+    private static Enemy bigMover;
+    private float bigTimer, openTimer;
+    protected bool BigRunning { get; private set; }
+    protected bool IsOpen => openTimer > 0f;
+    protected const float OpenFor = OpenTime;
+    protected float bigWarn = -1f;          // uyarı ilerlemesi (EnemySprite yanıp söndürür)
+    protected Vector2 bigVelocity;          // hareket sürerken hız
+    protected static readonly WaitForFixedUpdate Step = new WaitForFixedUpdate();
+    private readonly SpriteRenderer[] dizzy = new SpriteRenderer[3];
+
+    protected virtual bool HasBigMove => false;
+    protected virtual bool CanStartBig => true;
+    protected virtual bool BigOpens => true;  // hareketin sonunda açık kalır mı
+    protected virtual System.Collections.IEnumerator BigMove() { yield break; }
+    protected virtual void OnBigEnd() { }     // çizgileri, kopyaları temizler; yarıda kesilince de çağrılır
+
+    private bool TryStartBig()
+    {
+        if (!IsGuardian || !HasBigMove) return false;
+        bigTimer -= Time.fixedDeltaTime;
+        if (bigTimer > 0f || !CanStartBig) return false;
+        if (((Vector2)target.position - body.position).sqrMagnitude > BigRange * BigRange) return false;
+        if (bigMover != null && bigMover != this && bigMover.IsAlive && bigMover.BigRunning) return false;
+        bigMover = this;
+        BigRunning = true;
+        bigVelocity = Vector2.zero;
+        StartCoroutine(RunBig());
+        return true;
+    }
+
+    private System.Collections.IEnumerator RunBig()
+    {
+        yield return BigMove();
+        EndBig(BigOpens);
+    }
+
+    protected void EndBig(bool open)
+    {
+        if (BigRunning)
+        {
+            BigRunning = false;
+            StopAllCoroutines();
+            OnBigEnd();
+        }
+        if (bigMover == this) bigMover = null;
+        bigWarn = -1f;
+        bigVelocity = Vector2.zero;
+        bigTimer = BigEvery;
+        if (!open || !alive) return;
+        openTimer = OpenTime;
+        ShowDizzy(true);
+    }
+
+    // Geri dönen bomba: hasar alır, hareketi yarıda kalır ve sersemler
+    public void Stagger(float damage, Vector2 direction)
+    {
+        TakeDamage(damage, direction);
+        if (alive) EndBig(true);
+    }
+
+    // Açıkken başının üstünde dönen üç küçük ışık
+    private void ShowDizzy(bool on)
+    {
+        for (int i = 0; i < dizzy.Length; i++)
+        {
+            if (dizzy[i] == null)
+            {
+                if (!on || ArenaFx.Instance == null) continue;
+                dizzy[i] = ArenaFx.Instance.MakeLine(Color.white, 0.12f, 13);
+                dizzy[i].transform.SetParent(transform, false);
+                dizzy[i].transform.localScale = Vector3.one * 0.12f;
+            }
+            dizzy[i].gameObject.SetActive(on);
+        }
+    }
+
+    private void UpdateOpen()
+    {
+        if (openTimer <= 0f) return;
+        openTimer -= Time.deltaTime;
+        if (openTimer <= 0f)
+        {
+            ShowDizzy(false);
+            sprite.color = RestColor();
+            return;
+        }
+        for (int i = 0; i < dizzy.Length; i++)
+        {
+            if (dizzy[i] == null) continue;
+            float a = Time.time * 5f + i * Mathf.PI * 2f / 3f;
+            dizzy[i].transform.position = transform.position + new Vector3(Mathf.Cos(a) * 0.9f, 0.75f * BodyScale + 0.7f + Mathf.Sin(a) * 0.25f);
+        }
+        if (flashTimer <= 0f) sprite.color = RestColor();
+    }
+
     // Özel hareket çizimi (lunge, block, shift, cast, drop): kısa süre gösterilir
     private float specialUntil;
     public bool SpecialPose => Time.time < specialUntil;
@@ -160,7 +285,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     }
 
     private void OnEnable() => Active.Add(this);
-    private void OnDisable() { Active.Remove(this); ReleaseToken(); }
+    private void OnDisable() { Active.Remove(this); ReleaseToken(); if (bigMover == this) bigMover = null; if (BigRunning) { BigRunning = false; OnBigEnd(); } }
 
     // Raundlarla güçlenme (GDD 9.2) ve yavaşlatma: hareket ve atılma hızı bununla çarpılır.
     private float roundSpeed = 1f;
@@ -208,7 +333,12 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         body.position = position;
         body.linearVelocity = Vector2.zero;
         SpawnSerial++;
-        orbitCenter = null;
+        LeaveFormation();
+        flingTimer = openTimer = 0f;
+        bigTimer = BigFirst;
+        bigWarn = -1f;
+        BigRunning = false;
+        ShowDizzy(false);
 
         IsGuardian = guardianHealth > 0f;
         IsElite = elite && !IsGuardian;
@@ -290,6 +420,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         }
 
         amount = ModifyDamage(amount, hitDirection, colorBonus);
+        if (IsOpen) amount *= OpenDamage;
         if (amount <= 0f)
         {
             Sfx.Play(Sfx.Lib?.hit, 0.2f); // engellendi
@@ -461,6 +592,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
             eliteGlow.transform.localScale = Vector3.one * Mathf.Lerp(1.18f, 1.32f, k);
         }
         AnimateBubble();
+        UpdateOpen();
         OnUpdate();
     }
 
@@ -479,6 +611,8 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     public Color RestColor()
     {
         Color c = ColorType.ToColor();
+        // Açık kalan Bekçi soluk ve parlak arasında gidip gelir
+        if (IsOpen) c = Color.Lerp(c, Mathf.FloorToInt(Time.time * 8f) % 2 == 0 ? Color.white : new Color(0.3f, 0.3f, 0.36f), 0.35f);
         return slowTimer > 0f ? Color.Lerp(c, new Color(0.75f, 0.9f, 1f), 0.45f) : c;
     }
 
@@ -518,13 +652,32 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         {
             orbitAngle += OrbitSpin * Time.fixedDeltaTime;
             float a = orbitAngle * Mathf.Deg2Rad;
-            Vector2 goal = (Vector2)orbitCenter.transform.position + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * orbitRadius;
-            body.linearVelocity = Vector2.ClampMagnitude((goal - body.position) * 8f, 9f);
+            Vector2 slot = lane ? laneOffset : new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * orbitRadius;
+            Vector2 goal = (Vector2)orbitCenter.transform.position + slot;
+            body.linearVelocity = lane
+                ? orbitCenter.body.linearVelocity + Vector2.ClampMagnitude((goal - body.position) * 10f, LaneSpeed)
+                : Vector2.ClampMagnitude((goal - body.position) * 8f, 9f);
             lanePush = Vector2.zero;
             lastCommand = Vector2.zero;
             return;
         }
         orbitCenter = null;
+        if (flingTimer > 0f)
+        {
+            flingTimer -= Time.fixedDeltaTime;
+            if (Physics2D.CircleCast(body.position, 0.25f, flingVelocity.normalized, 0.3f, wallMask)) flingTimer = 0f;
+            body.linearVelocity = flingTimer > 0f ? flingVelocity : Vector2.zero;
+            lanePush = Vector2.zero;
+            lastCommand = Vector2.zero;
+            return;
+        }
+        if (IsOpen || BigRunning || TryStartBig())
+        {
+            body.linearVelocity = IsOpen ? Vector2.zero : bigVelocity;
+            lanePush = Vector2.zero;
+            lastCommand = Vector2.zero;
+            return;
+        }
         Vector2 before = body.linearVelocity;
         Move();
         // Move hızı bu karede yazmadıysa önceki itiş hâlâ içinde: çıkarılır (itiş birikmesin)
@@ -696,6 +849,8 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         if (!alive) return;
         alive = false;
         ReleaseToken();
+        openTimer = 0f;
+        EndBig(false);
         Sfx.PlayVaried(Sfx.Lib?.enemyDeath, IsGuardian ? 1f : 0.75f);
         HitStop.Freeze(IsGuardian ? 0.12f : 0.045f, ignoreGap: IsGuardian);
         if (IsGuardian) CameraShake.Shake(0.35f, 0.3f);

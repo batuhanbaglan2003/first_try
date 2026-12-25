@@ -1,15 +1,18 @@
+using System.Collections;
 using UnityEngine;
 
 // Patlayan: oyuncuya koşar, 1,5 birim yaklaşınca durur, 0,6 sn şişip yanıp söner,
 // sonra 2 birim yarıçapta patlar. Patlama oyuncuya ve diğer düşmanlara hasar verir (GDD 8).
-// Bekçi hâli: patlamaz, oyuncuyu kovalarken 2 sn'de bir arkasına mayın bırakır (GDD 8.1).
+// Bekçi hâli: patlamaz, oyuncuyu kovalarken arada arkasına mayın bırakır. Büyük hareketi üç bomba atmaktır;
+// yere inen bomba vurulursa ona geri uçar ve sersemletir (GuardianBomb, GDD 8.1).
 // Bekçi numarası (0.56): ölünce etrafına 6 parça saçar; parçalar düştükleri yerde 1 sn yanıp söner ve patlar.
 public class Exploder : Enemy
 {
     const float BlinkInterval = 0.08f;
     const float SprintDistance = 6f, SprintSpeed = 1.5f; // 0.68: normal Bombacı 6 birimden yakınken 1,5 kat hızlanır (O10)
     const float GuardianSpeedMult = 1.1f;                // 0.68: Bekçi hızı 0,8 → 1,1 (O10)
-    const float GuardianMineInterval = 2f / 1.5f;        // 0.68: Bekçi mayın bırakma sıklığı +%50 (2 → 1,33 sn) (O10)
+    const float GuardianMineInterval = 2.7f;             // bombalar gelince seyreldi (1,33 → 2,7 sn)
+    const float ThrowWarn = 0.6f, ThrowGap = 0.35f;
 
     [SerializeField] private SpriteRenderer explosionFxPrefab; // kısa süre görünen patlama dairesi
     [SerializeField] private ParticleSystem particlesPrefab;    // patlama partikülleri
@@ -36,8 +39,46 @@ public class Exploder : Enemy
     {
         lit = false;
         sprinting = false;
-        mineTimer = GuardianMineInterval; // 0.68: 2 → 1,33 sn (O10)
+        mineTimer = GuardianMineInterval;
         transform.localScale = BaseSize;
+    }
+
+    protected override bool HasBigMove => true;
+    protected override bool BigOpens => false; // yalnızca kendi bombası dönerse sersemler
+
+    protected override IEnumerator BigMove()
+    {
+        Sfx.Warn(0.6f);
+        for (float t = 0f; t < ThrowWarn; t += Time.fixedDeltaTime)
+        {
+            bigWarn = t / ThrowWarn;
+            transform.localScale = BaseSize * (1f + 0.15f * bigWarn);
+            yield return Step;
+        }
+        bigWarn = -1f;
+        transform.localScale = BaseSize;
+        // İlki gittiğin yere, ötekiler iki yanına
+        Vector2 side = Vector2.Perpendicular(((Vector2)target.position - body.position).normalized) * (Random.value < 0.5f ? 3f : -3f);
+        var player = target.GetComponent<Rigidbody2D>();
+        for (int i = 0; i < 3; i++)
+        {
+            Vector2 lead = player != null ? player.linearVelocity * 0.5f : Vector2.zero;
+            Vector2 at = (Vector2)target.position + (i == 0 ? lead : i == 1 ? side : -side);
+            GuardianBomb.Throw(this, FreeSpot(at));
+            Sfx.Play(Sfx.Lib?.dash, 0.5f);
+            for (float t = 0f; t < ThrowGap; t += Time.fixedDeltaTime) yield return Step;
+        }
+    }
+
+    protected override void OnBigEnd() => transform.localScale = BaseSize;
+
+    // Duvarın ya da çukurun üstüne düşmesin: oyuncuya doğru kaydırılır
+    private Vector2 FreeSpot(Vector2 p)
+    {
+        if (WaveSpawner.Instance != null) p = WaveSpawner.Instance.ClampToArena(p);
+        int mask = LayerMask.GetMask("Wall", "Pit");
+        for (int k = 0; k < 8 && Physics2D.OverlapCircle(p, 0.6f, mask) != null; k++) p = Vector2.MoveTowards(p, target.position, 0.6f);
+        return p;
     }
 
     protected override void Move()
@@ -49,7 +90,7 @@ public class Exploder : Enemy
             mineTimer -= Time.fixedDeltaTime;
             if (mineTimer <= 0f)
             {
-                mineTimer = GuardianMineInterval; // 0.68: 2 → 1,33 sn, sıklık +%50 (O10)
+                mineTimer = GuardianMineInterval;
                 ArenaFx.Instance?.DropMine(body.position, ColorType.ToColor());
             }
             return;
