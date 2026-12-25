@@ -209,7 +209,7 @@ public class Bullet : MonoBehaviour
         Color c = dressed ? color.ToColor() : sprite.color;
         Color.RGBToHSV(c, out float h, out float s, out float v);
         Color n = s < 0.15f ? Color.white : Color.HSVToRGB(h, Mathf.Max(s, 0.75f), 1f);
-        n.a = GlowAlpha * c.a;
+        n.a = GlowAlpha * c.a * (dressed ? 0.25f : 1f); // düşman mermisinin biçimi okunsun
         glow.color = n;
     }
 

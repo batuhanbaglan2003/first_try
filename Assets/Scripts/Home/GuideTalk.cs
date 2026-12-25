@@ -9,7 +9,7 @@ public class GuideTalk : MonoBehaviour
     [SerializeField] private Sprite[] faces;    // pilot: ifade başına ağız kapalı, aralık, açık (TalkLine.Mood)
     [SerializeField] private Sprite[] kidFaces; // çocuk: aynı sıra
 
-    private const float CharsPerSecond = 30f, SlowRate = 0.55f, DotPause = 0.3f, StopPause = 0.42f, CommaPause = 0.16f, HoldTime = 3.2f, TipTime = 5f, FaceRoom = 42f;
+    private const float CharsPerSecond = 30f, SlowRate = 0.55f, DotPause = 0.3f, StopPause = 0.42f, CommaPause = 0.16f, HoldTime = 3.2f, TipTime = 5f, FaceRoom = 42f, BoxWidth = 272f;
     private const float Zoom = 4f / 3f; // 1080p'de yazının pikseli tam 4 ekran pikseli
     static readonly Color Ink = new Color32(0x15, 0x1A, 0x2B, 0xF8), Edge = new Color32(0x8E, 0x96, 0xB8, 0xFF), Light = new Color32(0xF0, 0xEB, 0xDC, 0xFF);
 
@@ -25,6 +25,7 @@ public class GuideTalk : MonoBehaviour
     private TalkLine line;
     private bool kid; // konuşan çocuk mu
     private bool tip; // kendiliğinden kapanan kutu
+    private float tipTime, headHeight = 2.05f;
 
     public AudioClip Voice { get; set; } // başka biri konuşurken (anne)
     public bool BoxOpen => box.gameObject.activeSelf;
@@ -38,7 +39,7 @@ public class GuideTalk : MonoBehaviour
     private void Awake()
     {
         layer = (RectTransform)transform;
-        box = Frame("Box", new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(272f, 38f));
+        box = Frame("Box", new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(BoxWidth, 38f));
         pic = Ui.Rect(box, "Face", new Vector2(0f, 0.5f), new Vector2(5f, 0f), new Vector2(30f, 28f));
         face = Ui.Image(pic, faces[0], Color.white);
         boxText = Label(box, new Vector2(FaceRoom, 2f), new Vector2(-16f, -2f), TextAlignmentOptions.Left);
@@ -85,9 +86,25 @@ public class GuideTalk : MonoBehaviour
         cam = Camera.main;
     }
 
+    // Aynı anda ikinci bir konuşan (boss): kendi balonu, kendi sesi
+    public GuideTalk Twin(string name, Transform speaker, Transform listener, float height)
+    {
+        var go = Ui.Stretch(transform.parent, name).gameObject;
+        go.SetActive(false);
+        go.transform.SetSiblingIndex(transform.GetSiblingIndex());
+        var twin = go.AddComponent<GuideTalk>();
+        twin.faces = faces;
+        twin.kidFaces = kidFaces;
+        twin.headHeight = height;
+        go.SetActive(true);
+        twin.Follow(speaker, listener);
+        return twin;
+    }
+
     public void ShowBox(TalkLine line)
     {
         Hide();
+        box.sizeDelta = new Vector2(BoxWidth, box.sizeDelta.y);
         box.anchoredPosition = new Vector2(0f, box.anchoredPosition.y);
         this.line = line;
         kid = line.Kid;
@@ -102,10 +119,13 @@ public class GuideTalk : MonoBehaviour
         Begin(box, boxText);
     }
 
-    // Oynarken gelen ipucu: kutu tuş beklemez, kendiliğinden kapanır (boss'tan önce)
-    public void ShowTip(TalkLine line)
+    // Oynarken televizyonun başından seslenir: kutu yazısı kadar geniştir, tuş beklemez, kendiliğinden kapanır
+    public void ShowTip(TalkLine line, float hold = TipTime)
     {
         ShowBox(line);
+        tipTime = hold;
+        float wide = boxText.GetPreferredValues(line.Text, 10000f, 100f).x + FaceRoom + 22f;
+        box.sizeDelta = new Vector2(Mathf.Min(BoxWidth, Mathf.Ceil(wide * 0.5f) * 2f), box.sizeDelta.y);
         box.anchoredPosition += Vector2.left * 24f; // silah kartını örtmesin
         tip = true;
     }
@@ -212,7 +232,7 @@ public class GuideTalk : MonoBehaviour
         {
             face.sprite = (kid ? kidFaces : faces)[(int)line.Face * 3 + Lips];
             arrow.SetActive(!tip && !typing && Time.time % 0.7f < 0.45f);
-            if (tip && !typing && (hold += Time.deltaTime) > TipTime) Hide();
+            if (tip && !typing && (hold += Time.deltaTime) > tipTime) Hide();
             return;
         }
         if (!typing) hold += Time.deltaTime;
@@ -227,13 +247,14 @@ public class GuideTalk : MonoBehaviour
         Transform who = kid ? child : head, other = kid ? head : child;
         bool blocked = HubPanels.AnyOpen || HomeSeat.IsSeated || GamePause.IsPaused;
         balloon.localScale = blocked ? Vector3.zero : Vector3.one * Zoom;
-        Vector2 screen = cam.WorldToScreenPoint(who.position + Vector3.up * (kid ? 1.5f : 2.05f));
+        Vector2 screen = cam.WorldToScreenPoint(who.position + Vector3.up * (kid ? 1.5f : headHeight));
         RectTransformUtility.ScreenPointToLocalPointInRectangle(layer, screen, layer.GetComponentInParent<Canvas>().rootCanvas.worldCamera, out Vector2 at);
         Vector2 size = balloon.sizeDelta * Zoom;
         float half = layer.rect.width * 0.5f - 34f;
         float x = other.position.x <= who.position.x ? at.x - 12f : at.x + 12f - size.x;
         x = Mathf.Clamp(x, -half, half - size.x);
         float top = layer.rect.height * 0.5f - size.y - (HomeHouse.Current != null ? 8f : 42f); // arenada üst göstergelerin altında
+        tail.gameObject.SetActive(at.y + 5f <= top); // konuşan ekranın üstünde kalınca uç onu göstermez
         balloon.anchoredPosition = new Vector2(Mathf.Round(x), Mathf.Round(Mathf.Min(at.y + 5f, top)));
         tail.anchoredPosition = new Vector2(Mathf.Clamp(Mathf.Round((at.x - x) / Zoom), 7f, balloon.sizeDelta.x - 7f), 0f);
     }

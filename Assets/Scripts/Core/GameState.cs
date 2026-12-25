@@ -72,6 +72,8 @@ public class GameState : MonoBehaviour
     }
     // İlk kez yenilen renk boss'u: eve dönünce sahnesi oynar (HomeReturn), yoksa -1
     public int JustWon { get; set; } = -1;
+    // Her boss'a kaç kez yenildiği (yalnız bu oturumda): yeniden denemede sözü değişir (BossSpeech)
+    public int[] BossLosses { get; } = new int[5];
     // Boss'un parçası dış kapıya takıldı mı
     public bool IsPiecePlaced(EnemyColor color) => data.placedPieces[(int)color];
     public void PlacePiece(EnemyColor color)

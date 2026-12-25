@@ -26,6 +26,7 @@ public class BossArena : MonoBehaviour
     public static BossArena Current { get; private set; }
 
     private FinalBoss boss;
+    private BossSpeech speech;
     private readonly List<Enemy> minions = new List<Enemy>();
 
     // Yaşayan çağrılmış düşman sayısı (Kovan dron göndermeye karar verirken bakar)
@@ -73,7 +74,10 @@ public class BossArena : MonoBehaviour
         else hud.Announce(boss.DisplayName, Loc.T("Dört rengini de kır", "Break all four of its colors"));
         if (boss.Solo && !GameState.Instance.IsSealed(boss.StartColor)) talk.ShowTip(Tip(boss.StartColor));
         yield return new WaitForSeconds(introTime);
-        if (!over) boss.Begin(arenaHalfSize);
+        if (over) yield break;
+        boss.Begin(arenaHalfSize);
+        speech = gameObject.AddComponent<BossSpeech>();
+        speech.Begin(boss, pick, talk, player.transform);
     }
 
     // Her boss'un kendi müziği (GDD 15)
@@ -165,6 +169,7 @@ public class BossArena : MonoBehaviour
         if (over) return;
         over = true;
         boss.Halt();
+        if (speech != null) speech.Won();
         StartCoroutine(ReturnAfterDeath());
     }
 
@@ -218,11 +223,12 @@ public class BossArena : MonoBehaviour
     private IEnumerator Victory()
     {
         Vector2 center = boss.transform.position;
-        boss.gameObject.SetActive(false);
-
         foreach (var m in minions)
             if (m != null) Destroy(m.gameObject);
         minions.Clear();
+        boss.Halt(); // son sözünü olduğu yerde söyler
+        if (speech != null) yield return speech.Lost();
+        boss.gameObject.SetActive(false);
 
         // Gövde etrafında küçük patlamalar, ardından büyük beyaz patlama
         var fx = ArenaFx.Instance;

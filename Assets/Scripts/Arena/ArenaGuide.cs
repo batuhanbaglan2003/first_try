@@ -55,6 +55,7 @@ public class ArenaGuide : MonoBehaviour
         talk.Follow(body.transform, player.transform);
         body.Renderer.enabled = false;
         StartCoroutine(ExitLesson());
+        StartCoroutine(Shouts());
     }
 
     // Duraklatma menüsünden: evdeki öğretici de biter
@@ -158,6 +159,64 @@ public class ArenaGuide : MonoBehaviour
         if (tracker.Ended) yield break;
         talk.Hide();
         Vanish();
+    }
+
+    // ---- Tur boyunca televizyonun başından seslenir (docs/SENARYO.md): her söz ilk seferde, sonra seyrek
+    private const int ToldShouts = 22; // kayıttaki ilk bit
+    private const float ShoutGap = 25f, ShoutHold = 2.2f, ShoutAgain = 0.3f, CalmTime = 75f;
+    private readonly bool[] shouted = new bool[6];
+    private float shoutWait;
+
+    private static TalkLine Shouted(int i) => i switch
+    {
+        0 => TalkLine.P("Bu öbürlerine benzemiyor!", "This one's not like the others!", TalkLine.Mood.Scared),
+        1 => TalkLine.P("Çekil oradan! Çekil!", "Get out of there! Go!", TalkLine.Mood.Scared),
+        2 => TalkLine.P("...Nasıl yapıyorsun bunu?", "...How are you doing that?", TalkLine.Mood.Smile),
+        3 => TalkLine.P("Kalıyor musun? Tamam. Tamam.", "You're staying? Okay. Okay.", TalkLine.Mood.Away),
+        4 => TalkLine.P("Göremiyorum seni! Hâlâ orada mısın?", "I can't see you! Are you still there?", TalkLine.Mood.Scared),
+        _ => TalkLine.P("Buraya kimse gelmemişti.", "No one's ever made it this far.", TalkLine.Mood.Scared),
+    };
+
+    private void Shout(int i)
+    {
+        var state = GameState.Instance;
+        bool first = !state.HasTold(ToldShouts + i);
+        if (shoutWait > 0f || talk.BoxOpen || talk.BalloonOpen || shouted[i]) return;
+        shouted[i] = true; // turda bir kez
+        if (!first && Random.value > ShoutAgain) return;
+        if (first) state.MarkTold(ToldShouts + i);
+        shoutWait = ShoutGap;
+        talk.ShowTip(Shouted(i), ShoutHold);
+    }
+
+    private IEnumerator Shouts()
+    {
+        var state = GameState.Instance;
+        while (RoundManager.Current == null || RoundManager.Current.Round <= 0) yield return null;
+        var rounds = RoundManager.Current;
+        bool counts = state.Mission < 0 && !tracker.Arcade;
+        int far = RoundManager.WaveOf(state.Data.bestRound);
+        float calm = 0f, stayed = 0f;
+        bool door = false;
+        void Hurt() => calm = 0f;
+        health.Hurt += Hurt;
+        while (!tracker.Ended)
+        {
+            yield return null;
+            shoutWait -= Time.deltaTime;
+            if (door && ExitPortal.Current == null) stayed = 1.5f; // kapı kapandı, tur sürüyor
+            door = ExitPortal.Current != null;
+            if (body.Renderer.enabled) continue; // arenada yanındayken bağırmaz
+            if (stayed > 0f && (stayed -= Time.deltaTime) <= 0f) Shout(3);
+            if (rounds.InBreak) continue;
+            calm += Time.deltaTime;
+            if (health.HealthRatio < 0.25f) Shout(1);
+            else if (rounds.Special == SpecialRound.Blackout) Shout(4);
+            else if (spawner.Guardian != null) Shout(0);
+            else if (counts && far > 1 && rounds.Wave > far) Shout(5);
+            else if (calm > CalmTime) Shout(2);
+        }
+        health.Hurt -= Hurt;
     }
 
     // ---- Ortak

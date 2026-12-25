@@ -619,6 +619,41 @@ public class HomeGuide : MonoBehaviour
         new[] { K("Korkuyor musun?", "Are you scared?"), P("Sen yokken, evet.", "When you're gone, yeah.") },
     };
 
+    // Uzun sohbetler: kaç parça varken söylendiği ve sözleri; her biri bir kez (kayıttaki bitler ToldChats'ten başlar)
+    private const int ToldChats = 7;
+    private static (int pieces, TalkLine[] lines)[] Chats => new[]
+    {
+        (0, new[] { P("Buradaki saatlerin hepsi aynı yerde duruyor.", "Every clock in here is stuck on the same time."), K("Belki pilleri bitmiştir.", "Maybe the batteries died."), P("Hepsinin mi?", "All of them?", Away) }),
+        (0, new[] { K("Sen acıkmaz mısın?", "Don't you get hungry?"), P("Acıkmak nasıl bir şey?", "What does that feel like?"), K("...Boş ver. Ben acıktım galiba.", "...Never mind. I think I am.", Sad) }),
+        (0, new[] { P("Bu düğme ne işe yarıyor?", "What does this switch do?"), K("Işığı açıyor.", "It turns on the light."), P("Bir daha yapsana.", "Do it again.", Smile) }),
+        (0, new[] { K("Oradayken beni görüyor musun?", "Can you see me when I'm in there?"), P("Televizyondan. Sana bağırıyorum.", "On the TV. I yell at it."), K("Duyuyorum.", "I can hear you."), P("...Duyuyor musun?", "...You can?", Smile) }),
+        (1, new[] { P("Bana bir daha söylesene.", "Say it again.", Away), K("Neyi?", "Say what?"), P("Adımı.", "My name."), K("Bulut.", "Cloud.", Smile) }),
+        (1, new[] { K("Senin oyununda ne vardı?", "What was in your game?"), P("Bir tepe. Bir de gökyüzü. Tepenin arkasını yapmamışlar.", "A hill. And the sky. They never made what's behind the hill.", Away) }),
+        (1, new[] { K("Annem şimdi kapıyı çalıp duruyordur.", "My mom's probably knocking on the door right now.", Sad), P("Hangi kapıyı?", "Which door?"), K("...Benimkini.", "...Mine.", Sad) }),
+        (2, new[] { P("Eskiden sen gidince sayardım.", "I used to count when you left.", Away), K("Neyi?", "Count what?"), P("Dönene kadar geçen zamanı. Artık saymıyorum.", "How long until you came back. I stopped."), K("Neden?", "Why?"), P("Dönüyorsun çünkü.", "Because you come back.", Smile) }),
+        (2, new[] { K("Onlarla dövüşmek hoşuma gitmiyor.", "I don't like fighting them.", Sad), P("Bence onların da gitmiyor.", "I don't think they like it either.", Sad) }),
+        (2, new[] { K("Koridordaki fotoğraf...", "That photo in the hallway..."), P("Kablo takılmış ayağına, dikkat et.", "Careful, there's a cable on your foot.", Away), K("Takılmamış.", "No there isn't.", Angry), P("...Pardon.", "...Sorry.", Sad) }),
+        (3, new[] { P("Kapı açılınca ilk ne yapacaksın?", "What's the first thing you'll do when it opens?"), K("Yemek yiyeceğim.", "Eat."), P("Sonra?", "And then?"), K("Sana da ayıracağım.", "Save you some.", Smile) }),
+        (3, new[] { K("Dışarıda yağmur yağar bazen.", "It rains sometimes, out there."), P("Bulutlardan, değil mi?", "From clouds, right?"), K("Evet.", "Yeah."), P("...İyiymiş.", "...That's nice.", Smile) }),
+        (3, new[] { P("Bugün kapının önünden geçtim. Durmadım.", "I walked past the door today. I didn't stop.", Away), K("Ben de duramıyorum orada.", "I can't stand there either.", Scared) }),
+        (4, new[] { K("Hazır mısın?", "You ready?"), P("Sen?", "Are you?"), K("Hayır.", "No.", Scared), P("Ben de.", "Me neither.", Sad) }),
+        (4, new[] { P("Ne olursa olsun, dönüp arkana bakma.", "Whatever happens, don't look back.", Sad), K("Bakarım.", "I will.", Angry), P("...Biliyorum.", "...I know.", Sad) }),
+    };
+
+    private static TalkLine[] NextChat()
+    {
+        var state = GameState.Instance;
+        if (state.Data.bossDefeated) return null;
+        var all = Chats;
+        for (int i = 0; i < all.Length; i++)
+        {
+            if (all[i].pieces != Sealed || state.HasTold(ToldChats + i)) continue;
+            state.MarkTold(ToldChats + i);
+            return all[i].lines;
+        }
+        return null;
+    }
+
     // Kaçarak dönünce arada bir (SENARYO 9)
     private static int lastEscape;
 
@@ -770,9 +805,14 @@ public class HomeGuide : MonoBehaviour
                 continue;
             }
             if (wait > 0f || body.Moving || Vector2.Distance(Kid.position, body.Position) > QuipDistance) continue;
-            var all = Quips;
-            quip = (quip + (quip < 0 ? Random.Range(1, all.Length + 1) : 1)) % all.Length;
-            foreach (var l in all[quip]) yield return Remark(l);
+            var said = NextChat();
+            if (said == null)
+            {
+                var all = Quips;
+                quip = (quip + (quip < 0 ? Random.Range(1, all.Length + 1) : 1)) % all.Length;
+                said = all[quip];
+            }
+            foreach (var l in said) yield return Remark(l);
             wait = QuipTime;
         }
     }

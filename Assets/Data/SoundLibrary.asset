@@ -48,8 +48,15 @@ MonoBehaviour:
   talkPilot: {fileID: 8300000, guid: 4800a57ec72c84a42aa29e4e21577640, type: 3}
   talkKid: {fileID: 8300000, guid: cab34ec0e77240648a8bcbcc85d9c5e7, type: 3}
   talkMother: {fileID: 8300000, guid: fd607616e0be3ce4680764a41c914721, type: 3}
+  talkBrawler: {fileID: 8300000, guid: 5b4f7309d9bce2d4e87c0ee5dae61191, type: 3}
+  talkQueen: {fileID: 8300000, guid: bddcaafa5d184cf49950b72ddfb17adc, type: 3}
+  talkRacer: {fileID: 8300000, guid: d9851ec6f7400904d8c27f2e30f0be17, type: 3}
+  talkShroom: {fileID: 8300000, guid: 5d547aab9d8fe7947a873354122afa45, type: 3}
+  talkCore: {fileID: 8300000, guid: 5cbdec6c31f04b244b5f22675bdfea2d, type: 3}
   homeMusic: {fileID: 8300000, guid: ce0ba4f2b841d0c46817d4cd4cc96884, type: 3}
   arenaMusic: {fileID: 8300000, guid: 661d1a1d42a8e0e409314b9264dc1892, type: 3}
+  arenaRunMusic: {fileID: 8300000, guid: e5fefd5cbae0f6848abf73e47fbe0a0b, type: 3}
+  arenaNightMusic: {fileID: 8300000, guid: eeba6d514da232142b25906e8f24891d, type: 3}
   bossBrawlerMusic: {fileID: 8300000, guid: adc9c04419baac8408e6518c5bd83f36, type: 3}
   bossRacerMusic: {fileID: 8300000, guid: b7a6e9f9e5768354ab23351ecee756b1, type: 3}
   bossShroomMusic: {fileID: 8300000, guid: 1062d46de3edc714c912d19e0b082ce6, type: 3}

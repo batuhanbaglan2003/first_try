@@ -35,6 +35,11 @@ ALAN = {
  'talkPilot':  ('Pilotun sesi', .075, 3200, lambda: tone(262, 247, .045, H, .5, curve=2)),
  'talkKid':    ('Çocuğun sesi', .065, 4200, lambda: tone(523, 540, .04, H, .5, curve=2)),
  'talkMother': ('Annenin sesi', .065, 3600, lambda: tone(392, 380, .05, tri, .7, curve=2)),
+ 'talkBrawler': ('Dev konuşur', .085, 2200, lambda: tone(131, 117, .06, H, .5, curve=2)),
+ 'talkQueen':  ('Vezir konuşur', .06, 3800, lambda: tone(330, 330, .055, tri, .7, curve=2)),
+ 'talkRacer':  ('Yarışçı konuşur', .07, 3200, lambda: tone(196, 262, .035, Q, .45, curve=2)),
+ 'talkShroom': ('Mantar konuşur', .065, 3600, lambda: tone(440, 370, .05, H, .45, curve=2)),
+ 'talkCore':   ('Çekirdek konuşur', .065, 4200, lambda: mix(tone(294, 294, .06, H, .35, curve=2), tone(441, 441, .06, sin, .4, curve=2))),
 }
 notalar = lambda dizi, d: many(lambda i: mix(tone(dizi[i][1], dizi[i][1], d, sin, .6, curve=4), tone(dizi[i][1] * 2, dizi[i][1] * 2, d * .5, sin, .2, curve=6)), [t for t, _ in dizi])
 ESYA = {
