@@ -63,6 +63,14 @@ public class GameState : MonoBehaviour
     public bool IsSealed(EnemyColor color) => data.sealedTubes[(int)color];
     // Kapıdan girilecek boss (BossArena okur)
     public int PendingBoss { get; set; } = CoreBoss;
+    // Oyun bittikten sonra Çekirdek'le yeniden savaş (TV'den ya da dış kapıdan): son sahne bir daha oynamaz
+    public bool Rematch { get; private set; }
+    public void FightCore()
+    {
+        PendingBoss = CoreBoss;
+        Rematch = data.bossDefeated;
+        SceneLoader.LoadBoss();
+    }
 
     public void SealTube(EnemyColor color)
     {
@@ -131,7 +139,7 @@ public class GameState : MonoBehaviour
     public void EndMission()
     {
         Mission = -1;
-        ReplayWaves = false;
+        ReplayWaves = Rematch = false;
         ArcadeRun = false;
     }
 
@@ -295,7 +303,7 @@ public class GameState : MonoBehaviour
         data = SaveSystem.Load();
         HasRunResult = Died = Ending = false;
         ArcadeRun = false;
-        ReplayWaves = false;
+        ReplayWaves = Rematch = false;
         Mission = JustWon = -1;
         Changed?.Invoke();
     }

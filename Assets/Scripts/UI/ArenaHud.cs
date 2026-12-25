@@ -382,7 +382,8 @@ public class ArenaHud : MonoBehaviour
         roundProgress = Ui.Image(Ui.Rect(track, "Fill", new Vector2(0, 0.5f), Vector2.zero, new Vector2(0, 2)), null, Ui.White);
         roundText.fontStyle = FontStyles.Bold;
         roundText.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
-        if (rounds != null) // boss'ta raund yazısı yok, orada kutuyu BossHud koyar
+        track.gameObject.SetActive(rounds != null);
+        if (rounds != null) // boss'ta raund yazısı yok, orada can barı durur (BossHud)
         {
             tube.Move(roundText.rectTransform, new Vector2(0, -4));
             tube.Move(track, new Vector2(0, -4));

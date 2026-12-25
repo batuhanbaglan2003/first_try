@@ -2,74 +2,60 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Boss can barı (GDD 11.2, 11.4; 0.67 E paketi seçenek 3): üst ortada, solda boss'un ikonu çerçevede,
-// sağında üstte boss'un adı, altında beyaz çerçeveli bar. HUD'da oyunun dört rengi yok (oyuncunun can barı gibi beyaz).
-// Çekirdek'te 4 parça, araları ince çentikle ayrılır: biten aşamalar boş, sıradakiler dolu, o anki aşama kalan canı kadar;
-// ilk aşama en sağda, bar bütün olarak sağdan sola azalır. Renk boss'unda tek parça. Aşama değişirken parça yanıp söner.
+// Boss can barı (GDD 11.2, 11.4): üst ortada, her boss'un kendi biçiminde ve kendi renginde. Çizimler hazırdır
+// (Resources/BossBars.png, boss_bar_oyun.py): satır boss'un barı, sütunlar boş / yeni giden can / dolu / eşik haritası.
+// Eşik haritası her pikselin hangi canda dolduğunu söyler; piyonlar ve yavru mantarlar da canla birlikte böyle söner.
+// Çekirdek'te dört tüp vardır, sırası gelen rengin satırı kullanılır.
 public class BossHud : MonoBehaviour
 {
-    const float BarW = 168f, SegmentH = 4f, Gap = 2f, IconBox = 20f, IconGap = 4f;
-    static readonly Color FillColor = new Color32(0xE6, 0xE6, 0xE6, 0xFF);
-    static readonly Color EmptyColor = new Color32(0x1C, 0x1F, 0x2E, 0xFF);
+    private const int W = 240, H = 52, Core = 4;
+    private const float Zoom = 4f / 3f, LossDelay = 0.35f, LossSpeed = 0.55f;
 
-    private RectTransform[] fills;
-    private Image[] fillImages;
-    private float segmentW;
+    // Adın çizimdeki yeri (sol üst); Çekirdek'te ortası
+    static readonly Vector2[] NameAt = { new Vector2(30, 22), new Vector2(26, 23), new Vector2(33, 24), new Vector2(80, 24), new Vector2(105, 29) };
+    private const int OriginX = 12, OriginY = 6;
+
+    private Color32[] atlas;
+    private int atlasWidth, atlasHeight;
+    private PixelCanvas canvas;
+    private RawImage image;
     private RectTransform root;
     private FinalBoss built;
+    private int row, phase, drawnRow, drawnFill, drawnLoss;
+    private float loss, health, lossWait; // loss: beyaz kısmın ucu, canın ardından iner
+
+    private void Awake()
+    {
+        var sheet = Resources.Load<Texture2D>("BossBars");
+        atlas = sheet.GetPixels32();
+        atlasWidth = sheet.width;
+        atlasHeight = sheet.height;
+        canvas = new PixelCanvas(W, H);
+    }
+
+    private void OnDestroy() => canvas?.Release();
 
     // Boss, arenanın Start'ında seçilip doğar: bar ilk görüldüğünde kurulur
     private void Build(FinalBoss boss)
     {
         if (root != null) Destroy(root.gameObject);
         built = boss;
-        int n = boss.PhaseTotal;
-        segmentW = (BarW - (n - 1) * Gap) / n;
-        fills = new RectTransform[n];
-        fillImages = new Image[n];
-        float totalW = IconBox + IconGap + BarW + 4;
-        root = Ui.Rect(transform, "BossBar", new Vector2(0.5f, 1f), new Vector2(0, -4), new Vector2(totalW, IconBox));
-        // 0.70: TV'siz modda şerit yok: bar kavisin içine iner, arkasında küçük kutu
-        var tube = TubeLayout.On(gameObject);
-        tube.Move(root, new Vector2(0, -4));
-        tube.Plate(root, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(totalW + 10, IconBox + 6));
+        row = boss.Solo ? (int)boss.StartColor : Core;
+        phase = drawnRow = -1;
+        root = Ui.Rect(transform, "BossBar", new Vector2(0.5f, 1f), new Vector2(0f, 2f), new Vector2(W, H));
+        root.localScale = Vector3.one * Zoom;
+        TubeLayout.On(gameObject).Move(root, new Vector2(0f, -8f)); // TV'siz modda camın kavisine iner
+        image = PixelCanvas.Image(Ui.Stretch(root, "Bar"));
 
-        // İkon: beyaz çerçeve, koyu iç, boss'un çizimi (beyaz, oranı korunur)
-        var box = Ui.Rect(root, "IconFrame", new Vector2(0f, 0.5f), Vector2.zero, new Vector2(IconBox, IconBox));
-        Ui.Image(box, null, Ui.White);
-        var inner = Ui.Rect(box, "Inner", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(IconBox - 2, IconBox - 2));
-        Ui.Image(inner, null, Ui.Dark);
-        var sr = boss.GetComponentInChildren<SpriteRenderer>();
-        if (sr != null && sr.sprite != null)
+        // Ad, koyu kenarlı
+        bool middle = row == Core;
+        Vector2 at = NameAt[row] + new Vector2(OriginX, OriginY);
+        foreach (var (x, y, c) in new[] { (1, 0, PixelCanvas.Hex(0x10121E)), (-1, 0, PixelCanvas.Hex(0x10121E)), (0, 1, PixelCanvas.Hex(0x10121E)), (0, -1, PixelCanvas.Hex(0x10121E)), (0, 0, (Color32)Ui.White) })
         {
-            var icon = Ui.Image(Ui.Rect(inner, "Icon", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(IconBox - 4, IconBox - 4)), sr.sprite, Ui.White);
-            icon.preserveAspect = true;
+            var t = Ui.Text(Ui.At(root, "Name", at.x + x - (middle ? 60f : 0f), at.y + y, 120f, 16f), boss.DisplayName, 9,
+                middle ? TextAlignmentOptions.Center : TextAlignmentOptions.Left, c);
+            t.textWrappingMode = TextWrappingModes.NoWrap;
         }
-
-        // Ad: barın üstünde, sola yaslı
-        var right = Ui.Rect(root, "Bar", new Vector2(1f, 0.5f), Vector2.zero, new Vector2(BarW + 4, IconBox));
-        Ui.Text(Ui.Rect(right, "Name", new Vector2(0f, 1f), new Vector2(1, 3), new Vector2(BarW, 12)),
-            boss.DisplayName, 9, TextAlignmentOptions.Left).fontStyle = FontStyles.Bold;
-
-        // Bar: beyaz çerçeve, koyu iç, parçalar
-        var frame = Ui.Rect(right, "Frame", new Vector2(0.5f, 0f), new Vector2(0, 1), new Vector2(BarW + 4, SegmentH + 4));
-        Ui.Image(frame, null, Ui.White);
-        var well = Ui.Rect(frame, "Well", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(BarW + 2, SegmentH + 2));
-        Ui.Image(well, null, Ui.Dark);
-        for (int i = 0; i < n; i++)
-        {
-            int pos = n - 1 - i;
-            var slot = Ui.Rect(well, "Segment" + i, new Vector2(0f, 0.5f), new Vector2(1 + pos * (segmentW + Gap), 0), new Vector2(segmentW, SegmentH));
-            Ui.Image(slot, null, EmptyColor);
-            fills[i] = Ui.Rect(slot, "Fill", new Vector2(0f, 0.5f), Vector2.zero, new Vector2(segmentW, SegmentH));
-            fillImages[i] = Ui.Image(fills[i], null, FillColor);
-            // Aşama çentiği: parçalar arasında barı aşan ince beyaz çizgi
-            if (pos > 0)
-                Ui.Image(Ui.Rect(frame, "Notch" + i, new Vector2(0f, 0.5f), new Vector2(2 + pos * (segmentW + Gap) - Gap / 2f - 0.5f, 0), new Vector2(1, SegmentH + 8)), null, Ui.White);
-        }
-        // 0.68: Tek aşamalı renk boss'unda %50 öfke eşiğini dolgunun üstünde göster.
-        if (n == 1)
-            Ui.Image(Ui.Rect(frame, "RageMark", new Vector2(0f, 0.5f), new Vector2((BarW + 4f) / 2f - 0.5f, 0), new Vector2(1, SegmentH + 8)), null, Ui.White);
     }
 
     private void Update()
@@ -80,14 +66,34 @@ public class BossHud : MonoBehaviour
         root.gameObject.SetActive(boss != null);
         if (boss == null) return;
 
-        for (int i = 0; i < fills.Length; i++)
+        if (phase != boss.Phase) // sıradaki renk dolu başlar
         {
-            float k = i < boss.Phase ? 0f : i > boss.Phase ? 1f : boss.HealthRatio;
-            fills[i].sizeDelta = new Vector2(segmentW * k, SegmentH);
-            Color c = FillColor;
-            if (i == boss.Phase && boss.Transitioning)
-                c = Mathf.FloorToInt(Time.time * 12f) % 2 == 0 ? Color.white : new Color(0.45f, 0.47f, 0.55f);
-            fillImages[i].color = c;
+            phase = boss.Phase;
+            health = loss = 1f;
         }
+        float now = Mathf.Clamp01(boss.HealthRatio);
+        if (now < health) lossWait = LossDelay;
+        health = now;
+        if ((lossWait -= Time.deltaTime) <= 0f) loss = Mathf.MoveTowards(loss, now, LossSpeed * Time.deltaTime);
+        loss = Mathf.Max(loss, now);
+        Draw(row == Core ? Core + Mathf.Clamp(phase, 0, 3) : row, now > 0f ? Mathf.Max(1, Mathf.FloorToInt(now * 100f)) : 0, Mathf.FloorToInt(loss * 100f));
+        image.color = boss.Transitioning && Mathf.FloorToInt(Time.time * 12f) % 2 == 0 ? new Color(0.5f, 0.52f, 0.6f) : Color.white;
+    }
+
+    private void Draw(int r, int fill, int lost)
+    {
+        if (r == drawnRow && fill == drawnFill && lost == drawnLoss) return;
+        drawnRow = r;
+        drawnFill = fill;
+        drawnLoss = lost;
+        int bottom = atlasHeight - (r + 1) * H;
+        for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+                int at = (bottom + y) * atlasWidth + x;
+                Color32 need = atlas[at + W * 3];
+                canvas.Pixels[y * W + x] = atlas[at + (fill >= need.r ? W * 2 : lost >= need.g ? W : 0)];
+            }
+        canvas.Show(image);
     }
 }

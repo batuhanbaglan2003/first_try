@@ -107,6 +107,21 @@ Konuşulup yapılmayanlar (kodla karşılaştırıldı):
 6. Arkadaş testi ve yayın.
 7. Bilerek sonraya bırakılanlar: düşman başına ayrı ölüm ve atak çizimleri, 2.5D, GDD "Belki sonra".
 
+## Bitirme planı (25 Aralık, kullanıcının yeni maddeleri; sıra öneri, onay bekliyor)
+Her paket: taslak ya da kısa tasarım → kullanıcı onayı → oyun. İçerikteki hareketler öneridir, onaysız kodlanmaz.
+
+| Paket | İçerik | Durum |
+|---|---|---|
+| 14. Boss can barları ve konuşma kutuları | Beş boss'un her birine kendi oyunundan gelen şekilli bar (bugün hepsi aynı düz beyaz bar). Konuşma kutusu ve balon oyunun tarzında; boss'ların balonu ayrı | [~] 25 Aralık, oyunda (kullanıcı deneyecek): beş bar (`boss_bar_oyun.py`, `BossHud`), boss balonları ve televizyon kutusu (`TalkFrame`). %50 öfke çizgisi yeni barlarda yok |
+| 14b. Ara sahne geçme | Boşluk basılı tutulur, sahne mavi "ileri sar" ekranının arkasında sonuna kadar oynar (kullanıcının ek maddesi) | [~] 25 Aralık, oyunda (`SceneSkip`), kullanıcı deneyecek |
+| 14c. Son boss'la yeniden savaş | Oyun bitince TV'de arcade makinesinin yanına ikinci makine gelir; kazanınca bitiş sahnesi oynamaz (kullanıcının ek maddesi) | [~] 25 Aralık, oyunda (`GameState.Rematch`), kullanıcı deneyecek |
+| 15. Bekçiler | Atılan ve Nişancı iyi, ötekiler boş: Patlayan (yalnız yürüyüp mayın bırakıyor, en öncelikli), Kalkanlı (mermi süngeri), Koşucu, Çağıran, Prizma. Her birine bir büyük, uyarılı hareket | [ ] |
+| 16. Dört renk boss'u | Dev, Vezir, Yarışçı, Mantar: yeni hareketler, öfkede savaşın değişmesi | [ ] |
+| 17. Son boss | Baştan kurulan savaş: her renkte yenilen boss'un oyununa döner, hareketleri ve arena değişir; yüzleri; sonda kendi yüzü | [ ] |
+| 18. Ana menü ve tanıtım | Menü; evdeki silah sandığı, gelişim masası, kapılar, kayıt/çıkış gezilmeden de öğrenilsin (pilot bugün gelişim masasını hiç göstermiyor) | [ ] |
+| 19. Denge turu | Silahlar, canlar, orb kazancı, ses oranları (5c parça 5); 15-17 bittikten sonra | [ ] |
+| 20. Kimlik ve yayın | Oyunun adı, masaüstü ikonu, imleç, pencere adı (bugün `first_try`), tekrar oynama konuşması (J), tarayıcı sürümü, arkadaş testi | [ ] |
+
 ## Sıradaki paketler (19 Aralık, test notlarından kalanlar)
 Kural: tek seferde tek paket. Paket bitince kullanıcı oynar, onaylar, burada kutu işaretlenir, commit.
 Düzen: Claude görev dosyası yazar ve kontrol eder; kodu ve çizimi Antigravity yapar (kod için Claude/GPT, çizim için Gemini modelleri).

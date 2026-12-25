@@ -52,7 +52,7 @@ public class BossSpeech : MonoBehaviour
             intro = P("Hoş geldin! Kaseti beğendin mi?", "Welcome! Did you like the tape?"),
             retry = GameState.Instance.BossLosses[Core] switch
             {
-                1 => P("Geri geldin! Biliyordum.", "You came back! I knew it."),
+                0 or 1 => P("Geri geldin! Biliyordum.", "You came back! I knew it."),
                 2 => P("Geçen sefer de sola kaçmıştın.", "You dodged left last time, too."),
                 _ => P("Bıkmadın. İyi. Ben de bıkmam.", "Still not tired. Good. I never get tired."),
             },
@@ -79,6 +79,7 @@ public class BossSpeech : MonoBehaviour
         foreach (var r in boss.GetComponentsInChildren<SpriteRenderer>())
             if (r.enabled) top = Mathf.Max(top, r.bounds.max.y - boss.transform.position.y);
         voice = cloud.Twin("BossTalk", boss.transform, player, Mathf.Min(top, 3.2f));
+        voice.Boss = id;
         StartCoroutine(id == Core ? CoreFight() : Fight());
     }
 
@@ -86,10 +87,11 @@ public class BossSpeech : MonoBehaviour
     {
         var lib = Sfx.Lib;
         voice.Voice = lib == null ? null : sound switch { 0 => lib.talkBrawler, 1 => lib.talkQueen, 2 => lib.talkRacer, 3 => lib.talkShroom, _ => lib.talkCore };
+        voice.BossColor = boss.ColorType.ToColor(); // Çekirdek'te o anki renk
         voice.ShowBalloon(line);
     }
 
-    private bool Retried => GameState.Instance.BossLosses[id] > 0;
+    private bool Retried => GameState.Instance.BossLosses[id] > 0 || (id == Core && GameState.Instance.Rematch);
 
     private IEnumerator Fight()
     {

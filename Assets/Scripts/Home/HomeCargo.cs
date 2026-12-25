@@ -53,7 +53,7 @@ public class HomeCargo : MonoBehaviour
     private bool holding;     // kaset çocuğun başının üstünde
     private float twitchTimer;
 
-    private static bool Fast => Keyboard.current != null && (Keyboard.current.eKey.isPressed || Keyboard.current.spaceKey.isPressed);
+    private static bool Fast => SceneSkip.On || (Keyboard.current != null && Keyboard.current.eKey.isPressed); // boşluk basılı tutulunca sahne geçilir (SceneSkip)
     private static float Delta => Time.deltaTime * (Fast ? FastRate : 1f);
 
     // Tuval pikseli → dünya

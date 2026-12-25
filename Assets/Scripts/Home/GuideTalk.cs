@@ -2,18 +2,22 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Pilotun ve çocuğun sözleri (GDD 1.1): ara sahnede altta yüzlü kutu (pilot solda, çocuk sağda), oynarken konuşanın üstünde küçük balon.
+// Pilotun ve çocuğun sözleri (GDD 1.1): ara sahnede altta küçük bir televizyon (yüz bir camda, yazı ötekinde, adı kasaya bantlı;
+// pilot solda, çocuk sağda), oynarken konuşanın üstünde küçük balon. Boss'ların balonu kendi biçimindedir (TalkFrame).
 // Yazı harf harf gelir, noktalamada duraksar; yüz cümlenin ifadesini taşır, korkulu yazı titrer. Kutuyu tuş ilerletir (HomeGuide), balon kendiliğinden söner.
 public class GuideTalk : MonoBehaviour
 {
     [SerializeField] private Sprite[] faces;    // pilot: ifade başına ağız kapalı, aralık, açık (TalkLine.Mood)
     [SerializeField] private Sprite[] kidFaces; // çocuk: aynı sıra
 
-    private const float CharsPerSecond = 30f, SlowRate = 0.55f, DotPause = 0.3f, StopPause = 0.42f, CommaPause = 0.16f, HoldTime = 3.2f, TipTime = 5f, FaceRoom = 42f, BoxWidth = 272f;
+    private const float CharsPerSecond = 30f, SlowRate = 0.55f, DotPause = 0.3f, StopPause = 0.42f, CommaPause = 0.16f, HoldTime = 3.2f, TipTime = 5f;
+    private const int BoxWidth = 300;
     private const float Zoom = 4f / 3f; // 1080p'de yazının pikseli tam 4 ekran pikseli
-    static readonly Color Ink = new Color32(0x15, 0x1A, 0x2B, 0xF8), Edge = new Color32(0x8E, 0x96, 0xB8, 0xFF), Light = new Color32(0xF0, 0xEB, 0xDC, 0xFF);
+    static readonly Color Light = new Color32(0xF0, 0xEB, 0xDC, 0xFF);
 
-    private RectTransform layer, box, balloon, tail, pic, mark;
+    private RectTransform layer, box, balloon, tail, pic, mark, glass;
+    private TalkFrame frame, bubble, tip2;
+    private TextMeshProUGUI nameText;
     private Image face;
     private TextMeshProUGUI boxText, balloonText;
     private GameObject arrow;
@@ -27,6 +31,9 @@ public class GuideTalk : MonoBehaviour
     private bool tip; // kendiliğinden kapanan kutu
     private float tipTime, headHeight = 2.05f;
 
+    // Boss'un balonu (0-3 renk boss'u, 4 Çekirdek; -1: evdeki balon) ve rengi
+    public int Boss { get; set; } = -1;
+    public Color BossColor { get; set; }
     public AudioClip Voice { get; set; } // başka biri konuşurken (anne)
     public bool BoxOpen => box.gameObject.activeSelf;
     public bool BalloonOpen => balloon.gameObject.activeSelf;
@@ -39,34 +46,38 @@ public class GuideTalk : MonoBehaviour
     private void Awake()
     {
         layer = (RectTransform)transform;
-        box = Frame("Box", new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(BoxWidth, 38f));
-        pic = Ui.Rect(box, "Face", new Vector2(0f, 0.5f), new Vector2(5f, 0f), new Vector2(30f, 28f));
+        box = Ui.Rect(layer, "Box", new Vector2(0.5f, 0f), new Vector2(0f, 4f), new Vector2(BoxWidth, TalkFrame.BoxHeight));
+        box.localScale = Vector3.one * Zoom;
+        frame = new TalkFrame(box);
+        pic = Ui.At(box, "Face", 0f, 0f, 30f, 28f);
         face = Ui.Image(pic, faces[0], Color.white);
-        boxText = Label(box, new Vector2(FaceRoom, 2f), new Vector2(-16f, -2f), TextAlignmentOptions.Left);
-        mark = Ui.Rect(box, "Arrow", new Vector2(1f, 0f), new Vector2(-6f, 5f), new Vector2(5f, 3f));
-        for (int i = 0; i < 3; i++) Ui.Image(Ui.Rect(mark, "Row" + i, new Vector2(0.5f, 1f), new Vector2(0f, -i), new Vector2(5f - i * 2f, 1f)), null, Light);
+        glass = Ui.At(box, "Glass", 0f, 0f, 36f, 34f); // yüzün üstünden geçen ekran çizgileri
+        TalkFrame.Glass(glass);
+        boxText = Label(box, Vector2.zero, Vector2.zero, TextAlignmentOptions.TopLeft);
+        nameText = Label(box, Vector2.zero, Vector2.zero, TextAlignmentOptions.Center);
+        nameText.color = PixelCanvas.Hex(0x3A3440);
+        nameText.textWrappingMode = TextWrappingModes.NoWrap;
+        mark = Ui.At(box, "Arrow", 0f, 0f, 7f, 4f);
+        for (int i = 0; i < 4; i++) Ui.Image(Ui.Rect(mark, "Row" + i, new Vector2(0.5f, 1f), new Vector2(0f, -i), new Vector2(7f - i * 2f, 1f)), null, Light);
         arrow = mark.gameObject;
 
-        balloon = Frame("Balloon", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(100f, 18f));
+        balloon = Ui.Rect(layer, "Balloon", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(100f, 18f));
+        balloon.localScale = Vector3.one * Zoom;
         balloon.pivot = new Vector2(0f, 0f);
-        balloonText = Label(balloon, new Vector2(6f, 1f), new Vector2(-6f, -1f), TextAlignmentOptions.Left);
-        tail = Ui.Rect(balloon, "Tail", new Vector2(0f, 0f), Vector2.zero, new Vector2(7f, 4f));
+        bubble = new TalkFrame(balloon);
+        tail = Ui.Rect(balloon, "Tail", new Vector2(0f, 0f), Vector2.zero, new Vector2(13f, 6f));
         tail.pivot = new Vector2(0.5f, 1f);
-        for (int i = 0; i < 4; i++) // kutunun alt çizgisini örterek başlar
-        {
-            float w = 7f - i * 2f;
-            Ui.Image(Ui.Rect(tail, "Edge" + i, new Vector2(0.5f, 1f), new Vector2(0f, 1f - i), new Vector2(w, 1f)), null, Edge);
-            if (w > 2f) Ui.Image(Ui.Rect(tail, "Ink" + i, new Vector2(0.5f, 1f), new Vector2(0f, 1f - i), new Vector2(w - 2f, 1f)), null, Ink);
-        }
+        tip2 = new TalkFrame(tail);
+        balloonText = Label(balloon, new Vector2(6f, 1f), new Vector2(-6f, -1f), TextAlignmentOptions.Left);
+        balloonText.textWrappingMode = TextWrappingModes.NoWrap;
         Hide();
     }
 
-    private RectTransform Frame(string name, Vector2 anchor, Vector2 pos, Vector2 size)
+    private void OnDestroy()
     {
-        var rt = Ui.Rect(layer, name, anchor, pos, size);
-        rt.localScale = Vector3.one * Zoom;
-        Ui.Border(Ui.Image(rt, null, Ink), Edge);
-        return rt;
+        frame?.Release();
+        bubble?.Release();
+        tip2?.Release();
     }
 
     private static TextMeshProUGUI Label(RectTransform parent, Vector2 min, Vector2 max, TextAlignmentOptions align)
@@ -101,31 +112,58 @@ public class GuideTalk : MonoBehaviour
         return twin;
     }
 
-    public void ShowBox(TalkLine line)
+    // Pilotun kasadaki adı: tanışana kadar bilinmez, sonra numarası, çocuk ad takınca Bulut
+    private static bool toldNumber;
+    public static bool Unnamed { get; set; } // ad takma konuşması başladı, adı daha söylenmedi
+    private static string PilotName
+    {
+        get
+        {
+            var state = GameState.Instance;
+            bool named = !Unnamed && System.Array.IndexOf(state.Data.sealedTubes, true) >= 0;
+            return named ? Loc.T("Bulut", "Cloud") : toldNumber || state.Data.guideStep != HomeGuide.Meet ? "4812" : "???";
+        }
+    }
+
+    public void ShowBox(TalkLine line) => Open(line, BoxWidth);
+
+    private void Open(TalkLine line, int width)
     {
         Hide();
-        box.sizeDelta = new Vector2(BoxWidth, box.sizeDelta.y);
-        box.anchoredPosition = new Vector2(0f, box.anchoredPosition.y);
         this.line = line;
         kid = line.Kid;
+        if (!kid && line.Text.StartsWith("4812")) toldNumber = true;
+        if (line.Text.Contains(Loc.T("Bulut", "Cloud"))) Unnamed = false;
+        nameText.text = kid ? Loc.T("Sen", "You") : PilotName;
         // Çocuğun yüzü sağda, yazısı solda
-        var side = new Vector2(kid ? 1f : 0f, 0.5f);
-        pic.anchorMin = pic.anchorMax = pic.pivot = side;
-        pic.anchoredPosition = new Vector2(kid ? -5f : 5f, 0f);
-        boxText.rectTransform.offsetMin = new Vector2(kid ? 10f : FaceRoom, 2f);
-        boxText.rectTransform.offsetMax = new Vector2(kid ? -FaceRoom - 8f : -16f, -2f);
-        mark.anchoredPosition = new Vector2(kid ? -FaceRoom + 2f : -6f, 5f);
+        int tape = Mathf.CeilToInt(nameText.GetPreferredValues(nameText.text, 1000f, 100f).x) + 10;
+        frame.Television(width, tape, kid);
+        box.sizeDelta = new Vector2(width, TalkFrame.BoxHeight);
+        box.anchoredPosition = new Vector2(0f, box.anchoredPosition.y);
+        int faceX = TalkFrame.FaceX(width, kid), textX = TalkFrame.TextX(kid), textW = TalkFrame.TextWidth(width), top = TalkFrame.Top;
+        pic.anchoredPosition = new Vector2(faceX + 6f, -top - 11f);
+        glass.anchoredPosition = new Vector2(faceX + 3f, -top - 8f);
+        Put(boxText, textX + 11f, top + 10f, textW - 24f, 34f);
+        Put(nameText, TalkFrame.TapeX(width, tape, kid), top - 7f, tape, 13f);
+        mark.anchoredPosition = new Vector2(textX + textW - 15f, -top - 36f);
         boxText.text = line.Text;
         Begin(box, boxText);
+    }
+
+    private static void Put(TextMeshProUGUI label, float x, float y, float w, float h)
+    {
+        var rt = label.rectTransform;
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
+        rt.anchoredPosition = new Vector2(x, -y);
+        rt.sizeDelta = new Vector2(w, h);
     }
 
     // Oynarken televizyonun başından seslenir: kutu yazısı kadar geniştir, tuş beklemez, kendiliğinden kapanır
     public void ShowTip(TalkLine line, float hold = TipTime)
     {
-        ShowBox(line);
+        float wide = boxText.GetPreferredValues(line.Text, 10000f, 100f).x + TalkFrame.Around;
+        Open(line, Mathf.Clamp(Mathf.CeilToInt(wide * 0.5f) * 2, 130, BoxWidth));
         tipTime = hold;
-        float wide = boxText.GetPreferredValues(line.Text, 10000f, 100f).x + FaceRoom + 22f;
-        box.sizeDelta = new Vector2(Mathf.Min(BoxWidth, Mathf.Ceil(wide * 0.5f) * 2f), box.sizeDelta.y);
         box.anchoredPosition += Vector2.left * 24f; // silah kartını örtmesin
         tip = true;
     }
@@ -137,9 +175,10 @@ public class GuideTalk : MonoBehaviour
         kid = line.Kid;
         string text = Wrap(line.Text);
         balloonText.text = text;
-        balloonText.textWrappingMode = TextWrappingModes.NoWrap;
-        Vector2 size = balloonText.GetPreferredValues(text);
-        balloon.sizeDelta = new Vector2(Mathf.Ceil(size.x) + 13f, Mathf.Ceil(size.y) + 3f);
+        int rows = text.Split('\n').Length, wide = Mathf.CeilToInt(balloonText.GetPreferredValues(text, 10000f, 1000f).x) + 14;
+        balloon.sizeDelta = Boss < 0 ? bubble.Bubble(wide, 5 + 12 * rows) : bubble.BossBubble(Boss, BossColor, wide, 8 + 12 * rows);
+        balloonText.alignment = Boss < 0 ? TextAlignmentOptions.Left : TextAlignmentOptions.Center;
+        if (Boss < 0) tip2.Tail(); else tip2.BossTail(BossColor);
         Begin(balloon, balloonText);
         Place();
     }
@@ -253,9 +292,9 @@ public class GuideTalk : MonoBehaviour
         float half = layer.rect.width * 0.5f - 34f;
         float x = other.position.x <= who.position.x ? at.x - 12f : at.x + 12f - size.x;
         x = Mathf.Clamp(x, -half, half - size.x);
-        float top = layer.rect.height * 0.5f - size.y - (HomeHouse.Current != null ? 8f : 42f); // arenada üst göstergelerin altında
+        float top = layer.rect.height * 0.5f - size.y - (HomeHouse.Current != null ? 8f : BossArena.Current != null ? 72f : 42f); // arenada üst göstergelerin, boss'ta can barının altında
         tail.gameObject.SetActive(at.y + 5f <= top); // konuşan ekranın üstünde kalınca uç onu göstermez
         balloon.anchoredPosition = new Vector2(Mathf.Round(x), Mathf.Round(Mathf.Min(at.y + 5f, top)));
-        tail.anchoredPosition = new Vector2(Mathf.Clamp(Mathf.Round((at.x - x) / Zoom), 7f, balloon.sizeDelta.x - 7f), 0f);
+        tail.anchoredPosition = new Vector2(Mathf.Clamp(Mathf.Round((at.x - x) / Zoom), 7f, balloon.sizeDelta.x - 7f), Boss < 0 ? 1f : TalkFrame.TailOverlap);
     }
 }

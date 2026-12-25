@@ -25,9 +25,8 @@ public class HomeExit : Interactable
     {
         if (Carried >= 0) { StartCoroutine(Place(Carried)); return; }
         if (!Open) return;
-        GameState.Instance.PendingBoss = GameState.CoreBoss;
         Sfx.Play(Sfx.Lib?.portalEnter);
-        SceneLoader.LoadBoss();
+        GameState.Instance.FightCore();
     }
 
     private IEnumerator Place(int color)

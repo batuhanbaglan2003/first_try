@@ -460,6 +460,7 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
   - **Sarı:** 3 kollu, seyrek, dönen mermi sarmalı (kollar arasında geniş boşluk).
   - **Yeşil:** 6 sn'de bir arenaya 9 mayın saçar; 3,5 sn'de bir 3 Koşucu çağırır ve etrafına yavaş 10'lu halka atar.
 - Üstte boss'un can barı, aşama renklerine bölünmüş. İlk aşama (kırmızı) en sağdadır: bar bütün olarak sağdan sola azalır.
+- **Boss barları ve balonları (karar, 25 Aralık 2026):** Her boss'un barı kendi oyunundan gelir ve kendi rengindedir (HUD'da renk olmaz kuralının tek istisnası): Dev dikenli dövüş barı, Vezir piyonları tek tek giden satranç suru, Yarışçı damalı bayraklı devir göstergesi, Mantar yavruları solan sap, Çekirdek ortada kendisi ve dört tüp. Yeni giden can kısa süre beyaz kalır. Balonları da kendi biçimindedir. Taslak: `docs/mockups/5d/bar/`.
 - **Yenilince:** Beyaz bir patlama, son sahne (12.0), ardından odaya dönüş. Arcade masası açılır.
 - **Yenilirse (0.26):** Ortada küçük bir panel (0.39'dan beri monitör kasalı) çıkar: "Tekrar dene" (aynı boss baştan başlar) ve "Odaya dön (3)". 3 sn içinde seçilmezse odaya dönülür (geri sayım düğmede yazar). Tüpler dolu ve kapı açık kalır. Renk boss'larında da aynıdır.
 - Boss'u yenmek kalıcı bir güç vermez.
@@ -486,6 +487,7 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 
 - Salondaki arcade makinesi final boss yenilene kadar kilitlidir: çevresine birkaç kat zincir dolanır, iki asma kilit asılıdır, ekranı ve tabelası sönüktür. E'ye basınca sarsılır. Boss yenildikten sonra çocuk ilk yaklaştığında zincir yere düşer, ekran yanar, zincirle kilit birkaç saniye sonra kaybolur.
 - **TV'den giriş:** Kaset seçiminin altında küçük bir arcade makinesi durur; S ile inilir, W ile kasetlere dönülür. Bu makine de bitmiş kasetlerdeki arcade kanalı da final boss'a kadar zincirlidir.
+- **Son boss'la yeniden savaş (karar, 25 Aralık 2026):** Oyun bitince TV'de arcade makinesinin sağına ikinci makine gelir, camında Çekirdek'in yüzü vardır (S ile inilir, D ile geçilir). Buradan ya da dış kapıdan yeniden savaşılınca bitiş sahnesi bir daha oynamaz, doğruca eve dönülür.
 - E ile girilir. Silah standındaki tura götürme seçimiyle normal arenaya girilir: rastgele düzen, raundlar, dalgalar, Bekçi.
 - Renkli silahların mermisi sınırsızdır. Orb düşmez, cüzdana bir şey gitmez, dalga bonusu ve çıkış kapısı yoktur. Dalga bitince 4 sn ara, sonra yeni harita ve sonraki dalga. HUD'da orb sayaçlarının yerinde "ARCADE · En iyi: ..." yazar.
 - Standlardan alınan bütün yükseltmeler arcade'de de geçerlidir.
@@ -558,6 +560,8 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 - **Can barı (0.38):** Beyaz, tarama çizgili, 6 dilimli bar, yanında can sayısı; arayüz oyunun dört rengini kullanmaz. Hasar alınca giden kısım kırmızı-beyaz karlanır, kısa bekleyip erir, bar bir an sıçrar ve TV parazitlenir. Can %25'in altındayken bar ve sayı kırmızı, TV karlı.
 - **Silah kartları:** Sağ altta yelpaze şeklinde 3 kart. Seçili silah önde ve büyük. Kartın üstünde tuş numarası, kenarı silahın renginde, altında o rengin eldeki değeri. Orb'u biten kart grileşir.
 - **Oda:** Renkli kapıların doluluk sayısı sadece oyuncu o kapının önündeyken görünür (dolgu zaten anlatıyor). Üst şeridin ortasında kutusuz cüzdan (0.28) (her rengin önünde küçük orb ikonu, sabit aralıklı), sağı şimdilik boş (ileride ses ve müzik düğmeleri). Odada rekor yazmaz; arcade rekoru masaya yaklaşınca ipucunda yazar.
+- **Ara sahne geçme (karar, 25 Aralık 2026):** Ara sahnelerde boşluk tuşu basılı tutulunca sahne geçilir; ipucu sahne başında birkaç saniye görünür. E eskisi gibi hızlandırır ve konuşmayı ilerletir.
+- **Konuşma kutusu (karar, 25 Aralık 2026):** Küçük bir televizyon: yüz bir camda, yazı ötekinde, konuşanın adı kasaya bantlı. Pilotun adı tanışana kadar "???", sonra "4812", çocuk ad takınca "Bulut".
 - **Silah standı ekranı (0.18):** Sol üstte başlık, sağ üstte ikonlu cüzdan. Solda, silah kartlarının altında tura götürülenler: arenadaki gibi 1-5 numaralı ikonlu kartlar (1 temel silah, 2-5 renkler; tıklayınca o silah seçilir). En üstte 4 renk sekmesi (Red / Blue / Yellow / Green; tıklanır ya da Q / E ile değişir, tuş yazmaz); 0.20'den beri sekmeler üstte, tura götürülenler altta. Seçili sekmede sadece o rengin 3 silahı büyük ikon kartları olarak durur: koyu gövde, silahın renginde ince kenar, ortada ikon, altında ad ve durum (Unlocked / EQUIPPED / fiyat); seçili kart beyaz kalın kenarlı, turadaki kartın üstünde renkli çizgi. Sağda seçili silahın ayrıntısı: ad, açıklama, değerler, açma ya da tura götürme, geliştirmeler. Kapat düğmesi ayrıntı panelinin altında ortada.
 - **Oda, TV'li alt panel (0.72):** TV-yüz, konsola takılan oyun kaseti biçiminde dört orb sayacı (renk şeritli etiket, altın uçlar) ve gerçek ses ayarı (müzik ve efekt ayrı). Eve dönerken orb'lar bu kasetlere uçar.
 - **Menü stili:** Arenadaki duvarlar gibi: koyu gövde, ince renkli kenar. Düğmeler de bu stilde.

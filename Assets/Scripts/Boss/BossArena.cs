@@ -203,7 +203,7 @@ public class BossArena : MonoBehaviour
 
     private void BackToHub()
     {
-        GameState.Instance.HubNote = boss.Solo
+        GameState.Instance.HubNote = boss.Solo || GameState.Instance.Rematch
             ? (Loc.En ? $"{boss.DisplayName} won." : $"{boss.DisplayName} kazandı.")
             : Loc.T("Kapı hâlâ açık.", "The door is still open.");
         GameState.Instance.Died = true;
@@ -246,6 +246,14 @@ public class BossArena : MonoBehaviour
         if (boss.Solo)
         {
             GameState.Instance.SealTube(boss.StartColor);
+            yield return new WaitForSeconds(2.5f);
+            SceneLoader.LoadHome();
+            yield break;
+        }
+
+        // Yeniden savaş: bitiş sahnesi oynamaz, doğruca eve
+        if (GameState.Instance.Rematch)
+        {
             yield return new WaitForSeconds(2.5f);
             SceneLoader.LoadHome();
             yield break;

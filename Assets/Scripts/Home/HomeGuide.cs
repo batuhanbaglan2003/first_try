@@ -54,8 +54,8 @@ public class HomeGuide : MonoBehaviour
     private static int pausedFrame;
 
     private Transform Kid => child.transform;
-    private static bool Fast => Keyboard.current != null && (Keyboard.current.eKey.isPressed || Keyboard.current.spaceKey.isPressed);
-    private static bool Pressed => Time.frameCount > pausedFrame + 1 && !GamePause.IsPaused && ((Keyboard.current != null && (Keyboard.current.eKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame))
+    private static bool Fast => SceneSkip.On || (Keyboard.current != null && Keyboard.current.eKey.isPressed); // boşluk basılı tutulunca sahne geçilir (SceneSkip)
+    private static bool Pressed => SceneSkip.On || Time.frameCount > pausedFrame + 1 && !GamePause.IsPaused && ((Keyboard.current != null && (Keyboard.current.eKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame))
         || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame));
 
     private void Awake()
@@ -715,6 +715,7 @@ public class HomeGuide : MonoBehaviour
         if (won)
         {
             won = false;
+            GuideTalk.Unnamed = Sealed == 1;
             return AfterWin(Sealed);
         }
         for (int c = 0; c < 4; c++)

@@ -38,9 +38,9 @@ public class HomeEnding : MonoBehaviour
     private int first, count; // ekranda dönen kareler
     private float frameTime;
 
-    private static bool Fast => Keyboard.current != null && (Keyboard.current.eKey.isPressed || Keyboard.current.spaceKey.isPressed);
+    private static bool Fast => SceneSkip.On || (Keyboard.current != null && Keyboard.current.eKey.isPressed); // boşluk basılı tutulunca sahne geçilir (SceneSkip)
     private static float Step => Time.deltaTime * (Fast ? FastRate : 1f);
-    private static bool Pressed => !GamePause.IsPaused && ((Keyboard.current != null && (Keyboard.current.eKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame))
+    private static bool Pressed => SceneSkip.On || !GamePause.IsPaused && ((Keyboard.current != null && (Keyboard.current.eKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame))
         || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame));
 
     public static IEnumerator Wait(float time)

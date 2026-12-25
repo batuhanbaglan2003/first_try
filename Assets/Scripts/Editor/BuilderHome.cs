@@ -257,6 +257,13 @@ public static partial class PrototypeBuilder
             arcade.sprite = Arcade("Locked");
             arcade.sortingOrder = 601;
             arcade.sharedMaterial = UnlitMaterial;
+            var core = new GameObject("Core").AddComponent<SpriteRenderer>(); // oyun bitince görünür
+            core.transform.SetParent(menu.transform, false);
+            core.sortingOrder = 601;
+            core.sharedMaterial = UnlitMaterial;
+            core.enabled = false;
+            SetRefs(seat, ("core", core));
+            SetSprites(seat, "coreFrames", AsepriteLayer("HomeTvCore", "Core", 4, center, 80f));
             SetRefs(seat, ("replay", BuildHomeReplay(menu.transform)), ("arcade", arcade), ("arcadeOpen", Arcade("Open")));
         }
         so.Update();

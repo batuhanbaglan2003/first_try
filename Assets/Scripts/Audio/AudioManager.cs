@@ -63,7 +63,7 @@ public class AudioManager : MonoBehaviour
     private readonly System.Collections.Generic.Dictionary<AudioClip, float> lastPlayed = new();
     private bool Ready(AudioClip clip)
     {
-        if (clip == null) return false;
+        if (clip == null || SceneSkip.On) return false; // sahne ileri sarılırken sessiz
         float now = Time.unscaledTime;
         if (lastPlayed.TryGetValue(clip, out float last) && now - last < Gap) return false;
         lastPlayed[clip] = now;
