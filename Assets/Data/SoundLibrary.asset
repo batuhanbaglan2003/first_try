@@ -54,9 +54,28 @@ MonoBehaviour:
   talkShroom: {fileID: 8300000, guid: 5d547aab9d8fe7947a873354122afa45, type: 3}
   talkCore: {fileID: 8300000, guid: 5cbdec6c31f04b244b5f22675bdfea2d, type: 3}
   homeMusic: {fileID: 8300000, guid: ce0ba4f2b841d0c46817d4cd4cc96884, type: 3}
-  arenaMusic: {fileID: 8300000, guid: 661d1a1d42a8e0e409314b9264dc1892, type: 3}
-  arenaRunMusic: {fileID: 8300000, guid: e5fefd5cbae0f6848abf73e47fbe0a0b, type: 3}
-  arenaNightMusic: {fileID: 8300000, guid: eeba6d514da232142b25906e8f24891d, type: 3}
+  intros:
+  - {fileID: 8300000, guid: bfd4c463fcdfbe740ac0470f516685d0, type: 3}
+  - {fileID: 8300000, guid: e1c0771613e095c49942d5883fffb220, type: 3}
+  - {fileID: 8300000, guid: 1b31aa9a0f6803344b47b570aa529592, type: 3}
+  - {fileID: 8300000, guid: 9d02ce29eaa7cb847be485ab4bc3d119, type: 3}
+  - {fileID: 8300000, guid: 124dc29570ce20c44a3641644ff797fa, type: 3}
+  - {fileID: 8300000, guid: feea990fc94b6c640b2708519e86483c, type: 3}
+  - {fileID: 8300000, guid: 72214d4396ed1d44eb08a73baff97fc1, type: 3}
+  - {fileID: 8300000, guid: ee490a1b77b19a44a8cfe132ebdbf652, type: 3}
+  - {fileID: 8300000, guid: 0170e3da6a7f7024da7d40acf466a0a0, type: 3}
+  - {fileID: 8300000, guid: 81e5549267ad03a48b0c2367d49b7544, type: 3}
+  - {fileID: 8300000, guid: 1190d713a5891d74ba00c654fabb4eb3, type: 3}
+  - {fileID: 8300000, guid: 4c373dd80b5c93a4a9312a95a8d7f021, type: 3}
+  arenaSongs:
+  - {fileID: 8300000, guid: eeba6d514da232142b25906e8f24891d, type: 3}
+  - {fileID: 8300000, guid: f6d53091621576649a8869ea3ed34ff4, type: 3}
+  - {fileID: 8300000, guid: b10c070c3fbebac4b978dc498290f0a5, type: 3}
+  - {fileID: 8300000, guid: e5fefd5cbae0f6848abf73e47fbe0a0b, type: 3}
+  - {fileID: 8300000, guid: 762d57b1c5c34264f8d6610875d2d818, type: 3}
+  - {fileID: 8300000, guid: 26344ab786243ec4faa4492262cbecfd, type: 3}
+  - {fileID: 8300000, guid: dcca9be181d2d0a489246c6febf4bfae, type: 3}
+  - {fileID: 8300000, guid: b2bf41f5f9eb1844a8ef8588a1eaccac, type: 3}
   bossBrawlerMusic: {fileID: 8300000, guid: adc9c04419baac8408e6518c5bd83f36, type: 3}
   bossRacerMusic: {fileID: 8300000, guid: b7a6e9f9e5768354ab23351ecee756b1, type: 3}
   bossShroomMusic: {fileID: 8300000, guid: 1062d46de3edc714c912d19e0b082ce6, type: 3}

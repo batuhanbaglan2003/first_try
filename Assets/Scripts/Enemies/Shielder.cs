@@ -78,7 +78,7 @@ public class Shielder : Enemy
             if (prev > LungeWarn && lungeTimer <= LungeWarn)
             {
                 lungeDir = toPlayer.sqrMagnitude > 0.001f ? toPlayer.normalized : facing;
-                Sfx.Play(Sfx.Lib?.dashWarning, 0.6f);
+                Sfx.Warn(0.6f);
             }
             if (lungeTimer > 0f && lungeTimer <= LungeWarn)
             {

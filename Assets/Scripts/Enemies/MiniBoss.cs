@@ -229,7 +229,7 @@ public class MiniBoss : Enemy
         Vector2 dest = PickPerch();
         Color c = ColorType.ToColor();
         ArenaFx.Instance?.Mark(dest, c, fade, 2.2f);
-        Sfx.Play(Sfx.Lib?.dashWarning, 0.5f);
+        Sfx.Warn(0.5f);
         for (float t = 0f; t < fade; t += Time.deltaTime)
         {
             float k = t / fade;
@@ -278,7 +278,7 @@ public class MiniBoss : Enemy
         float aim = AngleOf(ToPlayer);
         float aimTime = SnipeAim * Pace;
         AttackPose(aimTime + SnipeFire);
-        Sfx.Play(Sfx.Lib?.dashWarning, 0.6f);
+        Sfx.Warn(0.6f);
         for (float t = 0f; t < aimTime; t += Time.deltaTime)
         {
             bool locked = t >= aimTime - SnipeLock;
@@ -368,7 +368,7 @@ public class MiniBoss : Enemy
             spots.Add(p);
             ArenaFx.Instance?.Mark(p, ColorType.ToColor(), 0.5f, 1.2f);
         }
-        Sfx.Play(Sfx.Lib?.dashWarning, 0.4f);
+        Sfx.Warn(0.4f);
         for (float t = 0f; t < 0.5f; t += Time.deltaTime)
         {
             HoverStep(HiveSpeed * 0.5f, HiveRange);
@@ -414,7 +414,7 @@ public class MiniBoss : Enemy
             fx?.Flash(body.position, p, Color.Lerp(c, Color.white, 0.3f), 0.08f, 0.12f);
             fx?.AcidPool(p, PoolRadius, PoolDelay, PoolTime, c, playerHealth);
         }
-        Sfx.Play(Sfx.Lib?.dashWarning, 0.5f);
+        Sfx.Warn(0.5f);
         yield return Hover(0.7f, 1.1f, 4f, 0.5f);
         if (cycle % 2 == 1) Ring(8, 3.5f);
     }

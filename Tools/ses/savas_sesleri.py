@@ -37,7 +37,7 @@ SES = {
  'hit':         ('İsabet', .10, 7000, lambda: mix(tone(440, 220, .05, H, .5), noise(.05, 800, 8000, .4, hold=6))),
  'enemyDeath':  ('Düşman ölümü', .14, 6500, lambda: mix(noise(.24, 300, 7000, .8, hold=14, curve=4), tone(600, 120, .20, H, .35))),
  'explosion':   ('Patlama', .16, 4200, lambda: mix(noise(.34, 220, 4200, 1.0, hold=22, curve=4), tone(380, 120, .16, H, .25))),
- 'dashWarning': ('Saldırı uyarısı', .10, 6000, lambda: seq((880, 1175), .07, Q, .08)),
+ 'dashWarning': ('Saldırı uyarısı', .16, 6000, lambda: seq((880, 1175), .07, Q, .08)),
  'dash':        ('Atılma', .10, 5000, lambda: mix(noise(.13, 500, 5000, .7, att=.015, hold=5, curve=3), tone(380, 900, .10, Q, .25, curve=1.5))),
  'playerHurt':  ('Hasar alma', .16, 5000, lambda: mix(tone(330, 160, .11, H, .5, curve=2), tone(260, 130, .14, H, .5, start=.10, curve=3))),
  'playerDeath': ('Ölüm', .15, 5000, lambda: seq((659, 523, 440, 330, 262), .10, H, .32)),

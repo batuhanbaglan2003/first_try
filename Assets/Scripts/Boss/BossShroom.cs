@@ -139,7 +139,7 @@ public class BossShroom : FinalBoss
             Vector2 aim = i == 0 ? Predict(1.2f) : PlayerPos + (Vector2)(Quaternion.Euler(0f, 0f, off + (i - 1) * 360f / (count - 1)) * Vector2.right) * 3f;
             StartCoroutine(SporeBall(Clamp(aim), c));
         }
-        Sfx.Play(Sfx.Lib?.dashWarning, 0.5f);
+        Sfx.Warn(0.5f);
         yield return new WaitForSeconds(0.6f);
     }
 

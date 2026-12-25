@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -67,6 +68,16 @@ public static partial class PrototypeBuilder
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 
+    // Müzik açılmadan bellekte durur
+    static void KeepCompressed(string file)
+    {
+        if (AssetImporter.GetAtPath(file) is not AudioImporter imp || imp.defaultSampleSettings.loadType == AudioClipLoadType.CompressedInMemory) return;
+        var set = imp.defaultSampleSettings;
+        set.loadType = AudioClipLoadType.CompressedInMemory;
+        imp.defaultSampleSettings = set;
+        imp.SaveAndReimport();
+    }
+
     // Ses yöneticisi ve kütüphanesi (GDD 15). Kütüphane sadece yoksa oluşturulur, sesler sonra elle eklenir.
     // Sesler (GDD 15): Assets/Audio/Sfx içindeki dosya adı, SoundLibrary alanının adıdır; silah atışları "at_<silah dosyası>".
     // Müzikler Assets/Audio/Music içinde. Dosyaları Tools/ses/savas_sesleri.py ve muzik.py üretir.
@@ -81,18 +92,17 @@ public static partial class PrototypeBuilder
             if (f.FieldType != typeof(AudioClip)) continue;
             bool song = f.Name.EndsWith("Music");
             string file = song ? "Assets/Audio/Music/" + f.Name + ".ogg" : dir + f.Name + ".wav";
-            if (song && AssetImporter.GetAtPath(file) is AudioImporter imp && imp.defaultSampleSettings.loadType != AudioClipLoadType.CompressedInMemory)
-            {
-                var set = imp.defaultSampleSettings; // müzik açılmadan bellekte durur
-                set.loadType = AudioClipLoadType.CompressedInMemory;
-                imp.defaultSampleSettings = set;
-                imp.SaveAndReimport();
-            }
+            if (song) KeepCompressed(file);
             var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(file);
             if (clip == null) { missing += f.Name + " "; continue; }
             f.SetValue(lib, clip);
             n++;
         }
+        AudioClip[] Songs(string folder) => AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/Audio/Music/" + folder }).Select(AssetDatabase.GUIDToAssetPath).OrderBy(p => p)
+            .Select(p => { KeepCompressed(p); return AssetDatabase.LoadAssetAtPath<AudioClip>(p); }).ToArray();
+        lib.arenaSongs = Songs("Arena");
+        lib.intros = Songs("Giris");
+        n += lib.arenaSongs.Length + lib.intros.Length;
         EditorUtility.SetDirty(lib);
         foreach (var guid in AssetDatabase.FindAssets("t:WeaponData", new[] { "Assets/Data/Weapons" }))
         {

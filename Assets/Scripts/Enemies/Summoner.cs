@@ -75,7 +75,7 @@ public class Summoner : Enemy
                     m.SetOrbit(this, a, RingRadius);
                     minions.Add(m);
                 }
-                Sfx.Play(Sfx.Lib?.dashWarning, 0.5f);
+                Sfx.Warn(0.5f);
             }
             else if (spawner != null)
             {
@@ -83,7 +83,7 @@ public class Summoner : Enemy
                 int room = MaxLive - LiveMinions();
                 if (room >= 1) minions.Add(spawner.SpawnMinion(body.position + side, ColorType));
                 if (room >= 2) minions.Add(spawner.SpawnMinion(body.position - side, ColorType));
-                Sfx.Play(Sfx.Lib?.dashWarning, 0.4f);
+                Sfx.Warn(0.4f);
             }
         }
     }

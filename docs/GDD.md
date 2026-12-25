@@ -749,7 +749,7 @@ Ses en son aşamada eklenir.
 - **Ev sesleri (25 Aralık 2026):** Aynı dokuda ama yumuşak ve tok: adım, kapı, kaset, kutu, televizyon cızırtısı ve evdeki her eşyanın kendi sesi (`Tools/ses/ev_sesleri.py`, `Assets/Audio/Ev/`). Konuşurken harfler tıkırdar; pilotun, çocuğun ve annenin sesi farklıdır. Dış kapının arkası kısa, yumuşak iki vuruştur.
 
 - **Efektler:** Her silahın kendi atış sesi, isabet, düşman ölümü, patlama, atılma uyarısı, orb toplama, tüpe orb akışı, tüp dolma, silah açma, portal girişi, oyuncu hasarı, ölüm.
-- **Müzik (karar, 25 Aralık 2026):** Özgün konsol müzikleri, Undertale havasında. Ev sakin ve hüzünlü, arenada üç hızlı müzik (her yeni haritada sıradaki), beş boss'un her birine ayrı tema. Ortak dört notalık ezgi (3-2-5-1) evde, arenada ve her boss'ta başka bir kılıkta döner. Geçişler yumuşak; ölünce müzik kısılır, boss yenilince susar. Besteler `Tools/ses/muzik.py`, FamiStudio ile çalınır; dosyalar `Assets/Audio/Music/`.
+- **Müzik (karar, 25 Aralık 2026):** Özgün konsol müzikleri, Undertale havasında. Ev sakin ve hüzünlü, arenada sakinden serte sekiz müzik (1. dalga ilk üçü, 2-3. dalga ortadaki üçü, 4-5. dalga son üçü, sonra son beşi karışık; hepsinde vuruş baştan sona sürer, durağan bölüm yok), beş boss'un her birine ayrı tema. Ortak dört notalık ezgi (3-2-5-1) evde yavaş, arenada Yürek'te, son boss'ta hızlı ve sert döner; ötekilerde kısa bir anı olarak geçebilir. Geçişler yumuşak; ölünce müzik kısılır, boss yenilince susar. Besteler `Tools/ses/muzik.py`, FamiStudio ile çalınır; dosyalar `Assets/Audio/Music/`.
 - **Not:** WebGL'de ses ancak oyuncunun ilk tıklamasından sonra başlar. Odadaki ilk etkileşim bunu karşılar.
 
 ---

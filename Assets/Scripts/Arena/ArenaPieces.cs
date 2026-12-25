@@ -265,7 +265,7 @@ public class ArenaPieces : MonoBehaviour
                 {
                     g.closed = true;
                     layout.SetWallCells(g.cells, true);
-                    Sfx.Play(Sfx.Lib?.dashWarning, 0.25f);
+                    Sfx.Play(Sfx.Lib?.dashWarning, 0.16f);
                 }
             }
             else if (!wantClosed && g.closed)

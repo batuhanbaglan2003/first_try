@@ -284,7 +284,7 @@ public class WaveSpawner : MonoBehaviour
         Vector2 center = player.position;
         Vector2 radius = viewHalfSize + new Vector2(1.5f, 1.5f);
         float off = Random.Range(0f, 360f);
-        Sfx.Play(Sfx.Lib?.dashWarning, 0.7f);
+        Sfx.Warn(0.7f);
         for (int i = 0; i < n; i++)
         {
             float a = (off + i * 360f / n + Random.Range(-6f, 6f)) * Mathf.Deg2Rad;

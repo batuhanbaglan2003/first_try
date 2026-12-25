@@ -515,7 +515,7 @@ public class FinalBoss : Enemy
         var beams = new SpriteRenderer[3];
         for (int i = 0; i < 3; i++) beams[i] = AddLine(ColorType.ToColor(), 0.06f);
 
-        Sfx.Play(Sfx.Lib?.dashWarning, 0.6f);
+        Sfx.Warn(0.6f);
         for (float t = 0f; t < BeamWarn; t += Time.deltaTime)
         {
             Color c = Color.Lerp(ColorType.ToColor(), Color.white, 0.3f);
@@ -623,7 +623,7 @@ public class FinalBoss : Enemy
             arena.SpawnMinion(body.position - ToPlayer.normalized * (BodyRadius + 0.6f), ColorType);
             float off = UnityEngine.Random.Range(0f, 360f);
             for (int k = 0; k < GreenRing; k++) Shoot(off + k * 360f / GreenRing, 3.5f);
-            Sfx.Play(Sfx.Lib?.dashWarning, 0.4f);
+            Sfx.Warn(0.4f);
         }
     }
 
@@ -639,7 +639,7 @@ public class FinalBoss : Enemy
             fx.Flash(body.position, pos, Color.Lerp(c, Color.white, 0.3f), 0.08f, 0.12f);
             fx.DropMine(pos, c, MineArm, damage: 2); // 36 can
         }
-        Sfx.Play(Sfx.Lib?.dashWarning, 0.5f);
+        Sfx.Warn(0.5f);
     }
 
     // Duvardan, sütundan ve boss'un gövdesinden uzak rastgele bir yer
@@ -721,7 +721,7 @@ public class FinalBoss : Enemy
         moveVelocity = Vector2.zero;
         Color c = ColorType.ToColor();
         ArenaFx.Instance?.Mark(dest, c, fade, 3f);
-        Sfx.Play(Sfx.Lib?.dashWarning, 0.5f);
+        Sfx.Warn(0.5f);
         for (float t = 0f; t < fade; t += Time.deltaTime)
         {
             float k = t / fade;
@@ -757,7 +757,7 @@ public class FinalBoss : Enemy
         float aimTime = SnipeAim * Pace + 0.25f;
         AttackPose(aimTime + SnipeFire); // nişan çizimi
         float hidden = 0f;
-        Sfx.Play(Sfx.Lib?.dashWarning, 0.6f);
+        Sfx.Warn(0.6f);
         for (float t = 0f; t < aimTime; t += Time.deltaTime)
         {
             bool locked = t >= aimTime - SnipeLock;

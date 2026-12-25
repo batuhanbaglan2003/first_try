@@ -178,7 +178,7 @@ public class BossQueen : FinalBoss
 
         AttackPose(LineWarn + LineFire);
         PoseAs("cast", LineWarn + LineFire);
-        Sfx.Play(Sfx.Lib?.dashWarning, 0.5f);
+        Sfx.Warn(0.5f);
         for (float t = 0f; t < LineWarn; t += Time.deltaTime)
         {
             Color lc = c;

@@ -316,7 +316,7 @@ public class RoundManager : MonoBehaviour
     {
         var layout = ArenaLayout.Instance;
         if (layout != null) layout.Change(Wave);
-        if (AudioManager.Instance != null) AudioManager.Instance.NextArenaMusic();
+        if (AudioManager.Instance != null) AudioManager.Instance.NextArenaMusic(Wave);
         string map = layout != null ? ArenaLayout.NameOf(layout.Current) : "";
         Announce(WaveTitle(), replayWaves ? map : tracker.Arcade ? $"Arcade · {map}" : Loc.T("Orb değeri: ", "Orb value: ") + OrbValue + (map != "" ? " · " + map : ""));
     }

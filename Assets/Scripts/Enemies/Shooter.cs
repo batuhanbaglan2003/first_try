@@ -120,7 +120,7 @@ public class Shooter : Enemy
             sweepT = 0f;
             sweepHit = false;
             sweepLine = ArenaFx.Instance.MakeLine(ColorType.ToColor(), 0.06f, 7);
-            Sfx.Play(Sfx.Lib?.dashWarning, 0.6f);
+            Sfx.Warn(0.6f);
         }
         sweepT += Time.fixedDeltaTime;
         body.linearVelocity = Vector2.zero;

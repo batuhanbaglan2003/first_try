@@ -39,12 +39,17 @@ public class SoundLibrary : ScriptableObject
 
     [Header("Müzik")]
     public AudioClip homeMusic;
-    public AudioClip arenaMusic;      // arenada üçü sırayla: her yeni haritada sıradaki
-    public AudioClip arenaRunMusic;
-    public AudioClip arenaNightMusic;
+    public AudioClip[] intros;     // Music/Giris: müziğin bir kez çalan girişi, dosya adı müziğinkiyle aynı
+    public AudioClip[] arenaSongs; // Assets/Audio/Music/Arena: dosya adındaki numara sakinden serte sıralar
     public AudioClip bossBrawlerMusic;
     public AudioClip bossRacerMusic;
     public AudioClip bossShroomMusic;
     public AudioClip bossQueenMusic;
     public AudioClip bossCoreMusic;
+
+    public AudioClip IntroOf(AudioClip song)
+    {
+        foreach (var i in intros) if (i != null && song != null && i.name == song.name) return i;
+        return null;
+    }
 }

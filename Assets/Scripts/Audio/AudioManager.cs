@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -17,7 +19,7 @@ public class AudioManager : MonoBehaviour
 
     private AudioSource sfx;
     private AudioSource lowSfx; // aynı sesin kalın hâli (örn. büyük orb toplama)
-    private AudioSource music;
+    private AudioSource music, intro; // giriş bir kez çalar, bitince müzik döner
 
     private void Awake()
     {
@@ -34,6 +36,7 @@ public class AudioManager : MonoBehaviour
         lowSfx.pitch = 0.7f;
         music = gameObject.AddComponent<AudioSource>();
         music.loop = true;
+        intro = gameObject.AddComponent<AudioSource>();
         AudioListener.volume = 1f;
         ApplyVolumes();
 
@@ -94,17 +97,24 @@ public class AudioManager : MonoBehaviour
     {
         if (library == null) return;
         if (sceneName == SceneLoader.Boss) FadeMusic(0f); // hangi boss olduğunu BossArena bilir
-        else if (sceneName == SceneLoader.Arena) NextArenaMusic();
+        else if (sceneName == SceneLoader.Arena) NextArenaMusic(1);
         else PlayMusic(library.homeMusic, HomeLevel);
     }
 
-    // Arenanın üç müziği sırayla: her turda ve her yeni haritada sıradaki (RoundManager.NextMap)
-    private int arenaSong = -1;
-    public void NextArenaMusic()
+    // Arena müzikleri dosya adına göre sakinden serte dizilidir, dalga ilerledikçe sertleri çalar (RoundManager.NextMap).
+    // Uygun olanların en uzun süredir çalmayanlarından biri seçilir: aynı müzik art arda gelmez
+    private readonly List<AudioClip> arenaRest = new List<AudioClip>(); // başta en uzun süredir çalmayan
+    public void NextArenaMusic(int wave)
     {
-        if (library == null) return;
-        arenaSong = (arenaSong + 1) % 3;
-        PlayMusic(arenaSong == 0 ? library.arenaMusic : arenaSong == 1 ? library.arenaRunMusic : library.arenaNightMusic);
+        if (library == null || library.arenaSongs.Length == 0) return;
+        if (arenaRest.Count == 0) arenaRest.AddRange(library.arenaSongs.OrderBy(_ => Random.value));
+        int from = wave <= 1 ? 0 : wave <= 3 ? 3 : wave <= 5 ? 5 : 3, to = wave <= 1 ? 3 : wave <= 3 ? 6 : 8; // 6. dalgadan sonra beşi birden, uzun turda sıkmasın
+        var fit = arenaRest.FindAll(s => { int i = System.Array.IndexOf(library.arenaSongs, s); return i >= from && i < to; });
+        if (fit.Count == 0) fit = arenaRest;
+        var song = fit[Random.Range(0, (fit.Count + 1) / 2)];
+        arenaRest.Remove(song);
+        arenaRest.Add(song);
+        PlayMusic(song);
     }
 
     // Müzik efektlerin altında kalır; ev müziği zaten kısık bestelendiği için oranı daha yüksek
@@ -123,6 +133,13 @@ public class AudioManager : MonoBehaviour
         fadeTarget = 0f;
     }
 
+    // Uyarı sesi duyulsun: müzik kısa süre geri çekilir
+    const float DuckLevel = 0.4f, DuckTime = 0.35f, DuckIn = 0.05f, DuckOut = 0.5f;
+    private float duck = 1f, duckUntil;
+    public void Duck() => duckUntil = Time.unscaledTime + DuckTime;
+
+    private void ApplyMusicVolume() => music.volume = intro.volume = MusicVolume * musicLevel * fade * duck;
+
     // Çalan müziği kısar: 0 susturur. Sonraki PlayMusic yeniden açar
     public void FadeMusic(float target)
     {
@@ -132,16 +149,27 @@ public class AudioManager : MonoBehaviour
 
     private void Update()
     {
-        if (fade != fadeTarget)
+        float duckTarget = Time.unscaledTime < duckUntil ? DuckLevel : 1f;
+        if (fade != fadeTarget || duck != duckTarget)
         {
             fade = Mathf.MoveTowards(fade, fadeTarget, Time.unscaledDeltaTime / FadeTime);
-            music.volume = MusicVolume * musicLevel * fade;
+            duck = Mathf.MoveTowards(duck, duckTarget, Time.unscaledDeltaTime / (duckTarget < duck ? DuckIn : DuckOut));
+            ApplyMusicVolume();
         }
         if (fade > 0f || nextClip == null) return;
+        music.Stop();
+        intro.Stop();
         music.clip = nextClip;
+        intro.clip = library.IntroOf(nextClip);
         musicLevel = nextLevel;
         nextClip = null;
-        music.Play();
+        if (intro.clip == null) music.Play();
+        else // ikisi aynı ses saatine kurulur, aralarında boşluk olmaz
+        {
+            double at = AudioSettings.dspTime + 0.1;
+            intro.PlayScheduled(at);
+            music.PlayScheduled(at + intro.clip.samples / (double)intro.clip.frequency);
+        }
         fade = 0.2f;
         fadeTarget = 1f;
     }
@@ -159,7 +187,7 @@ public class AudioManager : MonoBehaviour
     private void ApplyVolumes()
     {
         float fx = EffectsVolume;
-        music.volume = MusicVolume * musicLevel * fade;
+        ApplyMusicVolume();
         sfx.volume = lowSfx.volume = fx;
         if (varied != null) foreach (var s in varied) s.volume = fx;
     }
@@ -173,6 +201,14 @@ public static class Sfx
     public static void Play(AudioClip clip, float volume = 1f)
     {
         if (AudioManager.Instance != null) AudioManager.Instance.PlaySfx(clip, volume);
+    }
+
+    // Düşmanın saldıracağını haber veren ses; müziği kısa süre kısar
+    public static void Warn(float volume)
+    {
+        if (AudioManager.Instance == null) return;
+        AudioManager.Instance.PlaySfx(Lib?.dashWarning, volume);
+        AudioManager.Instance.Duck();
     }
 
     public static void PlayVaried(AudioClip clip, float volume = 1f, float spread = 0.13f)

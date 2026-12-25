@@ -99,14 +99,14 @@ public class Dasher : Enemy
         timer = Mathf.Max(timer, Stats.dashTime * 0.7f);
         CameraShake.Shake(0.12f, 0.15f);
         ArenaFx.Instance?.Sparks(hit.point, 10, ColorType.ToColor(), 5f, 0.3f, 0.18f);
-        Sfx.Play(Sfx.Lib?.dashWarning, 0.4f);
+        Sfx.Warn(0.4f);
     }
 
     private void BeginWarn(Vector2 toPlayer, float warn = -1f)
     {
         dashDir = toPlayer.sqrMagnitude > 0.001f ? toPlayer.normalized : Vector2.right;
         Enter(State.Warn, warn > 0f ? warn : Stats.warnTime);
-        Sfx.Play(Sfx.Lib?.dashWarning, 0.6f);
+        Sfx.Warn(0.6f);
     }
 
     // Atılacağı yönü gösteren çizgi: atılma mesafesi kadar uzun
