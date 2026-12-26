@@ -110,7 +110,8 @@ Konuşulup yapılmayanlar (kodla karşılaştırıldı):
 9. (26 Aralık'ta kontrol edildi) Çağıran, Patlayan ve Blinker'ın saldırı kareleri var ve oyunda (`EnemySprite.actionCount`). Bekçi Patlayan ve Çağıran büyük harekette hazır karelerini kullanmıyordu, bağlandı. Bölünen, sürü ve minyonların ayrı saldırı pozu yok (temasla vuruyorlar).
 10. (26 Aralık, İPTAL) Boss barında yarı can işareti: kullanıcı istemedi.
 11. (26 Aralık) Ana menü için altı taslak (`docs/mockups/5d/anamenu/yeni_1..6`, `menu_taslak.py`), kullanıcı bugünkü menüyü seçti; menü aynen kalıyor. Yalnız el fikri beğenildi; ilk el çizimi yapay bulundu, ikincisi de zayıf bulundu; üçüncüsü `el_cizim.py` ve `menu_el.py` → `el_taslak.gif` onaylandı ve oyuna kondu (`MenuHand.cs`, `Resources/MenuHand.png`). Silahların sıkma hissi iyi bulundu, iş kapandı.
-12. Bilerek sonraya bırakılanlar: 2.5D, GDD "Belki sonra".
+12. (26 Aralık, YAPILDI) Tarayıcı sürümü: `DevTools.BuildWeb` → `Builds/Web`, sayfası `Assets/WebGLTemplates/ChromaRush`. Yüklenme, menü, açılış, ev, son boss'un başı, kayıt ve hız denendi. Unity Analytics parçası projeden çıkarıldı (oyuncunun cihaz bilgisini gönderiyordu). Kalan: sesi kullanıcı dinleyecek; tam ekranda Esc tarayıcının tam ekranını kapatır, ikinci duraklatma tuşu kullanıcıya soruldu. Sonra itch.io sayfası.
+13. Bilerek sonraya bırakılanlar: 2.5D, GDD "Belki sonra".
 
 ## Bitirme planı (25 Aralık, kullanıcının yeni maddeleri; sıra öneri, onay bekliyor)
 Her paket: taslak ya da kısa tasarım → kullanıcı onayı → oyun. İçerikteki hareketler öneridir, onaysız kodlanmaz.

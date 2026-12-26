@@ -56,7 +56,12 @@ public class AudioManager : MonoBehaviour
         SceneManager.activeSceneChanged -= OnSceneChanged; // yok olduktan sonra çağrılmasın
     }
 
-    private void OnSceneChanged(Scene _, Scene scene) => PlayMusicFor(scene.name);
+    private void OnSceneChanged(Scene _, Scene scene)
+    {
+        if (tune != null) tune.Stop();
+        if (HomePull.Arrived && scene.name == SceneLoader.HomeNight) return; // sessizlikte uyanır, müziği HomeGuide açar
+        PlayMusicFor(scene.name);
+    }
 
     // Aynı ses çok kısa arayla yeniden çalınmaz: bir anda on düşman ölünce sesler üst üste binip patlamasın
     const float Gap = 0.04f;
@@ -132,15 +137,59 @@ public class AudioManager : MonoBehaviour
     private AudioClip nextClip;      // eskisi kısılınca başlayacak müzik
     private float musicLevel;        // çalan müziğin tam düzeyi
     private float nextLevel;
-    private float fade, fadeTarget = 1f;
+    private float fade, fadeTarget = 1f, fadeTime = FadeTime, slowIn;
 
     // Eskisi kısılır, yenisi baştan başlar. Aynı müzik kısılmadan çalıyorsa kesilmez
     public void PlayMusic(AudioClip clip, float level = MusicLevel)
     {
-        if (music.clip == clip && music.isPlaying && nextClip == null && fadeTarget == 1f) return;
+        if (music.clip == clip && music.isPlaying && nextClip == null && fadeTarget == 1f && music.pitch == 1f) return;
+        slowIn = 0f;
+        fadeTime = FadeTime;
         nextClip = clip;
         nextLevel = level;
         fadeTarget = 0f;
+    }
+
+    // ---- Televizyona çekilme (HomePull)
+    const float DyingPitch = 0.38f;
+    private AudioSource tune; // sahnenin kendi melodisi: görüntüyle birlikte hızlanır, durur
+    private float wind = 1f;
+
+    // Müzik pili biten kasetçalar gibi yavaşlar, kalınlaşır, dalgalanır. k: 0 sağlam, 1 bitmek üzere
+    public void WindDown(float k)
+    {
+        k = Mathf.Clamp01(k);
+        music.pitch = Mathf.Lerp(1f, DyingPitch, k * k * (3f - 2f * k)) + 0.05f * k * Mathf.Sin(Time.time * 7f) + 0.03f * k * Mathf.Sin(Time.time * 17f);
+        wind = Mathf.Lerp(1f, 0.6f, k);
+        ApplyMusicVolume();
+    }
+
+    // Müzik kesilir, yerine sahnenin melodisi çalar
+    public void PlayTune(AudioClip clip)
+    {
+        music.Stop();
+        fade = fadeTarget = 0f;
+        nextClip = null;
+        if (clip == null) return;
+        if (tune == null) tune = gameObject.AddComponent<AudioSource>();
+        tune.clip = clip;
+        tune.volume = EffectsVolume;
+        tune.pitch = 1f;
+        tune.Play();
+    }
+
+    // rate: sahnenin hızı (duraklatılınca 0)
+    public void TuneRate(float rate)
+    {
+        if (tune != null) tune.pitch = Mathf.Clamp(rate, 0f, 3f);
+    }
+
+    // Ev müziği sessizlikten yavaşça gelir; zaten çalıyorsa dokunmaz
+    public void ReturnHomeMusic(float time)
+    {
+        if (library == null) return;
+        PlayMusic(library.homeMusic, HomeLevel);
+        if (nextClip != null) slowIn = time;
     }
 
     // Uyarı sesi duyulsun: müzik kısa süre geri çekilir
@@ -179,7 +228,7 @@ public class AudioManager : MonoBehaviour
         muffle.cutoffFrequency = LowHz * Mathf.Pow(OpenHz / LowHz, open); // kulak frekansı oranla duyar
     }
 
-    private void ApplyMusicVolume() => music.volume = intro.volume = MusicVolume * musicLevel * fade * duck * mood;
+    private void ApplyMusicVolume() => music.volume = intro.volume = MusicVolume * musicLevel * fade * duck * mood * wind;
 
     // Çalan müziği kısar: 0 susturur. Sonraki PlayMusic yeniden açar
     public void FadeMusic(float target)
@@ -194,7 +243,7 @@ public class AudioManager : MonoBehaviour
         float duckTarget = Time.unscaledTime < duckUntil ? DuckLevel : 1f;
         if (fade != fadeTarget || duck != duckTarget)
         {
-            fade = Mathf.MoveTowards(fade, fadeTarget, Time.unscaledDeltaTime / FadeTime);
+            fade = Mathf.MoveTowards(fade, fadeTarget, Time.unscaledDeltaTime / fadeTime);
             duck = Mathf.MoveTowards(duck, duckTarget, Time.unscaledDeltaTime / (duckTarget < duck ? DuckIn : DuckOut));
             ApplyMusicVolume();
         }
@@ -204,6 +253,7 @@ public class AudioManager : MonoBehaviour
         music.clip = nextClip;
         intro.clip = library.IntroOf(nextClip);
         musicLevel = nextLevel;
+        music.pitch = wind = 1f;
         nextClip = null;
         if (intro.clip == null) music.Play();
         else // ikisi aynı ses saatine kurulur, aralarında boşluk olmaz
@@ -212,8 +262,11 @@ public class AudioManager : MonoBehaviour
             intro.PlayScheduled(at);
             music.PlayScheduled(at + intro.clip.samples / (double)intro.clip.frequency);
         }
-        fade = 0.2f;
+        fade = slowIn > 0f ? 0f : 0.2f;
+        fadeTime = slowIn > 0f ? slowIn : FadeTime;
+        slowIn = 0f;
         fadeTarget = 1f;
+        ApplyMusicVolume();
     }
 
     public static void SetMusicVolume(float v) => Save(MusicKey, v);

@@ -29,6 +29,7 @@ public class SoundLibrary : ScriptableObject
     public AudioClip boxOpen, boxShake, putDown;
     public AudioClip cushion;
     public AudioClip tvOn, tvStatic;
+    public AudioClip pullIn;         // televizyona çekilme (HomePull), kareleriyle aynı uzunlukta
     public AudioClip cable;
     public AudioClip piecePlace;     // dış kapıya parça oturunca
     public AudioClip knock;          // dış kapının arkası

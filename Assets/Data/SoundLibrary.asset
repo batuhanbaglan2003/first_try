@@ -39,6 +39,7 @@ MonoBehaviour:
   cushion: {fileID: 8300000, guid: ad39f58371278ba4dad0b9069fc1fae5, type: 3}
   tvOn: {fileID: 8300000, guid: 8247e1806384abc49b11a31d858ffce2, type: 3}
   tvStatic: {fileID: 8300000, guid: 199aee07daf7e0c42b4fd054be7455ef, type: 3}
+  pullIn: {fileID: 8300000, guid: 085b7ad3ece1b924da0f3ceff37adf13, type: 3}
   cable: {fileID: 8300000, guid: 3c7dd3337c207c940a0d3a35f7bc03fa, type: 3}
   piecePlace: {fileID: 8300000, guid: 664c323c05296bf448d23a94dad9d635, type: 3}
   knock: {fileID: 8300000, guid: 642c639210939664da1e37ef8e8b6aab, type: 3}

@@ -131,6 +131,7 @@ public class HomeGuide : MonoBehaviour
     {
         var state = GameState.Instance;
         if (HomePull.Arrived && state.Data.guideStep == Meet) yield return WakeScene();
+        if (HomePull.Arrived) AudioManager.Instance?.ReturnHomeMusic(1f); // uyanış oynamadıysa
         HomePull.Arrived = false;
         TvFeel.Static(0f); // geçiş yarıda atlandıysa
         yield return null;
@@ -247,6 +248,7 @@ public class HomeGuide : MonoBehaviour
         ScreenWave.Hide();
         TvFeel.Static(0f);
         yield return Wait(1.5f);
+        AudioManager.Instance?.ReturnHomeMusic(5f); // gözlerini açarken ev müziği yavaşça geri gelir
         foreach (var (eyes, time) in new[] { (1, .12f), (0, .3f), (1, .5f), (0, .12f), (1, .6f) })
         {
             lying.sprite = lies[eyes];

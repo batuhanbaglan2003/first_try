@@ -1,10 +1,9 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
 
 // Açılış (GDD 1.1), içeri çekilme: çocuk mindere oturur, ekranda dört renk uyanır, odaya taşar, çocuğa dolanır ve
-// onu televizyonun içine çeker. Kareler hazır çizimdir (cekilme_oyun.py). Sonra öbür evde uyanır (HomeGuide).
+// onu televizyonun içine çeker. Ev müziği renkler uyanınca bozulur, çocuk yakalanınca susar, yerine pullIn melodisi çalar. Kareler hazır çizimdir (cekilme_oyun.py). Sonra öbür evde uyanır (HomeGuide).
 public class HomePull : MonoBehaviour
 {
     [SerializeField] private HomeChild child;
@@ -16,7 +15,7 @@ public class HomePull : MonoBehaviour
     [SerializeField] private GameObject cushion, padFloor, padCable;
     [SerializeField] private Vector2 look;
 
-    private const float Fps = 20f, FastRate = 3f, FanLight = 4f, FanDim = 0.3f;
+    private const float Fps = 13.33f, WakeTime = 2f, FastRate = 3f, FanLight = 4f, FanDim = 0.3f;
     private const int DragStart = 48, FlyStart = 72;
 
     public static bool Playing { get; private set; }
@@ -26,8 +25,9 @@ public class HomePull : MonoBehaviour
     private bool snowing;
     private float swirlTime, globalIntensity;
 
-    private static bool Fast => SceneSkip.On || (Keyboard.current != null && Keyboard.current.eKey.isPressed); // boşluk basılı tutulunca sahne geçilir (SceneSkip)
-    private static float Delta => Time.deltaTime * (Fast ? FastRate : 1f);
+    // Yalnız boşluk hızlandırır (SceneSkip): mindere E ile oturulduğu için E sahneyi yanlışlıkla hızlandırıyordu
+    private static float Rate => SceneSkip.On ? FastRate : 1f;
+    private static float Delta => Time.deltaTime * Rate;
 
     private void Awake()
     {
@@ -66,10 +66,12 @@ public class HomePull : MonoBehaviour
         snowing = false;
         fan.gameObject.SetActive(true);
         Sfx.Play(Sfx.Lib?.tubeFlow, 0.5f);
-        for (float t = 0f; t < 1.2f; t += Delta)
+        float dying = WakeTime + DragStart / Fps; // müziğin bitme süresi
+        for (float t = 0f; t < WakeTime; t += Delta)
         {
-            Glow(0.3f * t / 1.2f);
-            Swirl(3.3f);
+            Glow(0.3f * t / WakeTime);
+            Swirl(Mathf.Lerp(1.6f, 3.3f, t / WakeTime));
+            AudioManager.Instance?.WindDown(t / dying);
             yield return null;
         }
 
@@ -80,12 +82,13 @@ public class HomePull : MonoBehaviour
         for (float t = 0f; t < count / Fps; t += Delta)
         {
             int i = Mathf.Min(count - 1, (int)(t * Fps));
-            Glow(Mathf.Lerp(0.3f, 1f, t / 1.7f));
+            Glow(Mathf.Lerp(0.3f, 1f, t / 2.5f));
+            if (i < DragStart) AudioManager.Instance?.WindDown((WakeTime + t) / dying);
+            AudioManager.Instance?.TuneRate(Time.timeScale * Rate);
             Swirl(i < DragStart ? 3.3f : i < FlyStart ? 4.6f : 6f);
             if (i != last)
             {
                 if (last < DragStart && i >= DragStart) Grab();
-                if (last < FlyStart && i >= FlyStart) Sfx.Play(Sfx.Lib?.portalEnter);
                 back.sprite = backs[i];
                 front.sprite = fronts[i];
                 if (i >= DragStart) kid.sprite = kids[i - DragStart];
@@ -106,7 +109,7 @@ public class HomePull : MonoBehaviour
             yield return null;
         }
         screen.enabled = false;
-        yield return Wait(0.8f);
+        yield return Wait(1.6f); // boş oda, tam sessizlik
         yield return Break();
         Arrived = true;
         GameState.Instance.SetIntroStep(HomeCargo.Done);
@@ -147,7 +150,7 @@ public class HomePull : MonoBehaviour
         child.GetComponent<SpriteRenderer>().enabled = false;
         cushion.GetComponent<SpriteRenderer>().enabled = false;
         kid.enabled = rug.enabled = true;
-        Sfx.Play(Sfx.Lib?.dash, 0.7f);
+        AudioManager.Instance?.PlayTune(Sfx.Lib?.pullIn);
     }
 
     private void SetPad(bool held)
