@@ -83,7 +83,7 @@ public class PauseMenu : MonoBehaviour
         var row = rows[selected];
         if (dx != 0 && row.Level != null) row.SetLevel(Mathf.Clamp(row.Level() + dx, 0, OsdRow.Steps));
         else if (dx != 0 && row.Value != null) row.Pressed();
-        else if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) row.Pressed?.Invoke();
+        else if (kb.enterKey.wasPressedThisFrame && !kb.altKey.isPressed || kb.numpadEnterKey.wasPressedThisFrame) row.Pressed?.Invoke();
         else foreach (var r in rows) r.Refresh(); // F8 ile değişen ekran modu da yazsın
     }
 

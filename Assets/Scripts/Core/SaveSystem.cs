@@ -8,7 +8,7 @@ using UnityEngine;
 [Serializable]
 public class SaveData
 {
-    public const int CurrentVersion = 7;
+    public const int CurrentVersion = 8;
     public const int MaxWeapons = 17;
 
     public int version = CurrentVersion;
@@ -131,6 +131,23 @@ public class SaveData
             for (int i = 0; i < 4; i++) insertedCassettes[i] = cassettes[i];
             version = 7;
         }
+        // Sürüm 7: geliştirmelerin adımı az ve büyüktü (UpgradeData 5). Aynı güç, arada kalan yukarı yuvarlanır
+        if (version < 8)
+        {
+            for (int i = 0; i < MaxWeapons; i++)
+            {
+                damageLevels[i] = Steps(damageLevels[i], 3, 5);
+                rateLevels[i] = Steps(rateLevels[i], 3, 5);
+                // Eski ilk seviye atışı yukarı yuvarlıyordu: tek atışlık silahlarda iki katıydı, Lazer'de (10) 8 atıştı
+                bool single = i == 2 || i == 4 || i == 5 || i == 8 || i == 12 || i == 13 || i == 15 || i == 16;
+                efficiencyLevels[i] = efficiencyLevels[i] == 1 ? (single ? 4 : i == 10 ? 3 : 2) : Steps(efficiencyLevels[i], 2, 4);
+            }
+            heartLevel = Steps(heartLevel, 5, 10);
+            speedLevel = Steps(speedLevel, 3, 5);
+            magnetLevel = Steps(magnetLevel, 3, 5);
+            dashLevel = Steps(dashLevel, 2, 3);
+            version = 8;
+        }
         loadout = Fit(loadout ?? new[] { -1, -1, -1, -1 }, 4);
         for (int c = 0; c < 4; c++)
         {
@@ -185,6 +202,9 @@ public class SaveData
         loadout = next;
         version = 3;
     }
+
+    // Eski adım sayısındaki seviyenin yeni adım sayısındaki karşılığı
+    static int Steps(int level, int from, int to) => (Mathf.Clamp(level, 0, from) * to + from - 1) / from;
 
     static T[] Fit<T>(T[] a, int length)
     {

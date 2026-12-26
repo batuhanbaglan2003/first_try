@@ -7,7 +7,7 @@ using UnityEngine;
 public class UpgradeData : ScriptableObject
 {
     // Varlığın yapısı değişince kurucu (PrototypeBuilder) değerleri yeniler.
-    public const int LatestVersion = 4; // 3: GDD 0.7 fiyatları, 4: 13 silah ve Kalkan
+    public const int LatestVersion = 5; // 3: GDD 0.7 fiyatları, 4: 13 silah ve Kalkan, 5: daha çok ve küçük adım, en yüksek değerler ve toplam fiyat aynı (kayıt sürüm 8)
     public int dataVersion;
 
     [Serializable]
@@ -21,27 +21,27 @@ public class UpgradeData : ScriptableObject
     public WeaponNode[] weapons;
 
     [Header("Silah geliştirmeleri (her silah için ayrı, silahın renginden, GDD 7.2)")]
-    public int[] damageCosts = { 50, 200, 600 };
-    public float damagePerLevel = 0.35f;     // 0.68: 0,25 → 0,35, seviye başına +%35 hasar (O4)
-    public int[] rateCosts = { 50, 200, 600 };
-    public float ratePerLevel = 0.12f;       // seviye başına atış aralığı -%12
-    public int[] efficiencyCosts = { 150, 500 };
-    public float efficiencyPerLevel = 0.5f;  // seviye başına 1 orb'dan %50 daha fazla atış
+    public int[] damageCosts = { 30, 70, 130, 230, 390 };
+    public float damagePerLevel = 0.21f;     // seviye başına +%21, en fazla +%105
+    public int[] rateCosts = { 30, 70, 130, 230, 390 };
+    public float ratePerLevel = 0.072f;      // seviye başına atış aralığı -%7,2, en fazla -%36
+    public int[] efficiencyCosts = { 60, 110, 180, 300 };
+    public float efficiencyPerLevel = 0.25f; // seviye başına 1 orb'dan %25 daha fazla atış, en fazla iki katı
     [Tooltip("Temel silahın geliştirmeleri her renkten bu kadar")]
-    public int[] baseWeaponCosts = { 15, 60, 180 };
+    public int[] baseWeaponCosts = { 10, 20, 40, 70, 115 };
 
     [Header("Ek yükseltmeler (GDD 7.3)")]
     public int baseHearts = 3; // eski (kalp sistemi), kullanılmıyor
     [Tooltip("Başlangıç canı ve Can gelişiminin seviye başına eklediği (GDD 5)")]
     public int baseHealth = 100;
-    public int healthPerLevel = 10;
-    public int[] heartCosts = { 80, 200, 400, 800, 1500 }; // kırmızı, seviye başına +1 kalp
-    public int[] speedCosts = { 100, 300, 700 };           // yeşil
-    public float speedPerLevel = 0.1f;
-    public int[] magnetCosts = { 60, 200, 500 };           // sarı
-    public float magnetPerLevel = 0.5f;                     // orb çekim yarıçapı +0,5 birim
-    public int[] dashCosts = { 150, 500 };                  // mavi
-    public float dashPerLevel = 0.15f;                      // atılma beklemesi -0,15 sn
+    public int healthPerLevel = 5;
+    public int[] heartCosts = { 40, 60, 100, 150, 220, 300, 400, 500, 570, 640 }; // kırmızı
+    public int[] speedCosts = { 60, 120, 200, 300, 420 };  // yeşil
+    public float speedPerLevel = 0.06f;
+    public int[] magnetCosts = { 40, 80, 130, 210, 300 };  // sarı
+    public float magnetPerLevel = 0.3f;                     // orb çekim yarıçapı +0,3 birim
+    public int[] dashCosts = { 100, 200, 350 };             // mavi
+    public float dashPerLevel = 0.1f;                       // atılma beklemesi -0,1 sn
     [Tooltip("Kalkan her renkten ödenir. 1: raund başında 1 kalkan, 2: kırılınca 15 sn'de yenilenir, 3: raund başında 2 kalkan")]
     public int[] shieldCosts = { 100, 400, 1200 };
     public float shieldRegenTime = 15f;

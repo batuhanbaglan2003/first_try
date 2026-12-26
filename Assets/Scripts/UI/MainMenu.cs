@@ -148,7 +148,7 @@ public class MainMenu : MonoBehaviour
                 if (tapes[next].dead) next = (next + dx + tapes.Count) % tapes.Count;
                 Select(next);
             }
-            else if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.eKey.wasPressedThisFrame) Choose();
+            else if (kb.enterKey.wasPressedThisFrame && !kb.altKey.isPressed || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.eKey.wasPressedThisFrame) Choose();
         }
 
         if (busy) return;
@@ -308,7 +308,7 @@ public class MainMenu : MonoBehaviour
         if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) Mark(false);
         else if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) Mark(true);
         else if (kb.escapeKey.wasPressedThisFrame) Answer(false);
-        else if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame) Answer(yes);
+        else if (kb.enterKey.wasPressedThisFrame && !kb.altKey.isPressed || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame) Answer(yes);
     }
 
     // Soru açıkken Esc onu kapatır, ayarları açmaz (PauseMenu bakar)

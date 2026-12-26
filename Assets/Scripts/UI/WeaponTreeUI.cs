@@ -80,7 +80,7 @@ public class WeaponTreeUI : MonoBehaviour
         int dx = (k.dKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame ? 1 : 0) - (k.aKey.wasPressedThisFrame || k.leftArrowKey.wasPressedThisFrame ? 1 : 0);
         int dy = (k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame ? 1 : 0) - (k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame ? 1 : 0);
         if (dx != 0 || dy != 0) Move(dx, dy);
-        else if (k.enterKey.wasPressedThisFrame || k.eKey.wasPressedThisFrame) Act();
+        else if (k.enterKey.wasPressedThisFrame && !k.altKey.isPressed || k.eKey.wasPressedThisFrame) Act();
     }
 
     private void Move(int dx, int dy)
@@ -232,10 +232,11 @@ public class WeaponTreeUI : MonoBehaviour
         int max = w.colored ? costs.Length : Mathf.Min(costs.Length, upgrades.baseWeaponCosts.Length);
         Price price = level >= max ? Price.None : upgrades.WeaponUpgradePrice(weapon, costs, level);
         bool can = price.Valid && GameState.Instance.CanAfford(price);
-        var r = Ui.At(content, label, 334, 138 + row * 21, 132, 20);
+        var r = w.colored ? Ui.At(content, label, 334, 138 + row * 21, 132, 20) : Ui.At(content, label, 334, 140 + row * 32, 132, 28);
         var img = Ui.Image(r, null, Color.white, raycast: true);
         Ui.Line(r, "Label", 4, 4, 46, label, TextAlignmentOptions.Left, Ink);
-        Ui.Pips(r, 50, 8, level, max, w.colored ? w.DisplayColor : (Color)Faded, PipOff);
+        if (w.colored) Ui.Pips(r, 50, 8, level, max, w.DisplayColor, PipOff);
+        else Ui.Pips(r, 4, 19, level, max, SoftInk, PipOff); // dört renkli fiyat geniş, kutular yazının altında
         if (price.Valid) PriceTag(r, price, 129, 4, 1, Ink, new Color32(0xA0, 0x92, 0x84, 0xFF));
         Ui.RowButton(r, img, new Color32(0xD8, 0xAC, 0x58, 0x70), can, () =>
         {

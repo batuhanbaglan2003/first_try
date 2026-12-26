@@ -135,7 +135,7 @@ Unity'nin yeni Input System paketi kullanılır.
 | Özellik | Başlangıç değeri |
 |---|---|
 | Hareket hızı | 5 birim/sn |
-| Can | 100 (Can gelişimi seviye başına +10, en fazla 150) |
+| Can | 100 (Can gelişimi seviye başına +5, en fazla 150) |
 | Hasar sonrası dokunulmazlık | 0,8 sn (sprite yanıp söner) |
 | Orb çekim yarıçapı | 1,5 birim |
 | Atılma | 3,5 birim, 0,15 sn, bekleme 0,9 sn |
@@ -223,22 +223,24 @@ Oyun başında sadece Tek Atış açıktır. Ön koşul yoktur, her silah doğru
 
 ### 7.2 Silah standı: silah geliştirmeleri (her silah için ayrı, silahın renginden)
 
-| Geliştirme | Seviye 1 | Seviye 2 | Seviye 3 | Etki |
-|---|---|---|---|---|
-| Hasar | 50 | 200 | 600 | Seviye başına +%25 hasar |
-| Atış hızı | 50 | 200 | 600 | Seviye başına atış aralığı -%12 |
-| Verim | 150 | 500 | — | Seviye başına orb başına %50 daha fazla atış (renkli silahlar) |
+| Geliştirme | Seviyeler | Maliyetler | Etki |
+|---|---|---|---|
+| Hasar | 5 | 30 / 70 / 130 / 230 / 390 | Seviye başına +%21 hasar (en fazla +%105) |
+| Atış hızı | 5 | 30 / 70 / 130 / 230 / 390 | Seviye başına atış aralığı -%7,2 (en fazla -%36) |
+| Verim | 4 | 60 / 110 / 180 / 300 | Seviye başına orb başına %25 daha fazla atış (renkli silahlar, en fazla iki katı) |
 
-Tek Atış'ın geliştirmeleri her renkten eşit ödenir: seviye 1 her renkten 15, seviye 2 her renkten 60, seviye 3 her renkten 180.
+26 Aralık 2026: adımlar çoğaldı ve küçüldü; en yüksek değerler ve toplam fiyat değişmedi. Eski kayıtta seviyeler aynı güce çevrilir, arada kalan yukarı yuvarlanır. Verimin küsuratı birikir: 1 orb = 1,25 atış, dört orb'da bir fazladan atış demektir.
+
+Tek Atış'ın geliştirmeleri her renkten eşit ödenir: sırayla her renkten 10 / 20 / 40 / 70 / 115.
 
 ### 7.3 Gelişim standı
 
 | Yükseltme | Renk | Seviyeler | Maliyetler | Etki |
 |---|---|---|---|---|
-| Can | Kırmızı | 5 | 80 / 200 / 400 / 800 / 1500 | Seviye başına +10 can (en fazla 150) |
-| Hız | Yeşil | 3 | 100 / 300 / 700 | Seviye başına +%10 hareket hızı |
-| Çekim | Sarı | 3 | 60 / 200 / 500 | Seviye başına orb çekim yarıçapı +0,5 birim |
-| Atılma | Mavi | 2 | 150 / 500 | Seviye başına atılma beklemesi -0,15 sn |
+| Can | Kırmızı | 10 | 40 / 60 / 100 / 150 / 220 / 300 / 400 / 500 / 570 / 640 | Seviye başına +5 can (en fazla 150) |
+| Hız | Yeşil | 5 | 60 / 120 / 200 / 300 / 420 | Seviye başına +%6 hareket hızı |
+| Çekim | Sarı | 5 | 40 / 80 / 130 / 210 / 300 | Seviye başına orb çekim yarıçapı +0,3 birim |
+| Atılma | Mavi | 3 | 100 / 200 / 350 | Seviye başına atılma beklemesi -0,1 sn |
 | Kalkan | Her renkten | 3 | her renkten 100 / 400 / 1200 | 1: raund başında 1 kalkan. 2: kırılan kalkan 15 sn sonra yenilenir. 3: raund başında 2 kalkan |
 
 ### 7.4 Silah seçimi
@@ -632,7 +634,7 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 - **Oyuncu yönleri:** 4 yön (aşağı, yukarı, sağ; sol sağın aynası). Fareye bakan yöne göre seçilir, silah ayrı sprite olarak fareye döner.
 - **Oyuncu animasyonları:** Her yönde bekleme (2 kare, nefes ve atkı sallanır), yürüme (4 kare, atkı arkada dalgalanır), atılma (1 kare, öne eğilir, atkı dümdüz). Vurulma koddan (13.1). Ölüm animasyonu sonra.
 - **Atkının rengi:** Atkı ayrı katman/sprite olarak beyaz çizilir, rengi elindeki silahın renginden gelir: Tek Atış beyaz, kırmızı/mavi/sarı/yeşil silahta o renk.
-- **Çözünürlük:** Arenada ve boss'ta 480x270, odada 384x216 iç çözünürlük (0.31), Pixel Perfect Camera, itch.io'da 960x540 pencere (2 kat; 1920x1080 tam ekranda 4 kat).
+- **Çözünürlük:** Arenada ve boss'ta 480x270, odada 384x216 iç çözünürlük (0.31), Pixel Perfect Camera, itch.io'da 960x540 pencere (2 kat; 1920x1080 tam ekranda 4 kat). Windows sürümü her açılışta tam ekran gelir, Alt+Enter pencereye alır (26 Aralık 2026).
 - **Işık:** Oyuncunun etrafında yumuşak bir URP 2D Point Light, orb ve tüplerde hafif parıltı, sahnede düşük bir Global Light.
 - **Ekran:** Oyun eski tüplü bir televizyonun camının arkasından bakılıyormuş gibi görünür (bkz. 14.7).
 

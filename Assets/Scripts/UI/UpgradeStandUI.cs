@@ -91,7 +91,7 @@ public class UpgradeStandUI : MonoBehaviour
         if (k == null || Time.frameCount == openedFrame || GamePause.IsPaused) return;
         int dx = (k.dKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame ? 1 : 0) - (k.aKey.wasPressedThisFrame || k.leftArrowKey.wasPressedThisFrame ? 1 : 0);
         if (dx != 0) Select(Mathf.Clamp(selected + dx, 0, 4));
-        else if (k.enterKey.wasPressedThisFrame || k.eKey.wasPressedThisFrame) Buy(selected);
+        else if (k.enterKey.wasPressedThisFrame && !k.altKey.isPressed || k.eKey.wasPressedThisFrame) Buy(selected);
     }
 
     private void Select(int i)
@@ -173,7 +173,8 @@ public class UpgradeStandUI : MonoBehaviour
             }
         }
         Ui.Line(card, "Name", 2, 92, 80, e.name, TextAlignmentOptions.Center, Color.Lerp(e.color, Ink, 0.5f));
-        Ui.Pips(card, 42 - (e.max * 9 - 2) / 2, 109, e.level, e.max, e.color, PipOff);
+        float pip = e.max > 8 ? 5f : 7f; // on kutu kâğıda sığsın
+        Ui.Pips(card, 42 - (int)(e.max * (pip + 2) - 2) / 2, 109, e.level, e.max, e.color, PipOff, pip);
         if (e.level < e.max)
         {
             int first = -1, kinds = 0;

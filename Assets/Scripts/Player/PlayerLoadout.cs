@@ -76,7 +76,7 @@ public class PlayerLoadout : MonoBehaviour
             weapon = w,
             damageMultiplier = upgrades.DamageMultiplier(s.damageLevels[i]),
             intervalMultiplier = upgrades.IntervalMultiplier(s.rateLevels[i]),
-            shotsPerOrb = Mathf.Max(1, Mathf.RoundToInt(w.shotsPerOrb * upgrades.EfficiencyMultiplier(s.efficiencyLevels[i]))),
+            shotsPerOrb = w.shotsPerOrb * upgrades.EfficiencyMultiplier(s.efficiencyLevels[i]),
         };
     }
 }

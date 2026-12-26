@@ -19,7 +19,8 @@ public class WeaponController : MonoBehaviour
         public WeaponData weapon;
         public float damageMultiplier = 1f;
         public float intervalMultiplier = 1f;
-        public int shotsPerOrb = 1;    // verim geliştirmesi dahil
+        public float shotsPerOrb = 1f; // verim geliştirmesi dahil, küsuratlı olabilir
+        public float shotFraction;     // küsurattan biriken atış (1,25 ise dört orb'da bir fazladan atış)
         public int pendingShots;       // harcanan son orb'dan kalan atış
         public int key;                // seçme tuşu (0: renge göre)
     }
@@ -252,7 +253,10 @@ public class WeaponController : MonoBehaviour
             int pack = value * Mathf.Max(1, s.weapon.orbsPerShot);
             int spend = Mathf.Min(pack, have);
             for (int k = 0; k < spend; k++) run.TrySpend(s.weapon.color);
-            s.pendingShots += Mathf.Max(1, Mathf.RoundToInt(s.shotsPerOrb * (float)spend / pack));
+            float shots = s.shotsPerOrb * spend / pack + s.shotFraction;
+            int whole = Mathf.Max(1, Mathf.FloorToInt(shots + 0.001f));
+            s.shotFraction = Mathf.Max(0f, shots - whole);
+            s.pendingShots += whole;
         }
         s.pendingShots--;
         return true;

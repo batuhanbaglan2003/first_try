@@ -129,12 +129,12 @@ public static class Ui
     public static readonly Color PanelInk = new Color32(0x16, 0x12, 0x1C, 0xFF);
 
     // Seviye kutucukları
-    public static void Pips(Transform parent, float x, float y, int level, int max, Color on, Color off)
+    public static void Pips(Transform parent, float x, float y, int level, int max, Color on, Color off, float width = 7f)
     {
         for (int i = 0; i < max; i++)
         {
-            Image(At(parent, "PipEdge", x + i * 9, y, 7, 5), null, PanelInk);
-            Image(At(parent, "Pip", x + i * 9 + 1, y + 1, 5, 3), null, i < level ? on : off);
+            Image(At(parent, "PipEdge", x + i * (width + 2), y, width, 5), null, PanelInk);
+            Image(At(parent, "Pip", x + i * (width + 2) + 1, y + 1, width - 2, 3), null, i < level ? on : off);
         }
     }
 
